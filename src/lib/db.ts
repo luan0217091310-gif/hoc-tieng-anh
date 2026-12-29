@@ -65,6 +65,18 @@ const MIGRATIONS = [
   CREATE TABLE ai_usage (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (user_id, day));
   UPDATE users SET role = 'admin' WHERE id = (SELECT id FROM users ORDER BY created_at LIMIT 1) AND NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin');
   `,
+  `
+  CREATE TABLE ai_site_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL);
+  CREATE TABLE ai_calls (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,
+    kind TEXT NOT NULL, model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
+    cache_read_tokens INTEGER NOT NULL DEFAULT 0, cache_creation_tokens INTEGER NOT NULL DEFAULT 0,
+    ok INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL
+  );
+  CREATE INDEX ai_calls_by_day ON ai_calls(day, created_at);
+  CREATE INDEX ai_calls_by_user_day ON ai_calls(user_id, day);
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

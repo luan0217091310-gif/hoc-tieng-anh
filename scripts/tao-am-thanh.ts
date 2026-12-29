@@ -24,7 +24,7 @@ const PAUSE_SECONDS = 0.45;
 async function addedLessons(): Promise<(Line[] | undefined)[]> {
   const file = path.resolve("data/hoc-tieng-anh.db");
   if (!process.env.DATABASE_URL && !existsSync(file)) return [];
-  const db = createClient({ url: process.env.DATABASE_URL ?? pathToFileURL(file).href, authToken: process.env.DATABASE_AUTH_TOKEN });
+  const db = createClient({ url: process.env.DATABASE_URL ?? pathToFileURL(file).href, authToken: process.env.DATABASE_TOKEN });
   const [items, rows] = await Promise.all([
     db.execute("SELECT data FROM items WHERE status = 'published' AND source <> 'built-in'"), db.execute("SELECT data FROM lessons WHERE source <> 'built-in'"),
   ]);

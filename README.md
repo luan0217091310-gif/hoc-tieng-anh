@@ -46,6 +46,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 Trên máy chủ thì đặt biến `ANTHROPIC_API_KEY` trong phần cài đặt bí mật của nơi chạy trang. Đừng ghi khóa vào mã nguồn. Khởi động lại trang sau khi đổi.
 
 - `AI_DAILY`: mỗi người được nhờ AI bao nhiêu lần một ngày, mặc định 80.
+- `AI_DAILY_TOTAL`: tổng số lượt nhờ AI tối đa của cả trang trong một ngày, mặc định 500.
 - `AI_MODEL`: mặc định `claude-opus-5-6`. Mô hình này yêu cầu lưu dữ liệu 30 ngày phía Anthropic.
 
 Chữ người học viết hoặc nói (đã đổi thành chữ) được gửi tới Anthropic để góp ý. Tên và tài khoản thì không.
