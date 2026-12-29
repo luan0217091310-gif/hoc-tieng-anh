@@ -73,7 +73,8 @@ function WordPanel({ picked, close, pick }: { picked: Picked; close: () => void;
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
-    if (!picked.word) panel.current?.querySelector("input")?.focus();
+    if (picked.word) panel.current?.focus({ preventScroll: true });
+    else panel.current?.querySelector("input")?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { close(); back?.focus?.(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -88,7 +89,7 @@ function WordPanel({ picked, close, pick }: { picked: Picked; close: () => void;
   }
 
   return (
-    <div ref={panel} role="dialog" aria-label="Nghĩa của từ"
+    <div ref={panel} role="dialog" tabIndex={-1} aria-label="Nghĩa của từ"
       className="hien fixed inset-x-0 bottom-0 z-30 border-t-4 border-bang bg-mat pb-[env(safe-area-inset-bottom)] shadow-day sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-96 sm:rounded-khoi sm:border sm:border-t-4">
       <div className="space-y-3 p-5">
         <div className="flex items-start gap-3">

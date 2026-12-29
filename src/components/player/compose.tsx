@@ -6,29 +6,80 @@ import { ReviewView } from "./review.tsx";
 
 const wordCount = (text: string) => text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
-/** Lưu bản nháp sau khi ngừng gõ một lúc, để thoát ra vào lại vẫn còn. */
-function useAutosave(studyId: string, position: number, text: string, off: boolean) {
+export type SaveRef = React.RefObject<(() => Promise<boolean>) | null>;
+
+/** Mỗi câu có một hàng đợi ghi, để lần lưu chậm không đè lên chữ vừa gõ. */
+function useAutosave(studyId: string, position: number, text: string, off: boolean, flush: SaveRef) {
   const saved = useRef(text);
+  const writing = useRef<Promise<boolean> | null>(null);
   const [state, setState] = useState<"" | "saved" | "failed">("");
+  const key = `nhap:${studyId}:${position}`;
+
+  // Nút lùi có thể gỡ màn viết ngay khi đổi lịch sử trong cùng trang.
   useEffect(() => {
-    if (off || text === saved.current) return;
-    setState("");
-    const timer = setTimeout(async () => {
-      try {
-        const r = await fetch(`/api/hoc/${studyId}/nhap`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ position, text }) });
-        if (r.ok) saved.current = text;
-        setState(r.ok ? "saved" : "failed");
-      } catch { setState("failed"); }
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [studyId, position, text, off]);
+    const leave = () => { void flush.current?.(); };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [flush]);
+
+  useEffect(() => {
+    if (off) {
+      try { sessionStorage.removeItem(key); } catch { /* Lưu trữ bị chặn. */ }
+      return;
+    }
+    let active = true;
+    async function save(): Promise<boolean> {
+      while (writing.current) await writing.current;
+      if (text === saved.current) return true;
+      const request = fetch(`/api/hoc/${studyId}/nhap`, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ position, text }),
+      }).then((r) => r.ok, () => false);
+      writing.current = request;
+      const ok = await request;
+      writing.current = null;
+      if (ok) saved.current = text;
+      if (ok && active) {
+        try { sessionStorage.removeItem(key); } catch { /* Lưu trữ bị chặn. */ }
+      }
+      if (active) setState(ok ? "saved" : "failed");
+      return ok;
+    }
+    flush.current = save;
+    const dirty = text !== saved.current || writing.current;
+    if (dirty) setState("");
+    try {
+      if (dirty) sessionStorage.setItem(key, JSON.stringify({ text, before: saved.current }));
+      else sessionStorage.removeItem(key);
+    } catch { /* Vẫn lưu lên máy chủ nếu lưu trữ bị chặn. */ }
+    const timer = dirty ? setTimeout(save, 1200) : undefined;
+    return () => {
+      active = false;
+      flush.current = null;
+      clearTimeout(timer);
+    };
+  }, [studyId, position, text, off, flush, key]);
   return state;
 }
 
-type Props = { studyId: string; position: number; item: ClientItem; text: string; setText: (t: string) => void; review: Reveal["review"] | null; reveal: Reveal | null; busy: boolean };
+type Props = { flush: SaveRef; studyId: string; position: number; item: ClientItem; text: string; setText: (t: string) => void; review: Reveal["review"] | null; reveal: Reveal | null; busy: boolean };
 
-export function ComposeAnswer({ studyId, position, item, text, setText, review, reveal, busy }: Props) {
-  const state = useAutosave(studyId, position, text, busy);
+export function ComposeAnswer({ flush, studyId, position, item, text, setText, review, reveal, busy }: Props) {
+  useEffect(() => {
+    const key = `nhap:${studyId}:${position}`;
+    try {
+      const local = sessionStorage.getItem(key);
+      if (local !== null) {
+        sessionStorage.removeItem(key);
+        const draft = JSON.parse(local);
+        if (text === draft.before && typeof draft.text === "string") setText(draft.text);
+      }
+    } catch { /* Vẫn dùng nháp từ máy chủ nếu lưu trữ bị chặn. */ }
+  }, [studyId, position]);
+  const state = useAutosave(studyId, position, text, !!reveal, flush);
   const words = wordCount(text);
   const long = item.min! > 5;
   const rows = long ? Math.min(16, Math.max(7, Math.round(item.min! / 12))) : 2;
@@ -45,10 +96,10 @@ export function ComposeAnswer({ studyId, position, item, text, setText, review, 
         <span className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
           <span className="font-semibold">Bài của bạn</span>
           <span className="text-sm text-chu-phu tabular-nums" aria-live="polite">
-            {long && `${words} chữ, nên viết từ ${item.min}`}{long && state && ". "}{state === "saved" ? "Đã lưu nháp" : state === "failed" ? "Chưa lưu được nháp, đang mất mạng" : ""}
+            {long && `${words} chữ, nên viết từ ${item.min}`}{long && state && ". "}{state === "saved" ? "Đã lưu nháp" : state === "failed" ? <span role="alert" className="text-sai">Chưa lưu được nháp. Kiểm tra mạng rồi bấm Dừng để thử lại.</span> : ""}
           </span>
         </span>
-        <textarea lang="en" rows={rows} style={{ minHeight: `calc(${rows}lh + 1.5rem)` }} maxLength={6000} value={text} readOnly={busy && !!reveal}
+        <textarea lang="en" rows={rows} style={{ minHeight: `calc(${rows}lh + 1.5rem)` }} maxLength={6000} value={text} readOnly={busy}
           onChange={(e) => setText(e.target.value)} autoCapitalize="sentences" autoCorrect="off" autoComplete="off" spellCheck={false} className="field-sizing-content text-lg! leading-relaxed" />
       </label>
       {reveal?.review ? <ReviewView review={reveal.review} title="Góp ý sau khi nộp" /> : review && <ReviewView review={review} title="Tự sửa trước đã" />}
