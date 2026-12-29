@@ -1,0 +1,125 @@
+import { createHash } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { createClient, type Client, type InStatement, type Row } from "@libsql/client";
+import { lessons, placement } from "@content/index.ts";
+
+/*
+ * Chạy trên máy: tệp data/hoc-tieng-anh.db. Đưa lên mạng: đặt DATABASE_URL và DATABASE_TOKEN của Turso.
+ * Mỗi phần tử của MIGRATIONS chạy đúng một lần. Đã phát hành thì chỉ thêm vào cuối, không sửa.
+ */
+const MIGRATIONS = [
+  `
+  CREATE TABLE users (
+    id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'learner', created_at INTEGER NOT NULL
+  );
+  CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
+  CREATE TABLE login_attempts (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL);
+  CREATE TABLE profiles (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    goal TEXT NOT NULL, toeic INTEGER, topics TEXT NOT NULL DEFAULT '[]', skipped TEXT NOT NULL DEFAULT '[]'
+  );
+  CREATE TABLE abilities (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, skill TEXT NOT NULL, value REAL NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, skill)
+  );
+  CREATE TABLE lessons (
+    id TEXT PRIMARY KEY, skill TEXT NOT NULL, level TEXT NOT NULL, topic TEXT NOT NULL, title TEXT NOT NULL, hook TEXT NOT NULL,
+    data TEXT NOT NULL, position INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'published', source TEXT NOT NULL DEFAULT 'built-in'
+  );
+  CREATE TABLE items (
+    id TEXT PRIMARY KEY, lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE, skill TEXT NOT NULL, level TEXT NOT NULL,
+    data TEXT NOT NULL, position INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'published', source TEXT NOT NULL DEFAULT 'built-in'
+  );
+  CREATE INDEX items_by_lesson ON items(lesson_id, position);
+  CREATE TABLE studies (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL, skill TEXT, lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE,
+    queue TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'open',
+    before REAL, score REAL, started_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX studies_by_user ON studies(user_id, status, updated_at);
+  CREATE TABLE answers (
+    study_id TEXT NOT NULL REFERENCES studies(id) ON DELETE CASCADE, position INTEGER NOT NULL, user_id TEXT NOT NULL,
+    item_id TEXT NOT NULL, given TEXT NOT NULL, correct INTEGER, first INTEGER NOT NULL, created_at INTEGER NOT NULL,
+    PRIMARY KEY (study_id, position)
+  );
+  CREATE INDEX answers_by_user ON answers(user_id, created_at);
+  CREATE TABLE reviews (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+    box INTEGER NOT NULL, due_on TEXT NOT NULL, PRIMARY KEY (user_id, item_id)
+  );
+  CREATE INDEX reviews_due ON reviews(user_id, due_on);
+  `,
+];
+
+const meta = (sql: string, args: (string | number)[] = []): InStatement => ({ sql, args });
+
+async function migrate(db: Client) {
+  await db.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+  const version = async () => Number((await db.execute("SELECT value FROM meta WHERE key = 'schema'")).rows[0]?.value ?? 0);
+  for (let v = await version(); v < MIGRATIONS.length; v++) {
+    const statements = MIGRATIONS[v].split(";").map((s) => s.trim()).filter(Boolean);
+    try {
+      await db.batch([...statements, meta("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", [String(v + 1)])], "write");
+    } catch (error) {
+      // Hai tiến trình cùng khởi động: tiến trình kia đã chạy xong bước này thì đi tiếp.
+      if ((await version()) <= v) throw error;
+    }
+  }
+}
+
+/** Đưa bài soạn sẵn vào cơ sở dữ liệu khi nội dung đổi. Bài đã sửa ở trang quản lý (source khác) thì giữ nguyên. */
+async function seed(db: Client) {
+  const hash = createHash("sha1").update(JSON.stringify([lessons, placement])).digest("hex");
+  const row = (await db.execute("SELECT value FROM meta WHERE key = 'content'")).rows[0];
+  if (row?.value === hash) return;
+
+  const lessonSql = `INSERT INTO lessons (id, skill, level, topic, title, hook, data, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, topic = excluded.topic, title = excluded.title,
+      hook = excluded.hook, data = excluded.data, position = excluded.position WHERE lessons.source = 'built-in'`;
+  const itemSql = `INSERT INTO items (id, lesson_id, skill, level, data, position) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position
+      WHERE items.source = 'built-in'`;
+
+  const statements: InStatement[] = [];
+  lessons.forEach(({ items, ...l }, position) => {
+    const data = JSON.stringify({ tip: l.tip, audio: l.audio, passage: l.passage });
+    statements.push(meta(lessonSql, [l.id, l.skill, l.level, l.topic, l.title, l.hook, data, position]));
+    items.forEach((item, i) => statements.push({ sql: itemSql, args: [`${l.id}-${i + 1}`, l.id, l.skill, l.level, JSON.stringify(item), i] }));
+  });
+  const counter = new Map<string, number>();
+  for (const { skill, level, ...item } of placement) {
+    const n = (counter.get(skill + level) ?? 0) + 1;
+    counter.set(skill + level, n);
+    statements.push({ sql: itemSql, args: [`xep-${skill}-${level.toLowerCase()}-${n}`, null, skill, level, JSON.stringify(item), n] });
+  }
+  await db.batch([...statements, meta("INSERT OR REPLACE INTO meta VALUES ('content', ?)", [hash])], "write");
+}
+
+async function open(): Promise<Client> {
+  const url = process.env.DATABASE_URL ?? "file:./data/hoc-tieng-anh.db";
+  if (url === "file:./data/hoc-tieng-anh.db") mkdirSync("data", { recursive: true });
+  const db = createClient({ url, authToken: process.env.DATABASE_TOKEN, timeout: 5000 });
+  if (url.startsWith("file:")) await db.execute("PRAGMA journal_mode = WAL");
+  await migrate(db);
+  await seed(db);
+  return db;
+}
+
+const store = globalThis as typeof globalThis & { __db?: Promise<Client> };
+
+export function getDb(): Promise<Client> {
+  store.__db ??= open().catch((error) => {
+    store.__db = undefined;
+    throw error;
+  });
+  return store.__db;
+}
+
+type Args = (string | number | null)[];
+
+export const all = async <T,>(sql: string, args: Args = []) => (await (await getDb()).execute({ sql, args })).rows as unknown as (Row & T)[];
+export const one = async <T,>(sql: string, args: Args = []) => (await all<T>(sql, args))[0] as (Row & T) | undefined;
+export const run = async (sql: string, args: Args = []) => (await (await getDb()).execute({ sql, args })).rowsAffected;
+export const batch = async (statements: { sql: string; args: Args }[]) => (await getDb()).batch(statements, "write");

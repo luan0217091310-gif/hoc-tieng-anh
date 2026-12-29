@@ -1,61 +1,62 @@
-# Học tiếng Anh cá nhân
+# Học tiếng Anh
 
-Trang web học tiếng Anh cá nhân hóa, từ A2 đến B2, luyện thi TOEIC. Giao diện tiếng Việt, chạy tốt trên điện thoại và máy tính.
+Trang học tiếng Anh từ A2 đến B2, có mục tiêu TOEIC. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
 
-## Chạy thử
+## Chạy trên máy
 
-Không cần cài đặt. Mở `index.html` bằng trình duyệt, hoặc chạy máy chủ tĩnh:
-
-```bash
-python -m http.server 8000
-# rồi mở http://localhost:8000
-```
-
-**Tài khoản demo:** ở màn hình đăng nhập bấm "Dùng tài khoản demo". Tài khoản này đã có mục tiêu 650 điểm và kết quả kiểm tra, vào là thấy trang chính, câu sai để ôn và tiến bộ. Muốn test lại từ đầu thì vào "Tiến bộ" → "Xóa tiến độ".
-
-Kiểm thử:
+Cần Node 22.18 trở lên.
 
 ```bash
-npm test                                  # logic + ngân hàng câu hỏi (Node)
-python -m http.server 8000 &              # máy chủ tĩnh
-python tests/smoke_browser.py             # luồng trình duyệt (cần playwright)
+npm install
+npm run build
+npm start          # mở http://localhost:3000
 ```
 
-## Đã làm (phần 1)
+Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đầu. Sao lưu thì chép tệp này khi trang đang tắt.
 
-- Tài khoản riêng cho từng người (đăng ký, đăng nhập, đăng xuất).
-- Thiết lập mục tiêu: mục đích học và điểm TOEIC mong muốn (450–850).
-- Bài kiểm tra xếp trình độ cho Đọc, Nghe, Từ vựng & ngữ pháp (mỗi phần 9 câu, từ A2 đến B2). Có thể dừng giữa chừng và làm tiếp đúng chỗ.
-- Lộ trình gợi ý: kỹ năng yếu được ưu tiên, mỗi gợi ý kèm lý do ngắn gọn.
-- Ước tính điểm TOEIC (Listening + Reading) kèm khoảng sai số.
-- Trang chính có nút **Học tiếp**; có thể tự chọn "Luyện riêng" từng kỹ năng.
-- Câu làm sai được lưu vào "Ôn câu sai".
-- Trang "Tiến bộ": trình độ từng kỹ năng, lịch sử làm bài.
-- Nghe: đọc bằng giọng máy, chỉnh tốc độ, lời thoại chỉ hiện sau khi trả lời.
+**Xem bằng điện thoại:** chạy `npm run start:wifi`, rồi mở `http://<địa chỉ IP của máy>:3000` trên điện thoại cùng mạng. Chỉ dùng ở mạng nhà, vì mọi máy trong mạng đều mở được trang. Bài nói không chạy theo cách này: trình duyệt chỉ cho dùng micro khi địa chỉ là https hoặc localhost.
 
-## Chưa làm (các phần sau)
+## Đã có gì
 
-- Nói (đọc theo mẫu, tả tranh, hội thoại với AI, chấm và sửa lỗi).
-- Viết (chấm bài, giải thích lỗi bằng tiếng Việt).
-- Đọc: email, thông báo, bài báo ngắn, bấm từ để xem nghĩa và lưu từ.
-- Từ vựng: flashcard, nhắc ôn lại theo lịch.
-- Luyện TOEIC đầy đủ, thi thử tính giờ.
-- Trang quản lý bài học và câu hỏi.
+| Phần | Nội dung | Tình trạng |
+|---|---|---|
+| 1 | Tài khoản, mục tiêu, đo năm kỹ năng, lộ trình, 45 bài, học tiếp đúng câu đang dở, ôn câu sai, tiến bộ | Xong |
+| 2 | Nghe và Đọc đầy đủ, chạm vào từ để xem nghĩa và lưu lại | Chưa làm |
+| 3 | Nói và Viết với AI: đóng vai, sửa lỗi bằng tiếng Việt | Chưa làm |
+| 4 | Thẻ từ vựng, nhắc từ sắp quên | Chưa làm |
+| 5 | TOEIC đủ bốn kỹ năng, thi thử tính giờ | Chưa làm |
+| 6 | Trang quản lý bài học và câu hỏi | Chưa làm |
 
-## Cấu trúc
+## Trang xếp bài thế nào
 
+- **Trình độ:** mỗi kỹ năng có một số từ 0 đến 400; 100 là A2, 200 là B1, 300 là B2. Trả lời đúng câu khó thì tăng nhiều, đúng câu dễ thì tăng ít.
+- **Bài kế tiếp:** kỹ năng càng xa mục tiêu càng được xếp nhiều. Hai bài liền quá khó thì lùi một mức, hai bài liền gần đúng hết thì tiến một mức.
+- **Ôn lại:** câu sai quay lại sau 1, 3, 7, 16, 35 ngày. Quên thì đếm lại từ đầu.
+- **Điểm TOEIC:** đổi từ trình độ theo [bảng của ETS](https://www.ets.org/pdfs/toeic/toeic-mapping-cefr-reference.pdf), luôn ghi là ước tính.
+
+Luật nằm ở `src/lib/engine.ts`, cách chấm ở `src/lib/grade.ts`.
+
+## Thêm bài
+
+Bài học ở thư mục `content/`, mỗi kỹ năng một tệp. Với câu trắc nghiệm, luôn viết đáp án đúng ở vị trí đầu; trang tự xáo khi hiện. Thêm câu có tiếng thì tạo tệp âm thanh:
+
+```bash
+npm install --no-save --ignore-scripts kokoro-js   # một lần, cần có ffmpeg
+npm run am-thanh                                   # chỉ tạo tệp còn thiếu
 ```
-index.html        khung trang
-css/style.css     giao diện (mobile-first)
-js/logic.js       xếp trình độ, lộ trình, ước tính TOEIC (không đụng DOM)
-js/content.js     ngân hàng câu hỏi tự soạn, có đáp án và giải thích
-js/store.js       tài khoản và dữ liệu học (localStorage)
-js/app.js         giao diện và định tuyến
-tests/            kiểm thử logic và ngân hàng câu hỏi
+
+Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0).
+
+## Kiểm tra
+
+```bash
+npm run kieu       # kiểu dữ liệu
+npm test           # nội dung bài, cách chấm, lộ trình, lượt học
+npm run build && npm run test:web   # đi qua cả trang bằng trình duyệt, khổ điện thoại và máy tính
 ```
 
-## Lưu ý
+## Đưa lên mạng
 
-- Dữ liệu lưu trong trình duyệt của thiết bị. Chưa đồng bộ giữa điện thoại và máy tính; việc này cần máy chủ ở phần sau.
-- Mật khẩu được băm trên trình duyệt, nhưng đây chưa phải hệ thống xác thực an toàn cho nhiều người dùng thật.
-- Ước tính TOEIC chỉ mang tính tham khảo, không thay thế kỳ thi thật.
+Tạo cơ sở dữ liệu ở [Turso](https://turso.tech), điền `DATABASE_URL` và `DATABASE_TOKEN` theo `.env.example`, rồi đưa lên Vercel hoặc máy chủ chạy được Node.
+
+Thiết kế giao diện: `DESIGN.md`.

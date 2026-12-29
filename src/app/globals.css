@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource-variable/literata/wght.css";
+
+/* Màu gọi theo vai, xem DESIGN.md. Đổi ở đây, đừng đổi trong từng màn. */
+@theme {
+  --color-nen: #f4f7f5;
+  --color-mat: #ffffff;
+  --color-chu: #16241f;
+  --color-chu-phu: #52635c;
+  --color-ke: #d5ded9;
+  --color-vien: #7c8d85;
+  --color-bang: #17483a;
+  --color-bang-dam: #0f3429;
+  --color-bang-nhat: #e3eee9;
+  --color-phan: #f5cf4d;
+  --color-dung: #1c6b45;
+  --color-dung-nhat: #e4f2ea;
+  --color-sai: #b3261e;
+  --color-sai-nhat: #fbeae8;
+
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-en: "Literata Variable", Georgia, serif;
+
+  --radius-o: 6px;
+  --radius-khoi: 12px;
+  --shadow-day: 0 -8px 24px rgb(15 52 41 / 0.1);
+  --ease-ra: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html { background: var(--color-nen); color: var(--color-chu); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100dvh; }
+  /* Tiếng Anh luôn một phông riêng, nhìn là biết cần đọc bằng tiếng nào. */
+  [lang="en"] { font-family: var(--font-en); }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.35; font-weight: 700; }
+  p { text-wrap: pretty; }
+  button, [role="button"], label:has(input), summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-bang); outline-offset: 2px; }
+  .tren-bang :focus-visible { outline-color: var(--color-phan); }
+  input:not([type="radio"], [type="checkbox"], [type="range"]), textarea {
+    width: 100%; min-height: 48px; padding: 10px 14px; font-size: 1rem;
+    background: var(--color-mat); border: 1px solid var(--color-vien); border-radius: var(--radius-o);
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+}
+
+@layer components {
+  .nut {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 24px;
+    border-radius: var(--radius-o); font-weight: 600; text-align: center; border: 1px solid transparent;
+    transition: transform 120ms var(--ease-ra), background-color 120ms;
+  }
+  .nut:active:not(:disabled) { transform: scale(0.97); }
+  .nut-chinh { background: var(--color-bang); color: #fff; }
+  .nut-chinh:hover:not(:disabled) { background: var(--color-bang-dam); }
+  .nut-chinh:disabled { background: var(--color-ke); color: var(--color-chu-phu); }
+  .nut-phan { background: var(--color-phan); color: var(--color-bang-dam); }
+  .nut-phan:hover { background: #ffdf6b; }
+  .nut-vien { background: var(--color-mat); border-color: var(--color-vien); color: var(--color-chu); }
+  .nut-vien:hover:not(:disabled) { background: var(--color-bang-nhat); }
+  .noi { color: var(--color-bang); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .noi:hover { text-decoration-thickness: 2px; }
+
+  /* Chỗ trống: nét nhận diện của trang. */
+  .cho-trong {
+    display: inline-block; min-width: 3.2em; padding-inline: 0.2em; text-align: center; line-height: 1.15;
+    border-bottom: 0.09em solid var(--color-bang); background: color-mix(in srgb, var(--color-phan) 38%, transparent);
+  }
+  .tren-bang .cho-trong { border-bottom: 0.1em solid var(--color-phan); background: none; }
+
+  .khung { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 16px; }
+  @media (min-width: 640px) { .khung { padding-inline: 32px; } }
+  .danh-sach > * + * { border-top: 1px solid var(--color-ke); }
+}
+
+@keyframes hien { from { opacity: 0; transform: translateY(8px); } }
+.hien { animation: hien 220ms var(--ease-ra); }
+@keyframes nhip { 50% { opacity: 0.35; } }
+.nhip { animation: nhip 1.2s ease-in-out infinite; }
+@keyframes hien-dan { from { opacity: 0; } }
+.cho-tai { animation: hien-dan 200ms 200ms both; }

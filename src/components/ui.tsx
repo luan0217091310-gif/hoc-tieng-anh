@@ -1,0 +1,79 @@
+import type { Skill } from "@content/types.ts";
+import { reached } from "@/lib/engine.ts";
+import { levelText, SKILL_NAME } from "@/lib/labels.ts";
+
+const PATHS = {
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />,
+  pause: <path d="M8 6v12M16 6v12" strokeWidth="3" />,
+  replay: <path d="M4 5v5h5M4.6 14a8 8 0 1 0 1.8-7.7L4 10" />,
+  mic: <path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" />,
+  stop: <rect x="7" y="7" width="10" height="10" fill="currentColor" stroke="none" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  cross: <path d="M6 6l12 12M18 6L6 18" />,
+  today: <path d="M4 5h16v11H4zM8 20h8M7 12h7" />,
+  pick: <path d="M4 6h16M4 12h16M4 18h9" />,
+  review: <path d="M20 5v5h-5M4 19v-5h5M19 10a7.5 7.5 0 0 0-13.6-2.5M5 14a7.5 7.5 0 0 0 13.6 2.5" />,
+  progress: <path d="M4 19h16M5 15l5-5 4 3 5-7" />,
+} as const;
+
+export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+/** Câu tiếng Anh có chỗ trống. `fill` là chữ đã điền vào. */
+export function Sentence({ text, fill, className }: { text: string; fill?: string; className?: string }) {
+  const [before, after] = text.split("___");
+  return (
+    <span lang="en" className={className}>
+      {before}
+      {after !== undefined && <span className="cho-trong">{fill ?? <><span className="sr-only">chỗ trống</span>&nbsp;</>}</span>}
+      {after}
+    </span>
+  );
+}
+
+const percent = (value: number) => `${Math.min(100, value / 4)}%`;
+
+/** Thước trình độ: phần đã có là nét liền, từ đó tới mục tiêu là chỗ trống còn phải điền. */
+export function SkillLine({ skill, value, target }: { skill: Skill; value: number | undefined; target: number }) {
+  const label = value === undefined ? "chưa đo" : levelText(reached(value));
+  return (
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-0.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
+      <span className="font-semibold leading-snug">{SKILL_NAME[skill]}</span>
+      <div className="relative h-5" aria-hidden>
+        <div className="absolute inset-x-0 top-1/2 h-px bg-vien" />
+        {value !== undefined && (
+          <>
+            {value < target && (
+              <div className="absolute top-1/2 h-2.5 -translate-y-1/2 border-b-2 border-bang bg-phan/60" style={{ left: percent(value), width: percent(target - value) }} />
+            )}
+            <div className="absolute left-0 top-1/2 h-2.5 -translate-y-1/2 bg-bang" style={{ width: percent(value) }} />
+          </>
+        )}
+        {[25, 50, 75].map((p) => <div key={p} className="absolute top-0 h-5 w-px bg-vien" style={{ left: `${p}%` }} />)}
+      </div>
+      <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}</span>
+    </div>
+  );
+}
+
+export function SkillLines({ skills, target }: { skills: { skill: Skill; value: number | undefined }[]; target: number }) {
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 text-sm text-chu-phu @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]" aria-hidden>
+        <span />
+        <div className="relative h-6">
+          {(["A2", "B1", "B2"] as const).map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: `${(i + 1) * 25}%` }}>{l}</span>)}
+        </div>
+      </div>
+      {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}
+      <p className="mt-2 flex items-center gap-2 text-sm text-chu-phu">
+        <span className="inline-block h-2.5 w-6 border-b-2 border-bang bg-phan/60" aria-hidden /> phần còn thiếu tới mục tiêu
+      </p>
+    </div>
+  );
+}

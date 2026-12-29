@@ -1,0 +1,222 @@
+import { LEVELS, SKILLS, type Level, type Skill, type Topic } from "@content/types.ts";
+import { SKILL_NAME, TOPIC_NAME, type Goal, type Reached } from "./labels.ts";
+
+/*
+ * Trình độ là một số từ 0 tới 400 cho mỗi kỹ năng:
+ *   dưới 100: chưa tới A2,  từ 100: đạt A2,  từ 200: đạt B1,  từ 300: đạt B2.
+ * Đạt một mức nghĩa là làm đúng khoảng ba phần tư câu của mức đó.
+ */
+export type Abilities = Partial<Record<Skill, number>>;
+
+const FLOOR: Record<Level, number> = { A2: 100, B1: 200, B2: 300 };
+const SPREAD = 100;
+const STEP = 8;
+
+export const reached = (value: number): Reached => [...LEVELS].reverse().find((l) => value >= FLOOR[l]) ?? null;
+
+/** Mức đang cần học: mức kế tiếp chưa đạt. */
+const learning = (value: number): Level => LEVELS.find((l) => value < FLOOR[l]) ?? "B2";
+
+/** Xác suất làm đúng một câu của mức `level`, có trừ phần đoán bừa. */
+function chance(value: number, level: Level, guess: number) {
+  const difficulty = FLOOR[level] - SPREAD * Math.log10(3);
+  const knows = 1 / (1 + 10 ** ((difficulty - value) / SPREAD));
+  return guess + (1 - guess) * knows;
+}
+
+export function updateAbility(value: number, level: Level, correct: boolean, guess = 0): number {
+  const next = value + STEP * ((correct ? 1 : 0) - chance(value, level, guess));
+  return Math.min(400, Math.max(0, next));
+}
+
+/* ---------- Bài xếp trình độ ---------- */
+
+export type PlacementStep = { done: false; level: Level } | { done: true; value: number };
+
+const needed = (size: number) => Math.ceil((size * 2) / 3);
+
+/** Đã đủ căn cứ để kết luận chưa? Không bắt làm hết khi kết quả đã rõ. */
+const verdict = (results: boolean[], size: number): boolean | null => {
+  const right = results.filter(Boolean).length;
+  if (right >= needed(size)) return true;
+  if (results.length - right > size - needed(size)) return false;
+  return null;
+};
+
+/**
+ * Bắt đầu ở B1. Qua thì lên B2, không qua thì xuống A2. `results` giữ kết quả theo từng mức,
+ * `size` là số câu có sẵn ở mỗi mức.
+ */
+export function placementStep(results: Record<Level, boolean[]>, size: number): PlacementStep {
+  const b1 = verdict(results.B1, size);
+  if (b1 === null) return { done: false, level: "B1" };
+  const next: Level = b1 ? "B2" : "A2";
+  const outcome = verdict(results[next], size);
+  if (outcome === null) return { done: false, level: next };
+  const right = (l: Level) => results[l].filter(Boolean).length;
+  if (b1) return { done: true, value: outcome ? 320 : 210 + 20 * right("B2") };
+  return { done: true, value: outcome ? 110 + 20 * right("B1") : 30 + 20 * right("A2") };
+}
+
+/* ---------- Quy đổi TOEIC ---------- */
+
+/**
+ * Điểm TOEIC tối thiểu cho từng bậc CEFR do ETS công bố (Listening 110/275/400/490, Reading 115/275/385/455
+ * cho A2/B1/B2/C1). Giữa hai mốc thì nội suy thẳng.
+ */
+const TOEIC_LISTENING = [5, 110, 275, 400, 490];
+const TOEIC_READING = [5, 115, 275, 385, 455];
+
+const interpolate = (table: number[], value: number) => {
+  const i = Math.min(3, Math.floor(value / 100));
+  return table[i] + (table[i + 1] - table[i]) * (value / 100 - i);
+};
+const round5 = (n: number) => Math.round(n / 5) * 5;
+
+export type ToeicEstimate = { listening: number; reading: number; low: number; high: number };
+
+/** Chỉ ước tính khi đã đo Nghe, Đọc và Từ ngữ pháp. */
+export function toeicEstimate(a: Abilities): ToeicEstimate | null {
+  if (a.nghe === undefined || a.doc === undefined || a.tu === undefined) return null;
+  const listening = round5(interpolate(TOEIC_LISTENING, a.nghe));
+  const reading = round5(interpolate(TOEIC_READING, (a.doc + a.tu) / 2));
+  const total = listening + reading;
+  return { listening, reading, low: Math.max(10, total - 75), high: Math.min(990, total + 75) };
+}
+
+/** Trình độ cần có ở mỗi kỹ năng để chạm mục tiêu. Không đặt điểm thì nhắm B1 rồi B2. */
+export function targetAbility(toeic: number | null, a: Abilities): number {
+  if (toeic === null) return SKILLS.every((s) => (a[s] ?? 0) >= 200) ? 300 : 200;
+  for (let v = 0; v <= 400; v += 5)
+    if (interpolate(TOEIC_LISTENING, v) + interpolate(TOEIC_READING, v) >= toeic) return Math.max(100, v);
+  return 400;
+}
+
+/* ---------- Ôn lại ---------- */
+
+/** Số ngày chờ sau mỗi lần nhớ được. Qua hết các mốc thì coi như đã thuộc. */
+export const REVIEW_DAYS = [1, 3, 7, 16, 35];
+
+/** `box` là số lần nhớ được liên tiếp. Trả về null khi không cần ôn nữa. */
+export function nextReview(box: number, correct: boolean): { box: number; days: number } | null {
+  if (!correct) return { box: 0, days: REVIEW_DAYS[0] };
+  const next = box + 1;
+  return next >= REVIEW_DAYS.length ? null : { box: next, days: REVIEW_DAYS[next] };
+}
+
+/* ---------- Lộ trình ---------- */
+
+export type LessonInfo = { id: string; skill: Skill; level: Level; topic: Topic; title: string; hook: string };
+/** Bài đã học xong, mới nhất đứng đầu. `score` là tỉ lệ đúng ngay lần đầu. */
+export type Finished = { lessonId: string; skill: Skill; level: Level; score: number };
+
+export type PlanInput = {
+  abilities: Abilities;
+  goal: Goal;
+  toeic: number | null;
+  topics: Topic[];
+  finished: Finished[];
+  dueReviews: number;
+};
+
+export type PlanStep = { kind: "review"; count: number; reason: string } | { kind: "lesson"; lesson: LessonInfo; reason: string };
+
+const GOAL_WEIGHT: Record<Goal, Record<Skill, number>> = {
+  toeic: { nghe: 1.25, doc: 1.25, tu: 1.15, noi: 0.75, viet: 0.75 },
+  "cong-viec": { nghe: 1, doc: 0.95, tu: 0.95, noi: 1.1, viet: 1.2 },
+  "giao-tiep": { nghe: 1.25, doc: 0.7, tu: 0.95, noi: 1.45, viet: 0.65 },
+  "du-lich": { nghe: 1.25, doc: 0.8, tu: 0.95, noi: 1.45, viet: 0.55 },
+};
+
+/** Đủ nhiều để nên ôn trước khi học bài mới. */
+export const REVIEW_FIRST = 5;
+const RECENT = 12;
+
+/** Kỹ năng chưa đo thì tạm coi ngang kỹ năng yếu nhất đã đo. */
+export const assumed = (a: Abilities, skill: Skill) => a[skill] ?? Math.min(100, ...SKILLS.flatMap((s) => a[s] ?? []));
+
+type Shift = "down" | "up" | null;
+
+/** Mức của bài kế tiếp: hai bài gần nhất quá khó thì lùi, gần như đúng hết thì tiến. */
+export function studyLevel(value: number, skill: Skill, finished: Finished[]): { level: Level; shift: Shift } {
+  const base = learning(value);
+  const i = LEVELS.indexOf(base);
+  const mine = finished.filter((f) => f.skill === skill);
+  const last = mine.filter((f) => f.level === base).slice(0, 2);
+  if (last.length === 2) {
+    const since = mine.slice(0, mine.indexOf(last[0]));
+    // Lùi xong hai bài thì thử lại mức cũ; tiến lên mà hụt thì quay về.
+    if (i > 0 && last.every((f) => f.score < 0.5) && since.length < 2) return { level: LEVELS[i - 1], shift: "down" };
+    if (i < 2 && last.every((f) => f.score >= 0.9) && !since.some((f) => f.score < 0.5)) return { level: LEVELS[i + 1], shift: "up" };
+  }
+  return { level: base, shift: null };
+}
+
+export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number): PlanStep[] {
+  const { abilities, goal, toeic, topics, finished, dueReviews } = input;
+  const target = targetAbility(toeic, abilities);
+  const values = SKILLS.map((s) => assumed(abilities, s));
+  const lowest = Math.min(...values);
+  const uneven = Math.max(...values) - lowest >= 40;
+
+  const weight = Object.fromEntries(SKILLS.map((s, i) => {
+    const gap = Math.max(0, target - values[i]) / 100;
+    return [s, (0.35 + gap) * GOAL_WEIGHT[goal][s]];
+  })) as Record<Skill, number>;
+  const total = SKILLS.reduce((sum, s) => sum + weight[s], 0);
+
+  const recent = finished.slice(0, RECENT);
+  const learned = Object.fromEntries(SKILLS.map((s) => [s, recent.filter((f) => f.skill === s).length])) as Record<Skill, number>;
+  const lastScore = new Map<string, number>();
+  for (const f of finished) if (!lastScore.has(f.lessonId)) lastScore.set(f.lessonId, f.score);
+  const order = finished.map((f) => f.lessonId);
+
+  const steps: PlanStep[] = [];
+  if (dueReviews >= REVIEW_FIRST)
+    steps.push({ kind: "review", count: dueReviews, reason: `${dueReviews} câu từng làm sai đã đến lúc gặp lại. Ôn trước thì bài mới dễ vào hơn.` });
+
+  const used = new Set<string>();
+  while (steps.length < count) {
+    const turn = SKILLS.reduce((sum, s) => sum + learned[s], 0) + 1;
+    const queue = [...SKILLS].sort((x, y) => (weight[y] / total) * turn - learned[y] - ((weight[x] / total) * turn - learned[x]));
+    const pick = queue.map((skill) => chooseLesson(skill)).find(Boolean);
+    if (!pick) break;
+    used.add(pick.lesson.id);
+    learned[pick.lesson.skill]++;
+    steps.push({ kind: "lesson", ...pick });
+  }
+  return steps;
+
+  function chooseLesson(skill: Skill): { lesson: LessonInfo; reason: string } | null {
+    const value = assumed(abilities, skill);
+    const { level, shift } = studyLevel(value, skill, finished);
+    const pool = lessons.filter((l) => l.skill === skill && !used.has(l.id));
+    const liked = (l: LessonInfo) => (topics.includes(l.topic) ? 0 : 1);
+    const fresh = (at: Level) => pool.filter((l) => l.level === at && !lastScore.has(l.id)).sort((a, b) => liked(a) - liked(b))[0];
+
+    const name = SKILL_NAME[skill];
+    const now = reached(value) ?? "dưới A2";
+    const goalText = toeic ? `mục tiêu ${toeic} điểm cần khoảng ${reached(target)}` : `mức cần tới là ${reached(target)}`;
+
+    const first = fresh(level);
+    if (first) {
+      const why =
+        shift === "down" ? `Hai bài ${name} gần đây sai hơn nửa, lùi về ${level} cho chắc rồi lên tiếp.`
+        : shift === "up" ? `Hai bài ${name} gần đây gần như đúng hết, thử sức ở ${level}.`
+        : abilities[skill] === undefined ? `${name} chưa được đo. Làm bài này để biết bạn đang ở đâu.`
+        : uneven && value === lowest ? `${name} đang yếu nhất (${now}), nên được xếp nhiều bài hơn các phần khác.`
+        : value < target ? `${name} của bạn ở ${now}, ${goalText}.`
+        : `${name} đã đủ mức cho mục tiêu. Làm một bài để giữ.`;
+      return { lesson: first, reason: topics.includes(first.topic) ? `${why} Đúng chủ đề ${TOPIC_NAME[first.topic]} bạn chọn.` : why };
+    }
+
+    const weak = pool.filter((l) => (lastScore.get(l.id) ?? 1) < 0.7).sort((a, b) => lastScore.get(a.id)! - lastScore.get(b.id)!)[0];
+    if (weak) return { lesson: weak, reason: `Lần trước bài này đúng ${Math.round(lastScore.get(weak.id)! * 100)}%. Làm lại sẽ thấy khác.` };
+
+    const harder = LEVELS.slice(LEVELS.indexOf(level) + 1).map(fresh).find(Boolean);
+    if (harder) return { lesson: harder, reason: `Bạn đã học hết bài ${name} ở ${level}. Bài này khó hơn một chút.` };
+
+    const oldest = [...pool].sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id))[0];
+    return oldest ? { lesson: oldest, reason: `Bạn đã học hết bài ${name}. Đây là bài lâu nhất chưa gặp lại.` } : null;
+  }
+}

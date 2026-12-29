@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { lessons } from "@content/index.ts";
+import { LEVELS, SKILLS, type Level, type Skill } from "@content/types.ts";
+import {
+  buildPlan, nextReview, placementStep, reached, REVIEW_DAYS, studyLevel, targetAbility, toeicEstimate, updateAbility,
+  type Abilities, type Finished, type PlanInput,
+} from "@/lib/engine.ts";
+
+const even = (value: number): Abilities => Object.fromEntries(SKILLS.map((s) => [s, value]));
+const input = (extra: Partial<PlanInput> = {}): PlanInput => ({ abilities: even(150), goal: "toeic", toeic: 650, topics: [], finished: [], dueReviews: 0, ...extra });
+const skillsOf = (i: PlanInput, n: number) => buildPlan(i, lessons, n).flatMap((s) => (s.kind === "lesson" ? s.lesson.skill : []));
+
+function place(size: number, answer: (level: Level) => boolean) {
+  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [] };
+  for (let asked = 0; ; asked++) {
+    const step = placementStep(results, size);
+    if (step.done) return { value: step.value, asked };
+    results[step.level].push(answer(step.level));
+  }
+}
+
+describe("xếp trình độ", () => {
+  it.each([[null, 0], ["A2", 1], ["B1", 2], ["B2", 3]] as const)("người biết tới %s được xếp đúng %s", (level, known) => {
+    for (const size of [3, 4]) {
+      const { value, asked } = place(size, (l) => LEVELS.indexOf(l) < known);
+      expect(reached(value)).toBe(level);
+      expect(asked).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("đoán bừa cả bài thì hiếm khi lọt lên B1", () => {
+    let seed = 7;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const runs = Array.from({ length: 4000 }, () => reached(place(4, () => random() < 0.25).value));
+    expect(runs.filter((r) => r === "B1" || r === "B2").length / 4000).toBeLessThan(0.07);
+  });
+});
+
+describe("tăng giảm độ khó", () => {
+  it("học tốt thì lên, đoán bừa thì không", () => {
+    let good = 150, guess = 150;
+    for (let i = 0; i < 40; i++) {
+      good = updateAbility(good, "B1", i % 10 !== 0, 0.25);
+      guess = updateAbility(guess, "B1", i % 4 === 0, 0.25);
+    }
+    expect(good).toBeGreaterThan(200);
+    expect(guess).toBeLessThan(150);
+  });
+
+  const done = (score: number, level: Level = "B1", skill: Skill = "nghe"): Finished => ({ lessonId: `x${Math.random()}`, skill, level, score });
+  it("hai bài quá khó thì lùi, xong hai bài dễ thì quay lại mức cũ", () => {
+    expect(studyLevel(150, "nghe", [done(0.4), done(0.2)])).toEqual({ level: "A2", shift: "down" });
+    expect(studyLevel(150, "nghe", [done(0.8, "A2"), done(1, "A2"), done(0.4), done(0.2)]).level).toBe("B1");
+  });
+  it("hai bài đúng gần hết thì tiến, hụt thì quay về", () => {
+    expect(studyLevel(150, "nghe", [done(1), done(1)])).toEqual({ level: "B2", shift: "up" });
+    expect(studyLevel(150, "nghe", [done(0.2, "B2"), done(1), done(1)]).level).toBe("B1");
+  });
+});
+
+describe("lộ trình", () => {
+  it("kỹ năng yếu được xếp nhiều bài hơn, các kỹ năng khác vẫn có mặt", () => {
+    const list = skillsOf(input({ abilities: { ...even(230), noi: 60 }, goal: "giao-tiep" }), 12);
+    const count = (s: Skill) => list.filter((x) => x === s).length;
+    expect(list[0]).toBe("noi");
+    for (const s of SKILLS.filter((x) => x !== "noi")) expect(count("noi")).toBeGreaterThan(count(s));
+    expect(new Set(list).size).toBeGreaterThanOrEqual(4);
+  });
+
+  it("đọc B1, nói A2 thì nhận bài khác mức nhau", () => {
+    const plan = buildPlan(input({ abilities: { ...even(150), doc: 220, noi: 60 } }), lessons, 12);
+    const levels = (s: Skill) => new Set(plan.flatMap((p) => (p.kind === "lesson" && p.lesson.skill === s ? p.lesson.level : [])));
+    expect(levels("doc")).toEqual(new Set(["B2"]));
+    expect(levels("noi")).toEqual(new Set(["A2"]));
+  });
+
+  it("mục tiêu đổi thì thứ tự đổi", () => {
+    const share = (goal: PlanInput["goal"]) => skillsOf(input({ goal }), 10).filter((s) => s === "noi").length;
+    expect(share("giao-tiep")).toBeGreaterThan(share("toeic"));
+  });
+
+  it("đủ câu đến hạn thì ôn trước, ít câu thì học bài mới", () => {
+    expect(buildPlan(input({ dueReviews: 6 }), lessons, 3)[0].kind).toBe("review");
+    expect(buildPlan(input({ dueReviews: 2 }), lessons, 3)[0].kind).toBe("lesson");
+  });
+
+  it("ưu tiên chủ đề đã chọn và luôn nói lý do", () => {
+    const plan = buildPlan(input({ topics: ["du-lich"] }), lessons, 5);
+    expect(plan.every((p) => p.reason.length > 20)).toBe(true);
+    expect(plan.some((p) => p.kind === "lesson" && p.lesson.topic === "du-lich" && p.reason.includes("Du lịch"))).toBe(true);
+  });
+
+  it("học hết mọi bài vẫn có bài kế tiếp, là bài lâu chưa gặp", () => {
+    const finished = lessons.map((l) => ({ lessonId: l.id, skill: l.skill, level: l.level, score: 0.8 }));
+    const plan = buildPlan(input({ finished }), lessons, 3);
+    expect(plan).toHaveLength(3);
+    const first = plan[0];
+    if (first.kind !== "lesson") throw new Error();
+    const ofSkill = finished.filter((f) => f.skill === first.lesson.skill);
+    expect(first.lesson.id).toBe(ofSkill.at(-1)!.lessonId);
+  });
+
+  it("chưa đo kỹ năng nào vẫn xếp được bài", () => expect(buildPlan(input({ abilities: {} }), lessons, 5)).toHaveLength(5));
+});
+
+describe("TOEIC", () => {
+  it("khớp bảng ETS tại các mốc", () => {
+    const at = (v: number) => { const e = toeicEstimate(even(v))!; return e.listening + e.reading; };
+    expect(at(100)).toBe(225);
+    expect(at(200)).toBe(550);
+    expect(at(300)).toBe(785);
+  });
+  it("không ước tính khi chưa đo đủ", () => expect(toeicEstimate({ nghe: 200, doc: 200 })).toBeNull());
+  it("mục tiêu cao hơn cần trình độ cao hơn", () => {
+    const list = [450, 550, 650, 750, 850].map((t) => targetAbility(t, {}));
+    expect(list).toEqual([...list].sort((a, b) => a - b));
+    expect(reached(targetAbility(550, {}))).toBe("B1");
+  });
+});
+
+it("ôn lại: nhớ thì giãn dần rồi thôi, quên thì bắt đầu lại", () => {
+  let state: ReturnType<typeof nextReview> = nextReview(0, false);
+  const days = [state!.days];
+  while ((state = nextReview(state!.box, true))) days.push(state.days);
+  expect(days).toEqual(REVIEW_DAYS);
+  expect(nextReview(3, false)).toEqual({ box: 0, days: 1 });
+});
