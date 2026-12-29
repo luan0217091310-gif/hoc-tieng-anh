@@ -31,8 +31,9 @@ export function TalkAnswer({ studyId, position, item, work, setWork, busy }: { s
       if (!r.ok) return setError(data.error);
       const result = data as TalkResult;
       setUnclear(result.unclear); setTip(result.tip);
+      setWork(result.work);
       if (result.unclear) return;
-      setWork(result.work); setText(""); setRound((n) => n + 1);
+      setText(""); setRound((n) => n + 1);
       const last = result.work.lines!.at(-1) as ClientLine;
       stop.current?.();
       stop.current = playSound(last, 1, () => {});
@@ -46,6 +47,9 @@ export function TalkAnswer({ studyId, position, item, work, setWork, busy }: { s
         <h2 id="cau-hoi" className="scroll-mt-6 text-xl">Bạn là: {item.you!.charAt(0).toLowerCase() + item.you!.slice(1)}</h2>
         <p className="text-chu-phu">Người nói cùng: {item.partner!.toLowerCase()}. {work.ai ? "AI đóng vai này và trả lời theo câu bạn nói." : "Lời của vai này soạn sẵn, bạn nói theo từng gợi ý."}</p>
       </div>
+      {work.notice && (
+        <p role="status" className="rounded-khoi border border-ke bg-mat p-4 font-semibold">{work.notice}</p>
+      )}
       <ul className="flex flex-wrap gap-x-6 gap-y-1" aria-label="Việc cần làm trong cuộc nói chuyện">
         {item.goals!.map((g, i) => (
           <li key={g} className="flex items-center gap-1.5"><Icon name={work.met?.includes(i) ? "check" : "blank"} className={`size-5 ${work.met?.includes(i) ? "text-dung" : "text-chu-phu"}`} />{g}{work.met?.includes(i) && <span className="sr-only">, đã làm</span>}</li>

@@ -1,28 +1,31 @@
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { lessons } from "@content/index.ts";
 import type { Item } from "@content/types.ts";
+import { all, run } from "@/lib/db.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
 // Máy chủ giả đóng vai Anthropic: kiểm tra đường đi của dữ liệu, không kiểm tra chất lượng câu trả lời.
 type Call = { model: string; system: { text: string }[]; messages: { content: string }[]; fallbacks: unknown };
+type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number };
 let calls: Call[] = [];
-let reply: (call: Call) => { status?: number; stop?: string; body: unknown };
+let reply: (call: Call) => { status?: number; stop?: string; body: unknown; usage?: Usage };
 const server = createServer((req, res) => {
   let raw = "";
   req.on("data", (d) => (raw += d)).on("end", () => {
     const call = JSON.parse(raw) as Call;
     calls.push(call);
-    const { status = 200, stop = "end_turn", body } = reply(call);
+    const { status = 200, stop = "end_turn", body, usage = { input_tokens: 1, output_tokens: 1 } } = reply(call);
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(status === 200
-      ? { id: "msg_1", type: "message", role: "assistant", model: call.model, content: [{ type: "text", text: JSON.stringify(body) }], stop_reason: stop, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }
+      ? { id: "msg_1", type: "message", role: "assistant", model: call.model, content: [{ type: "text", text: JSON.stringify(body) }], stop_reason: stop, stop_sequence: null, usage }
       : { type: "error", error: { type: "authentication_error", message: "x" } }));
   });
 });
 
-vi.hoisted(() => { process.env.AI_DAILY = "3"; process.env.ANTHROPIC_API_KEY = "khoa-gia"; });
+vi.hoisted(() => { process.env.AI_DAILY = "3"; process.env.AI_DAILY_TOTAL = "50"; process.env.ANTHROPIC_API_KEY = "khoa-gia"; });
 useTempDb();
 const study = () => import("@/lib/study.ts");
 let user = "";
@@ -33,7 +36,15 @@ beforeAll(async () => {
   await (await study()).getOpen("khoi-dong");
 }, 30_000);
 afterAll(() => { server.close(); });
-beforeEach(async () => { calls = []; user = await newUser(); });
+beforeEach(async () => {
+  calls = [];
+  process.env.AI_DAILY = "3";
+  process.env.AI_DAILY_TOTAL = "50";
+  await run("DELETE FROM ai_usage");
+  await run("DELETE FROM ai_site_usage").catch(() => {});
+  await run("DELETE FROM ai_calls").catch(() => {});
+  user = await newUser();
+});
 
 const find = <K extends Item["kind"]>(kind: K) => {
   for (const l of lessons) for (const i of l.items) if (!l.set && i.kind === kind) return { lesson: l, item: i as Extract<Item, { kind: K }> };
@@ -114,4 +125,150 @@ it("chấm đề viết: cộng điểm theo trọng số, ra khoảng điểm",
   // Một bài 5 điểm trên tổng 5×3 + 2×4 + 5 = 28.
   expect(r.result.open).toEqual({ low: 20, high: 60 });
   expect(r.ungraded).toBe(0);
+});
+
+it("trần chung mỗi ngày của cả trang chặn được việc tạo nhiều tài khoản để vượt mức", async () => {
+  const { reviewDraft, startLesson, getStudy, submitAnswer } = await study();
+  process.env.AI_DAILY = "3";
+  process.env.AI_DAILY_TOTAL = "4";
+  reply = () => ({ body: good() });
+
+  const openFor = async (u: string) => {
+    let view = (await getStudy(u, (await startLesson(u, find("compose").lesson.id))!))!;
+    while (view.item!.kind !== "compose") {
+      const r = await submitAnswer(u, view.id, { position: view.position, answer: { type: "unknown" } });
+      if (typeof r === "string") throw new Error(r);
+      view = r.next;
+    }
+    return view;
+  };
+
+  const v1 = await openFor(user);
+  for (let i = 0; i < 3; i++) expect((await reviewDraft(user, v1.id, v1.position, `User1 draft ${i}.`))!.by).toBe("ai");
+
+  const user2 = await newUser();
+  const v2 = await openFor(user2);
+  expect((await reviewDraft(user2, v2.id, v2.position, "User2 draft 1."))!.by).toBe("ai");
+  const capped = (await reviewDraft(user2, v2.id, v2.position, "User2 draft 2."))!;
+  expect(capped.by).toBe("quy-tac");
+  expect(capped.notice).toMatch(/cả trang|hết lượt/i);
+
+  const user3 = await newUser();
+  const v3 = await openFor(user3);
+  expect((await reviewDraft(user3, v3.id, v3.position, "User3 draft 1."))!.by).toBe("quy-tac");
+  expect(calls).toHaveLength(4);
+});
+
+it("lỗi AI không trừ lượt của người học và của cả trang", async () => {
+  const { reviewDraft } = await study();
+  process.env.AI_DAILY = "3";
+  process.env.AI_DAILY_TOTAL = "3";
+  const view = await openAt("compose");
+
+  // 2 lần lỗi (401 và refusal) không được trừ lượt.
+  reply = () => ({ status: 401, body: {} });
+  expect((await reviewDraft(user, view.id, view.position, "Fail one."))!.by).toBe("quy-tac");
+  reply = () => ({ stop: "refusal", body: {} });
+  expect((await reviewDraft(user, view.id, view.position, "Fail two."))!.by).toBe("quy-tac");
+
+  // Sau đó người học vẫn còn nguyên đủ 3 lượt AI.
+  reply = () => ({ body: good() });
+  for (let i = 0; i < 3; i++) expect((await reviewDraft(user, view.id, view.position, `Good draft ${i}.`))!.by).toBe("ai");
+  expect((await reviewDraft(user, view.id, view.position, "Good draft 4."))!.by).toBe("quy-tac");
+});
+
+it("ghi lại số token đã dùng theo từng lượt gọi AI", async () => {
+  const { reviewDraft } = await study();
+  const view = await openAt("compose");
+  reply = () => ({
+    body: good(),
+    usage: { input_tokens: 120, output_tokens: 45, cache_read_input_tokens: 30, cache_creation_input_tokens: 10 },
+  });
+  expect((await reviewDraft(user, view.id, view.position, "Token check sentence."))!.by).toBe("ai");
+
+  const rows = await all<{ user_id: string; kind: string; input_tokens: number; output_tokens: number; cache_read_tokens: number; cache_creation_tokens: number; ok: number }>(
+    "SELECT user_id, kind, input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens, ok FROM ai_calls");
+  expect(rows).toMatchObject([{
+    user_id: user, kind: "review", input_tokens: 120, output_tokens: 45, cache_read_tokens: 30, cache_creation_tokens: 10, ok: 1,
+  }]);
+});
+
+it("đóng vai bằng AI bị lỗi giữa chừng thì lùi sang kịch bản, giữ nguyên lời thoại và nói rõ đã đổi sang quy tắc", async () => {
+  const { getStudy, submitAnswer, talkOn } = await study();
+  const view = await openAt("talk");
+  const { item } = find("talk");
+
+  // Lượt 1: AI trả lời bình thường và đánh dấu đạt ý đầu tiên.
+  reply = () => ({ body: { reply: "Of course, what date would you like?", met: [0], better: "", why: "", over: false } });
+  const r1 = (await talkOn(user, view.id, view.position, "Hello, I want to check in.", false))!;
+  expect(r1.work.ai).toBe(true);
+  expect(r1.work.lines!.map((l) => l.text)).toEqual([item.turns[0].say, "Hello, I want to check in.", "Of course, what date would you like?"]);
+
+  // Lượt 2: AI hỏng giữa chừng -> lùi sang kịch bản ở lượt chưa đạt (turns[1]), không mất lời thoại cũ.
+  reply = () => ({ status: 401, body: {} });
+  const r2 = (await talkOn(user, view.id, view.position, "Banana.", false))!;
+  expect(r2.work.ai).toBe(false);
+  expect(r2.work.notice).toMatch(/quy tắc|kịch bản/i);
+  expect(r2.work.lines!.map((l) => l.text)).toEqual([item.turns[0].say, "Hello, I want to check in.", "Of course, what date would you like?"]);
+  expect(r2.unclear).toEqual({ hint: item.turns[1].hint, sample: item.turns[1].sample });
+  // Thoát ra vào lại vẫn giữ lời thoại, trạng thái quy tắc và thông báo.
+  const reloaded = (await getStudy(user, view.id))!;
+  expect(reloaded.item!.work!.ai).toBe(false);
+  expect(reloaded.item!.work!.notice).toMatch(/quy tắc|kịch bản/i);
+  expect(reloaded.item!.work!.lines).toHaveLength(3);
+
+  // Nói tiếp các lượt còn lại theo kịch bản mà không gọi AI nữa.
+  const callsBefore = calls.length;
+  let work = r2.work;
+  for (let i = 1; i < item.turns.length; i++) {
+    work = (await talkOn(user, view.id, view.position, item.turns[i].sample, false))!.work;
+  }
+  expect(calls).toHaveLength(callsBefore);
+  expect(work.over).toBe(true);
+  expect(work.lines!.at(-1)!.text).toBe(item.bye);
+  expect(work.lines!.some((l) => l.text === "Of course, what date would you like?")).toBe(true);
+
+  const done = await submitAnswer(user, view.id, { position: view.position, answer: { type: "done" } });
+  if (typeof done === "string") throw new Error(done);
+  expect(done.reveal!.review!.by).toBe("quy-tac");
+  expect(done.reveal!.review!.notice).toMatch(/quy tắc|kịch bản/i);
+});
+
+it("đóng vai: hết trần chung giữa chừng khi đang nói hợp lệ vẫn đi tiếp được, và không lỗi khi đã đủ ý", async () => {
+  const { talkOn } = await study();
+  process.env.AI_DAILY_TOTAL = "1";
+  const view = await openAt("talk");
+  const { item } = find("talk");
+  // Lượt 1 dùng hết trần 1 lượt của cả trang, đánh dấu đủ mọi ý nhưng chưa kết thúc.
+  reply = () => ({ body: { reply: "Anything else I can help with?", met: item.goals.map((_, i) => i), better: "", why: "", over: false } });
+  const r1 = (await talkOn(user, view.id, view.position, "All done.", false))!;
+  expect(r1.work.ai).toBe(true);
+
+  // Lượt 2 hết trần chung -> lùi sang quy tắc và kết thúc gọn bằng lời chào kết (item.bye), không lỗi chỉ số.
+  const r2 = (await talkOn(user, view.id, view.position, "No, thank you.", false))!;
+  expect(r2.work.ai).toBe(false);
+  expect(r2.work.over).toBe(true);
+  expect(r2.work.notice).toMatch(/hết lượt.*quy tắc/i);
+  expect(r2.work.lines!.map((l) => l.text)).toEqual([item.turns[0].say, "All done.", "Anything else I can help with?", "No, thank you.", item.bye]);
+});
+
+it("gọi song song nhiều lượt không vượt quá trần chung AI_DAILY_TOTAL", async () => {
+  const { reviewDraft } = await study();
+  process.env.AI_DAILY = "10";
+  process.env.AI_DAILY_TOTAL = "3";
+  const view = await openAt("compose");
+  reply = () => ({ body: good() });
+
+  const results = await Promise.all(
+    Array.from({ length: 6 }, (_, i) => reviewDraft(user, view.id, view.position, `Parallel text ${i}.`)),
+  );
+  expect(results.filter((r) => r?.by === "ai")).toHaveLength(3);
+  expect(results.filter((r) => r?.by === "quy-tac")).toHaveLength(3);
+  expect(calls).toHaveLength(3);
+});
+
+it("scripts/tao-am-thanh.ts dùng đúng biến DATABASE_TOKEN", () => {
+  const src = readFileSync("scripts/tao-am-thanh.ts", "utf8");
+  expect(src).toContain("process.env.DATABASE_TOKEN");
+  expect(src).not.toContain("DATABASE_AUTH_TOKEN");
 });

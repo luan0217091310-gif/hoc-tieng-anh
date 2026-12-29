@@ -158,7 +158,7 @@ export async function postponePlacement(userId: string, skill: Skill) {
 export type Sound = { audio?: string; /** Chưa có tệp ghi sẵn thì trình duyệt tự đọc các dòng này. */ say?: Line[] };
 export type ClientLine = TalkLine & Sound;
 /** Phần đang làm dở của bài viết và đóng vai. */
-export type ClientWork = { text?: string; review?: Review; lines?: ClientLine[]; ai?: boolean; hint?: string; over?: boolean; met?: number[] };
+export type ClientWork = { text?: string; review?: Review; lines?: ClientLine[]; ai?: boolean; hint?: string; over?: boolean; met?: number[]; notice?: string };
 
 export type ClientItem = Sound & {
   key: string; skill: Skill; level: Level; kind: Item["kind"]; again: boolean;
@@ -194,7 +194,7 @@ export const sound = (lines: Line[]): Sound => (recorded.has(audioId(lines)) ? {
 export const conversation = ({ item, lesson }: Loaded): Line[] | undefined => (item.kind === "choice" ? item.audio ?? lesson?.audio : undefined);
 export const orderSeed = (studyId: string, itemId: string) => `${studyId}/${itemId}`;
 
-type Work = { text?: string; reviewed?: string; review?: Review; lines?: TalkLine[]; ai?: boolean; over?: boolean; met?: number[]; notes?: Note[] };
+type Work = { text?: string; reviewed?: string; review?: Review; lines?: TalkLine[]; ai?: boolean; over?: boolean; met?: number[]; notes?: Note[]; step?: number; notice?: string };
 type Works = Record<string, Work>;
 
 /** Trước khi nộp, chỉ đưa gợi ý; cách sửa để người học tự tìm. */
@@ -203,9 +203,9 @@ const hideFixes = (review: Review): Review => ({ ...review, notes: review.notes.
 const openTalk = (talk: Talk): Work => ({ lines: [{ who: "kia", text: talk.turns[0].say }], ai: aiReady(), met: [], notes: [] });
 
 function clientTalk(talk: Talk, work: Work): ClientWork {
-  const step = work.lines!.filter((l) => l.who === "ban").length;
+  const step = work.step ?? work.lines!.filter((l) => l.who === "ban").length;
   return {
-    ai: work.ai, over: work.over, met: work.met, hint: work.ai ? undefined : talk.turns[step]?.hint,
+    ai: work.ai, over: work.over, met: work.met, notice: work.notice, hint: work.ai ? undefined : talk.turns[step]?.hint,
     lines: work.lines!.map((l) => (l.who === "kia" ? { ...l, ...sound([[talk.voice, l.text]]) } : l)),
   };
 }
@@ -302,28 +302,55 @@ export async function talkOn(userId: string, id: string, position: number, said:
   const open = await openItem(userId, id, position);
   const item = open?.loaded.item;
   if (!open || item?.kind !== "talk") return null;
-  const work: Work = open.work.lines ? open.work : openTalk(item);
+  let work: Work = open.work.lines ? open.work : openTalk(item);
   if (work.over) return { work: clientTalk(item, work) };
   const lines: TalkLine[] = [...work.lines!, { who: "ban", text: said }];
+  let switched = false;
 
   if (work.ai) {
-    const reply = await aiReply(userId, item, open.loaded.level, lines);
-    const tip = reply.better && reply.why ? { better: reply.better, why: reply.why } : undefined;
-    const next: Work = {
-      ...work, lines: [...lines, { who: "kia", text: reply.reply }], over: reply.over || lines.length >= 24,
-      met: [...new Set([...work.met!, ...reply.met.filter((g) => g >= 0 && g < item.goals.length)])],
-      notes: tip ? [...work.notes!, { quote: said, hint: tip.why, fix: tip.better }] : work.notes,
-    };
-    await open.save(next);
-    return { work: clientTalk(item, next), tip };
+    try {
+      const reply = await aiReply(userId, item, open.loaded.level, lines);
+      const tip = reply.better && reply.why ? { better: reply.better, why: reply.why } : undefined;
+      const next: Work = {
+        ...work, lines: [...lines, { who: "kia", text: reply.reply }], over: reply.over || lines.length >= 24,
+        met: [...new Set([...work.met!, ...reply.met.filter((g) => g >= 0 && g < item.goals.length)])],
+        notes: tip ? [...work.notes!, { quote: said, hint: tip.why, fix: tip.better }] : work.notes,
+      };
+      await open.save(next);
+      return { work: clientTalk(item, next), tip };
+    } catch (error) {
+      if (!(error instanceof AiError)) throw error;
+      const nextUnmet = item.turns.findIndex((_, i) => !(work.met ?? []).includes(i));
+      work = {
+        ...work,
+        ai: false,
+        step: nextUnmet >= 0 ? nextUnmet : item.turns.length,
+        notice: `${error.message} Đã chuyển sang kịch bản theo quy tắc để bạn nói tiếp, lời thoại trước đó vẫn giữ nguyên.`,
+      };
+      switched = true;
+    }
   }
 
-  const step = work.lines!.filter((l) => l.who === "ban").length;
+  const step = work.step ?? work.lines!.filter((l) => l.who === "ban").length;
+  if (step >= item.turns.length) {
+    const next: Work = { ...work, lines: [...lines, { who: "kia", text: item.bye }], over: true, step: item.turns.length };
+    await open.save(next);
+    return { work: clientTalk(item, next) };
+  }
   const ok = turnDone(item, step, said);
-  if (!ok && !force) return { work: clientTalk(item, work), unclear: { hint: item.turns[step].hint, sample: item.turns[step].sample } };
+  if (!ok && !force) {
+    if (switched) await open.save(work);
+    return { work: clientTalk(item, work), unclear: { hint: item.turns[step].hint, sample: item.turns[step].sample } };
+  }
+  const met = ok ? [...new Set([...(work.met ?? []), step])] : (work.met ?? []);
+  const nextStep = item.turns.findIndex((_, i) => i > step && !met.includes(i));
+  const over = nextStep < 0;
   const next: Work = {
-    ...work, lines: [...lines, { who: "kia", text: item.turns[step + 1]?.say ?? item.bye }], over: step + 1 >= item.turns.length,
-    met: ok ? [...work.met!, step] : work.met,
+    ...work,
+    lines: [...lines, { who: "kia", text: over ? item.bye : item.turns[nextStep].say }],
+    over,
+    met,
+    step: over ? item.turns.length : nextStep,
   };
   await open.save(next);
   return { work: clientTalk(item, next) };
@@ -502,7 +529,13 @@ async function judgeOpen(userId: string, row: StudyRow, { id, item, level }: Loa
     const score = met.length / item.goals.length;
     const points = item.goals.map((text, i) => ({ text, ok: met.includes(i) }));
     const said = work.lines.map((l) => `${l.who === "ban" ? "Bạn" : item.partner}: ${l.text}`).join("\n");
-    return { correct: work.ai ? score >= OPEN_PASS : null, said, review: { by: work.ai ? "ai" : "quy-tac", notes: work.notes ?? [], points, words: 0, ...(work.ai ? { score } : {}) } };
+    return {
+      correct: work.ai ? score >= OPEN_PASS : null, said,
+      review: {
+        by: work.ai ? "ai" : "quy-tac", notes: work.notes ?? [], points, words: 0,
+        ...(work.ai ? { score } : {}), ...(work.notice ? { notice: work.notice } : {}),
+      },
+    };
   }
   const said = given.kind === "speech" ? given.heard[0] : given.kind === "text" ? given.text.trim() : "";
   if (!said) return "empty";
