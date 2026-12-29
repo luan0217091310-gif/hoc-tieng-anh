@@ -1,0 +1,137 @@
+.page {
+  --gutter: max(16px, (100% - 70rem) / 2);
+  --gap: clamp(24px, 4vw, 64px);
+  background: var(--color-mat);
+}
+.header, .footer, .banner, .lessonBody, .path, .wide .pitch, .split .hero, .lesson .join {
+  padding-inline: var(--gutter);
+}
+.header, .banner, .wide .pitch, .lesson .join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header { padding-block: 12px; color: var(--color-bang); }
+.footer { padding-block: 16px; text-align: center; }
+.page h1 { font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1.2; letter-spacing: -0.035em; }
+.page h2 { font-size: clamp(1.375rem, 2.1vw, 1.875rem); margin-bottom: 24px; }
+.page h3 { font-size: 1.125rem; }
+.intro p { margin-top: 16px; max-width: 46ch; color: var(--color-chu-phu); }
+.join p { margin-top: 12px; font-size: 0.9375rem; max-width: 36ch; color: var(--color-chu-phu); text-wrap: balance; }
+.board, .banner { color: white; background: var(--color-bang); }
+.board {
+  padding: 32px 16px;
+  border-radius: var(--radius-khoi);
+  text-align: center;
+  container-type: inline-size;
+}
+.board > svg { margin: 0 auto 16px; width: clamp(132px, 32cqi, 180px); }
+.exercise { margin: auto; }
+.sentence { font-size: clamp(1.75rem, 8.6cqi, 2.75rem); line-height: 1.45; margin-block: 16px 24px; text-wrap: balance; }
+.sentence > span:first-child { width: 4.2em; color: var(--color-phan); }
+/* Chừa chỗ cho nét dưới của chữ g trong “learning”. */
+.sentence [data-filled="true"] { padding: 0 0 0.18em; margin-bottom: -0.18em; }
+.sentence > span:last-child { display: inline-block; }
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 26rem;
+  gap: 8px;
+  margin: auto;
+}
+.answers button {
+  font-size: clamp(1rem, 4.6cqi, 1.25rem);
+  padding-inline: 0;
+  border-color: var(--color-bang-nhat);
+}
+.answers button:hover { background: var(--color-bang-dam); }
+.answers button[aria-pressed="true"] { background: white; color: var(--color-bang-dam); }
+.feedback { display: flex; max-width: 32rem; gap: 8px; text-align: left; margin: auto; }
+.feedback:not(:empty) { margin-top: 24px; }
+.path { padding-block: var(--gap); background: var(--color-nen); }
+.steps { display: grid; gap: 24px; }
+.steps li { display: flex; gap: 16px; }
+.steps svg { color: var(--color-bang); flex: none; }
+.steps p { color: var(--color-chu-phu); margin-top: 8px; }
+.steps summary { color: var(--color-bang); font-weight: 600; min-height: 44px; padding-block: 10px; }
+.steps summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.steps details p { border-top: 1px solid var(--color-ke); padding-top: 12px; margin: 0; }
+.steps [lang="en"] { display: block; font-size: 1.125rem; color: var(--color-chu); }
+.steps [lang="en"] + [lang="en"] { margin-top: 12px; }
+
+/* A. Bắt đầu ngay trên bảng, đọc phần giới thiệu sau khi thử. */
+.wide .board { border-radius: 0; padding-block: 32px 56px; }
+.wide .pitch { padding-block: var(--gap); }
+.wide h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.wide h1 br { display: none; }
+.wide .intro p { max-width: 56ch; }
+.wide .join { text-align: center; }
+
+/* B. Lời giới thiệu và bài thử đứng cạnh nhau khi đủ chỗ. */
+.split .hero, .lessonBody { display: grid; gap: var(--gap); padding-block: var(--gap); }
+.split .pitch { align-self: center; }
+.split .join { margin-top: 24px; }
+
+/* C. Từ một câu thử đến từng bài trong lộ trình. */
+.banner { padding-block: var(--gap); }
+.banner svg { width: 30%; }
+.banner p { color: var(--color-bang-nhat); }
+.lesson .board { padding-block: 48px; }
+.lesson .join { padding-block: 32px; justify-content: center; background: var(--color-nen); }
+.lesson .join p { margin-top: 0; }
+.lesson .steps { gap: 0; }
+.lesson li + li { border-top: 1px solid var(--color-ke); padding-top: 16px; margin-top: 8px; }
+
+@container (width < 17rem) {
+  .answers { grid-template-columns: minmax(0, 1fr); }
+  .sentence > span:last-child { display: inline; }
+}
+@media (min-width: 40rem) {
+  .page { --gutter: max(32px, (100% - 70rem) / 2); }
+  .header { padding-block: 20px; }
+  .intro p { font-size: 1.125rem; }
+  .board { padding-inline: 32px; }
+  .banner { padding-inline-end: calc(var(--gutter) + 5%); }
+  .lesson h1 { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .lesson h1 br { display: none; }
+}
+@media (min-width: 58rem) {
+  .split .hero { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); padding-block: 48px 80px; }
+  .split .board { padding-block: 48px; }
+  .lessonBody { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .lesson .board { padding-block: 64px; }
+  .path .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .split .steps li { flex-direction: column; border-top: 1px solid var(--color-vien); padding-top: 24px; }
+}
+@media (max-width: 57.999rem) {
+  .wide .pitch, .lesson .join { flex-direction: column; text-align: center; }
+  .split .hero, .lessonBody { max-width: 46rem; margin: auto; }
+  .split .pitch { display: contents; }
+  .split .join { order: 1; margin-top: 0; }
+  .split .join p { max-width: none; }
+  .split h1 br { display: none; }
+  .path .steps { gap: 12px; }
+  .path li + li { border-top: 1px solid var(--color-ke); padding-top: 16px; }
+}
+@media (max-width: 39.999rem) {
+  .wide .board { padding-block: 24px 40px; }
+  .wide .pitch { gap: 24px; }
+  .intro p { margin-top: 12px; }
+  .wide h1 br, .split h1 br { display: initial; }
+  .split .join a { width: 100%; }
+  .banner { display: grid; grid-template-columns: minmax(0, 1fr) 28%; row-gap: 0; }
+  .banner .intro { display: contents; }
+  .banner svg { width: 100%; grid-area: 1 / 2; }
+  .banner p { grid-column: 1 / -1; }
+  .banner h1 { font-size: clamp(1.5rem, 7vw, 2rem); }
+  .page h2 { margin-bottom: 16px; }
+  .steps li { gap: 12px; }
+  .steps svg { width: 36px; }
+  .lesson .board { padding-block: 32px; }
+}
+@media (max-width: 21rem) {
+  .header { flex-wrap: wrap; }
+  .banner { display: block; }
+  .banner svg { display: none; }
+}
