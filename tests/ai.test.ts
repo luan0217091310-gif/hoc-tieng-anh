@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { lessons } from "@content/index.ts";
 import type { Item } from "@content/types.ts";
-import { all, run } from "@/lib/db.ts";
+import { all, one, run } from "@/lib/db.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
 // Máy chủ giả đóng vai Anthropic: kiểm tra đường đi của dữ liệu, không kiểm tra chất lượng câu trả lời.
@@ -18,10 +18,11 @@ const server = createServer((req, res) => {
     const call = JSON.parse(raw) as Call;
     calls.push(call);
     const { status = 200, stop = "end_turn", body, usage = { input_tokens: 1, output_tokens: 1 } } = reply(call);
+    const errType = status === 429 ? "rate_limit_error" : "authentication_error";
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(status === 200
       ? { id: "msg_1", type: "message", role: "assistant", model: call.model, content: [{ type: "text", text: JSON.stringify(body) }], stop_reason: stop, stop_sequence: null, usage }
-      : { type: "error", error: { type: "authentication_error", message: "x" } }));
+      : { type: "error", error: { type: errType, message: "x" } }));
   });
 });
 
@@ -159,22 +160,65 @@ it("trần chung mỗi ngày của cả trang chặn được việc tạo nhi�
   expect(calls).toHaveLength(4);
 });
 
-it("lỗi AI không trừ lượt của người học và của cả trang", async () => {
+it("lỗi AI không trừ lượt của người học; trần chung chỉ hoàn khi lỗi chưa tốn tiền", async () => {
   const { reviewDraft } = await study();
   process.env.AI_DAILY = "3";
-  process.env.AI_DAILY_TOTAL = "3";
+  process.env.AI_DAILY_TOTAL = "5";
   const view = await openAt("compose");
 
-  // 2 lần lỗi (401 và refusal) không được trừ lượt.
+  // 401 và 429 chưa tốn tiền: hoàn cả lượt cá nhân lẫn trần chung.
   reply = () => ({ status: 401, body: {} });
-  expect((await reviewDraft(user, view.id, view.position, "Fail one."))!.by).toBe("quy-tac");
-  reply = () => ({ stop: "refusal", body: {} });
-  expect((await reviewDraft(user, view.id, view.position, "Fail two."))!.by).toBe("quy-tac");
+  expect((await reviewDraft(user, view.id, view.position, "Fail 401."))!.by).toBe("quy-tac");
+  expect((await one<{ count: number }>("SELECT count FROM ai_site_usage"))!.count).toBe(0);
+  reply = () => ({ status: 429, body: {} });
+  expect((await reviewDraft(user, view.id, view.position, "Fail 429."))!.by).toBe("quy-tac");
+  expect((await one<{ count: number }>("SELECT count FROM ai_site_usage"))!.count).toBe(0);
 
-  // Sau đó người học vẫn còn nguyên đủ 3 lượt AI.
+  // Refusal đã có phản hồi từ AI: hoàn lượt người học nhưng giữ trần chung.
+  reply = () => ({ stop: "refusal", body: {} });
+  expect((await reviewDraft(user, view.id, view.position, "Fail refusal."))!.by).toBe("quy-tac");
+  expect((await one<{ count: number }>("SELECT count FROM ai_usage WHERE user_id = ?", [user]))!.count).toBe(0);
+  expect((await one<{ count: number }>("SELECT count FROM ai_site_usage"))!.count).toBe(1);
+
+  // Người học vẫn còn nguyên đủ 3 lượt AI của mình.
   reply = () => ({ body: good() });
   for (let i = 0; i < 3; i++) expect((await reviewDraft(user, view.id, view.position, `Good draft ${i}.`))!.by).toBe("ai");
   expect((await reviewDraft(user, view.id, view.position, "Good draft 4."))!.by).toBe("quy-tac");
+});
+
+it("AI dừng vì max_tokens vẫn tính vào trần chung để chặn tốn tiền, nhưng không trừ lượt người học", async () => {
+  const { reviewDraft } = await study();
+  process.env.AI_DAILY = "10";
+  process.env.AI_DAILY_TOTAL = "2";
+  const view = await openAt("compose");
+  reply = () => ({ stop: "max_tokens", body: good(), usage: { input_tokens: 500, output_tokens: 16000 } });
+
+  const results = [];
+  for (let i = 0; i < 5; i++) results.push((await reviewDraft(user, view.id, view.position, `Long draft ${i}.`))!);
+  // Chỉ gọi tới AI tối đa 2 lần đúng bằng trần chung AI_DAILY_TOTAL=2.
+  expect(calls).toHaveLength(2);
+  expect(results.every((r) => r.by === "quy-tac")).toBe(true);
+  expect(results[2].notice).toMatch(/cả trang|hết lượt/i);
+  expect((await one<{ count: number }>("SELECT count FROM ai_site_usage"))!.count).toBe(2);
+  expect((await one<{ count: number }>("SELECT count FROM ai_usage WHERE user_id = ?", [user]))!.count).toBe(0);
+  expect(await all("SELECT ok, output_tokens FROM ai_calls")).toMatchObject([
+    { ok: 0, output_tokens: 16000 },
+    { ok: 0, output_tokens: 16000 },
+  ]);
+});
+
+it("lỗi ghi bảng ai_calls không làm mất câu trả lời hợp lệ của AI", async () => {
+  const { reviewDraft } = await study();
+  const view = await openAt("compose");
+  reply = () => ({ body: good(), usage: { input_tokens: 10, output_tokens: 5 } });
+  await run("CREATE TRIGGER fail_ai_calls BEFORE INSERT ON ai_calls BEGIN SELECT RAISE(ABORT, 'disk full'); END");
+  try {
+    const review = (await reviewDraft(user, view.id, view.position, "Valid answer."))!;
+    expect(review.by).toBe("ai");
+    expect(review.score).toBe(0.8);
+  } finally {
+    await run("DROP TRIGGER IF EXISTS fail_ai_calls");
+  }
 });
 
 it("ghi lại số token đã dùng theo từng lượt gọi AI", async () => {

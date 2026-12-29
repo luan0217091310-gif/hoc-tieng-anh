@@ -53,25 +53,43 @@ async function reserveUse(userId: string, day: string) {
   throw new AiError("Hôm nay cả trang đã hết lượt nhờ AI. Từ giờ tới hết ngày, máy dò lỗi theo quy tắc.");
 }
 
-async function releaseUse(userId: string, day: string) {
-  await batch([
+async function releaseUse(userId: string, day: string, refundSite: boolean) {
+  const statements: Parameters<typeof batch>[0] = [
     { sql: "UPDATE ai_usage SET count = MAX(0, count - 1) WHERE user_id = ? AND day = ?", args: [userId, day] },
-    { sql: "UPDATE ai_site_usage SET count = MAX(0, count - 1) WHERE day = ?", args: [day] },
-  ]);
+  ];
+  if (refundSite) statements.push({ sql: "UPDATE ai_site_usage SET count = MAX(0, count - 1) WHERE day = ?", args: [day] });
+  await batch(statements);
+}
+
+/** Chỉ hoàn trần chung khi chắc chắn yêu cầu chưa tốn tiền phía Anthropic (chưa sinh token). */
+function isUnbilledError(error: unknown): boolean {
+  return (
+    error instanceof Anthropic.CredentialsError ||
+    error instanceof Anthropic.AuthenticationError ||
+    error instanceof Anthropic.PermissionDeniedError ||
+    error instanceof Anthropic.RateLimitError ||
+    error instanceof Anthropic.BadRequestError ||
+    error instanceof Anthropic.NotFoundError ||
+    (error instanceof Anthropic.APIConnectionError && !(error instanceof Anthropic.APIConnectionTimeoutError))
+  );
 }
 
 async function recordCall(userId: string, day: string, kind: AiKind, model: string, usage: Usage | undefined, ok: boolean) {
   if (!usage) return;
-  await run(
-    `INSERT INTO ai_calls (id, user_id, day, kind, model, input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens, ok, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      randomUUID(), userId, day, kind, model,
-      usage.input_tokens ?? 0, usage.output_tokens ?? 0,
-      usage.cache_read_input_tokens ?? 0, usage.cache_creation_input_tokens ?? 0,
-      ok ? 1 : 0, Date.now(),
-    ],
-  );
+  try {
+    await run(
+      `INSERT INTO ai_calls (id, user_id, day, kind, model, input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens, ok, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        randomUUID(), userId, day, kind, model,
+        usage.input_tokens ?? 0, usage.output_tokens ?? 0,
+        usage.cache_read_input_tokens ?? 0, usage.cache_creation_input_tokens ?? 0,
+        ok ? 1 : 0, Date.now(),
+      ],
+    );
+  } catch (error) {
+    console.error("AI log:", error instanceof Error ? error.message : error);
+  }
 }
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(Date.now());
@@ -81,6 +99,7 @@ async function ask<T extends z.ZodType>(userId: string, kind: AiKind, schema: T,
   await reserveUse(userId, day);
   client ??= new Anthropic({ timeout: 60_000, maxRetries: 1 });
   let succeeded = false;
+  let refundSite = false;
   try {
     const message = await client.beta.messages.parse({
       model: MODEL,
@@ -98,12 +117,13 @@ async function ask<T extends z.ZodType>(userId: string, kind: AiKind, schema: T,
     return message.parsed_output as z.infer<T>;
   } catch (error) {
     if (error instanceof AiError) throw error;
+    refundSite = isUnbilledError(error);
     console.error("AI:", error instanceof Error ? error.message : error);
     if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) throw new AiError("Khóa AI của trang đang không dùng được. Người quản lý cần xem lại.");
     if (error instanceof Anthropic.RateLimitError) throw new AiError("AI đang quá tải. Bạn chờ một phút rồi thử lại.");
     throw new AiError("Chưa gọi được AI. Bài của bạn vẫn còn, bạn thử lại sau ít phút.");
   } finally {
-    if (!succeeded) await releaseUse(userId, day);
+    if (!succeeded) await releaseUse(userId, day, refundSite);
   }
 }
 
