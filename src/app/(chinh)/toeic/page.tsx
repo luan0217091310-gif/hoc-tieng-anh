@@ -81,7 +81,7 @@ export default async function Toeic() {
             );
           })}
         </div>
-        <p className="mt-8 text-chu-phu">Muốn luyện Nói và Viết theo từng dạng thì làm <Link href="/tu-chon?kynang=noi" className="noi">bài Nói</Link>, <Link href="/tu-chon?kynang=viet" className="noi">bài Viết</Link>, rồi thi thử hai đề ở trên.</p>
+        <p className="mt-8 text-chu-phu">Muốn luyện Nói và Viết theo từng dạng thì làm <Link href="/tu-chon?kynang=noi" className="noi">bài Nói</Link>, <Link href="/tu-chon?kynang=viet" className="noi">bài Viết</Link>, rồi thi thử các đề ở trên.</p>
       </section>
     </div>
   );

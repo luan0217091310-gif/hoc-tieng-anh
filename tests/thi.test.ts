@@ -66,17 +66,18 @@ it("câu bỏ trống tính sai nhưng không kéo trình độ xuống, không 
 });
 
 it("đề nói và viết: thời gian đúng, chưa có AI thì không cho điểm", async () => {
-  const speaking = await view(await startExam(user, "noi-1"));
-  expect(speaking.steps.map((s) => [s.part, s.prep, s.seconds])).toEqual([
+  for (const set of ["noi-1", "noi-2"] as const) expect((await view(await startExam(user, set))).steps.map((s) => [s.part, s.prep, s.seconds]), set).toEqual([
     ["s1", 45, 45], ["s1", 45, 45], ["s2", 45, 30], ["s2", 45, 30], ["s3", 3, 15], ["s3", 3, 15], ["s3", 3, 30], ["s4", 45, 15], ["s4", 3, 15], ["s4", 3, 30], ["s5", 45, 60],
   ]);
-  const writing = await view(await startExam(user, "viet-1"));
-  expect(writing.steps.map((s) => [s.part, s.groups.length, s.seconds])).toEqual([["w1", 5, 480], ["w2", 1, 600], ["w2", 1, 600], ["w3", 1, 1800]]);
-  await save(writing, right(writing), { finish: true });
-  const r = (await getExamResult(user, writing.id))!;
-  expect(r.result.open).toBeUndefined();
-  expect(r.ungraded).toBe(8);
-  expect(r.groups.flatMap((g) => g.items).every((i) => i.review!.points.every((p) => p.ok))).toBe(true);
+  for (const set of ["viet-1", "viet-2"] as const) {
+    const writing = await view(await startExam(user, set));
+    expect(writing.steps.map((s) => [s.part, s.groups.length, s.seconds]), set).toEqual([["w1", 5, 480], ["w2", 1, 600], ["w2", 1, 600], ["w3", 1, 1800]]);
+    await save(writing, right(writing), { finish: true });
+    const r = (await getExamResult(user, writing.id))!;
+    expect(r.result.open, set).toBeUndefined();
+    expect(r.ungraded, set).toBe(8);
+    expect(r.groups.flatMap((g) => g.items).every((i) => i.review!.points.every((p) => p.ok)), set).toBe(true);
+  }
 });
 
 it("khoảng điểm nằm trong thang và tăng theo số câu đúng", () => {

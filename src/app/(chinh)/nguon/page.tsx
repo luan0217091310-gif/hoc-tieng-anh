@@ -12,7 +12,7 @@ export default function Sources() {
       <h2 className="mt-8 text-xl">Phiên âm</h2>
       <p>Theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ.</p>
       <h2 className="mt-8 text-xl">Ảnh</h2>
-      <p>Lấy từ StockSnap, giấy phép CC0, dùng tự do.</p>
+      <p>Lấy từ StockSnap và Wikimedia Commons, giấy phép CC0, dùng tự do.</p>
       <ul className="danh-sach mt-2">
         {Object.entries(PHOTOS).map(([name, [by, url, alt]]) => (
           <li key={name} className="py-2"><a href={url} className="noi inline-flex min-h-11 items-center" rel="noreferrer" target="_blank">{alt}</a><p className="text-chu-phu">Ảnh của {by}</p></li>

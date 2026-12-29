@@ -687,4 +687,11 @@ mr|dt|ông
 ms|dt|cô, bà
 mrs|dt|bà (đã có chồng)
 dr|dt|bác sĩ, tiến sĩ
+cloudy|tt|nhiều mây
+moment|dt|lúc, khoảnh khắc
+hang|đt|treo
+choice|dt|sự lựa chọn
+photography|dt|việc chụp ảnh
+seventh|số|thứ bảy (đếm thứ tự)
+twenty-eighth|số|thứ hai mươi tám
 `;
