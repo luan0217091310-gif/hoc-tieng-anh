@@ -1,0 +1,11 @@
+{
+  "name": "hoc-tieng-anh",
+  "version": "0.1.0",
+  "description": "Học tiếng Anh cá nhân hóa từ A2 đến B2, luyện thi TOEIC",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/logic.test.js",
+    "serve": "python -m http.server 8000"
+  },
+  "license": "UNLICENSED"
+}

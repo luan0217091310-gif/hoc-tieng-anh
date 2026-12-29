@@ -11,10 +11,14 @@ python -m http.server 8000
 # rồi mở http://localhost:8000
 ```
 
-Chạy kiểm thử phần logic:
+**Tài khoản demo:** ở màn hình đăng nhập bấm "Dùng tài khoản demo". Tài khoản này đã có mục tiêu 650 điểm và kết quả kiểm tra, vào là thấy trang chính, câu sai để ôn và tiến bộ. Muốn test lại từ đầu thì vào "Tiến bộ" → "Xóa tiến độ".
+
+Kiểm thử:
 
 ```bash
-node --test tests/logic.test.js
+npm test                                  # logic + ngân hàng câu hỏi (Node)
+python -m http.server 8000 &              # máy chủ tĩnh
+python tests/smoke_browser.py             # luồng trình duyệt (cần playwright)
 ```
 
 ## Đã làm (phần 1)

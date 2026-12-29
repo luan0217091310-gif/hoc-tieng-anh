@@ -101,5 +101,40 @@ const Store = (() => {
   const getData = (u) => Object.assign(defaultData(), read('hta.data.' + u, {}));
   const setData = (u, d) => write('hta.data.' + u, d);
 
-  return { register, login, logout, currentUser, displayName, getData, setData };
+  // Tài khoản demo: có sẵn mục tiêu và kết quả kiểm tra để test ngay, không cần làm bài
+  const DEMO_USER = 'demo';
+  const DEMO_PASS = 'demo123';
+
+  function demoData() {
+    const day = new Date().toISOString().slice(0, 10);
+    const placed = (level, score) => ({ level, score, total: 9, date: day });
+    return {
+      goal: { purpose: 'Đi làm, xin việc', toeicTarget: 650, setAt: day },
+      placement: {
+        doc: placed('B1', 6),
+        nghe: placed('A2', 5),
+        ngu_phap: placed('A2', 4),
+      },
+      levels: { doc: 'B1', nghe: 'A2', ngu_phap: 'A2' },
+      inProgress: null,
+      wrong: ['r-a2-2', 'n-a2-1', 'g-a2-1'],
+      history: [
+        { date: day, mode: 'placement', skill: 'doc', score: 6, total: 9 },
+        { date: day, mode: 'placement', skill: 'nghe', score: 5, total: 9 },
+        { date: day, mode: 'placement', skill: 'ngu_phap', score: 4, total: 9 },
+      ],
+      lastActive: day,
+    };
+  }
+
+  async function ensureDemo() {
+    if (!read(USERS_KEY, {})[DEMO_USER]) {
+      await register({ username: DEMO_USER, name: 'Học viên demo', password: DEMO_PASS });
+    }
+    write(SESSION_KEY, DEMO_USER);
+    if (!getData(DEMO_USER).goal) setData(DEMO_USER, demoData());
+    return DEMO_USER;
+  }
+
+  return { register, login, logout, currentUser, displayName, getData, setData, ensureDemo };
 })();

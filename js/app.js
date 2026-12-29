@@ -84,12 +84,17 @@
           <p class="error">${esc(error)}</p>
           <button class="btn primary block" type="submit">Đăng nhập</button>
         </form>
+        <button class="btn ghost block" id="demo" type="button">Dùng tài khoản demo (đã có sẵn dữ liệu)</button>
         <p class="center">Chưa có tài khoản? <a href="#/register">Tạo tài khoản mới</a></p>
       </div>`);
     document.getElementById('f').onsubmit = async (e) => {
       e.preventDefault();
       const err = await Store.login(val('u'), val('p'));
       if (err) return viewLogin(err);
+      go('#/');
+    };
+    document.getElementById('demo').onclick = async () => {
+      await Store.ensureDemo();
       go('#/');
     };
   }
@@ -460,7 +465,17 @@
         <h2>Câu đã làm sai</h2>
         <p>Đang có <strong>${d.wrong.length}</strong> câu cần ôn.</p>
         ${d.wrong.length ? '<a class="btn ghost" href="#/on-tap">Ôn câu sai</a>' : ''}
+      </div>
+      <div class="card">
+        <h2>Làm lại từ đầu</h2>
+        <p class="muted">Xóa mục tiêu, kết quả kiểm tra và lịch sử của tài khoản này để test lại từ đầu.</p>
+        <button class="btn ghost" id="reset" type="button">Xóa tiến độ</button>
       </div>`);
+    document.getElementById('reset').onclick = () => {
+      if (!confirm('Xóa toàn bộ mục tiêu, kết quả và lịch sử của tài khoản này?')) return;
+      saveData({});
+      go('#/');
+    };
   }
 
   /* ---------- định tuyến ---------- */
