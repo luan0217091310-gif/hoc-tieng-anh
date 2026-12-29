@@ -198,6 +198,50 @@ test("quản lý: người học không vào được; thêm bài, làm thử, d
   await expect(learner.getByRole("button", { name: `Học: ${title}` })).toBeVisible();
 });
 
+test("quản lý: thêm câu, lưu, rồi đổi thứ tự trên trình soạn thảo vẫn giữ nguyên mã câu", async ({ page }) => {
+  const username = await signUp(page);
+  await makeAdmin(username);
+  await page.goto("/quan-ly/bai/moi");
+  await page.getByLabel("Tên bài").fill(`Đổi thứ tự ${username}`);
+  await page.getByLabel("Câu trên bảng").fill("He ___ tea.");
+  await page.getByLabel("Mẹo đầu bài").fill("Mẹo ngắn.");
+  await page.getByRole("button", { name: "Thêm câu" }).click();
+  await page.getByRole("button", { name: "Thêm câu" }).click();
+
+  const fillQuestion = async (n: number, sentence: string, options: string) => {
+    const box = page.locator("details").filter({ has: page.locator("summary", { hasText: new RegExp(`^Câu ${n}\\.`) }) });
+    await box.getByLabel("Điểm kiến thức").fill(`Điểm ${n}`);
+    await box.getByLabel(/Câu có chỗ trống/).fill(sentence);
+    await box.getByLabel("Bốn đáp án").fill(options);
+    await box.getByLabel("Giải thích bằng tiếng Việt").fill(`Giải thích câu ${n}.`);
+  };
+  await fillQuestion(1, "He ___ tea.", "drinks\ndrink\ndrinking\nto drink");
+  await fillQuestion(2, "She ___ books.", "reads\nread\nreading\nto read");
+  await page.getByRole("button", { name: "Lưu bài" }).click();
+  await page.waitForURL(/\/quan-ly\/bai\/them-/);
+  const lessonId = page.url().split("/").at(-1)!;
+
+  // Thêm câu 3 rồi lưu mà không tải lại trang.
+  await page.getByRole("button", { name: "Thêm câu" }).click();
+  await fillQuestion(3, "They ___ home.", "go\ngoes\ngoing\nto go");
+  await page.getByRole("button", { name: "Lưu bài" }).click();
+  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+
+  const before = (await db.execute({ sql: "SELECT id, data FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", args: [lessonId] })).rows;
+  expect(before).toHaveLength(3);
+
+  // Đưa câu 3 lên vị trí 2 rồi lưu lại: cả 3 câu phải giữ nguyên mã cũ.
+  const q3 = page.locator("details").filter({ has: page.locator("summary", { hasText: /^Câu 3\./ }) });
+  if (!(await q3.evaluate((el: HTMLDetailsElement) => el.open))) await page.locator("summary", { hasText: /^Câu 3\./ }).click();
+  await q3.getByRole("button", { name: "Đưa lên" }).click();
+  await page.getByRole("button", { name: "Lưu bài" }).click();
+  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+
+  const after = (await db.execute({ sql: "SELECT id, data FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", args: [lessonId] })).rows;
+  expect(after.map((r) => r.id)).toEqual([before[0].id, before[2].id, before[1].id]);
+  expect((JSON.parse(String(after[1].data)) as { sentence?: string }).sentence).toBe("They ___ home.");
+});
+
 test("cấp mật khẩu tạm: người học đăng nhập lại được", async ({ page, browser, baseURL }) => {
   const learner = await otherDevice(browser, baseURL!);
   const name = await signUp(learner);

@@ -15,6 +15,7 @@ export const passageSchema = z.object({
 });
 
 const base = {
+  id: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/).optional(),
   point: text, explain: text, audio: z.array(line).min(1).optional(), passage: passageSchema.optional(),
   more: z.array(passageSchema).optional(), image: z.string().regex(/^[a-z0-9-]+$/).optional(),
 };

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { lessons } from "@content/index.ts";
 import type { Item } from "@content/types.ts";
 import { hearOrder } from "@/lib/audio-id.ts";
-import { run } from "@/lib/db.ts";
+import { lessonItemIds, run } from "@/lib/db.ts";
 import { saveGoal, type AnswerInput, type ClientItem } from "@/lib/study.ts";
 
 /** Cơ sở dữ liệu thật trong thư mục tạm, mỗi tệp kiểm thử một cái. */
@@ -19,7 +19,10 @@ export async function newUser(toeic: number | null = 650) {
   return user;
 }
 
-const bank = new Map(lessons.flatMap((l) => l.items.map((item, i): [string, Item] => [`${l.id}-${i + 1}`, item])));
+const bank = new Map(lessons.flatMap((l) => {
+  const ids = lessonItemIds(l.id, l.items);
+  return l.items.map((item, i): [string, Item] => [ids[i], item]);
+}));
 export const itemOf = (key: string) => bank.get(key)!;
 
 /** Câu trả lời đúng cho câu đang hiện, như trình duyệt sẽ gửi. */

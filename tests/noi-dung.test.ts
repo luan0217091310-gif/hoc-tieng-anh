@@ -7,13 +7,17 @@ import { PHOTOS } from "@content/anh.ts";
 import { decks } from "@content/bo-tu.ts";
 import { audioId, hearOrder, itemClips } from "@/lib/audio-id.ts";
 import { checkLesson, lessonSchema } from "@/lib/content-schema.ts";
+import { lessonItemIds, placementItemIds } from "@/lib/db.ts";
 import { grade, normalize } from "@/lib/grade.ts";
 import { checkPoints, findMistakes, reviewByRules, turnDone } from "@/lib/rules.ts";
 import { ipa, lookup } from "@/lib/words.ts";
 
 const items: [string, Item][] = [
-  ...lessons.flatMap((l) => l.items.map((item, i): [string, Item] => [`${l.id}-${i + 1}`, item])),
-  ...placement.map((item, i): [string, Item] => [`xếp trình độ ${item.skill} ${item.level} #${i}`, item]),
+  ...lessons.flatMap((l) => {
+    const ids = lessonItemIds(l.id, l.items);
+    return l.items.map((item, i): [string, Item] => [ids[i], item]);
+  }),
+  ...placementItemIds(placement).map((id, i): [string, Item] => [id, placement[i]]),
 ];
 
 describe("bài học", () => {
@@ -52,8 +56,13 @@ describe("bài học", () => {
     expect(Math.max(...spots) - Math.min(...spots), spots.join()).toBeLessThanOrEqual(3);
   });
 
-  it("không có hai câu trùng nhau", () => {
+  it("không có hai câu trùng nhau và mã 699 câu hiện có không đổi", () => {
     const seen = new Map<string, string>();
+    const allIds = items.map(([id]) => id);
+    expect(new Set(allIds).size).toBe(allIds.length);
+    const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
+    expect(lessonIds).toHaveLength(699);
+    expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);
       expect(seen.get(key), id).toBeUndefined();

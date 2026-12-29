@@ -65,6 +65,11 @@ Luật nằm ở `src/lib/engine.ts`, cách chấm ở `src/lib/grade.ts`.
 
 **Trong mã:** bài học ở thư mục `content/`. Với câu trắc nghiệm, luôn viết đáp án đúng ở vị trí đầu; trang tự xáo khi hiện.
 
+Mỗi câu hỏi cần giữ nguyên mã cố định để lịch sử trả lời và lịch ôn của người học không bị lệch sang câu khác:
+- Thêm câu mới ở cuối bài cũ thì không cần ghi `id`.
+- Chèn câu mới vào giữa bài cũ: đặt `id` riêng cho câu mới (ví dụ `{ ...choice(...), id: "nghe-b1-1-them-1" }`), hàm `seed` trong `src/lib/db.ts` sẽ bỏ qua câu có `id` khi đánh số nên các câu cũ không bị đổi mã.
+- Đổi thứ tự hoặc bỏ câu trong bài cũ: ghi lại `id` cũ của từng câu bị dịch vị trí (ví dụ `nghe-b1-1-2`) và không dùng lại `id` của câu đã bỏ; câu bỏ khỏi `content/` sẽ tự chuyển sang trạng thái ẩn.
+
 Câu nghe chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
 
 ```bash
