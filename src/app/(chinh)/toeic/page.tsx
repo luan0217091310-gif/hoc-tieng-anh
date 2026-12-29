@@ -22,7 +22,10 @@ export default async function Toeic() {
 
   return (
     <div className="khung pt-8">
-      <h1 className="text-3xl">TOEIC</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <h1 className="text-3xl">TOEIC</h1>
+        <a className="noi inline-flex min-h-11 items-center" href="#luyen-tung-phan">Luyện từng phần</a>
+      </div>
       <p className="mt-2 max-w-2xl">Thi thử cả đề để biết điểm đang ở khoảng nào, hoặc luyện riêng từng phần. {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}</p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
@@ -54,7 +57,7 @@ export default async function Toeic() {
       </div>
 
       <section className="mt-14">
-        <h2 className="text-xl">Luyện từng phần</h2>
+        <h2 id="luyen-tung-phan" tabIndex={-1} className="scroll-mt-6 text-xl">Luyện từng phần</h2>
         {weak && <p className="mt-1">{PART_NAME[weak.part]} đang yếu nhất: đúng {weak.right} trên {weak.total} câu gần đây.</p>}
         <div className="mt-4 grid gap-x-16 gap-y-10 lg:grid-cols-2">
           {parts.map((p) => {
