@@ -158,13 +158,55 @@ it("không tin x-forwarded-for giả khi chưa bật TRUST_PROXY", async () => {
   expect(await signIn("khoa_lan", "mat-khau-123")).toMatch(/chờ/i);
 });
 
-it("giới hạn số lần đăng ký trong một giờ", async () => {
+it("chưa cấu hình proxy thì không khóa oan cả trang khi có người thử sai 20 tên khác hoặc 11 người đăng ký", async () => {
+  const { signIn, signUp } = await import("@/lib/auth.ts");
+  expect(await signUp("chu_khong_proxy", "Chủ", "mat-khau-dung")).toBeNull();
+  state.cookies.clear();
+
+  // Gõ sai 20 tên bất kỳ không được khóa chủ tài khoản khác khi không có proxy.
+  for (let i = 0; i < 20; i++) expect(await signIn(`la_${i}`, "sai-mat-khau")).toBeTruthy();
+  expect(await signIn("chu_khong_proxy", "mat-khau-dung")).toBeNull();
+  state.cookies.clear();
+
+  // 11 người đăng ký khác nhau khi không biết IP thật không bị chặn chung.
+  for (let i = 0; i < 11; i++) {
+    state.cookies.clear();
+    expect(await signUp(`nguoi_moi_${i}`, "Học viên", "mat-khau-123"), `lượt ${i}`).toBeNull();
+  }
+});
+
+it("TRUST_PROXY=1 đọc phần tử cuối của x-forwarded-for trước, không cho lách bằng x-real-ip giả", async () => {
+  const { signIn, signUp } = await import("@/lib/auth.ts");
+  process.env.TRUST_PROXY = "1";
+  state.headers.set("x-forwarded-for", "198.51.100.1");
+  expect(await signUp("muc_tieu_xff", "Mục tiêu", "mat-khau-dung")).toBeNull();
+  state.cookies.clear();
+
+  // Đổi x-real-ip và IP đầu trong x-forwarded-for mỗi lần, giữ nguyên IP cuối do proxy gắn.
+  for (let i = 0; i < 8; i++) {
+    state.headers.set("x-real-ip", `10.0.0.${i + 1}`);
+    state.headers.set("x-forwarded-for", `10.1.0.${i + 1}, 203.0.113.5`);
+    expect(await signIn("muc_tieu_xff", "sai-mat-khau")).toBeTruthy();
+  }
+  state.headers.set("x-real-ip", "10.0.0.99");
+  state.headers.set("x-forwarded-for", "10.1.0.99, 203.0.113.5");
+  expect(await signIn("muc_tieu_xff", "mat-khau-dung")).toMatch(/chờ/i);
+});
+
+it("giới hạn số lần đăng ký trong một giờ và không trừ lượt khi chỉ bị trùng tên", async () => {
   const { signUp } = await import("@/lib/auth.ts");
   process.env.TRUST_PROXY = "1";
-  state.headers.set("x-real-ip", "203.0.113.77");
+  state.headers.set("x-forwarded-for", "203.0.113.77");
+  expect(await signUp("ten_da_co", "Người 0", "mat-khau-123")).toBeNull();
+  // Thử 10 lần trùng tên không làm cạn lượt đăng ký.
   for (let i = 0; i < 10; i++) {
     state.cookies.clear();
-    expect(await signUp(`spam_reg_${i}`, "Spam", "mat-khau-123")).toBeNull();
+    expect(await signUp("ten_da_co", "Trùng", "mat-khau-123")).toMatch(/đã có người dùng/);
+  }
+  // Còn 9 lượt tạo tài khoản thật nữa (tổng đủ 10 tài khoản).
+  for (let i = 1; i < 10; i++) {
+    state.cookies.clear();
+    expect(await signUp(`spam_reg_${i}`, "Spam", "mat-khau-123"), `tạo ${i}`).toBeNull();
   }
   state.cookies.clear();
   expect(await signUp("spam_reg_10", "Spam", "mat-khau-123")).toMatch(/chờ|quá nhiều/i);

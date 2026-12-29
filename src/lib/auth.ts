@@ -16,19 +16,20 @@ const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-/** Lấy địa chỉ IP chỉ khi chạy sau Vercel hoặc proxy đáng tin (TRUST_PROXY=1), tránh bị làm giả header. */
-async function clientKey(): Promise<string> {
+const lastIp = (value: string | null) => value?.split(",").map((s) => s.trim()).filter(Boolean).at(-1);
+
+/** Lấy IP thật chỉ khi chạy trên Vercel hoặc sau proxy đáng tin (TRUST_PROXY=1). Không biết IP thật thì trả null để tránh gom mọi người vào chung một giới hạn. */
+async function clientKey(): Promise<string | null> {
   try {
     const h = await headers();
     const raw = process.env.VERCEL
-      ? h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]
+      ? lastIp(h.get("x-vercel-forwarded-for")) ?? lastIp(h.get("x-forwarded-for")) ?? h.get("x-real-ip")?.trim()
       : process.env.TRUST_PROXY === "1"
-        ? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",").at(-1)
+        ? lastIp(h.get("x-forwarded-for")) ?? h.get("x-real-ip")?.trim()
         : undefined;
-    const ip = raw?.trim();
-    if (ip) return ip.slice(0, 64);
+    if (raw) return raw.slice(0, 64);
   } catch { /* ngoài request Next.js */ }
-  return "local";
+  return null;
 }
 
 const bumpStatement = (key: string, windowMs: number, now: number) => ({
@@ -41,13 +42,6 @@ const bumpStatement = (key: string, windowMs: number, now: number) => ({
 async function waitMinutes(key: string, max: number, now: number): Promise<number> {
   const row = await one<{ count: number; reset_at: number }>("SELECT count, reset_at FROM login_attempts WHERE key = ?", [key]);
   return row && row.reset_at > now && row.count >= max ? Math.ceil((row.reset_at - now) / 60000) : 0;
-}
-
-async function takeSlot(key: string, max: number, windowMs: number, now: number): Promise<number> {
-  const stmt = bumpStatement(key, windowMs, now);
-  await run(stmt.sql, stmt.args);
-  const row = await one<{ count: number; reset_at: number }>("SELECT count, reset_at FROM login_attempts WHERE key = ?", [key]);
-  return row && row.reset_at > now && row.count > max ? Math.ceil((row.reset_at - now) / 60000) : 0;
 }
 
 /** Dọn phiên đã hết hạn và các mốc giới hạn thử cũ. */
@@ -100,9 +94,12 @@ export async function signUp(username: string, name: string, password: string): 
   const now = Date.now();
   await cleanupAuth(now);
   const client = await clientKey();
+  const signupKey = client ? `signup:ip:${client}` : null;
   const limit = Math.max(1, Number(process.env.SIGNUP_LIMIT ?? 10) || 10);
-  const wait = await takeSlot(`signup:ip:${client}`, limit, SIGNUP_WINDOW_MS, now);
-  if (wait > 0) return `Đã tạo quá nhiều tài khoản từ máy này. Bạn chờ ${wait} phút rồi thử lại.`;
+  if (signupKey) {
+    const wait = await waitMinutes(signupKey, limit, now);
+    if (wait > 0) return `Đã tạo quá nhiều tài khoản từ máy này. Bạn chờ ${wait} phút rồi thử lại.`;
+  }
 
   const id = randomUUID();
   // Người đăng ký đầu tiên là người quản lý.
@@ -110,6 +107,10 @@ export async function signUp(username: string, name: string, password: string): 
     VALUES (?, ?, ?, ?, ?, CASE WHEN EXISTS (SELECT 1 FROM users WHERE role = 'admin') THEN 'learner' ELSE 'admin' END) ON CONFLICT(username) DO NOTHING`,
     [id, username, name, await hashPassword(password), now]);
   if (added === 0) return "Tên đăng nhập này đã có người dùng. Bạn thử thêm số hoặc chữ khác.";
+  if (signupKey) {
+    const stmt = bumpStatement(signupKey, SIGNUP_WINDOW_MS, now);
+    await run(stmt.sql, stmt.args);
+  }
   await startSession(id);
   return null;
 }
@@ -118,18 +119,20 @@ export async function signIn(username: string, password: string): Promise<string
   const now = Date.now();
   await cleanupAuth(now);
   const client = await clientKey();
-  const userKey = `login:u:${client}:${username}`;
-  const ipKey = `login:ip:${client}`;
+  const userKey = client ? `login:u:${client}:${username}` : `login:u:${username}`;
+  const ipKey = client ? `login:ip:${client}` : null;
 
-  const ipWait = await waitMinutes(ipKey, MAX_IP_TRIES, now);
-  if (ipWait > 0) return `Đã thử đăng nhập sai quá nhiều lần từ máy này. Bạn chờ ${ipWait} phút rồi thử lại.`;
+  if (ipKey) {
+    const ipWait = await waitMinutes(ipKey, MAX_IP_TRIES, now);
+    if (ipWait > 0) return `Đã thử đăng nhập sai quá nhiều lần từ máy này. Bạn chờ ${ipWait} phút rồi thử lại.`;
+  }
   const userWait = await waitMinutes(userKey, MAX_TRIES, now);
   if (userWait > 0) return `Đã thử sai ${MAX_TRIES} lần. Bạn chờ ${userWait} phút rồi thử lại.`;
 
   const user = await one<{ id: string; password: string }>("SELECT id, password FROM users WHERE username = ?", [username]);
   const ok = await verifyPassword(password, user?.password ?? (await decoy));
   if (!user || !ok) {
-    await batch([bumpStatement(userKey, LOCK_MS, now), bumpStatement(ipKey, LOCK_MS, now)]);
+    await batch([bumpStatement(userKey, LOCK_MS, now), ...(ipKey ? [bumpStatement(ipKey, LOCK_MS, now)] : [])]);
     return "Tên đăng nhập hoặc mật khẩu chưa đúng.";
   }
   // Chỉ xóa mốc của cặp (máy, tên đăng nhập); giữ mốc theo IP để tránh đăng nhập tài khoản phụ nhằm xóa bộ đếm thử rải.
