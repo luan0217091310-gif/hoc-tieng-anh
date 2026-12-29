@@ -7,7 +7,7 @@ import { scoreText } from "@/lib/exam.ts";
 import { getExams } from "@/lib/exam-store.ts";
 import { levelText, PART_NAME, SET_NAME, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { getAbilities, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
+import { getAbilities, getEstimateCounts, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
 
 export const metadata = { title: "Tiến bộ" };
 
@@ -15,19 +15,21 @@ const date = (ms: number) => new Intl.DateTimeFormat("vi-VN", { day: "numeric", 
 
 export default async function Progress() {
   const { user, profile } = await requireLearner();
-  const [abilities, past, finished, weak, parts, exams] = await Promise.all([
+  const [abilities, past, finished, weak, parts, exams, estimates] = await Promise.all([
     getAbilities(user.id), getPastAbilities(user.id), getFinished(user.id), getWeakPoints(user.id), getPartScores(user.id), getExams(user.id),
+    getEstimateCounts(user.id),
   ]);
-  const estimate = toeicEstimate(abilities);
+  const measured = SKILLS.filter((s) => abilities[s] !== undefined && !estimates[s]);
+  const estimate = toeicEstimate(Object.fromEntries(measured.map((s) => [s, abilities[s]])));
   const target = targetAbility(profile.toeic, abilities);
-  const unmeasured = SKILLS.filter((s) => abilities[s] === undefined);
+  const unmeasured = SKILLS.filter((s) => !measured.includes(s));
 
   return (
     <div className="khung max-w-3xl! pt-8">
       <h1 className="text-3xl">Tiến bộ</h1>
       <section className="mt-6">
         <h2 className="text-xl">Trình độ từng kỹ năng</h2>
-        <div className="mt-3"><SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], past: past[skill] }))} target={target} /></div>
+        <div className="mt-3"><SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], past: past[skill], samples: estimates[skill] }))} target={target} /></div>
         {unmeasured.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-3">
             {unmeasured.map((s) => <StartPlacement key={s} skill={s} className="nut nut-vien">Đo phần {SKILL_NAME[s]}</StartPlacement>)}
@@ -105,7 +107,7 @@ export default async function Progress() {
           <h2 className="text-xl">Đo lại trình độ</h2>
           <p className="mt-1 text-chu-phu">Dùng khi thấy bài quá dễ hoặc quá khó. Kết quả mới thay kết quả cũ, các bài đã học vẫn giữ nguyên.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            {SKILLS.filter((s) => abilities[s] !== undefined).map((s) => (
+            {measured.map((s) => (
               <StartPlacement key={s} skill={s} className="nut nut-vien">{SKILL_NAME[s]} ({levelText(reached(abilities[s]!))})</StartPlacement>
             ))}
           </div>

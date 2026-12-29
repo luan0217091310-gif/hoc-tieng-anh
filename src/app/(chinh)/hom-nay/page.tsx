@@ -5,7 +5,7 @@ import { Sentence, SkillLines } from "@/components/ui.tsx";
 import { targetAbility } from "@/lib/engine.ts";
 import { placeText, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { getAbilities, getOpen, getPlan, PLACEMENT_ORDER, type OpenStudy } from "@/lib/study.ts";
+import { getAbilities, getEstimateCounts, getOpen, getPlan, PLACEMENT_ORDER, type OpenStudy } from "@/lib/study.ts";
 
 export const metadata = { title: "Hôm nay" };
 
@@ -20,7 +20,8 @@ const openTitle = (s: OpenStudy) =>
 
 export default async function Today() {
   const { user, profile } = await requireLearner();
-  const [abilities, open, plan] = await Promise.all([getAbilities(user.id), getOpen(user.id), getPlan(user.id, profile, 5)]);
+  const [abilities, open, estimates] = await Promise.all([getAbilities(user.id), getOpen(user.id), getEstimateCounts(user.id)]);
+  const plan = await getPlan(user.id, profile, 5, { abilities, open, estimates });
 
   const unmeasured = PLACEMENT_ORDER.filter((s) => abilities[s] === undefined && !profile.skipped.includes(s));
   const current = open[0];
@@ -89,7 +90,7 @@ export default async function Today() {
             <h2 className="text-xl">Bạn đang ở đâu</h2>
             <Link href="/tien-bo" className="noi inline-flex min-h-11 items-center">Xem kỹ hơn</Link>
           </div>
-          <SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill] }))} target={target} />
+          <SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], samples: estimates[skill] }))} target={target} />
         </section>
       </div>
     </>

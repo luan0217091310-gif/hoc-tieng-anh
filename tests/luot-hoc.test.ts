@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, expect, it } from "vitest";
 import { lessons } from "@content/index.ts";
 import { run } from "@/lib/db.ts";
 import {
-  getAbilities, getFinished, getOpen, getReviewList, getStudy, getSummary, reviewDraft, saveDraft, startLesson, startPlacement, startReview, submitAnswer, talkOn,
+  getAbilities, getEstimateCounts, getFinished, getOpen, getPlan, getReviewList, getStudy, getSummary, reviewDraft, saveDraft, startLesson, startPlacement, startReview, submitAnswer, talkOn,
   type AnswerInput, type StudyView,
 } from "@/lib/study.ts";
 import { correct as answerFor, itemOf, newUser, useTempDb } from "./may-thu.ts";
@@ -155,4 +155,45 @@ it("xem thử của người quản lý không tính vào kết quả", async ()
   expect(await getFinished(user)).toHaveLength(0);
   expect(await getAbilities(user)).toEqual({});
   expect((await getReviewList(user)).later).toHaveLength(0);
+});
+
+const profile = { goal: "toeic" as const, toeic: 650, topics: [], skipped: [] };
+
+it("lộ trình đủ bốn gợi ý mới dù ba bài đầu đều đang dở", async () => {
+  const suggested = await getPlan(user, profile, 4);
+  const ids = suggested.flatMap((s) => s.kind === "lesson" ? [s.lesson.id] : []).slice(0, 3);
+  expect(ids).toHaveLength(3);
+  for (const id of ids) await open(id);
+  const rest = await getPlan(user, profile, 4);
+  expect(rest).toHaveLength(4);
+  for (const step of rest) if (step.kind === "lesson") expect(ids).not.toContain(step.lesson.id);
+});
+
+it("sai câu Nghe đầu tiên vẫn chọn bài A2 nhưng chưa kết luận trình độ", async () => {
+  await send(await open("nghe-a2-1"), { type: "unknown" });
+  const plan = await getPlan(user, profile, 5);
+  const step = plan.find((s) => s.kind === "lesson" && s.lesson.skill === "nghe");
+  if (step?.kind !== "lesson") throw new Error("Thiếu gợi ý Nghe");
+  expect(step.lesson.level).toBe("A2");
+  expect(step.reason).toMatch(/ước lượng từ 1 câu/);
+  expect(step.reason).not.toContain("dưới A2");
+
+  let measurement = (await getStudy(user, await startPlacement(user, "nghe")))!;
+  measurement = (await send(measurement, { type: "unknown" })).next;
+  expect(await getEstimateCounts(user)).toEqual({ nghe: 1 });
+  while (measurement.status === "open") measurement = (await send(measurement, { type: "unknown" })).next;
+  expect(await getEstimateCounts(user)).toEqual({});
+});
+
+it("làm đủ nhiều câu thì ghi trình độ như thường, dù chưa làm bài đo", async () => {
+  let done = 0;
+  for (const l of lessons.filter((x) => x.skill === "nghe" && !x.set)) {
+    if (done >= 20) break;
+    expect(await getEstimateCounts(user)).toEqual(done ? { nghe: done } : {});
+    let view = await open(l.id);
+    while (view.status === "open") view = (await send(view, answerFor(view.item!))).next;
+    done += view.fresh;
+  }
+  expect(done).toBeGreaterThanOrEqual(20);
+  expect(await getEstimateCounts(user)).toEqual({});
 });
