@@ -29,34 +29,49 @@ type Row = { id: string; skill: Skill; level: Level; topic: Topic; title: string
 export async function getLesson(id: string): Promise<{ lesson: Lesson; status: Status; source: string } | null> {
   const row = await one<Row>("SELECT * FROM lessons WHERE id = ?", [id]);
   if (!row) return null;
-  const items = await all<{ data: string }>("SELECT data FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", [id]);
+  const items = await all<{ id: string; data: string }>("SELECT id, data FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", [id]);
   const { tip, audio, passage } = JSON.parse(row.data) as Pick<Lesson, "tip" | "audio" | "passage">;
   return {
     status: row.status, source: row.source,
     lesson: {
       id: row.id, skill: row.skill, level: row.level, topic: row.topic, title: row.title, hook: row.hook, tip, audio, passage,
-      ...(row.part ? { part: row.part } : {}), ...(row.test_set ? { set: row.test_set } : {}), items: items.map((i) => JSON.parse(i.data) as Item),
+      ...(row.part ? { part: row.part } : {}), ...(row.test_set ? { set: row.test_set } : {}),
+      items: items.map((i) => ({ ...(JSON.parse(i.data) as Item), id: i.id })),
     },
   };
 }
 
-/** Lưu bài. Câu bị bỏ chỉ ẩn đi, vì có thể đang nằm trong phần ôn lại của người học. */
+/** Lưu bài. Câu cũ giữ nguyên mã dù đổi thứ tự; câu bị bỏ chỉ ẩn đi để giữ lịch sử và phần ôn lại của người học. */
 export async function saveLesson(id: string | null, input: LessonInput): Promise<string> {
   const isNew = id === null;
   const lessonId = id ?? `them-${randomUUID().slice(0, 8)}`;
   const data = JSON.stringify({ tip: input.tip, audio: input.audio?.length ? input.audio : undefined, passage: input.passage });
-  const old = await all<{ id: string }>("SELECT id FROM items WHERE lesson_id = ? ORDER BY position", [lessonId]);
+  const old = isNew ? [] : await all<{ id: string }>("SELECT id FROM items WHERE lesson_id = ? ORDER BY position", [lessonId]);
+  const existing = new Set(old.map((r) => r.id));
+  const used = new Set<string>();
+  const nextId = () => {
+    let candidate = `${lessonId}-${randomUUID().slice(0, 8)}`;
+    while (existing.has(candidate) || used.has(candidate)) candidate = `${lessonId}-${randomUUID().slice(0, 8)}`;
+    return candidate;
+  };
   const statements: Parameters<typeof batch>[0] = [isNew
     ? { sql: "INSERT INTO lessons (id, skill, level, topic, title, hook, data, position, status, source, part, test_set) VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM lessons), 'draft', 'added', ?, ?)",
         args: [lessonId, input.skill, input.level, input.topic, input.title, input.hook, data, input.part ?? null, input.part ? "luyen" : null] }
     : { sql: "UPDATE lessons SET skill = ?, level = ?, topic = ?, title = ?, hook = ?, data = ?, source = CASE source WHEN 'built-in' THEN 'edited' ELSE source END WHERE id = ?",
         args: [input.skill, input.level, input.topic, input.title, input.hook, data, lessonId] }];
-  input.items.forEach((item, i) => statements.push({
-    sql: `INSERT INTO items (id, lesson_id, skill, level, data, position, status, source) VALUES (?, ?, ?, ?, ?, ?, 'published', 'edited')
-      ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position, status = 'published', source = 'edited'`,
-    args: [`${lessonId}-${i + 1}`, lessonId, input.skill, input.level, JSON.stringify(item), i],
-  }));
-  for (const { id: gone } of old.slice(input.items.length)) statements.push({ sql: "UPDATE items SET status = 'hidden', source = 'edited' WHERE id = ?", args: [gone] });
+  input.items.forEach((item, i) => {
+    const { id: rawId, ...itemData } = item;
+    const itemId = !isNew && rawId && existing.has(rawId) && !used.has(rawId) ? rawId : nextId();
+    used.add(itemId);
+    statements.push({
+      sql: `INSERT INTO items (id, lesson_id, skill, level, data, position, status, source) VALUES (?, ?, ?, ?, ?, ?, 'published', 'edited')
+        ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position, status = 'published', source = 'edited'`,
+      args: [itemId, lessonId, input.skill, input.level, JSON.stringify(itemData), i],
+    });
+  });
+  for (const { id: gone } of old) {
+    if (!used.has(gone)) statements.push({ sql: "UPDATE items SET status = 'hidden', source = 'edited' WHERE id = ?", args: [gone] });
+  }
   await batch(statements);
   return lessonId;
 }
@@ -78,9 +93,10 @@ const PARTS_FOR: Record<Skill, string> = {
 export async function draftWithAi(userId: string, skill: Skill, level: Level, topic: Topic, wish: string): Promise<string> {
   const row = await one<{ id: string }>("SELECT id FROM lessons WHERE skill = ? AND level = ? AND part IS NULL AND source = 'built-in' ORDER BY position LIMIT 1", [skill, level]);
   const sample = await getLesson(row!.id);
+  const example = { ...sample!.lesson, items: sample!.lesson.items.map(({ id: _, ...item }) => item) };
   const lesson = await aiDraft(userId, lessonSchema, `Write one new lesson. Skill: ${skill} (${SKILL_NAME[skill]}). Level: ${level}. Topic: ${topic} (${TOPIC_NAME[topic]}).
 It must contain ${PARTS_FOR[skill]}. The "hook" is one short English sentence with exactly one ___ blank.
-Wish of the manager: ${wish || "(none)"}`, JSON.stringify(sample!.lesson));
+Wish of the manager: ${wish || "(none)"}`, JSON.stringify(example));
   return saveLesson(null, { ...lesson, skill, level, topic, part: undefined });
 }
 

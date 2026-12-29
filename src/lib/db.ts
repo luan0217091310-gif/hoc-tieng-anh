@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createClient, type Client, type InStatement, type Row } from "@libsql/client";
 import { lessons, placement } from "@content/index.ts";
+import type { Lesson, PlacementItem } from "@content/types.ts";
 
 /*
  * Chạy trên máy: tệp data/hoc-tieng-anh.db. Đưa lên mạng: đặt DATABASE_URL và DATABASE_TOKEN của Turso.
@@ -82,32 +83,99 @@ async function migrate(db: Client) {
   }
 }
 
+/** Tính mã cố định cho các câu trong một bài. Câu có `id` giữ nguyên; câu chưa có `id` đánh số theo thứ tự, bỏ qua mã đã dùng. */
+export function lessonItemIds(lessonId: string, items: readonly { id?: string }[]): string[] {
+  const used = new Set<string>();
+  for (const item of items) {
+    if (!item.id) continue;
+    if (used.has(item.id)) throw new Error(`Trùng mã câu trong bài ${lessonId}: ${item.id}`);
+    used.add(item.id);
+  }
+  let n = 1;
+  return items.map((item) => {
+    if (item.id) return item.id;
+    while (used.has(`${lessonId}-${n}`)) n++;
+    const id = `${lessonId}-${n++}`;
+    used.add(id);
+    return id;
+  });
+}
+
+/** Tính mã cố định cho các câu xếp trình độ. */
+export function placementItemIds(items: readonly { id?: string; skill: string; level: string }[]): string[] {
+  const used = new Set<string>();
+  for (const item of items) {
+    if (!item.id) continue;
+    if (used.has(item.id)) throw new Error(`Trùng mã câu xếp trình độ: ${item.id}`);
+    used.add(item.id);
+  }
+  const counter = new Map<string, number>();
+  return items.map((item) => {
+    if (item.id) return item.id;
+    const key = `${item.skill}-${item.level.toLowerCase()}`;
+    let n = (counter.get(key) ?? 0) + 1;
+    while (used.has(`xep-${key}-${n}`)) n++;
+    counter.set(key, n);
+    const id = `xep-${key}-${n}`;
+    used.add(id);
+    return id;
+  });
+}
+
 /** Đưa bài soạn sẵn vào cơ sở dữ liệu khi nội dung đổi. Bài đã sửa ở trang quản lý (source khác) thì giữ nguyên. */
-async function seed(db: Client) {
-  const hash = createHash("sha1").update(JSON.stringify([lessons, placement])).digest("hex");
+export async function seedContent(db: Client, source: { lessons: readonly Lesson[]; placement: readonly PlacementItem[] } = { lessons, placement }) {
+  const hash = createHash("sha1").update(JSON.stringify([source.lessons, source.placement])).digest("hex");
   const row = (await db.execute("SELECT value FROM meta WHERE key = 'content'")).rows[0];
   if (row?.value === hash) return;
 
+  const editedLessons = new Set((await db.execute("SELECT id FROM lessons WHERE source <> 'built-in'")).rows.map((r) => String(r.id)));
   const lessonSql = `INSERT INTO lessons (id, skill, level, topic, title, hook, data, position, part, test_set) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, topic = excluded.topic, title = excluded.title,
       hook = excluded.hook, data = excluded.data, position = excluded.position, part = excluded.part, test_set = excluded.test_set WHERE lessons.source = 'built-in'`;
   const itemSql = `INSERT INTO items (id, lesson_id, skill, level, data, position) VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position
+    ON CONFLICT(id) DO UPDATE SET lesson_id = excluded.lesson_id, skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position, status = 'published'
       WHERE items.source = 'built-in'`;
 
   const statements: InStatement[] = [];
-  lessons.forEach(({ items, ...l }, position) => {
+  const seenIds = new Set<string>();
+  const register = (id: string) => {
+    if (seenIds.has(id)) throw new Error(`Trùng mã câu: ${id}`);
+    seenIds.add(id);
+    return id;
+  };
+
+  source.lessons.forEach(({ items, ...l }, position) => {
     const data = JSON.stringify({ tip: l.tip, audio: l.audio, passage: l.passage });
     statements.push(meta(lessonSql, [l.id, l.skill, l.level, l.topic, l.title, l.hook, data, position, l.part ?? null, l.set ?? null]));
-    items.forEach((item, i) => statements.push({ sql: itemSql, args: [`${l.id}-${i + 1}`, l.id, l.skill, l.level, JSON.stringify(item), i] }));
+    const ids = lessonItemIds(l.id, items);
+    ids.forEach((itemId, i) => {
+      register(itemId);
+      if (editedLessons.has(l.id)) return;
+      const { id: _, ...itemData } = items[i];
+      statements.push({ sql: itemSql, args: [itemId, l.id, l.skill, l.level, JSON.stringify(itemData), i] });
+    });
   });
+
+  const placementIds = placementItemIds(source.placement);
   const counter = new Map<string, number>();
-  for (const { skill, level, ...item } of placement) {
+  source.placement.forEach(({ skill, level, id: _, ...itemData }, i) => {
+    const itemId = register(placementIds[i]);
     const n = (counter.get(skill + level) ?? 0) + 1;
     counter.set(skill + level, n);
-    statements.push({ sql: itemSql, args: [`xep-${skill}-${level.toLowerCase()}-${n}`, null, skill, level, JSON.stringify(item), n] });
+    statements.push({ sql: itemSql, args: [itemId, null, skill, level, JSON.stringify(itemData), n] });
+  });
+
+  const currentBuiltIn = (await db.execute("SELECT id FROM items WHERE source = 'built-in' AND status = 'published'")).rows;
+  for (const r of currentBuiltIn) {
+    const oldId = String(r.id);
+    if (!seenIds.has(oldId)) statements.push(meta("UPDATE items SET status = 'hidden' WHERE id = ? AND source = 'built-in'", [oldId]));
   }
+
   await db.batch([...statements, meta("INSERT OR REPLACE INTO meta VALUES ('content', ?)", [hash])], "write");
+}
+
+async function seed(db: Client) {
+  await seedContent(db);
 }
 
 async function open(): Promise<Client> {

@@ -33,6 +33,8 @@ export const SETS = ["luyen", "de-ngan", "de-1", "noi-1", "viet-1"] as const;
 export type TestSet = (typeof SETS)[number];
 
 type Base = {
+  /** Mã cố định của câu (dùng khi chèn vào giữa, đổi chỗ hoặc bỏ câu trong content/ để không lệch lịch sử). */
+  id?: string;
   /** Điểm kiến thức, dùng để thống kê lỗi hay sai. */
   point: string;
   explain: string;
@@ -97,7 +99,7 @@ export const choice = (
   q: { ask: string } | { sentence: string } | { ask: string; sentence: string },
   options: Choice["options"],
   explain: string,
-  extra: Pick<Base, "audio" | "passage" | "more" | "image"> = {},
+  extra: Pick<Base, "id" | "audio" | "passage" | "more" | "image"> = {},
 ): Choice => ({ kind: "choice", point, options, explain, ...q, ...extra });
 
 export const write = (point: string, ask: string, given: string, answers: string[], explain: string): Write => ({
@@ -122,12 +124,12 @@ export const point = (text: string, ...any: string[]): Point => ({ text, any });
 
 export const speak = (
   p: string, ask: string, model: string, points: Point[], explain: string,
-  extra: Partial<Pick<Speak, "cue" | "image" | "passage" | "prep" | "seconds">> = {},
+  extra: Partial<Pick<Speak, "id" | "cue" | "image" | "passage" | "prep" | "seconds">> = {},
 ): Speak => ({ kind: "speak", point: p, ask, model, points, explain, prep: 45, seconds: 30, ...extra });
 
 export const compose = (
   p: string, ask: string, min: number, points: Point[], model: string, explain: string,
-  extra: Partial<Pick<Compose, "cue" | "image" | "passage" | "words">> = {},
+  extra: Partial<Pick<Compose, "id" | "cue" | "image" | "passage" | "words">> = {},
 ): Compose => ({ kind: "compose", point: p, ask, min, points, model, explain, ...extra });
 
 export const turn = (sayIt: string, hint: string, any: string[], sample: string): Turn => ({ say: sayIt, hint, any, sample });

@@ -110,16 +110,19 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
   const [waiting, start] = useTransition();
   const set = (patch: Partial<Lesson>) => { setSaved(false); setLesson({ ...lesson, ...patch }); };
   const change = (row: number, key: string, value: unknown) => { setSaved(false); setItems((list) => list.map((r) => (r.id === row ? { ...r, item: { ...r.item, [key]: value } } : r))); };
-  const move = (i: number, by: number) => setItems((list) => { const next = [...list]; [next[i], next[i + by]] = [next[i + by], next[i]]; return next; });
+  const move = (i: number, by: number) => { setSaved(false); setItems((list) => { const next = [...list]; [next[i], next[i + by]] = [next[i + by], next[i]]; return next; }); };
   const pick = <T extends string>(label: string, value: T, names: Record<T, string>, onPick: (v: T) => void) => (
     <label><span className="mb-1 block font-semibold">{label}</span><select value={value} onChange={(e) => onPick(e.target.value as T)}>{(Object.keys(names) as T[]).map((k) => <option key={k} value={k}>{names[k]}</option>)}</select></label>
   );
 
   const save = () => start(async () => {
     const { id: _id, set: _set, ...rest } = lesson;
-    const result = await saveLessonAction(id, { ...rest, tip: { ...lesson.tip, examples: lesson.tip.examples.filter(([a, b]) => a.trim() && b.trim()) }, items: items.map((r) => r.item) });
+    const sent = items;
+    const result = await saveLessonAction(id, { ...rest, tip: { ...lesson.tip, examples: lesson.tip.examples.filter(([a, b]) => a.trim() && b.trim()) }, items: sent.map((r) => r.item) });
     setProblems(result.problems ?? []);
     if (!result.id) return;
+    const byRow = new Map(sent.map((r, i) => [r.id, result.itemIds[i]]));
+    setItems((list) => list.map((r) => (byRow.has(r.id) ? { ...r, item: { ...r.item, id: byRow.get(r.id) } } : r)));
     setSaved(true);
     if (id) router.refresh(); else router.push(`/quan-ly/bai/${result.id}`);
   });
@@ -148,14 +151,14 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
             <div className="flex flex-wrap gap-3">
               {i > 0 && <button type="button" className="nut nut-vien" onClick={() => move(i, -1)}>Đưa lên</button>}
               {i < items.length - 1 && <button type="button" className="nut nut-vien" onClick={() => move(i, 1)}>Đưa xuống</button>}
-              <button type="button" className="nut nut-vien text-sai!" onClick={() => setItems(items.filter((r) => r.id !== row))}>Bỏ câu này</button>
+              <button type="button" className="nut nut-vien text-sai!" onClick={() => { setSaved(false); setItems(items.filter((r) => r.id !== row)); }}>Bỏ câu này</button>
             </div>
           </div>
         </details>
       ))}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-60 flex-1">{pick("Thêm một câu", kind, KINDS, setKind)}</div>
-        <button type="button" className="nut nut-vien" onClick={() => setItems([...items, { id: counter++, item: { kind, point: "", explain: "", ...structuredClone(BLANK[kind]) } }])}>Thêm câu</button>
+        <button type="button" className="nut nut-vien" onClick={() => { setSaved(false); setItems([...items, { id: counter++, item: { kind, point: "", explain: "", ...structuredClone(BLANK[kind]) } }]); }}>Thêm câu</button>
       </div>
 
       <div className="sticky bottom-15 z-10 -mx-4 border-t border-ke bg-mat px-4 py-3 shadow-day sm:mx-0 md:bottom-0">

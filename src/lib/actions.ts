@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { LEVELS, SKILLS, TOPICS } from "@content/types.ts";
-import { deleteDraft, draftWithAi, giveTemporaryPassword, isStatus, requireAdmin, saveLesson, setRole, setStatus } from "./admin.ts";
+import { deleteDraft, draftWithAi, getLesson, giveTemporaryPassword, isStatus, requireAdmin, saveLesson, setRole, setStatus } from "./admin.ts";
 import { AiError } from "./ai.ts";
 import { changePassword, requireUser, signIn, signOut, signUp } from "./auth.ts";
 import { checkLesson, lessonSchema } from "./content-schema.ts";
@@ -107,7 +107,7 @@ export async function startExamAction(form: FormData) {
 
 /* ---------- Quản lý ---------- */
 
-export type SaveResult = { id: string; problems?: undefined } | { id?: undefined; problems: string[] };
+export type SaveResult = { id: string; itemIds: string[]; problems?: undefined } | { id?: undefined; problems: string[] };
 
 export async function saveLessonAction(id: string | null, raw: unknown): Promise<SaveResult> {
   await requireAdmin();
@@ -119,8 +119,9 @@ export async function saveLessonAction(id: string | null, raw: unknown): Promise
   const problems = checkLesson(input.data);
   if (problems.length) return { problems };
   const saved = await saveLesson(id, input.data);
+  const itemIds = (await getLesson(saved))?.lesson.items.map((i) => i.id!).filter(Boolean) ?? [];
   revalidatePath("/quan-ly", "layout");
-  return { id: saved };
+  return { id: saved, itemIds };
 }
 
 export async function setStatusAction(form: FormData) {
