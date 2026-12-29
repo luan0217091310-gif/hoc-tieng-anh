@@ -2,6 +2,8 @@ import type { Item, Part, TestSet } from "../../content/types.ts";
 
 export type ExamSet = Exclude<TestSet, "luyen">;
 export type ExamKind = "nghe-doc" | "noi" | "viet";
+export type ExamMode = "that" | "luyen";
+export const EXAM_MODES = ["that", "luyen"] as const;
 
 /** Bố cục và thời gian theo cấu trúc ETS công bố; đề rút gọn giữ đúng nhịp từng câu nhưng ít câu hơn. */
 export const EXAMS: Record<ExamSet, { kind: ExamKind; about: string; minutes: string; readingSeconds?: number }> = {
@@ -47,6 +49,12 @@ export function openRange(earned: number, max: number): Range {
   return { low: between(Math.round((middle - 20) / 10) * 10, 0, 200), high: between(Math.round((middle + 20) / 10) * 10, 0, 200) };
 }
 
-export const scoreText = (r: { listening?: Range; reading?: Range; open?: Range }) =>
-  r.listening && r.reading ? `${r.listening.low + r.reading.low}–${r.listening.high + r.reading.high} điểm`
+export const scoreText = (r: { listening?: Range; reading?: Range; open?: Range; practice?: boolean; parts?: { right: number; total: number }[] }) => {
+  if (r.practice) {
+    const total = r.parts?.reduce((n, p) => n + p.total, 0) ?? 0;
+    const right = r.parts?.reduce((n, p) => n + p.right, 0) ?? 0;
+    return total ? `Luyện: đúng ${right}/${total} câu` : "Luyện có gợi ý";
+  }
+  return r.listening && r.reading ? `${r.listening.low + r.reading.low}–${r.listening.high + r.reading.high} điểm`
     : r.open ? `${r.open.low}–${r.open.high} trên 200` : "Chưa chấm điểm";
+};

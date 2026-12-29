@@ -8,6 +8,7 @@ import { SoundButton } from "@/components/player/audio.tsx";
 import { Passages, Photo } from "@/components/player/passage.tsx";
 import { ReviewView } from "@/components/player/review.tsx";
 import { Dictionary, Tap } from "@/components/reader.tsx";
+import { StartExam } from "@/components/start.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { isListening, type Range } from "@/lib/exam.ts";
 import { getExam, getExamResult, type ExamResult, type ResultGroup, type ResultItem } from "@/lib/exam-store.ts";
@@ -30,7 +31,8 @@ const span = (r: Range) => `${r.low}–${r.high}`;
 
 function Result({ data, target }: { data: ExamResult; target: number | null }) {
   const { result, groups } = data;
-  const lr = result.listening && result.reading ? { low: result.listening.low + result.reading.low, high: result.listening.high + result.reading.high } : null;
+  const practice = data.mode === "luyen" || !!result.practice;
+  const lr = !practice && result.listening && result.reading ? { low: result.listening.low + result.reading.low, high: result.listening.high + result.reading.high } : null;
   const weakest = [...result.parts].filter((p) => p.total >= 2).sort((a, b) => a.right / a.total - b.right / b.total)[0];
   const byPart = [...Map.groupBy(groups, (g) => g.part)];
   const right = result.parts.reduce((n, p) => n + p.right, 0), total = result.parts.reduce((n, p) => n + p.total, 0);
@@ -40,8 +42,13 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
       <main className="pb-16">
         <div className="tren-bang bg-bang text-white">
           <div className="khung max-w-3xl! py-10 sm:py-14">
-            <h1 className="text-xl font-normal!">{SET_NAME[data.set]}{result.over && ", làm quá giờ"}</h1>
-            {lr ? (
+            <h1 className="text-xl font-normal!">{SET_NAME[data.set]}{practice ? " · Luyện có gợi ý" : result.over ? ", làm quá giờ" : ""}</h1>
+            {practice ? (
+              <>
+                <p className="mt-2 text-3xl font-bold tabular-nums sm:text-4xl">{total > 0 ? `Đúng ${right} trên ${total} câu` : "Đã xong bài luyện"}</p>
+                <p className="mt-3 text-white/85">Chế độ Luyện có gợi ý không quy ra điểm TOEIC. Xem phiếu từng phần và lời giải bên dưới, rồi thử Thi như thật khi sẵn sàng.</p>
+              </>
+            ) : lr ? (
               <>
                 <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{span(lr)} <span className="text-lg font-normal">điểm ước tính</span></p>
                 <p className="mt-3 text-white/85">Đúng {right} trên {total} câu. <span className="whitespace-nowrap">Nghe {span(result.listening!)},</span> <span className="whitespace-nowrap">Đọc {span(result.reading!)}.</span>{target && ` Mục tiêu của bạn: ${target}.`}</p>
@@ -50,27 +57,35 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
               <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{span(result.open)} <span className="text-lg font-normal">trên 200, AI ước tính</span></p>
             ) : <p className="mt-2 text-3xl font-bold">Đã nộp bài</p>}
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link href={weakest ? `/toeic#${weakest.part}` : "/toeic"} className="nut nut-phan min-h-14 px-8 text-lg">{weakest ? `Luyện ${PART_NAME[weakest.part].split(":")[0]}, phần yếu nhất` : "Về trang TOEIC"}</Link>
+              {practice ? (
+                <StartExam set={data.set} mode="that" className="nut nut-phan min-h-14 px-8 text-lg">Thi như thật đề này</StartExam>
+              ) : (
+                <Link href={weakest ? `/toeic#${weakest.part}` : "/toeic"} className="nut nut-phan min-h-14 px-8 text-lg">{weakest ? `Luyện ${PART_NAME[weakest.part].split(":")[0]}, phần yếu nhất` : "Về trang TOEIC"}</Link>
+              )}
+              <Link href="/toeic" className="inline-flex min-h-11 items-center underline underline-offset-4">Về trang TOEIC</Link>
               <Link href="/hom-nay" className="inline-flex min-h-11 items-center underline underline-offset-4">Về Hôm nay</Link>
             </div>
           </div>
         </div>
 
         <div className="khung max-w-3xl! space-y-12 pt-10">
-          {lr ? (
+          {result.parts.length > 0 ? (
             <section>
-              <h2 className="text-xl">Từng phần</h2>
+              <h2 className="text-xl">Phiếu kết quả từng phần</h2>
               <PartList parts={result.parts} />
-              <details className="mt-3">
-                <summary className="noi inline-flex min-h-11 items-center">Điểm này tính thế nào?</summary>
-                <p>ETS, đơn vị ra đề TOEIC, không công bố bảng đổi số câu đúng ra điểm. Trang này chia đều theo tỉ lệ đúng rồi để một khoảng dư. Đề rút gọn ít câu nên khoảng rộng hơn. Dùng để so các lần thi với nhau, đừng coi là điểm thi thật.</p>
-              </details>
+              {lr && (
+                <details className="mt-3">
+                  <summary className="noi inline-flex min-h-11 items-center">Điểm này tính thế nào?</summary>
+                  <p>ETS, đơn vị ra đề TOEIC, không công bố bảng đổi số câu đúng ra điểm. Trang này chia đều theo tỉ lệ đúng rồi để một khoảng dư. Đề rút gọn ít câu nên khoảng rộng hơn. Dùng để so các lần thi với nhau, đừng coi là điểm thi thật.</p>
+                </details>
+              )}
             </section>
           ) : (
             <section className="space-y-4">
-              {data.ungraded > 0 && data.ai && <><p>Bài đã được máy dò các ý và lỗi hay gặp. Muốn có điểm ước tính thì nhờ AI đọc.</p><GradeButton id={data.id} count={data.ungraded} /></>}
-              {!data.ai && <p>Trang chưa nối với AI nên chưa cho điểm phần này. Bạn tự so từng câu với bài mẫu và danh sách ý bên dưới.</p>}
-              {result.open && <p>AI chấm từng câu theo thang điểm ETS công bố, rồi cộng lại và để một khoảng dư. AI chỉ đọc được phần chữ nên không chấm phát âm, ngữ điệu.</p>}
+              {!practice && data.ungraded > 0 && data.ai && <><p>Bài đã được máy dò các ý và lỗi hay gặp. Muốn có điểm ước tính thì nhờ AI đọc.</p><GradeButton id={data.id} count={data.ungraded} /></>}
+              {!practice && !data.ai && <p>Trang chưa nối với AI nên chưa cho điểm phần này. Bạn tự so từng câu với bài mẫu và danh sách ý bên dưới.</p>}
+              {practice && <p>Chế độ Luyện có gợi ý không chấm điểm. Bạn đối chiếu từng câu với góp ý và bài mẫu bên dưới.</p>}
+              {!practice && result.open && <p>AI chấm từng câu theo thang điểm ETS công bố, rồi cộng lại và để một khoảng dư. AI chỉ đọc được phần chữ nên không chấm phát âm, ngữ điệu.</p>}
             </section>
           )}
 
@@ -84,13 +99,23 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
 function PartList({ parts }: { parts: { part: Part; right: number; total: number }[] }) {
   return (
     <ul className="danh-sach mt-1">
-      {parts.map((p) => (
-        <li key={p.part} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)_7rem]">
-          <span className="font-semibold">{PART_NAME[p.part]}</span>
-          <span className="order-3 col-span-2 h-2 bg-ke sm:order-none sm:col-span-1" aria-hidden><span className="block h-full bg-bang" style={{ width: `${(p.right / p.total) * 100}%` }} /></span>
-          <span className="text-right tabular-nums">{p.right} trên {p.total}</span>
-        </li>
-      ))}
+      {parts.map((p) => {
+        const pct = Math.round((p.right / p.total) * 100);
+        const status = pct >= 80 ? { text: "Vững", cls: "text-dung", icon: "check" as const } : pct >= 60 ? { text: "Khá", cls: "text-chu-phu", icon: "blank" as const } : { text: "Cần luyện", cls: "text-sai", icon: "cross" as const };
+        return (
+          <li key={p.part} className="flex flex-col gap-1.5 py-3 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)_13.5rem_auto] sm:items-center sm:gap-x-4">
+            <div className="flex items-baseline justify-between gap-2 sm:contents">
+              <span className="font-semibold">{PART_NAME[p.part]}</span>
+              <Link href={`/toeic#${p.part}`} className="noi inline-flex min-h-11 items-center text-sm sm:order-4">Luyện</Link>
+            </div>
+            <span className="h-2 bg-ke sm:order-2" aria-hidden><span className="block h-full bg-bang" style={{ width: `${pct}%` }} /></span>
+            <span className="flex flex-wrap items-center justify-between gap-2 whitespace-nowrap text-sm tabular-nums sm:order-3 sm:flex-nowrap sm:justify-end sm:text-base">
+              <span>{p.right}/{p.total} ({pct}%)</span>
+              <span className={`inline-flex items-center gap-1 font-semibold ${status.cls}`}><Icon name={status.icon} className="size-4" />{status.text}</span>
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

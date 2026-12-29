@@ -4,7 +4,8 @@ import { OPEN_KINDS, type Item, type Line, type Part, type Passage, type Skill }
 import { aiReady, aiReview, AiError } from "./ai.ts";
 import { all, batch, one, run } from "./db.ts";
 import { assumed, updateAbility } from "./engine.ts";
-import { answerSeconds, EXAMS, EXAM_SETS, isListening, LISTENING_PREP, maxPoints, openRange, sectionRange, speakingTime, WRITING_SECONDS, type ExamSet, type Range } from "./exam.ts";
+import { answerSeconds, EXAMS, EXAM_SETS, isListening, LISTENING_PREP, maxPoints, openRange, sectionRange, speakingTime, WRITING_SECONDS, type ExamMode, type ExamSet, type Range } from "./exam.ts";
+import { buildExamHint, type ExamHint } from "./exam-hint.ts";
 import { hearOrder, itemLines } from "./audio-id.ts";
 import { grade, mixed, type Given } from "./grade.ts";
 import { reviewByRules, type Review } from "./rules.ts";
@@ -26,22 +27,27 @@ export const saveSchema = z.object({
 });
 export type SaveInput = z.infer<typeof saveSchema>;
 
-type Result = { listening?: Range; reading?: Range; open?: Range; over?: boolean; parts: { part: Part; right: number; total: number }[] };
-type ExamData = { set: ExamSet; step: number; left: number | null; over: boolean; /** Đã có phần nào làm quá giờ. */ late?: boolean; answers: Record<string, RawAnswer>; reviews?: Record<string, Review>; result?: Result };
+type Result = { listening?: Range; reading?: Range; open?: Range; over?: boolean; /** Chế độ luyện có gợi ý: không quy ra điểm TOEIC. */ practice?: boolean; parts: { part: Part; right: number; total: number }[] };
+type ExamData = { set: ExamSet; mode?: ExamMode; step: number; left: number | null; over: boolean; /** Đã có phần nào làm quá giờ. */ late?: boolean; answers: Record<string, RawAnswer>; reviews?: Record<string, Review>; result?: Result };
 
 export type Group = Sound & { key: string; part: Part; from: number; passages: Passage[]; items: ClientItem[] };
 export type Step = { id: string; mode: "nghe" | "doc" | "noi" | "viet"; part: Part; groups: Group[]; seconds?: number; prep?: number };
-export type ExamView = { id: string; set: ExamSet; total: number; steps: Step[]; step: number; left: number | null; over: boolean; answers: Record<string, RawAnswer> };
+export type ExamView = { id: string; set: ExamSet; mode: ExamMode; total: number; steps: Step[]; step: number; left: number | null; over: boolean; answers: Record<string, RawAnswer> };
+
+const modeOf = (data: ExamData): ExamMode => (data.mode === "luyen" ? "luyen" : "that");
 
 type SetItem = { id: string; lesson_id: string; part: Part };
 const setItems = (set: ExamSet) => all<SetItem>(`SELECT i.id, i.lesson_id, l.part FROM items i JOIN lessons l ON l.id = i.lesson_id
   WHERE l.test_set = ? AND l.status = 'published' AND i.status = 'published' ORDER BY l.position, i.position`, [set]);
 
-export async function startExam(userId: string, set: ExamSet): Promise<string> {
-  const open = await one<{ id: string }>("SELECT id FROM studies WHERE user_id = ? AND kind = 'exam' AND status = 'open' AND json_extract(data, '$.set') = ?", [userId, set]);
+export async function startExam(userId: string, set: ExamSet, mode: ExamMode = "that"): Promise<string> {
+  const open = await one<{ id: string }>(
+    "SELECT id FROM studies WHERE user_id = ? AND kind = 'exam' AND status = 'open' AND json_extract(data, '$.set') = ? AND COALESCE(json_extract(data, '$.mode'), 'that') = ?",
+    [userId, set, mode],
+  );
   if (open) return open.id;
   const items = await setItems(set);
-  const data: ExamData = { set, step: 0, left: null, over: false, answers: {} };
+  const data: ExamData = { set, mode, step: 0, left: null, over: false, answers: {} };
   return createStudy(userId, "exam", null, null, items.map((i) => i.id), JSON.stringify(data));
 }
 
@@ -98,7 +104,17 @@ export async function getExam(userId: string, id: string): Promise<ExamView | "d
   if (!exam) return null;
   if (exam.row.status === "done") return "done";
   const { set, step, left, over, answers } = exam.data;
-  return { id, set, total: exam.queue.length, steps: buildSteps(set, await loadedInOrder(exam.queue), id), step, left, over, answers };
+  return { id, set, mode: modeOf(exam.data), total: exam.queue.length, steps: buildSteps(set, await loadedInOrder(exam.queue), id), step, left, over, answers };
+}
+
+/** Chỉ trả gợi ý khi đang ở chế độ Luyện có gợi ý; bấm mới tải, không bao giờ gửi kèm đề. */
+export async function getExamHint(userId: string, id: string, itemKey: string): Promise<ExamHint | "forbidden" | null> {
+  const exam = await load(userId, id);
+  if (!exam || exam.row.status !== "open") return null;
+  if (modeOf(exam.data) !== "luyen") return "forbidden";
+  if (!exam.queue.includes(itemKey)) return null;
+  const loaded = (await loadedInOrder([itemKey]))[0];
+  return loaded ? buildExamHint(loaded.l.item, loaded.part) : null;
 }
 
 const toGiven = (raw: RawAnswer | undefined, l: Loaded, studyId: string): Given => {
@@ -126,8 +142,9 @@ export async function saveExam(userId: string, id: string, input: SaveInput): Pr
 const REVIEWS_PER_DAY = 10;
 
 async function finish(userId: string, id: string, queue: string[], data: ExamData) {
+  const practice = modeOf(data) === "luyen";
   const loaded = await loadedInOrder(queue);
-  const abilities = await getAbilities(userId);
+  const abilities = practice ? {} : await getAbilities(userId);
   const changed = new Set<Skill>();
   const now = Date.now();
   const statements: Parameters<typeof batch>[0] = [];
@@ -142,8 +159,8 @@ async function finish(userId: string, id: string, queue: string[], data: ExamDat
     if (correct === null) return;
     const score = parts.get(part) ?? { right: 0, total: 0 };
     parts.set(part, { right: score.right + Number(correct), total: score.total + 1 });
-    // Câu bỏ trống vì hết giờ không cho biết gì về trình độ.
-    if (given.kind !== "unknown") {
+    // Chế độ Luyện có gợi ý không cập nhật trình độ hay quy ra điểm TOEIC.
+    if (!practice && given.kind !== "unknown") {
       abilities[l.skill] = updateAbility(assumed(abilities, l.skill), l.level, correct, "options" in l.item ? 1 / l.item.options.length : 0);
       changed.add(l.skill);
     }
@@ -157,7 +174,9 @@ async function finish(userId: string, id: string, queue: string[], data: ExamDat
   const list = [...parts].map(([part, s]) => ({ part, ...s }));
   const sum = (listening: boolean) => list.filter((p) => isListening(p.part) === listening).reduce((a, p) => ({ right: a.right + p.right, total: a.total + p.total }), { right: 0, total: 0 });
   const [l, r] = [sum(true), sum(false)];
-  const result: Result = { parts: list, over: data.late, ...(l.total ? { listening: sectionRange(l.right, l.total) } : {}), ...(r.total ? { reading: sectionRange(r.right, r.total) } : {}) };
+  const result: Result = practice
+    ? { parts: list, practice: true }
+    : { parts: list, over: data.late, ...(l.total ? { listening: sectionRange(l.right, l.total) } : {}), ...(r.total ? { reading: sectionRange(r.right, r.total) } : {}) };
   const total = l.total + r.total;
   statements.push({
     sql: "UPDATE studies SET data = ?, position = ?, status = 'done', score = ?, updated_at = ? WHERE id = ?",
@@ -188,7 +207,8 @@ export async function gradeExam(userId: string, id: string): Promise<string | nu
   }));
   const earned = loaded.reduce((s, { l, part }) => s + (reviews[l.id]?.score ?? 0) * maxPoints(part), 0);
   const max = loaded.reduce((s, { part }) => s + maxPoints(part), 0);
-  const result = { ...exam.data.result!, ...(problem ? {} : { open: openRange(earned, max) }) };
+  const practice = modeOf(exam.data) === "luyen";
+  const result = { ...exam.data.result!, ...(problem || practice ? {} : { open: openRange(earned, max) }) };
   await run("UPDATE studies SET data = ? WHERE id = ?", [JSON.stringify({ ...exam.data, reviews, result }), id]);
   return problem;
 }
@@ -201,7 +221,7 @@ export type ResultItem = {
   said?: string; review?: Review; model?: string;
 };
 export type ResultGroup = { key: string; part: Part; passages: Passage[]; transcript?: Line[]; sound?: Sound; items: ResultItem[] };
-export type ExamResult = { id: string; set: ExamSet; at: number; result: Result; groups: ResultGroup[]; ungraded: number; ai: boolean };
+export type ExamResult = { id: string; set: ExamSet; mode: ExamMode; at: number; result: Result; groups: ResultGroup[]; ungraded: number; ai: boolean };
 
 export async function getExamResult(userId: string, id: string): Promise<ExamResult | null> {
   const exam = await load(userId, id);
@@ -232,11 +252,11 @@ export async function getExamResult(userId: string, id: string): Promise<ExamRes
       sound: lines ? sound(lines) : item.kind === "hear" ? sound(itemLines(item)!) : undefined, items: [entry] });
   });
   const ungraded = groups.flatMap((g) => g.items).filter((i) => i.said?.trim() && i.review?.by !== "ai").length;
-  return { id, set: data.set, at: exam.row.updated_at, result: data.result!, groups, ungraded, ai: aiReady() };
+  return { id, set: data.set, mode: modeOf(data), at: exam.row.updated_at, result: data.result!, groups, ungraded, ai: aiReady() };
 }
 
-export type ExamPast = { id: string; set: ExamSet; at: number; result: Result };
-export type ExamCard = { set: ExamSet; questions: number; open: { id: string; answered: number } | null };
+export type ExamPast = { id: string; set: ExamSet; mode: ExamMode; at: number; result: Result };
+export type ExamCard = { set: ExamSet; questions: number; open: { id: string; answered: number } | null; openPractice: { id: string; answered: number } | null };
 
 export async function getExams(userId: string): Promise<{ cards: ExamCard[]; past: ExamPast[] }> {
   const rows = await all<StudyRow>("SELECT * FROM studies WHERE user_id = ? AND kind = 'exam' ORDER BY updated_at DESC", [userId]);
@@ -245,10 +265,18 @@ export async function getExams(userId: string): Promise<{ cards: ExamCard[]; pas
   const data = (r: StudyRow) => JSON.parse(r.data!) as ExamData;
   return {
     cards: EXAM_SETS.filter((s) => counts.get(s)).map((set) => {
-      const open = rows.find((r) => r.status === "open" && data(r).set === set);
-      return { set, questions: counts.get(set)!, open: open ? { id: open.id, answered: open.position } : null };
+      const openThat = rows.find((r) => r.status === "open" && data(r).set === set && modeOf(data(r)) === "that");
+      const openLuyen = rows.find((r) => r.status === "open" && data(r).set === set && modeOf(data(r)) === "luyen");
+      return {
+        set, questions: counts.get(set)!,
+        open: openThat ? { id: openThat.id, answered: openThat.position } : null,
+        openPractice: openLuyen ? { id: openLuyen.id, answered: openLuyen.position } : null,
+      };
     }),
-    past: rows.filter((r) => r.status === "done").map((r) => ({ id: r.id, set: data(r).set, at: r.updated_at, result: data(r).result! })),
+    past: rows.filter((r) => r.status === "done").map((r) => {
+      const d = data(r);
+      return { id: r.id, set: d.set, mode: modeOf(d), at: r.updated_at, result: d.result! };
+    }),
   };
 }
 

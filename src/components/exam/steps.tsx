@@ -1,38 +1,48 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
+import type { ExamHint } from "@/lib/exam-hint.ts";
 import type { Group, RawAnswer, Step } from "@/lib/exam-store.ts";
 import { PART_GUIDE, PART_NAME } from "@/lib/labels.ts";
 import { Sentence } from "../ui.tsx";
-import { playSound } from "../player/audio.tsx";
+import { playSound, SoundButton } from "../player/audio.tsx";
 import { Passages, Photo } from "../player/passage.tsx";
 import { Options } from "../player/question.tsx";
 import { useSpeech } from "../player/speech.tsx";
+import { HintBox } from "./hint-box.tsx";
 
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-type Common = { step: Step; answers: Record<string, RawAnswer>; answer: (key: string, value: RawAnswer) => void; next: () => void };
+export type HintProps = {
+  examId: string;
+  practice: boolean;
+  hints: Record<string, ExamHint>;
+  onHint: (key: string, hint: ExamHint) => void;
+};
+
+type Common = HintProps & { step: Step; answers: Record<string, RawAnswer>; answer: (key: string, value: RawAnswer) => void; next: () => void };
 
 /** Các câu chọn đáp án của một nhóm, dùng cho cả phần nghe và phần đọc. */
-export function GroupQuestions({ group, answers, answer }: { group: Group; answers: Common["answers"]; answer: Common["answer"] }) {
+export function GroupQuestions({ group, answers, answer, examId, practice, hints, onHint }: HintProps & { group: Group; answers: Common["answers"]; answer: Common["answer"] }) {
   return (
     <div className="space-y-10">
       {group.items.map((item, i) => (
-        <section key={item.key} aria-labelledby={`cau-${item.key}`}>
+        <section key={item.key} id={`cau-khoi-${item.key}`} aria-labelledby={`cau-${item.key}`} className="scroll-mt-24">
           {item.image && <div className="mb-4"><Photo image={item.image} /></div>}
           <h2 id={`cau-${item.key}`} className="mb-3 text-lg font-normal!">
             <span className="mr-2 font-bold tabular-nums">{group.from + i}.</span>
             {item.kind === "hear" ? "Chọn câu đúng" : <span lang="en" className="text-xl">{item.sentence ? <Sentence text={item.sentence} fill={typeof answers[item.key] === "number" ? item.options![answers[item.key] as number] : undefined} /> : item.ask}</span>}
           </h2>
           <Options name={item.key} options={item.options!} index={typeof answers[item.key] === "number" ? (answers[item.key] as number) : undefined} pick={(v) => answer(item.key, v)} busy={false} />
+          {practice && <HintBox examId={examId} itemKey={item.key} cached={hints[item.key]} onLoaded={onHint} />}
         </section>
       ))}
     </div>
   );
 }
 
-/** Phần nghe: băng tự chạy một lần, dừng vài giây cho chọn rồi sang câu. */
-export function ListeningStep({ step, answers, answer, next }: Common) {
+/** Phần nghe: thi thật thì băng phát một lần rồi tự sang câu; luyện có gợi ý thì nghe lại tự do. */
+export function ListeningStep({ step, answers, answer, next, examId, practice, hints, onHint }: Common) {
   const group = step.groups[0];
   const [phase, setPhase] = useState<"wait" | "play" | "pick" | "failed">("wait");
   const [left, setLeft] = useState(step.prep!);
@@ -42,9 +52,12 @@ export function ListeningStep({ step, answers, answer, next }: Common) {
 
   const start = () => { setPhase("play"); setLeft(step.seconds!); };
 
-  useEffect(() => { if (phase === "play") return playSound(group, 1, (failed) => setPhase(failed ? "failed" : "pick")); }, [phase, group, round]);
   useEffect(() => {
-    if (phase !== "pick" && phase !== "wait") return;
+    if (practice) return;
+    if (phase === "play") return playSound(group, 1, (failed) => setPhase(failed ? "failed" : "pick"));
+  }, [practice, phase, group, round]);
+  useEffect(() => {
+    if (practice || (phase !== "pick" && phase !== "wait")) return;
     let state: ClockState = { remainingMs: (phase === "wait" ? step.prep! : step.seconds!) * 1000, last: clockSample() };
     const sync = () => {
       state = advanceClock(state, clockSample()).state;
@@ -53,33 +66,42 @@ export function ListeningStep({ step, answers, answer, next }: Common) {
     const timer = setInterval(sync, CLOCK_TICK_MS);
     document.addEventListener("visibilitychange", sync);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
-  }, [phase, step.prep, step.seconds]);
+  }, [practice, phase, step.prep, step.seconds]);
   useEffect(() => {
-    if (left > 0) return;
+    if (practice || left > 0) return;
     if (phase === "wait") { setPhase("play"); setLeft(step.seconds!); }
     if (phase === "pick") go.current();
-  }, [left, phase, step.seconds]);
+  }, [practice, left, phase, step.seconds]);
 
   return (
     <div className="space-y-6">
-      <p role="status" className="flex min-h-13 items-center gap-3 rounded-o border border-ke bg-mat px-4 py-2">
-        {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={start}>Phát luôn</button>}</>
-          : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
-          : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
-          : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { setPhase("play"); setRound((n) => n + 1); }}>Phát lại</button></>}
-      </p>
-      <GroupQuestions group={group} answers={answers} answer={answer} />
+      {practice ? (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-o border border-ke bg-mat px-4 py-3">
+          <SoundButton sound={group} label="Nghe đoạn này" />
+          <span className="flex-1 text-sm text-chu-phu">Chế độ luyện: bấm để nghe và nghe lại bao nhiêu lần tùy thích, xong thì bấm “Sang câu sau”.</span>
+        </div>
+      ) : (
+        <p role="status" className="flex min-h-13 items-center gap-3 rounded-o border border-ke bg-mat px-4 py-2">
+          {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={start}>Phát luôn</button>}</>
+            : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
+            : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
+            : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { setPhase("play"); setRound((n) => n + 1); }}>Phát lại</button></>}
+        </p>
+      )}
+      <GroupQuestions group={group} answers={answers} answer={answer} examId={examId} practice={practice} hints={hints} onHint={onHint} />
     </div>
   );
 }
 
 /** Phần đọc: đi lại tự do giữa các trang câu hỏi. */
-export function ReadingStep({ step, answers, answer }: Omit<Common, "next">) {
-  const firstOpen = step.groups.findIndex((g) => g.items.some((i) => answers[i.key] == null));
-  const [page, setPage] = useState(Math.max(0, firstOpen));
-  const group = step.groups[page];
+export function ReadingStep({ step, answers, answer, examId, practice, hints, onHint, page, onPageChange }: Omit<Common, "next"> & { page: number; onPageChange: (to: number) => void }) {
+  const safePage = Math.min(Math.max(0, page), step.groups.length - 1);
+  const group = step.groups[safePage];
   const top = useRef<HTMLDivElement>(null);
-  const turn = (to: number) => { setPage(to); requestAnimationFrame(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }); };
+  const turn = (to: number) => {
+    onPageChange(to);
+    requestAnimationFrame(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); });
+  };
   const wide = group.passages.length > 0;
   return (
     <div ref={top} tabIndex={-1} className="outline-none!">
@@ -88,7 +110,7 @@ export function ReadingStep({ step, answers, answer }: Omit<Common, "next">) {
           const done = g.items.filter((q) => answers[q.key] != null).length;
           const to = g.from + g.items.length - 1;
           return (
-            <button key={g.key} type="button" aria-current={i === page ? "page" : undefined} onClick={() => turn(i)}
+            <button key={g.key} type="button" aria-current={i === safePage ? "page" : undefined} onClick={() => turn(i)}
               className="min-h-11 shrink-0 rounded-o border border-vien bg-mat px-3 tabular-nums hover:bg-bang-nhat aria-[current=page]:border-bang aria-[current=page]:bg-bang aria-[current=page]:font-semibold aria-[current=page]:text-white">
               {g.from}{to > g.from && `–${to}`}{done < g.items.length && <span className="ml-1.5 inline-block w-3 border-b-3 border-current align-middle"><span className="sr-only">còn câu chưa làm</span></span>}
             </button>
@@ -100,10 +122,10 @@ export function ReadingStep({ step, answers, answer }: Omit<Common, "next">) {
       <div className={`mt-6 ${wide ? "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-12" : "max-w-3xl"}`}>
         {wide && <Passages list={group.passages} />}
         <div>
-          <GroupQuestions group={group} answers={answers} answer={answer} />
+          <GroupQuestions group={group} answers={answers} answer={answer} examId={examId} practice={practice} hints={hints} onHint={onHint} />
           <div className="mt-10 flex gap-3">
-            {page > 0 && <button type="button" className="nut nut-vien" onClick={() => turn(page - 1)}>Nhóm trước</button>}
-            {page < step.groups.length - 1 && <button type="button" className="nut nut-chinh ml-auto" onClick={() => turn(page + 1)}>Nhóm sau</button>}
+            {safePage > 0 && <button type="button" className="nut nut-vien" onClick={() => turn(safePage - 1)}>Nhóm trước</button>}
+            {safePage < step.groups.length - 1 && <button type="button" className="nut nut-chinh ml-auto" onClick={() => turn(safePage + 1)}>Nhóm sau</button>}
           </div>
         </div>
       </div>
@@ -111,7 +133,7 @@ export function ReadingStep({ step, answers, answer }: Omit<Common, "next">) {
   );
 }
 
-export function WritingStep({ step, answers, answer }: Omit<Common, "next">) {
+export function WritingStep({ step, answers, answer, examId, practice, hints, onHint }: Omit<Common, "next">) {
   const many = step.groups.length > 1;
   return (
     <div className="space-y-12">
@@ -120,11 +142,12 @@ export function WritingStep({ step, answers, answer }: Omit<Common, "next">) {
         const text = typeof answers[item.key] === "string" ? (answers[item.key] as string) : "";
         const words = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
         const field = (
-          <div className="space-y-4">
+          <div id={`cau-khoi-${item.key}`} className="scroll-mt-24 space-y-4">
             <h2 className="text-lg"><span className="mr-2 tabular-nums">{g.from}.</span>{item.ask}</h2>
             {item.image && <Photo image={item.image} />}
             {item.cue && <p lang="en" className="text-xl leading-snug">{item.cue}</p>}
             {item.words && <p className="text-lg">Dùng hai chữ: <strong lang="en">{item.words.join(", ")}</strong></p>}
+            {practice && <HintBox examId={examId} itemKey={item.key} cached={hints[item.key]} onLoaded={onHint} />}
             <label className="block">
               <span className="mb-1 flex justify-between gap-4"><span className="font-semibold">Bài của bạn</span>{!many && <span className="text-sm text-chu-phu tabular-nums">{words} chữ</span>}</span>
               <textarea lang="en" rows={many ? 2 : 14} maxLength={6000} value={text} onChange={(e) => answer(item.key, e.target.value)} spellCheck={false} autoCorrect="off" autoComplete="off" className="text-lg! leading-relaxed" />
@@ -138,7 +161,7 @@ export function WritingStep({ step, answers, answer }: Omit<Common, "next">) {
 }
 
 /** Phần nói: nghe câu hỏi, chuẩn bị, rồi máy tự bật micro đúng số giây. */
-export function SpeakingStep({ step, answer, next }: Common) {
+export function SpeakingStep({ step, answer, next, examId, practice, hints, onHint }: Common) {
   const group = step.groups[0];
   const item = group.items[0];
   // Có bảng thông tin thì được xem trước, sau đó mới nghe câu hỏi.
@@ -159,6 +182,7 @@ export function SpeakingStep({ step, answer, next }: Common) {
       const timer = setTimeout(() => { act.current.answer(item.key, heard.current); act.current.next(); }, 1500);
       return () => clearTimeout(timer);
     }
+    if (practice && phase === "prep") return;
     let state: ClockState = { remainingMs: (phase === "prep" ? step.prep! : step.seconds!) * 1000, last: clockSample() };
     const sync = () => {
       state = advanceClock(state, clockSample()).state;
@@ -167,32 +191,39 @@ export function SpeakingStep({ step, answer, next }: Common) {
     const timer = setInterval(sync, CLOCK_TICK_MS);
     document.addEventListener("visibilitychange", sync);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
-  }, [phase, group, item.key, readFirst, step.prep, step.seconds]);
+  }, [phase, group, item.key, readFirst, step.prep, step.seconds, practice]);
 
   useEffect(() => {
+    if (practice && phase === "prep") return;
     if (left > 0) return;
     if (phase === "prep") { if (readFirst && cue) setPhase("ask"); else { setLeft(step.seconds!); setPhase("talk"); } }
     if (phase === "talk") setPhase("saving");
-  }, [left, phase, readFirst, cue, step.seconds]);
+  }, [left, phase, readFirst, cue, step.seconds, practice]);
 
   return (
     <div className="space-y-6">
       <p role="status" className={`flex min-h-13 items-center gap-3 rounded-o border px-4 py-2 ${phase === "talk" ? "border-sai bg-sai-nhat font-semibold text-sai" : "border-ke bg-mat"}`}>
-        {phase === "ask" ? "Nghe câu hỏi" : phase === "prep" ? <>{readFirst ? "Xem thông tin" : "Chuẩn bị"}, còn <strong className="tabular-nums">{Math.max(0, left)} giây</strong></>
+        {phase === "ask" ? "Nghe câu hỏi"
+          : phase === "prep" ? (practice ? "Chế độ luyện: đọc gợi ý và chuẩn bị xong thì bấm Bắt đầu nói." : <>{readFirst ? "Xem thông tin" : "Chuẩn bị"}, còn <strong className="tabular-nums">{Math.max(0, left)} giây</strong></>)
           : phase === "talk" ? <><span className="nhip size-3 rounded-full bg-sai" aria-hidden />Nói đi, micro đang bật, còn <span className="tabular-nums">{Math.max(0, left)} giây</span></> : "Đang lưu câu trả lời"}
       </p>
       {item.kind === "read" ? <><h2 className="text-lg">Đọc to đoạn này</h2><p lang="en" className="max-w-3xl text-2xl leading-relaxed">{item.text}</p></> : (
         <>
           <h2 className="text-lg">{item.ask}</h2>
           {item.image && <Photo image={item.image} />}
-          {cue && (!readFirst || phase !== "prep") && <p lang="en" className="text-2xl leading-snug">{item.cue}</p>}
+          {cue && (!readFirst || phase !== "prep" || practice) && <p lang="en" className="text-2xl leading-snug">{item.cue}</p>}
           {group.passages.length > 0 && <Passages list={group.passages} />}
         </>
       )}
+      {practice && <HintBox examId={examId} itemKey={item.key} cached={hints[item.key]} onLoaded={onHint} />}
       {phase === "talk" && speech.live && <p lang="en" className="text-lg text-chu-phu" aria-hidden>{speech.live}</p>}
       {speech.problem && <p role="alert" className="font-semibold text-sai">{speech.problem}</p>}
       {phase === "talk" && <button type="button" className="nut nut-vien" onClick={() => setPhase("saving")}>Nói xong rồi</button>}
-      {phase === "prep" && !readFirst && <button type="button" className="nut nut-vien" onClick={() => setLeft(0)}>Nói luôn, không cần chờ</button>}
+      {phase === "prep" && (practice || !readFirst) && (
+        <button type="button" className={practice ? "nut nut-chinh" : "nut nut-vien"} onClick={() => { setLeft(step.seconds!); setPhase("talk"); }}>
+          {practice ? "Bắt đầu nói" : "Nói luôn, không cần chờ"}
+        </button>
+      )}
     </div>
   );
 }

@@ -88,7 +88,7 @@ export async function getEstimateCounts(userId: string): Promise<Partial<Record<
     FROM answers a JOIN studies s ON s.id = a.study_id JOIN items i ON i.id = a.item_id
     WHERE a.user_id = ? AND a.first = 1 AND a.correct IS NOT NULL
       AND s.kind IN ('lesson', 'review', 'exam')
-      AND (s.kind <> 'exam' OR json_extract(a.given, '$.kind') <> 'unknown')
+      AND (s.kind <> 'exam' OR (json_extract(a.given, '$.kind') <> 'unknown' AND COALESCE(json_extract(s.data, '$.mode'), 'that') <> 'luyen'))
       AND NOT EXISTS (SELECT 1 FROM studies p WHERE p.user_id = a.user_id
         AND p.kind = 'placement' AND p.status = 'done' AND p.skill = i.skill)
     GROUP BY i.skill HAVING COUNT(*) < ?`, [userId, ENOUGH_ANSWERS]);

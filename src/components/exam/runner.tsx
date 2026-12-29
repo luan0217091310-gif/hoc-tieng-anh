@@ -2,18 +2,25 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Part } from "@content/types.ts";
 import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
+import { EXAM_MODE_INFO, examPartList, modeSummary } from "@/lib/exam-guide.ts";
+import type { ExamHint } from "@/lib/exam-hint.ts";
 import type { ExamView, RawAnswer, SaveInput } from "@/lib/exam-store.ts";
 import { EXAMS } from "@/lib/exam.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { primeAudio } from "../player/audio.tsx";
 import { useSpeechSupport } from "../player/speech.tsx";
+import { AnswerSheet, buildSheetEntries, type SheetEntry } from "./answer-sheet.tsx";
+import { PartGuideCard, PartGuideTabs, PartIntroScreen } from "./part-guide.tsx";
+import { RoomCheck } from "./room-check.tsx";
 import { clock, ListeningStep, ReadingStep, SpeakingStep, WritingStep } from "./steps.tsx";
 
 const filled = (a: RawAnswer | undefined) => a !== null && a !== undefined && a !== "";
 
 export function ExamRunner({ exam }: { exam: ExamView }) {
   const router = useRouter();
+  const practice = exam.mode === "luyen";
   const [at, setAt] = useState(Math.min(exam.step, exam.steps.length - 1));
   const [answers, setAnswers] = useState(exam.answers);
   const [left, setLeft] = useState<number | null>(exam.left);
@@ -22,6 +29,16 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<string>();
   const [sending, setSending] = useState(false);
+  const [hints, setHints] = useState<Record<string, ExamHint>>({});
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [introPart, setIntroPart] = useState<Part | null>(null);
+  const [readPage, setReadPage] = useState(() => {
+    const docStep = exam.steps[Math.min(exam.step, exam.steps.length - 1)];
+    if (docStep?.mode !== "doc") return 0;
+    const firstOpen = docStep.groups.findIndex((g) => g.items.some((i) => exam.answers[i.key] == null));
+    return Math.max(0, firstOpen);
+  });
+  const seenParts = useRef(new Set<Part>());
   const support = useSpeechSupport();
   const dialog = useRef<HTMLDialogElement>(null);
   const state = useRef({ at, answers, left, over });
@@ -29,11 +46,14 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const step = exam.steps[at];
+  const activePart: Part = step.mode === "doc" ? (step.groups[Math.min(readPage, step.groups.length - 1)]?.part ?? step.part) : step.part;
   const last = at === exam.steps.length - 1;
-  const timed = step.mode === "doc" || step.mode === "viet";
+  const timed = !practice && (step.mode === "doc" || step.mode === "viet");
   const seconds = timed ? left ?? step.seconds! : null;
   const count = useMemo(() => Object.values(answers).filter(filled).length, [answers]);
   const fresh = exam.step === 0 && count === 0 && at === 0 && left === null;
+  const parts = useMemo(() => examPartList(exam.steps), [exam.steps]);
+  const entries = useMemo(() => buildSheetEntries(exam.steps), [exam.steps]);
   useEffect(() => { state.current = { at, answers, left, over }; });
 
   const syncClock = useCallback(() => {
@@ -93,17 +113,47 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     return () => { clearInterval(tick); clearInterval(auto); document.removeEventListener("visibilitychange", onVisibility); };
   }, [running, timed, over, step.id, step.seconds, syncClock, save, payload, exam.id]);
 
+  // Chế độ Luyện có gợi ý: mỗi khi sang một phần mới chưa xem hướng dẫn thì dừng ở màn hướng dẫn phần đó.
+  useEffect(() => {
+    if (!running || !practice) return;
+    if (!seenParts.current.has(activePart)) setIntroPart(activePart);
+  }, [running, practice, activePart]);
+
   useEffect(() => { if (timed && left === 0 && !over) { setOver(true); setAsking(true); } }, [left, timed, over]);
   useEffect(() => { if (asking) dialog.current?.showModal(); else dialog.current?.close(); }, [asking]);
 
   const answer = useCallback((key: string, value: RawAnswer) => setAnswers((a) => ({ ...a, [key]: value })), []);
-  const next = useCallback(() => {
-    if (last) { setAsking(true); return; }
+  const onHint = useCallback((key: string, hint: ExamHint) => setHints((h) => ({ ...h, [key]: hint })), []);
+  const goToStep = useCallback((index: number, groupIdx = 0) => {
     clockRef.current = null;
-    setAt((n) => n + 1); setLeft(null);
+    setAt(index);
+    setLeft(null);
+    if (exam.steps[index]?.mode === "doc") setReadPage(groupIdx);
     if (over && step.mode !== "doc") setOver(false);
     window.scrollTo(0, 0);
-  }, [last, over, step.mode]);
+  }, [exam.steps, over, step.mode]);
+
+  const next = useCallback(() => {
+    if (last) { setAsking(true); return; }
+    goToStep(at + 1, 0);
+  }, [last, at, goToStep]);
+
+  const prev = useCallback(() => {
+    if (at > 0) goToStep(at - 1, 0);
+  }, [at, goToStep]);
+
+  const canJumpTo = useCallback((entry: SheetEntry) => {
+    if (practice) return true;
+    if (step.mode === "doc" || step.mode === "viet") return entry.stepIndex === at;
+    return false;
+  }, [practice, step.mode, at]);
+
+  const onJump = useCallback((entry: SheetEntry) => {
+    if (entry.stepIndex !== at) goToStep(entry.stepIndex, entry.groupIndex);
+    else if (step.mode === "doc") setReadPage(entry.groupIndex);
+    requestAnimationFrame(() => document.getElementById(`cau-khoi-${entry.key}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }, [at, step.mode, goToStep]);
+
   // Vừa trả lời xong là lưu, để tải lại trang ngay sau đó vẫn còn.
   useEffect(() => {
     if (!running) return;
@@ -119,57 +169,112 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     if (await save(true)) { router.refresh(); return; }
     setSending(false);
   }
-  const pause = () => { if (timed && !over) syncClock(); setRunning(false); void save(); };
+  const pause = () => { if (timed && !over) syncClock(); setSheetOpen(false); setRunning(false); void save(); };
 
-  const speaking = EXAMS[exam.set].kind === "noi";
+  const kind = EXAMS[exam.set].kind;
+  const speaking = kind === "noi";
+  const hasAudio = kind === "nghe-doc" || speaking;
   const total = exam.total;
-  const place = step.mode === "doc" ? "Phần đọc" : PART_NAME[step.part];
+  const place = step.mode === "doc" ? PART_NAME[activePart] : PART_NAME[step.part];
+  const currentPartCount = parts.find((p) => p.part === (introPart ?? activePart))?.count ?? 0;
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b border-ke bg-mat">
-        <div className="khung flex min-h-16 items-center gap-4">
-          {running ? <button type="button" className="noi min-h-11" onClick={pause}>Tạm dừng</button> : <Link href="/toeic" className="noi inline-flex min-h-11 items-center">Về TOEIC</Link>}
-          <h1 className="min-w-0 flex-1 truncate text-center text-base">{SET_NAME[exam.set]}</h1>
-          <span className="shrink-0 tabular-nums">{seconds !== null && running ? (over ? <span className="font-semibold text-sai">Quá giờ</span> : <span role="timer" aria-label="Thời gian còn lại">Còn {clock(seconds)}</span>) : <span className="text-chu-phu">{count}/{total} câu</span>}</span>
+        <div className="khung flex min-h-16 items-center gap-3 sm:gap-4">
+          {running ? <button type="button" className="noi min-h-11 shrink-0" onClick={pause}>Tạm dừng</button> : <Link href="/toeic" className="noi inline-flex min-h-11 shrink-0 items-center">Về TOEIC</Link>}
+          <h1 className="min-w-0 flex-1 truncate text-center text-base">
+            {SET_NAME[exam.set]}
+            {practice && <span className="ml-2 hidden rounded-o bg-bang-nhat px-2 py-0.5 text-xs font-semibold text-bang sm:inline">Luyện có gợi ý</span>}
+          </h1>
+          <span className="shrink-0 tabular-nums text-sm sm:text-base">
+            {practice && running
+              ? <span className="text-chu-phu">Không giới hạn giờ</span>
+              : seconds !== null && running
+                ? (over ? <span className="font-semibold text-sai">Quá giờ</span> : <span role="timer" aria-label="Thời gian còn lại">Còn {clock(seconds)}</span>)
+                : <span className="text-chu-phu">{count}/{total} câu</span>}
+          </span>
         </div>
       </header>
 
       {problem && <p role="alert" className="khung py-3 font-semibold text-sai">{problem}</p>}
 
       {!running ? (
-        <main className="khung max-w-3xl! flex-1 py-10 sm:py-16">
-          <h2 className="text-3xl">{fresh ? "Trước khi thi" : "Đang tạm dừng"}</h2>
+        <main className="khung max-w-3xl! flex-1 py-8 sm:py-12">
+          <p className="text-sm font-semibold text-bang">{EXAM_MODE_INFO[exam.mode].name} · {SET_NAME[exam.set]}</p>
+          <h2 className="mt-1 text-3xl">{fresh ? "Phòng thi thử" : "Đang tạm dừng"}</h2>
+          <p className="mt-3 text-lg">{modeSummary(exam.set, exam.mode)}</p>
           {fresh ? (
-            <ul className="mt-5 list-disc space-y-2 pl-6 text-lg">
-              {EXAMS[exam.set].kind === "nghe-doc" && <><li>Phần nghe: mỗi đoạn phát một lần rồi tự sang câu, không quay lại được. Bạn mở loa hoặc cắm tai nghe trước.</li><li>Phần đọc: {Math.round(EXAMS[exam.set].readingSeconds! / 60)} phút, làm câu nào trước cũng được.</li></>}
-              {speaking && <><li>Máy đếm giờ chuẩn bị rồi tự bật micro. Nói cho tới khi hết giờ hoặc bấm “Nói xong rồi”.</li><li>Trình duyệt chuyển lời bạn nói thành chữ. Trang chỉ lưu phần chữ, không lưu ghi âm.</li></>}
-              {EXAMS[exam.set].kind === "viet" && <><li>Năm câu tả ảnh 8 phút, mỗi email 10 phút, bài nêu ý kiến 30 phút.</li><li>Xong một phần là sang phần kế, không quay lại.</li></>}
-              <li>Có việc thì cứ tạm dừng. Đồng hồ dừng theo, lúc nào quay lại làm tiếp cũng được.</li>
+            <ul className="mt-4 list-disc space-y-1.5 pl-6 text-chu-phu">
+              {kind === "nghe-doc" && <>
+                <li>Phần nghe: {practice ? "bấm nghe và nghe lại tự do, có gợi ý từng câu không lộ đáp án." : "mỗi đoạn phát một lần rồi tự sang câu, không quay lại được."}</li>
+                <li>Phần đọc: {practice ? "đi lại tự do giữa các câu, không tính giờ." : `${Math.round(EXAMS[exam.set].readingSeconds! / 60)} phút, đi lại tự do qua phiếu trả lời.`}</li>
+              </>}
+              {speaking && <><li>{practice ? "Xem gợi ý, chuẩn bị xong rồi bấm Bắt đầu nói." : "Máy đếm giờ chuẩn bị rồi tự bật micro. Nói cho tới khi hết giờ hoặc bấm “Nói xong rồi”."}</li><li>Trình duyệt chuyển lời bạn nói thành chữ; trang chỉ lưu phần chữ.</li></>}
+              {kind === "viet" && <><li>Năm câu tả ảnh, hai email và một bài nêu ý kiến.{!practice && " Hết giờ mỗi phần sẽ nhắc, sang phần kế không quay lại."}</li></>}
+              <li>Có việc thì bấm Tạm dừng, lúc nào quay lại cũng tiếp đúng chỗ đang dở.</li>
             </ul>
           ) : (
-            <p className="mt-4 text-lg">Đang ở {place}{step.mode !== "doc" && `, câu ${step.groups[0].from}`}. Đã làm {count} trên {total} câu{seconds !== null && !over && `, còn ${clock(seconds)}`}.{step.mode === "nghe" && " Vào lại thì đoạn nghe này phát từ đầu."}</p>
+            <p className="mt-4 text-lg">
+              Đang ở {place}{step.mode !== "doc" && `, câu ${step.groups[0].from}`}. Đã làm {count} trên {total} câu
+              {!practice && seconds !== null && !over && `, còn ${clock(seconds)}`}.
+              {step.mode === "nghe" && !practice && " Vào lại thì đoạn nghe này phát từ đầu."}
+            </p>
           )}
           {speaking && support !== "ok" && <p role="alert" className="mt-5 font-semibold text-sai">{support === "insecure" ? "Trình duyệt chỉ cho dùng micro khi địa chỉ trang bắt đầu bằng https, hoặc mở ngay trên máy đang chạy trang." : "Trình duyệt này chưa chuyển được giọng nói thành chữ. Bạn mở trang bằng Chrome, Edge hoặc Safari để thi phần Nói."}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" className="nut nut-chinh" disabled={speaking && support !== "ok"} onClick={() => { primeAudio(); setRunning(true); }}>{fresh ? "Bắt đầu" : "Làm tiếp"}</button>
             {!fresh && <button type="button" className="nut nut-vien" onClick={() => setAsking(true)}>Nộp bài luôn</button>}
           </div>
+
+          {fresh && <RoomCheck hasAudio={hasAudio} hasMic={speaking} micSupport={support} />}
+          <PartGuideTabs parts={parts} />
         </main>
+      ) : introPart ? (
+        <PartIntroScreen
+          part={introPart}
+          countInExam={currentPartCount}
+          onContinue={() => { seenParts.current.add(introPart); setIntroPart(null); window.scrollTo(0, 0); }}
+        />
       ) : (
         <>
           <main className="khung flex-1 py-6 sm:py-10">
+            {practice && (
+              <details className="mb-5 rounded-o border border-ke bg-mat px-4 py-2">
+                <summary className="noi inline-flex min-h-11 items-center text-sm">Xem hướng dẫn {PART_NAME[activePart]}</summary>
+                <div className="pb-3 pt-2"><PartGuideCard part={activePart} countInExam={currentPartCount} /></div>
+              </details>
+            )}
             {step.mode !== "doc" && <p className="mb-5"><strong>{place}.</strong> {PART_GUIDE[step.part]}</p>}
-            {step.mode === "nghe" && <ListeningStep key={step.id} step={step} answers={answers} answer={answer} next={next} />}
-            {step.mode === "noi" && <SpeakingStep key={step.id} step={step} answers={answers} answer={answer} next={next} />}
-            {step.mode === "doc" && <ReadingStep key={step.id} step={step} answers={answers} answer={answer} />}
-            {step.mode === "viet" && <WritingStep key={step.id} step={step} answers={answers} answer={answer} />}
+            {step.mode === "nghe" && <ListeningStep key={step.id} step={step} answers={answers} answer={answer} next={next} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}
+            {step.mode === "noi" && <SpeakingStep key={step.id} step={step} answers={answers} answer={answer} next={next} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}
+            {step.mode === "doc" && <ReadingStep key={step.id} step={step} answers={answers} answer={answer} examId={exam.id} practice={practice} hints={hints} onHint={onHint} page={readPage} onPageChange={setReadPage} />}
+            {step.mode === "viet" && <WritingStep key={step.id} step={step} answers={answers} answer={answer} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}
           </main>
-          {(timed || step.mode === "nghe") && (
+
+          {(timed || step.mode === "nghe" || practice) && (
             <div className="sticky bottom-0 z-10 border-t border-ke bg-mat pb-[env(safe-area-inset-bottom)] shadow-day">
-              <div className="khung flex items-center gap-4 py-3">
-                <span className="tabular-nums text-chu-phu">Đã làm {count}/{total} câu</span>
-                <button type="button" className={`nut ml-auto ${step.mode === "viet" ? "nut-chinh" : "nut-vien"}`} onClick={next}>{last ? "Nộp bài" : step.mode === "nghe" ? "Sang câu sau" : "Xong phần này"}</button>
+              <AnswerSheet
+                open={sheetOpen}
+                onClose={() => setSheetOpen(false)}
+                entries={entries}
+                answers={answers}
+                currentStepIndex={at}
+                currentGroupIndex={step.mode === "doc" ? readPage : undefined}
+                practice={practice}
+                canJumpTo={canJumpTo}
+                onJump={onJump}
+              />
+              <div className="khung flex flex-wrap items-center gap-3 py-3">
+                <button type="button" className="nut nut-vien min-h-11 px-3 text-sm tabular-nums" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}>
+                  Phiếu trả lời ({count}/{total})
+                </button>
+                {practice && step.mode === "nghe" && at > 0 && (
+                  <button type="button" className="nut nut-vien min-h-11 px-3 text-sm" onClick={prev}>Câu trước</button>
+                )}
+                <button type="button" className={`nut ml-auto ${step.mode === "viet" || last ? "nut-chinh" : "nut-vien"}`} onClick={next}>
+                  {last ? "Nộp bài" : step.mode === "nghe" ? "Sang câu sau" : "Xong phần này"}
+                </button>
               </div>
             </div>
           )}
@@ -177,8 +282,12 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
       )}
 
       <dialog ref={dialog} onClose={() => setAsking(false)} aria-labelledby="hoi-nop" className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-khoi border border-ke bg-mat p-6 text-chu backdrop:bg-bang-dam/60">
-        <h2 id="hoi-nop" className="text-xl">{over ? "Đã hết giờ như thi thật" : "Nộp bài?"}</h2>
-        <p className="mt-2">{total - count > 0 ? `Còn ${total - count} câu chưa làm, sẽ tính là sai.` : `Bạn đã làm đủ ${total} câu.`} {over ? "Bạn có thể làm nốt, kết quả sẽ ghi là làm quá giờ." : "Nộp rồi thì không sửa được nữa."}</p>
+        <h2 id="hoi-nop" className="text-xl">{over ? "Đã hết giờ như thi thật" : practice ? "Kết thúc bài luyện?" : "Nộp bài?"}</h2>
+        <p className="mt-2">
+          {total - count > 0 ? `Còn ${total - count} câu chưa làm${practice ? "" : ", sẽ tính là sai"}.` : `Bạn đã làm đủ ${total} câu.`}
+          {" "}
+          {over ? "Bạn có thể làm nốt, kết quả sẽ ghi là làm quá giờ." : practice ? "Bài luyện không quy ra điểm TOEIC, nộp xong sẽ mở toàn bộ đáp án và lời giải." : "Nộp rồi thì không sửa được nữa."}
+        </p>
         {problem && <p role="alert" className="mt-3 font-semibold text-sai">{problem}</p>}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" autoFocus className="nut nut-vien" onClick={() => setAsking(false)}>{over ? "Làm nốt" : "Quay lại"}</button>
