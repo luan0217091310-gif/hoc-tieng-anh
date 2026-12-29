@@ -149,7 +149,7 @@ export async function startLesson(userId: string, lessonId: string, kind: "lesso
   if (kind === "preview") await run("DELETE FROM studies WHERE user_id = ? AND kind = 'preview'", [userId]);
   const open = await one<{ id: string }>("SELECT id FROM studies WHERE user_id = ? AND lesson_id = ? AND kind = 'lesson' AND status = 'open'", [userId, lessonId]);
   if (open && kind === "lesson") return open.id;
-  const lesson = await one<{ skill: Skill }>(`SELECT skill FROM lessons WHERE id = ?${kind === "lesson" ? " AND status = 'published'" : ""}`, [lessonId]);
+  const lesson = await one<{ skill: Skill }>(`SELECT skill FROM lessons WHERE id = ?${kind === "lesson" ? " AND status = 'published' AND (test_set IS NULL OR test_set = 'luyen')" : ""}`, [lessonId]);
   const items = await all<{ id: string }>("SELECT id FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", [lessonId]);
   return lesson && items.length ? createStudy(userId, kind, lesson.skill, lessonId, items.map((i) => i.id)) : null;
 }
