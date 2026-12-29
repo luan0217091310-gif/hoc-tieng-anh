@@ -79,14 +79,36 @@ export const countDue = async (userId: string) =>
 export const countDueWords = async (userId: string) =>
   (await one<{ n: number }>("SELECT COUNT(*) AS n FROM words WHERE user_id = ? AND due_on <= ?", [userId, dayInVietnam()]))!.n;
 
-export async function getPlan(userId: string, profile: Profile, count: number): Promise<PlanStep[]> {
-  const [abilities, finished, dueReviews, dueWords, lessons, exam] = await Promise.all([
-    getAbilities(userId), getFinished(userId), countDue(userId), countDueWords(userId), getLessons(),
+/** Đếm đúng các lượt đã góp vào ước lượng khi chưa làm xong bài đo. */
+export async function getEstimateCounts(userId: string): Promise<Partial<Record<Skill, number>>> {
+  const rows = await all<{ skill: Skill; n: number }>(`SELECT i.skill, COUNT(*) AS n
+    FROM answers a JOIN studies s ON s.id = a.study_id JOIN items i ON i.id = a.item_id
+    WHERE a.user_id = ? AND a.first = 1 AND a.correct IS NOT NULL
+      AND s.kind IN ('lesson', 'review', 'exam')
+      AND (s.kind <> 'exam' OR json_extract(a.given, '$.kind') <> 'unknown')
+      AND NOT EXISTS (SELECT 1 FROM studies p WHERE p.user_id = a.user_id
+        AND p.kind = 'placement' AND p.status = 'done' AND p.skill = i.skill)
+    GROUP BY i.skill`, [userId]);
+  return Object.fromEntries(rows.map((r) => [r.skill, r.n]));
+}
+
+export async function getPlan(userId: string, profile: Profile, count: number, today?: {
+  open: OpenStudy[]; estimates: Partial<Record<Skill, number>>; abilities: Abilities;
+}): Promise<PlanStep[]> {
+  const [abilities, finished, dueReviews, dueWords, lessons, exam, open, estimates] = await Promise.all([
+    today?.abilities ?? getAbilities(userId), getFinished(userId), countDue(userId), countDueWords(userId), getLessons(),
     one<{ at: number | null }>("SELECT MAX(started_at) AS at FROM studies WHERE user_id = ? AND kind = 'exam'", [userId]),
+    today?.open ?? getOpen(userId), today?.estimates ?? getEstimateCounts(userId),
   ]);
   const lastExam = exam?.at ?? 0;
   const sinceExam = { lessons: finished.filter((f) => f.at > lastExam).length, before: lastExam > 0 };
-  return buildPlan({ ...profile, abilities, finished, dueReviews, dueWords, sinceExam }, lessons, count);
+  // Lọc trước khi chọn để mỗi ô gợi ý vẫn có một bài khác.
+  const busy = new Set(open.filter((s) => s.kind === "lesson").map((s) => s.lessonId));
+  return buildPlan({
+    ...profile, abilities, estimates, finished, dueWords,
+    dueReviews: open.some((s) => s.kind === "review") ? 0 : dueReviews,
+    sinceExam: open.some((s) => s.kind === "exam") ? undefined : sinceExam,
+  }, lessons.filter((l) => !busy.has(l.id)), count);
 }
 
 /* ---------- Lượt học ---------- */
@@ -98,14 +120,14 @@ export type StudyRow = {
   position: number; status: "open" | "done"; before: number | null; score: number | null; updated_at: number; data: string | null;
 };
 
-export type OpenStudy = { id: string; kind: StudyKind; skill: Skill | null; title: string | null; hook: string | null; position: number; fresh: number; total: number };
+export type OpenStudy = { id: string; lessonId: string | null; kind: StudyKind; skill: Skill | null; title: string | null; hook: string | null; position: number; fresh: number; total: number };
 
 /** Các bài còn dở, mới nhất đứng đầu. */
 export const getOpen = async (userId: string): Promise<OpenStudy[]> =>
   (await all<StudyRow & { title: string | null; hook: string | null }>(`SELECT s.*, l.title, l.hook FROM studies s LEFT JOIN lessons l ON l.id = s.lesson_id
     WHERE s.user_id = ? AND s.status = 'open' AND s.kind <> 'preview' ORDER BY s.updated_at DESC`, [userId]))
     .map((s) => ({
-      id: s.id, kind: s.kind, skill: s.skill, hook: s.hook, position: s.position, ...sizes(JSON.parse(s.queue)),
+      id: s.id, lessonId: s.lesson_id, kind: s.kind, skill: s.skill, hook: s.hook, position: s.position, ...sizes(JSON.parse(s.queue)),
       title: s.kind === "exam" ? SET_NAME[(JSON.parse(s.data!) as { set: ExamSet }).set] : s.title,
     }));
 

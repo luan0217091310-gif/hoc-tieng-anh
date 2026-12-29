@@ -112,6 +112,7 @@ export type Finished = { lessonId: string; skill: Skill; level: Level; score: nu
 
 export type PlanInput = {
   abilities: Abilities;
+  estimates?: Partial<Record<Skill, number>>;
   goal: Goal;
   toeic: number | null;
   topics: Topic[];
@@ -216,7 +217,8 @@ export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number
     const first = fresh(level);
     if (first) {
       const why =
-        shift === "down" ? `Hai bài ${name} gần đây sai hơn nửa, lùi về ${level} cho chắc rồi lên tiếp.`
+        input.estimates?.[skill] ? `${name} chưa đo, đang ước lượng từ ${input.estimates[skill]} câu. Thử bài ${level} để xem có vừa sức không.`
+        : shift === "down" ? `Hai bài ${name} gần đây sai hơn nửa, lùi về ${level} cho chắc rồi lên tiếp.`
         : shift === "up" ? `Hai bài ${name} gần đây gần như đúng hết, thử sức ở ${level}.`
         : abilities[skill] === undefined ? `${name} chưa được đo. Làm bài này để biết bạn đang ở đâu.`
         : uneven && value === lowest ? `${name} đang yếu nhất (${now}), nên được xếp nhiều bài hơn các phần khác.`
