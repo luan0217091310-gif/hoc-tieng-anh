@@ -48,7 +48,7 @@ export const toeicLuyen: Lesson[] = [
   },
   {
     id: "toeic-p3-1", skill: "nghe", level: "A2", topic: "mua-sam", part: "p3", set: "luyen",
-    title: "Hội thoại ngắn: ở đâu, vấn đề gì", hook: "The washing machine is out of ___.",
+    title: "Hội thoại ngắn: ở đâu, vấn đề gì", hook: "Someone is coming to ___ it.",
     tip: { text: "Mỗi đoạn có ba câu hỏi, thường theo đúng thứ tự lời thoại. Đọc lướt cả ba câu hỏi trước khi bấm nghe để biết cần bắt điều gì.",
       examples: [["What is the problem?", "Vấn đề là gì? (nghe đoạn giữa)"], ["What will the man do next?", "Ông ấy sắp làm gì? (nghe câu cuối)"]] },
     items: [
@@ -84,9 +84,9 @@ export const toeicLuyen: Lesson[] = [
   },
   {
     id: "toeic-p4-1", skill: "nghe", level: "A2", topic: "du-lich", part: "p4", set: "luyen",
-    title: "Bài nói ngắn: thông báo và lời nhắn", hook: "Please ___ me back before noon.",
+    title: "Bài nói ngắn: thông báo và lời nhắn", hook: "May I have your ___, please?",
     tip: { text: "Hai câu đầu thường cho biết ai nói, nói với ai, ở đâu. Câu cuối thường bảo người nghe làm gì. Giữ tai căng nhất ở hai chỗ đó.",
-      examples: [["This is a message for Ms. Lee.", "Đây là lời nhắn cho cô Lee."], ["Please call me back.", "Vui lòng gọi lại cho tôi."]] },
+      examples: [["This is a message for Ms. Lee.", "Đây là lời nhắn cho cô Lee."], ["Please wait at the front desk.", "Vui lòng chờ ở quầy lễ tân."]] },
     items: [
       ...questions([
         ["Nơi thông báo", "Where is the announcement being made?", ["At an airport", "At a bus station", "At a stadium", "At a hospital"], "Có “flight 208”, “gate”: sân bay."],
@@ -187,7 +187,7 @@ export const toeicLuyen: Lesson[] = [
     id: "toeic-p6-2", skill: "doc", level: "B2", topic: "doi-song", part: "p6", set: "luyen",
     title: "Điền vào đoạn văn: bài báo địa phương", hook: "The old station will be ___ into a museum.",
     tip: { text: "Thì của động từ trong bài phải khớp với câu chuyện chung. Tìm mốc năm, chữ “next”, “last” trong cả bài chứ không chỉ trong câu có chỗ trống.",
-      examples: [["The work will begin in May.", "Việc chưa xảy ra, nên các câu sau cũng ở tương lai."]] },
+      examples: [["The park will open in May.", "Việc chưa xảy ra, nên các câu sau cũng ở tương lai."]] },
     items: blanks({
       form: "bai-bao", title: "New life for the old station",
       body: ["The railway station on Dock Road, which closed in 1988, will finally be [1] into a museum. The city council approved the plan last night after a long discussion.",

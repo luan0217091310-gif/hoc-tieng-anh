@@ -37,10 +37,10 @@ export const doc: Lesson[] = [
   {
     id: "doc-a2-2", skill: "doc", level: "A2", topic: "suc-khoe",
     title: "Thông báo ở hồ bơi",
-    hook: "The large pool is ___ for cleaning.",
+    hook: "The pool is open from 6 a.m. ___ 8 p.m.",
     tip: {
       text: "Thông báo hay có một thứ đổi và một thứ giữ nguyên. Tìm chữ “as usual” (như thường lệ) để biết phần nào không đổi.",
-      examples: [["The small pool is open as usual.", "Hồ nhỏ vẫn mở như thường lệ."]],
+      examples: [["The café is open as usual.", "Quán vẫn mở như thường lệ."]],
     },
     passage: {
       form: "thong-bao", title: "Riverside Pool: notice to swimmers",
@@ -69,10 +69,10 @@ export const doc: Lesson[] = [
   {
     id: "doc-a2-3", skill: "doc", level: "A2", topic: "doi-song",
     title: "Nhắn tin hỏi thuê phòng",
-    hook: "Water is included, but electricity is ___.",
+    hook: "Can I ___ it today after work?",
     tip: {
       text: "Trong tin nhắn, giờ gửi nằm trong ngoặc. Đừng nhầm giờ gửi tin với giờ hẹn.",
-      examples: [["How about tomorrow at 5:30?", "Mai lúc 5 giờ 30 được không?"]],
+      examples: [["How about Sunday at 10?", "Chủ nhật lúc 10 giờ được không?"]],
     },
     passage: {
       form: "tin-nhan",
@@ -166,7 +166,7 @@ export const doc: Lesson[] = [
   {
     id: "doc-b1-3", skill: "doc", level: "B1", topic: "mua-sam",
     title: "Đánh giá máy hút bụi",
-    hook: "The battery runs ___ after about thirty-five minutes.",
+    hook: "This one is light and surprisingly ___.",
     tip: {
       text: "Bài đánh giá thường khen trước, chê sau, rồi kết luận nên mua hay không. Câu bắt đầu bằng “Overall” là kết luận.",
       examples: [["Overall, I would recommend it.", "Nhìn chung, tôi khuyên nên mua."]],
@@ -197,10 +197,10 @@ export const doc: Lesson[] = [
   {
     id: "doc-b2-1", skill: "doc", level: "B2", topic: "cong-viec",
     title: "Tuần làm bốn ngày",
-    hook: "Output ___ steady in the first few months.",
+    hook: "The company has now made the arrangement ___.",
     tip: {
       text: "Chữ “instead”, “yet”, “although” báo ý sắp đổi chiều. Câu hỏi suy luận gần như luôn nằm ngay sau các chữ này.",
-      examples: [["Instead, it held steady.", "Trái lại, nó giữ nguyên."]],
+      examples: [["He didn't drive. Instead, he took the train.", "Anh ấy không lái xe. Thay vào đó, anh ấy đi tàu."]],
     },
     passage: {
       form: "bai-bao", title: "Four days, same work",
@@ -228,7 +228,7 @@ export const doc: Lesson[] = [
   {
     id: "doc-b2-2", skill: "doc", level: "B2", topic: "cong-viec",
     title: "Email thương lượng hợp đồng",
-    hook: "___ this changes, finance is unlikely to approve the agreement.",
+    hook: "We appreciate your ___ on delivery costs.",
     tip: {
       text: "Email thương lượng hay mở bằng lời cảm ơn, rồi tới “however” mới là việc chính. Tìm câu có “however” trước.",
       examples: [["There is, however, one point to settle.", "Tuy nhiên còn một điểm cần chốt."]],

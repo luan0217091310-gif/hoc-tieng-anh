@@ -17,8 +17,8 @@ export function ReviewView({ review, title = "Góp ý" }: { review: Review & { n
         <ul className="space-y-1.5">
           {points.map((p) => (
             <li key={p.text} className="flex gap-2">
-              <Icon name={p.ok ? "check" : "blank"} className={`mt-0.5 size-5 ${p.ok ? "text-dung" : "text-sai"}`} />
-              <span>{p.text}<span className={p.ok ? "text-chu-phu" : "font-semibold text-sai"}>{p.ok ? ": đã có" : ": chưa thấy"}</span></span>
+              <Icon name={p.ok ? "check" : "blank"} className={`mt-0.5 size-5 ${p.ok ? "text-dung" : p.maybe ? "text-chu-phu" : "text-sai"}`} />
+              <span>{p.text}<span className={p.ok || p.maybe ? "text-chu-phu" : "font-semibold text-sai"}>{p.ok ? ": đã có" : p.maybe ? ": máy chưa nhận ra, bạn tự xem lại" : ": chưa thấy"}</span></span>
             </li>
           ))}
         </ul>

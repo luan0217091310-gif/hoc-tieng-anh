@@ -4,10 +4,10 @@ export const nghe: Lesson[] = [
   {
     id: "nghe-a2-1", skill: "nghe", level: "A2", topic: "cong-viec",
     title: "Hẹn lại giờ gặp",
-    hook: "Can we meet at four ___?",
+    hook: "Are you ___ this afternoon?",
     tip: {
       text: "Khi hai người hẹn giờ, giờ đầu tiên thường bị đổi. Nghe đến hết rồi mới chọn, và để ý chữ “instead” (thay vào đó).",
-      examples: [["Can we meet at four instead?", "Mình gặp lúc bốn giờ thay vào đó được không?"]],
+      examples: [["Let's meet on Friday instead.", "Thay vào đó mình gặp thứ Sáu nhé."]],
     },
     audio: [
       ["W", "Hi Tom, it's Linda. Are you free at two o'clock today?"],
@@ -32,10 +32,10 @@ export const nghe: Lesson[] = [
   {
     id: "nghe-a2-2", skill: "nghe", level: "A2", topic: "mua-sam",
     title: "Thông báo ở siêu thị",
-    hook: "The store will ___ in fifteen minutes.",
+    hook: "Thank you for ___ with us.",
     tip: {
       text: "“Fifteen” (15) nhấn ở âm cuối và kéo dài; “fifty” (50) nhấn ở âm đầu và kết thúc ngắn. Nghe chỗ nhấn sẽ phân biệt được.",
-      examples: [["fifteen minutes", "mười lăm phút"], ["fifty minutes", "năm mươi phút"]],
+      examples: [["fourteen people", "mười bốn người"], ["forty people", "bốn mươi người"]],
     },
     audio: [
       ["BW", "Good evening, shoppers. The store will close in fifteen minutes."],
@@ -58,11 +58,11 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-a2-3", skill: "nghe", level: "A2", topic: "du-lich",
-    title: "Hỏi đường ra ga",
-    hook: "Turn ___ at the bank.",
+    title: "Hỏi đường",
+    hook: "Excuse me, how do I ___ there?",
     tip: {
       text: "Chỉ đường thường có ba mảnh: đi thẳng, rẽ ở đâu, nằm cạnh cái gì. Nghe từng mảnh theo thứ tự.",
-      examples: [["Go straight.", "Đi thẳng."], ["It's next to the post office.", "Nó ở cạnh bưu điện."]],
+      examples: [["Go straight.", "Đi thẳng."], ["It's next to the library.", "Nó ở cạnh thư viện."]],
     },
     audio: [
       ["M", "Excuse me, how do I get to the train station?"],
@@ -87,11 +87,11 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-b1-1", skill: "nghe", level: "B1", topic: "cong-viec",
-    title: "Khách báo giao thiếu hàng",
-    hook: "Two boxes of paper cups are ___.",
+    title: "Điện thoại từ quán cà phê",
+    hook: "We really need them ___ the weekend.",
     tip: {
       text: "Cuộc gọi khiếu nại có khuôn: vấn đề, nguyên nhân, cách giải quyết. Đoán trước khuôn này thì nghe nhẹ hơn nhiều.",
-      examples: [["Two boxes are missing.", "Thiếu hai thùng."], ["We won't charge you.", "Chúng tôi sẽ không tính phí."]],
+      examples: [["The printer is broken.", "Máy in bị hỏng."], ["Someone will come and fix it.", "Sẽ có người tới sửa."]],
     },
     audio: [
       ["W", "Good morning, Greenway Supplies. How can I help you?"],
@@ -119,8 +119,8 @@ export const nghe: Lesson[] = [
     title: "Chuyến bay bị hoãn",
     hook: "Your flight has been ___ by ninety minutes.",
     tip: {
-      text: "Thông báo ở sân bay hay sửa thông tin cũ: “gate twelve, not gate nine”. Số đứng sau “not” là số đã bị bỏ.",
-      examples: [["gate twelve, not gate nine", "cửa 12, không phải cửa 9"]],
+      text: "Thông báo ở sân bay hay sửa thông tin cũ: “gate six, not gate four”. Số đứng sau “not” là số đã bị bỏ.",
+      examples: [["gate six, not gate four", "cửa 6, không phải cửa 4"]],
     },
     audio: [
       ["W", "Attention, passengers on flight two seven four to Singapore."],
@@ -145,10 +145,10 @@ export const nghe: Lesson[] = [
   {
     id: "nghe-b1-3", skill: "nghe", level: "B1", topic: "suc-khoe",
     title: "Đi khám vì đau họng",
-    hook: "I've had a sore ___ for about a week.",
+    hook: "What seems to be the ___?",
     tip: {
-      text: "“I've had … for a week” nói việc bắt đầu từ trước và còn kéo dài. “I did on Monday” nói việc đã xong. Nghe thì của động từ để biết triệu chứng nào còn.",
-      examples: [["I've had a cough for a week.", "Tôi ho cả tuần nay rồi."]],
+      text: "“I've had it for years” nói việc bắt đầu từ trước và còn kéo dài. “I had it last year” nói việc đã xong. Nghe thì của động từ để biết triệu chứng nào còn.",
+      examples: [["I've had this car for three years.", "Tôi dùng chiếc xe này ba năm nay rồi."]],
     },
     audio: [
       ["BW", "So, Daniel, what seems to be the problem?"],
@@ -173,11 +173,11 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-b2-1", skill: "nghe", level: "B2", topic: "cong-viec",
-    title: "Họp bàn lùi ngày ra mắt",
-    hook: "I'd rather push it ___ by two weeks.",
+    title: "Họp về ngày ra mắt",
+    hook: "They've already ___ some clients about the date.",
     tip: {
       text: "Trong cuộc họp, “we could…, but I'd rather…” nghĩa là: cách thứ nhất làm được, nhưng người nói muốn cách thứ hai. Ý thật nằm sau “but”.",
-      examples: [["We could launch on the fifth, but I'd rather wait.", "Ra mắt ngày 5 cũng được, nhưng tôi muốn chờ hơn."]],
+      examples: [["We could take a taxi, but I'd rather walk.", "Đi taxi cũng được, nhưng tôi thích đi bộ hơn."]],
     },
     audio: [
       ["W", "Before we finish, I'd like to talk about the launch date. Marketing is ready, but the testing team has found several problems with the payment page."],
@@ -203,10 +203,10 @@ export const nghe: Lesson[] = [
   {
     id: "nghe-b2-2", skill: "nghe", level: "B2", topic: "cong-nghe",
     title: "Làm việc từ xa có kém hơn không?",
-    hook: "The opposite ___ out to be true.",
+    hook: "There was one clear ___.",
     tip: {
       text: "Bài nói dài thường dựng một niềm tin rồi lật lại. Các chữ “however”, “the opposite”, “exception” báo chỗ lật, và câu hỏi hay rơi vào đó.",
-      examples: [["The opposite turned out to be true.", "Hóa ra điều ngược lại mới đúng."]],
+      examples: [["It looks easy. However, it takes years.", "Nhìn thì dễ. Thế nhưng phải mất nhiều năm."]],
     },
     audio: [
       ["BM", "Many companies assumed that working from home would make people less productive. In our survey of two hundred firms, the opposite turned out to be true for most office tasks."],
@@ -230,10 +230,10 @@ export const nghe: Lesson[] = [
   {
     id: "nghe-b2-3", skill: "nghe", level: "B2", topic: "du-lich",
     title: "Đổi phòng khách sạn",
-    hook: "I can't ___ a sleepless night.",
+    hook: "Is everything all ___ with your room?",
     tip: {
       text: "Người Anh hay từ chối hoặc phàn nàn vòng vo: “Not really”, “Unfortunately…”. Nghe các chữ mềm này là biết tin xấu sắp tới.",
-      examples: [["I can't afford a sleepless night.", "Tôi không thể mất ngủ đêm nay được."]],
+      examples: [["Not really. The soup was cold.", "Không hẳn. Món súp bị nguội."]],
     },
     audio: [
       ["BW", "Good evening. Is everything all right with your room?"],

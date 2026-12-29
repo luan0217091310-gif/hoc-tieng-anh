@@ -7,7 +7,11 @@ import { grade } from "./grade.ts";
 const text = z.string("Còn ô chưa điền.").trim().min(1, "Còn ô chưa điền.").max(4000, "Có ô dài quá 4000 ký tự.");
 const voice = z.enum(["W", "M", "BW", "BM"]);
 const line = z.tuple([voice, text]);
-const point = z.object({ text, any: z.array(text).min(1, "Mỗi ý cần ít nhất một chữ nhận biết.") });
+const point = z.object({
+  text,
+  any: z.array(text).min(1, "Mỗi ý cần ít nhất một chữ nhận biết.")
+    .describe("English words or phrases that each prove the point was made. Leave out words that are too general, such as so, but, my"),
+});
 
 export const passageSchema = z.object({
   form: z.enum(FORMS), title: z.string().trim().max(200).optional(), meta: z.array(z.tuple([text, text])).optional(),
