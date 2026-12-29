@@ -143,6 +143,19 @@ test("người ngoài không vào được, sai mật khẩu được báo rõ",
   await signUp(stranger);
   await stranger.goto(url);
   await expect(stranger.getByText(/thuộc về tài khoản khác/)).toBeVisible();
+  // Gửi Origin hỏng hoặc trang khác tới API phải trả 403, không lỗi 500.
+  const badHeaders: Record<string, string>[] = [{ Origin: "null" }, { Origin: "khong-phai-url" }, { Origin: "https://trang-khac.example" }, { "Sec-Fetch-Site": "cross-site" }];
+  for (const headers of badHeaders) {
+    const bad = await stranger.request.post("/api/tu", { headers, data: { word: "book", sentence: "A book." } });
+    expect(bad.status(), JSON.stringify(headers)).toBe(403);
+  }
+  // Người học không mở được các trang quản lý và không gọi được API lên lượt học của người khác.
+  const otherApi = await stranger.request.post(url.replace("/hoc/", "/api/hoc/") + "/tra-loi", { data: { position: 0, answer: { type: "unknown" } } });
+  expect(otherApi.status()).toBe(404);
+  for (const adminPath of ["/quan-ly", "/quan-ly/bai/moi", "/quan-ly/nguoi-hoc"]) {
+    await stranger.goto(adminPath);
+    await expect(stranger).not.toHaveURL(/quan-ly/);
+  }
 });
 
 test("không màn nào tràn ngang ở khổ 360", async ({ page }) => {

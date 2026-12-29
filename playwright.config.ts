@@ -19,6 +19,6 @@ export default defineConfig({
     command: `npx next start -H localhost -p ${port}`,
     port,
     reuseExistingServer: false,
-    env: { DATABASE_URL: "file:./tests/web/.thu.db", BAN_THU: "1" },
+    env: { DATABASE_URL: "file:./tests/web/.thu.db", BAN_THU: "1", SIGNUP_LIMIT: "200" },
   },
 });
