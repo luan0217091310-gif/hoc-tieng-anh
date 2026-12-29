@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+import { grammar } from "../../content/ngu-phap/index.ts";
+import { signUp } from "./chung.ts";
+
+test("lọc ngữ pháp, mở gợi ý từng bước, trả lời và học tiếp", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/tu-chon");
+  await page.getByRole("link", { name: "Ngữ pháp", exact: true }).click();
+  await page.getByRole("link", { name: "A1", exact: true }).click();
+  await expect(page.getByText("Điều kiện loại hai", { exact: true })).toHaveCount(0);
+  const topic = grammar[0];
+  const [, options, clue, reason] = topic.practice[0];
+  await page.getByRole("link", { name: /Hiện tại đơn/ }).first().click();
+  await expect(page.getByRole("figure", { name: "Sơ đồ câu" })).toBeVisible();
+  await page.getByRole("button", { name: "Làm thử 8 câu" }).click();
+  await expect(page.getByText("Câu 1/8")).toBeVisible();
+  const initial = await page.content();
+  for (const hidden of [topic.hint, clue, reason]) expect(initial).not.toContain(hidden);
+  await page.getByRole("button", { name: "Xem gợi ý" }).click();
+  await expect(page.getByText(topic.hint, { exact: false })).toBeVisible();
+  expect(await page.content()).not.toContain(clue);
+  await page.getByRole("button", { name: "Gợi ý thêm" }).click();
+  await expect(page.getByText(clue, { exact: false })).toBeVisible();
+  expect(await page.content()).not.toContain(reason);
+  await page.getByRole("radio", { name: options[1], exact: true }).check();
+  await page.getByRole("button", { name: "Kiểm tra" }).click();
+  await expect(page.getByText(reason, { exact: false })).toBeVisible();
+  await page.goto("/ngu-phap/hien-tai-don");
+  await page.getByRole("button", { name: /Học tiếp/ }).click();
+  await expect(page.getByText("Câu 2/8")).toBeVisible();
+});

@@ -30,7 +30,10 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
 
   return (
     <div className="khung pt-8">
-      <h1 className="text-3xl">Tự chọn bài</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h1 className="text-3xl">Tự chọn bài</h1>
+        <Link href="/ngu-phap" className="noi inline-flex min-h-11 items-center">Ngữ pháp</Link>
+      </div>
       <p className="mt-2 text-chu-phu">Bài theo từng phần của đề thi nằm ở <Link href="/toeic" className="noi">trang TOEIC</Link>. Bộ từ theo chủ đề ở <Link href="/on-lai/bo-tu" className="noi">trang Bộ từ</Link>.</p>
       <div className="mt-6 space-y-4">
         <Filter label="Kỹ năng" options={[["Tất cả", link({ kynang: undefined }), !skill], ...SKILLS.map((s) => [SKILL_NAME[s], link({ kynang: s }), skill === s] as Choice)]} />
