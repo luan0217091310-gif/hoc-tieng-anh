@@ -39,9 +39,13 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
       </div>
 
       {shown.length === 0 ? (
-        <p className="mt-10 text-lg">
-          Chưa có bài nào hợp cả ba lựa chọn này. <Link className="noi" href={link({ muc: "tatca" })}>Xem mọi trình độ</Link> hoặc <Link className="noi" href="/tu-chon">bỏ hết bộ lọc</Link>.
-        </p>
+        <div className="mt-6">
+          <p>Chưa có bài nào hợp với các lựa chọn này.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <Link className="nut nut-chinh" href="/tu-chon">Bỏ bộ lọc</Link>
+            {level !== "tatca" && <Link className="noi inline-flex min-h-11 items-center" href={link({ muc: "tatca" })}>Xem mọi trình độ</Link>}
+          </div>
+        </div>
       ) : (
         SKILLS.filter((s) => shown.some((l) => l.skill === s)).map((s) => (
           <section key={s} className="mt-10">

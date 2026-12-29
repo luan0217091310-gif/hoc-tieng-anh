@@ -9,7 +9,7 @@ import { getAbilities, getEstimateCounts, getOpen, getPlan, PLACEMENT_ORDER, typ
 
 export const metadata = { title: "Hôm nay" };
 
-const BIG = "nut nut-phan min-h-14 px-10 text-lg";
+const BIG = "nut nut-phan min-h-14 shrink-0 px-10 text-lg";
 
 const openHref = (s: OpenStudy) => (s.kind === "exam" ? `/thi/${s.id}` : `/hoc/${s.id}`);
 const openPlace = (s: OpenStudy) =>
