@@ -87,4 +87,4 @@ npm run test:web   # đi qua cả trang bằng trình duyệt, khổ điện tho
 
 Tạo cơ sở dữ liệu ở [Turso](https://turso.tech), điền `DATABASE_URL` và `DATABASE_TOKEN` theo `.env.example`, rồi đưa lên Vercel hoặc máy chủ chạy được Node.
 
-Thiết kế giao diện: `DESIGN.md`.
+Thiết kế giao diện: `DESIGN.md`. Ba AI cùng làm dự án theo luật ở `AGENTS.md`; việc nằm ở GitHub Issues, xem bằng `node scripts/viec.mjs claude`.

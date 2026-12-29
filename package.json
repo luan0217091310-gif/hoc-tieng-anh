@@ -15,7 +15,8 @@
     "kieu": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:web": "node scripts/thu-web.mjs",
-    "am-thanh": "node scripts/tao-am-thanh.ts"
+    "am-thanh": "node scripts/tao-am-thanh.ts",
+    "viec": "node scripts/viec.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
