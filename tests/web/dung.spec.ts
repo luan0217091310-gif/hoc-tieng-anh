@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answered, openLesson, signUp } from "./chung.ts";
+import { answered, openLesson, signIn, signUp } from "./chung.ts";
 
 async function openWriting(page: Page) {
   await openLesson(page, "viet-a2-4");
@@ -42,6 +42,32 @@ test("Dừng khi mất mạng báo lỗi, giữ bài và thử lại được", 
   await context.setOffline(false);
   await stop.click();
   await page.waitForURL("**/hom-nay");
+});
+
+test("Dừng vẫn ra được khi câu này đã làm ở cửa sổ khác", async ({ page, context }) => {
+  await signUp(page);
+  await openWriting(page);
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await Promise.all([answered(other), other.getByRole("button", { name: "Bỏ qua câu này" }).click()]);
+  await page.getByLabel(/Bài của bạn/).fill(full);
+  await page.getByRole("link", { name: /^Dừng/ }).click();
+  await page.waitForURL("**/hom-nay");
+});
+
+test("Hết phiên thì Dừng đưa tới đăng nhập, vào lại còn nguyên chữ", async ({ page, context }) => {
+  const username = await signUp(page);
+  await openWriting(page);
+  const url = page.url();
+  const input = page.getByLabel(/Bài của bạn/);
+  await input.fill(full);
+  await context.clearCookies();
+  await page.getByRole("link", { name: /^Dừng/ }).click();
+  await page.waitForURL("**/dang-nhap");
+  await signIn(page, username);
+  await page.waitForURL("**/hom-nay");
+  await page.goto(url);
+  await expect(input).toHaveValue(full);
 });
 
 test("Tra từ chặn chọn và nộp bằng phím đến khi đóng bảng", async ({ page }) => {

@@ -6,13 +6,22 @@ import { ReviewView } from "./review.tsx";
 
 const wordCount = (text: string) => text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
-export type SaveRef = React.RefObject<(() => Promise<boolean>) | null>;
+/** `gone`: câu đã nộp ở nơi khác, `signedOut`: hết phiên. Hai trường hợp này thử lại cũng không lưu được, nên không giữ người học ở lại. */
+type Saved = "saved" | "failed" | "gone" | "signedOut";
+export type SaveRef = React.RefObject<(() => Promise<Saved>) | null>;
+
+const outcome = (r: Response): Saved => (r.ok ? "saved" : r.status === 404 ? "gone" : r.status === 401 ? "signedOut" : "failed");
+const NOTE: Record<Exclude<Saved, "saved">, string> = {
+  failed: "Chưa lưu được nháp. Kiểm tra mạng rồi bấm Dừng để thử lại.",
+  gone: "Câu này đã làm ở một cửa sổ khác. Bấm Dừng rồi vào lại để làm tiếp.",
+  signedOut: "Phiên đăng nhập đã hết. Bấm Dừng để đăng nhập lại, rồi mở lại bài trong cửa sổ này thì chữ vừa viết vẫn còn.",
+};
 
 /** Mỗi câu có một hàng đợi ghi, để lần lưu chậm không đè lên chữ vừa gõ. */
 function useAutosave(studyId: string, position: number, text: string, off: boolean, flush: SaveRef) {
   const saved = useRef(text);
-  const writing = useRef<Promise<boolean> | null>(null);
-  const [state, setState] = useState<"" | "saved" | "failed">("");
+  const writing = useRef<Promise<Saved> | null>(null);
+  const [state, setState] = useState<"" | Saved>("");
   const key = `nhap:${studyId}:${position}`;
 
   // Nút lùi có thể gỡ màn viết ngay khi đổi lịch sử trong cùng trang.
@@ -31,22 +40,22 @@ function useAutosave(studyId: string, position: number, text: string, off: boole
       return;
     }
     let active = true;
-    async function save(): Promise<boolean> {
+    async function save(): Promise<Saved> {
       while (writing.current) await writing.current;
-      if (text === saved.current) return true;
+      if (text === saved.current) return "saved";
       const request = fetch(`/api/hoc/${studyId}/nhap`, {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ position, text }),
-      }).then((r) => r.ok, () => false);
+      }).then(outcome, (): Saved => "failed");
       writing.current = request;
-      const ok = await request;
+      const result = await request;
       writing.current = null;
-      if (ok) saved.current = text;
-      if (ok && active) {
+      if (result === "saved") saved.current = text;
+      if (active && (result === "saved" || result === "gone")) {
         try { sessionStorage.removeItem(key); } catch { /* Lưu trữ bị chặn. */ }
       }
-      if (active) setState(ok ? "saved" : "failed");
-      return ok;
+      if (active) setState(result);
+      return result;
     }
     flush.current = save;
     const dirty = text !== saved.current || writing.current;
@@ -96,7 +105,7 @@ export function ComposeAnswer({ flush, studyId, position, item, text, setText, r
         <span className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
           <span className="font-semibold">Bài của bạn</span>
           <span className="text-sm text-chu-phu tabular-nums" aria-live="polite">
-            {long && `${words} chữ, nên viết từ ${item.min}`}{long && state && ". "}{state === "saved" ? "Đã lưu nháp" : state === "failed" ? <span role="alert" className="text-sai">Chưa lưu được nháp. Kiểm tra mạng rồi bấm Dừng để thử lại.</span> : ""}
+            {long && `${words} chữ, nên viết từ ${item.min}`}{long && state && ". "}{state === "saved" ? "Đã lưu nháp" : state && <span role="alert" className="text-sai">{NOTE[state]}</span>}
           </span>
         </span>
         <textarea lang="en" rows={rows} style={{ minHeight: `calc(${rows}lh + 1.5rem)` }} maxLength={6000} value={text} readOnly={busy}

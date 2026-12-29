@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AnswerInput, AnswerResult, ClientItem, Reveal, StudyView } from "@/lib/study.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
 import { Dictionary, Tap } from "../reader.tsx";
+import type { SaveRef } from "./compose.tsx";
 import { Feedback } from "./feedback.tsx";
 import { Passages } from "./passage.tsx";
 import { Question, type Draft } from "./question.tsx";
@@ -34,7 +35,7 @@ export function Player({ initial }: { initial: StudyView }) {
   const [gaveUp, setGaveUp] = useState(false);
   const [review, setReview] = useState<Reveal["review"] | null>(initial.item?.work?.review ?? null);
   const [showTip, setShowTip] = useState((initial.kind === "lesson" || initial.kind === "preview") && initial.position === 0 && !!initial.tip?.text);
-  const flush = useRef<(() => Promise<boolean>) | null>(null);
+  const flush: SaveRef = useRef(null);
   const [stopping, setStopping] = useState(false);
   const question = useRef<HTMLDivElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
@@ -125,8 +126,8 @@ export function Player({ initial }: { initial: StudyView }) {
     e.preventDefault();
     if (sending || stopping) return;
     setStopping(true);
-    if (await flush.current?.()) router.push(exit);
-    else setStopping(false);
+    if ((await flush.current?.()) === "failed") setStopping(false);
+    else router.push(exit);
   }
   const talkOver = item.kind === "talk" && draft.work?.over;
 
