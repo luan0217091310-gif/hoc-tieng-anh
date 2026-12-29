@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AnswerInput, AnswerResult, ClientItem, Reveal, StudyView } from "@/lib/study.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
 import { Dictionary, Tap } from "../reader.tsx";
+import type { SaveRef } from "./compose.tsx";
 import { Feedback } from "./feedback.tsx";
 import { Passages } from "./passage.tsx";
 import { Question, type Draft } from "./question.tsx";
@@ -34,6 +35,8 @@ export function Player({ initial }: { initial: StudyView }) {
   const [gaveUp, setGaveUp] = useState(false);
   const [review, setReview] = useState<Reveal["review"] | null>(initial.item?.work?.review ?? null);
   const [showTip, setShowTip] = useState((initial.kind === "lesson" || initial.kind === "preview") && initial.position === 0 && !!initial.tip?.text);
+  const flush: SaveRef = useRef(null);
+  const [stopping, setStopping] = useState(false);
   const question = useRef<HTMLDivElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
 
@@ -90,7 +93,11 @@ export function Player({ initial }: { initial: StudyView }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || showTip || !item) return;
       const target = e.target as HTMLElement;
-      if (target.closest("[role=dialog]")) return;
+      // Bảng nghĩa vẫn mở khi tiêu điểm chuyển về bài, kể cả sau khi tra bằng Enter.
+      if (document.querySelector("[role=dialog]")) {
+        if (e.key === "Enter" && !target.closest("[role=dialog]") && target.matches("button")) e.preventDefault();
+        return;
+      }
       const typing = target.matches("textarea, input:not([type=radio])");
       if (!reveal && item.options && !typing && /^[1-4]$/.test(e.key) && Number(e.key) <= item.options.length) setDraft((d) => ({ ...d, index: Number(e.key) - 1 }));
       // Bài viết dài cần Enter để xuống dòng; đóng vai có nút riêng.
@@ -113,6 +120,15 @@ export function Player({ initial }: { initial: StudyView }) {
   const passages = passagesOf(item);
   const wide = passages.length > 0;
   const composing = item.kind === "compose";
+  const exit = preview ? "/quan-ly" : "/hom-nay";
+  async function stop(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!composing || reveal || showTip || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (sending || stopping) return;
+    setStopping(true);
+    if ((await flush.current?.()) === "failed") setStopping(false);
+    else router.push(exit);
+  }
   const talkOver = item.kind === "talk" && draft.work?.over;
 
   return (
@@ -120,7 +136,7 @@ export function Player({ initial }: { initial: StudyView }) {
       <div className="flex min-h-dvh flex-col">
         <header className="border-b border-ke bg-mat">
           <div className="khung flex min-h-16 items-center gap-4">
-            <Link href={preview ? "/quan-ly" : "/hom-nay"} className="noi inline-flex min-h-11 shrink-0 items-center" title="Bài được lưu sau mỗi câu">Dừng{!preview && <span className="hidden sm:inline">, để sau học tiếp</span>}</Link>
+            <Link href={exit} onClick={stop} className="noi inline-flex min-h-11 shrink-0 items-center" title="Bài được lưu sau mỗi câu">Dừng{!preview && <span className="hidden sm:inline">, để sau học tiếp</span>}</Link>
             <h1 className="min-w-0 flex-1 truncate text-center text-base">{heading}</h1>
             <span className="shrink-0 tabular-nums text-chu-phu">{placement ? `Câu ${view.position + 1}` : view.position < view.fresh ? `Câu ${view.position + 1}/${view.fresh}` : `Làm lại ${view.position - view.fresh + 1}/${view.total - view.fresh}`}</span>
           </div>
@@ -148,7 +164,7 @@ export function Player({ initial }: { initial: StudyView }) {
               {wide && <Passages list={passages} jump className={passages.length === 1 ? "lg:sticky lg:top-6" : ""} />}
               <div ref={question} tabIndex={-1} key={`${item.key}-${view.position}`} className="hien min-w-0 scroll-mt-4 space-y-6 outline-none!">
                 {item.again && <p className="font-semibold text-bang">Câu này lúc nãy chưa đúng, thử lại lần nữa.</p>}
-                <Question studyId={view.id} position={view.position} item={item} draft={draft} setDraft={setDraft} reveal={reveal} busy={sending || !!reveal} review={review} />
+                <Question flush={flush} studyId={view.id} position={view.position} item={item} draft={draft} setDraft={setDraft} reveal={reveal} busy={sending || stopping || !!reveal} review={review} />
                 {view.tip?.text && !reveal && (
                   <details><summary className="noi inline-flex min-h-11 items-center">Xem lại mẹo của bài</summary><p className="mt-1">{view.tip.text}</p></details>
                 )}
@@ -166,10 +182,10 @@ export function Player({ initial }: { initial: StudyView }) {
                 {error && <p role="alert" className="w-full font-semibold text-sai">{error}</p>}
                 {composing ? (
                   <>
-                    <button type="button" className="nut nut-vien" disabled={sending || (!!review && !answer)} onClick={() => void (review ? askReview() : answer ? send(answer) : send({ type: "skip" }))}>
+                    <button type="button" className="nut nut-vien" disabled={stopping || sending || (!!review && !answer)} onClick={() => void (review ? askReview() : answer ? send(answer) : send({ type: "skip" }))}>
                       {review ? "Xem lại lần nữa" : answer ? "Nộp luôn" : "Bỏ qua câu này"}
                     </button>
-                    <button type="button" className="nut nut-chinh ml-auto min-w-36" disabled={!answer || sending} onClick={() => void (review ? send(answer!) : askReview())}>
+                    <button type="button" className="nut nut-chinh ml-auto min-w-36" disabled={stopping || !answer || sending} onClick={() => void (review ? send(answer!) : askReview())}>
                       {sending ? (view.ai ? "AI đang đọc bài…" : "Đang dò lỗi…") : review ? "Nộp bài" : "Nhờ xem bài"}
                     </button>
                   </>

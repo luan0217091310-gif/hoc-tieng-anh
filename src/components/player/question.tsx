@@ -2,7 +2,7 @@
 import type { ClientItem, ClientWork, Reveal } from "@/lib/study.ts";
 import { Icon, Sentence } from "../ui.tsx";
 import { hasSound, SoundButton, SoundPlayer } from "./audio.tsx";
-import { ComposeAnswer, ModelAnswer } from "./compose.tsx";
+import { ComposeAnswer, ModelAnswer, type SaveRef } from "./compose.tsx";
 import { Marks } from "./feedback.tsx";
 import { Photo } from "./passage.tsx";
 import { ReviewView } from "./review.tsx";
@@ -12,13 +12,14 @@ import { TalkAnswer } from "./talk.tsx";
 export type Draft = { index?: number; text: string; order: number[]; heard: string[]; work?: ClientWork };
 
 type Props = {
+  flush: SaveRef;
   studyId: string; position: number; item: ClientItem; draft: Draft; setDraft: (d: Draft) => void; reveal: Reveal | null; busy: boolean;
   review: Reveal["review"] | null;
 };
 
 const BIG = "text-2xl leading-snug sm:text-3xl sm:leading-snug";
 
-export function Question({ studyId, position, item, draft, setDraft, reveal, busy, review }: Props) {
+export function Question({ flush, studyId, position, item, draft, setDraft, reveal, busy, review }: Props) {
   const speech = <SpeechInput heard={draft.heard} onHeard={(heard) => setDraft({ ...draft, heard })} disabled={busy} />;
   switch (item.kind) {
     case "choice": {
@@ -86,7 +87,7 @@ export function Question({ studyId, position, item, draft, setDraft, reveal, bus
         </>
       );
     case "compose":
-      return <ComposeAnswer studyId={studyId} position={position} item={item} text={draft.text} setText={(text) => setDraft({ ...draft, text })} review={review} reveal={reveal} busy={busy} />;
+      return <ComposeAnswer flush={flush} studyId={studyId} position={position} item={item} text={draft.text} setText={(text) => setDraft({ ...draft, text })} review={review} reveal={reveal} busy={busy} />;
     case "talk":
       return (
         <>
