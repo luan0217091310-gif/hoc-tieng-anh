@@ -3,9 +3,9 @@ import { choice, dictation, type Lesson } from "./types.ts";
 export const nghe2: Lesson[] = [
   {
     id: "nghe-a2-4", skill: "nghe", level: "A2", topic: "doi-song",
-    title: "Rủ nhau đi xem phim", hook: "The film ___ at half past seven.",
-    tip: { text: "“Half past seven” là bảy giờ rưỡi. “Quarter to eight” là tám giờ kém mười lăm. Nghe chữ “past” là đã qua, “to” là sắp tới.",
-      examples: [["half past seven", "bảy giờ rưỡi"], ["a quarter to eight", "tám giờ kém mười lăm"]] },
+    title: "Rủ nhau đi xem phim", hook: "What time does it ___?",
+    tip: { text: "“Half past nine” là chín giờ rưỡi. “Quarter to ten” là mười giờ kém mười lăm. Nghe chữ “past” là đã qua, “to” là sắp tới.",
+      examples: [["half past nine", "chín giờ rưỡi"], ["a quarter to ten", "mười giờ kém mười lăm"]] },
     audio: [
       ["W", "Are you busy tonight? I'd like to see the new film about the lost dog."],
       ["M", "Sounds good. What time does it start?"],
@@ -25,7 +25,7 @@ export const nghe2: Lesson[] = [
     id: "nghe-a2-5", skill: "nghe", level: "A2", topic: "cong-nghe",
     title: "Hỏi mật khẩu Wi-Fi", hook: "The password is all in ___ letters.",
     tip: { text: "Khi đọc mật khẩu, “capital B” là B viết hoa, “small b” là b viết thường, “dot” là dấu chấm, “dash” là dấu gạch ngang.",
-      examples: [["capital letters", "chữ in hoa"], ["no spaces", "không có khoảng trắng"]] },
+      examples: [["capital letters", "chữ in hoa"], ["a small letter", "một chữ thường"]] },
     audio: [
       ["M", "Excuse me, do you have Wi-Fi here?"],
       ["BW", "Yes, it's called Blue Door Guest. The password is on your receipt."],
@@ -43,9 +43,9 @@ export const nghe2: Lesson[] = [
   },
   {
     id: "nghe-b1-4", skill: "nghe", level: "B1", topic: "doi-song",
-    title: "Tin nhắn thoại của chủ nhà", hook: "The water will be ___ off tomorrow morning.",
+    title: "Tin nhắn thoại của chủ nhà", hook: "A package ___ for you today.",
     tip: { text: "Lời nhắn thoại dài hay có hai việc khác nhau. Chữ “also” hoặc “one more thing” báo việc thứ hai bắt đầu.",
-      examples: [["One more thing: …", "Còn một việc nữa: …"], ["The water will be turned off.", "Nước sẽ bị cắt."]] },
+      examples: [["One more thing: …", "Còn một việc nữa: …"], ["The road will be closed.", "Đường sẽ bị chặn."]] },
     audio: [
       ["BM", "Hi Anna, it's Peter, your landlord. I'm calling because the water in the building will be turned off tomorrow from nine to about one."],
       ["BM", "They're replacing an old pipe in the basement, so please fill a few bottles tonight if you need water in the morning."],
@@ -62,9 +62,9 @@ export const nghe2: Lesson[] = [
   },
   {
     id: "nghe-b1-5", skill: "nghe", level: "B1", topic: "mua-sam",
-    title: "Đổi hàng không có hóa đơn", hook: "I'm afraid I can't give you a ___ without a receipt.",
+    title: "Đổi hàng không có hóa đơn", hook: "I'd like to ___ this sweater.",
     tip: { text: "“I'm afraid…” trong giao tiếp nghĩa là “rất tiếc”. Nghe thấy chữ này là biết câu sau sẽ là lời từ chối hoặc tin không vui.",
-      examples: [["I'm afraid we're closed.", "Rất tiếc, chúng tôi đóng cửa rồi."], ["store credit", "tiền giữ lại để mua món khác ở tiệm"]] },
+      examples: [["I'm afraid we're closed.", "Rất tiếc, chúng tôi đóng cửa rồi."], ["I'm afraid it's sold out.", "Rất tiếc, món đó hết hàng rồi."]] },
     audio: [
       ["W", "Hello. I'd like to return this sweater. It was a birthday present, but it's too big for me."],
       ["M", "Of course. Do you have the receipt?"],
@@ -83,9 +83,9 @@ export const nghe2: Lesson[] = [
   },
   {
     id: "nghe-b2-4", skill: "nghe", level: "B2", topic: "suc-khoe",
-    title: "Ngủ bù cuối tuần có tác dụng không?", hook: "You can't fully ___ up for lost sleep.",
+    title: "Ngủ bù cuối tuần có tác dụng không?", hook: "What would you ___ instead?",
     tip: { text: "Trong bài phỏng vấn, khách mời hay nhận một phần rồi mới phản bác: “To some extent, yes, but…”. Ý chính nằm sau chữ “but”.",
-      examples: [["To some extent, yes, but…", "Phần nào thì có, nhưng…"], ["make up for lost sleep", "ngủ bù"]] },
+      examples: [["To some extent, yes, but…", "Phần nào thì có, nhưng…"], ["make up for lost time", "bù lại thời gian đã mất"]] },
     audio: [
       ["W", "Doctor Hayes, many of us sleep five hours a night during the week and then ten on Sunday. Does that work?"],
       ["BM", "To some extent, yes. You'll feel less tired. But studies show that your attention doesn't recover fully, even after two long nights."],

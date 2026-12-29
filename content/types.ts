@@ -60,7 +60,10 @@ export type Say = Base & { kind: "say"; ask: string; answers: string[]; must: st
 /** Nghe các câu trả lời rồi chọn A, B, C, D; chữ chỉ hiện sau khi trả lời. Câu đúng viết ĐẦU TIÊN, thứ tự đọc tự xáo. */
 export type Hear = Base & { kind: "hear"; prompt?: Line; voice: Voice; options: string[] };
 
-/** Một ý cần có trong bài nói, bài viết. `any` là các chữ cho biết ý đó đã có. */
+/**
+ * Một ý cần có trong bài nói, bài viết. `any` là các chữ cho biết ý đó đã có.
+ * Chữ quá chung thì viết `~` đằng trước: máy chỉ bảo người học tự xem lại, không xác nhận. `#` là một số đếm, `??` là hai dấu hỏi.
+ */
 export type Point = { text: string; any: string[] };
 /** Nói tự do. Thời gian tính bằng giây, chỉ dùng khi thi thử. */
 export type Speak = Base & { kind: "speak"; ask: string; cue?: string; prep: number; seconds: number; points: Point[]; model: string };

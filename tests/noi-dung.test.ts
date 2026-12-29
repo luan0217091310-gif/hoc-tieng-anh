@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lessons, placement } from "@content/index.ts";
-import { LEVELS, SKILLS, type Item } from "@content/types.ts";
+import { LEVELS, SKILLS, type Compose, type Item } from "@content/types.ts";
 import { CLIPS } from "@content/am-thanh.ts";
 import { PHOTOS } from "@content/anh.ts";
 import { decks } from "@content/bo-tu.ts";
@@ -129,6 +129,21 @@ it("máy dò lỗi: sửa đúng thì của câu và không bắt oan", () => {
   ]) expect(findMistakes(ok), ok).toEqual([]);
 });
 
+it("mẹo và câu trên bảng của bài nghe, bài đọc không nói trước đáp án", () => {
+  const SMALL = new Set("a an the to of in on at for is are was were be been it he she we you i and or by with from their his her that this there will do does did not no has have had as so if".split(" "));
+  const main = (s: string) => normalize(s.replace("___", " ")).split(" ").filter((w) => !SMALL.has(w));
+  for (const l of lessons.filter((x) => (x.skill === "nghe" || x.skill === "doc") && (!x.set || x.set === "luyen"))) {
+    const shown = [l.hook, l.tip.text, ...l.tip.examples.map((e) => e[0])];
+    for (const i of l.items) {
+      const answer = i.kind === "choice" ? main(i.options[0]) : i.kind === "dictation" ? main(i.say[1]) : [];
+      for (const s of shown) {
+        const seen = new Set(main(s));
+        expect(answer.length > 0 && answer.filter((w) => seen.has(w)).length / answer.length >= 0.75, `${l.id}: “${s}” lộ “${answer.join(" ")}”`).toBe(false);
+      }
+    }
+  }
+});
+
 it("mọi đoạn nghe đều có tệp âm thanh (thiếu thì chạy npm run am-thanh)", () => {
   const needed = [...lessons.flatMap((l) => (l.audio ? [l.audio] : [])), ...items.flatMap(([, i]) => itemClips(i))].map(audioId);
   expect(needed.filter((id) => !CLIPS.includes(id))).toEqual([]);
@@ -185,5 +200,20 @@ describe("dò lỗi theo quy tắc", () => {
   it("tính đủ ý theo chữ nhận biết", () => {
     expect(checkPoints([{ text: "lý do", any: ["because", "so"] }], "I was late because of rain.")).toEqual([{ text: "lý do", ok: true }]);
     expect(checkPoints([{ text: "lý do", any: ["so"] }], "It is also cheap.")[0].ok).toBe(false);
+    expect(checkPoints([{ text: "lý do", any: ["because", "~so"] }], "It was late, so I left.")).toEqual([{ text: "lý do", ok: false, maybe: true }]);
+    expect(["Is it free?", "Is it free? Can I park?"].map((t) => checkPoints([{ text: "hai câu hỏi", any: ["??", "~?"] }], t)[0].ok)).toEqual([false, true]);
+  });
+  it("chỉ xác nhận số người trong nhà khi bài có nêu số người", () => {
+    const item = lessons.find((l) => l.id === "viet-a2-4")!.items[2] as Compose;
+    const state = (t: string) => { const p = reviewByRules(item, t).points[0]; return p.ok ? "có" : p.maybe ? "chưa chắc" : "chưa thấy"; };
+    for (const t of ["There are four people in my family.", "My family has 5 members.", "There are three of us.", "We are a family of four."]) expect(state(t), t).toBe("có");
+    for (const t of ["I love my family. My mother works in a bank.", "My family lives in Hue. My sister is ten."]) expect(state(t), t).toBe("chưa chắc");
+    expect(state("My sister is ten.")).toBe("chưa thấy");
+  });
+  it("nhận dạng chia của chữ bắt buộc, không nhận chữ khác trông giống", () => {
+    const used = (word: string, t: string) => reviewByRules({ kind: "compose", point: "", explain: "", ask: "", words: [word], min: 5, points: [], model: "" }, t).points[0].ok;
+    for (const [w, t] of [["give", "She gave me a book."], ["take", "He has taken the bag."], ["buy", "They bought a chair."], ["write", "He is writing."], ["shelf", "The shelves are full."], ["stop", "The bus stopped."], ["carry", "She carries a box."]]) expect(used(w, t), t).toBe(true);
+    for (const [w, t] of [["C++", "I write C++ at work."], ["look after", "I look after my son."], ["follow-up", "We need a follow-up call."]]) expect(used(w, t), t).toBe(true);
+    for (const [w, t] of [["car", "I care about you."], ["wall", "My wallet is new."], ["give", "The river is long."]]) expect(used(w, t), t).toBe(false);
   });
 });

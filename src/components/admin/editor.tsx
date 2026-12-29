@@ -22,7 +22,7 @@ const EXPLAIN: Field = { key: "explain", label: "Giải thích bằng tiếng Vi
 const AUDIO: Field = { key: "audio", label: "Đoạn nghe riêng của câu này", hint: "Mỗi dòng: giọng | lời. Giọng là W, M (Mỹ), BW, BM (Anh). Ví dụ: W | Good morning.", type: "lines", optional: true };
 const IMAGE: Field = { key: "image", label: "Ảnh", type: "image", optional: true };
 const PASSAGE: Field = { key: "passage", label: "Bài đọc riêng của câu này", type: "passage", optional: true };
-const POINTS: Field = { key: "points", label: "Các ý cần có", hint: "Mỗi dòng: ý cần có | chữ nhận biết, cách nhau bằng dấu phẩy. Ví dụ: Nói lý do | because, so, since", type: "points" };
+const POINTS: Field = { key: "points", label: "Các ý cần có", hint: "Mỗi dòng: ý cần có | chữ nhận biết, cách nhau bằng dấu phẩy. Chữ quá chung thì thêm ~ đằng trước, máy sẽ bảo người học tự xem lại. Ví dụ: Nói lý do | because, due to, ~so", type: "points" };
 
 const FIELDS: Record<Item["kind"], Field[]> = {
   choice: [{ key: "ask", label: "Câu hỏi", type: "text", optional: true }, { key: "sentence", label: "Câu có chỗ trống ___", type: "text", optional: true }, { key: "options", label: "Bốn đáp án", hint: "Mỗi dòng một đáp án. Đáp án ĐÚNG ở dòng đầu, trang tự xáo.", type: "list" }, AUDIO, IMAGE, PASSAGE],
