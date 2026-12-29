@@ -184,3 +184,16 @@ it("sai câu Nghe đầu tiên vẫn chọn bài A2 nhưng chưa kết luận tr
   while (measurement.status === "open") measurement = (await send(measurement, { type: "unknown" })).next;
   expect(await getEstimateCounts(user)).toEqual({});
 });
+
+it("làm đủ nhiều câu thì ghi trình độ như thường, dù chưa làm bài đo", async () => {
+  let done = 0;
+  for (const l of lessons.filter((x) => x.skill === "nghe" && !x.set)) {
+    if (done >= 20) break;
+    expect(await getEstimateCounts(user)).toEqual(done ? { nghe: done } : {});
+    let view = await open(l.id);
+    while (view.status === "open") view = (await send(view, answerFor(view.item!))).next;
+    done += view.fresh;
+  }
+  expect(done).toBeGreaterThanOrEqual(20);
+  expect(await getEstimateCounts(user)).toEqual({});
+});

@@ -79,7 +79,10 @@ export const countDue = async (userId: string) =>
 export const countDueWords = async (userId: string) =>
   (await one<{ n: number }>("SELECT COUNT(*) AS n FROM words WHERE user_id = ? AND due_on <= ?", [userId, dayInVietnam()]))!.n;
 
-/** Đếm đúng các lượt đã góp vào ước lượng khi chưa làm xong bài đo. */
+/** Làm chừng bốn bài thì ước lượng đã có căn cứ, không cần nhắc là chưa đo nữa. */
+const ENOUGH_ANSWERS = 20;
+
+/** Kỹ năng chưa đo mà mới làm ít câu: đếm đúng các lượt đã góp vào ước lượng. */
 export async function getEstimateCounts(userId: string): Promise<Partial<Record<Skill, number>>> {
   const rows = await all<{ skill: Skill; n: number }>(`SELECT i.skill, COUNT(*) AS n
     FROM answers a JOIN studies s ON s.id = a.study_id JOIN items i ON i.id = a.item_id
@@ -88,7 +91,7 @@ export async function getEstimateCounts(userId: string): Promise<Partial<Record<
       AND (s.kind <> 'exam' OR json_extract(a.given, '$.kind') <> 'unknown')
       AND NOT EXISTS (SELECT 1 FROM studies p WHERE p.user_id = a.user_id
         AND p.kind = 'placement' AND p.status = 'done' AND p.skill = i.skill)
-    GROUP BY i.skill`, [userId]);
+    GROUP BY i.skill HAVING COUNT(*) < ?`, [userId, ENOUGH_ANSWERS]);
   return Object.fromEntries(rows.map((r) => [r.skill, r.n]));
 }
 

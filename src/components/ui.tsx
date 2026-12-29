@@ -51,7 +51,7 @@ export function SkillLine({ skill, value, target, past, samples }: SkillStatus &
       <span className="font-semibold leading-snug">{SKILL_NAME[skill]}</span>
       <div className="relative h-5" aria-hidden>
         <div className="absolute inset-x-0 top-1/2 h-px bg-vien" />
-          {value !== undefined && !samples && (
+        {value !== undefined && !samples && (
           <>
             {value < target && (
               <div className="absolute top-1/2 h-2.5 -translate-y-1/2 border-b-2 border-bang bg-phan/60" style={{ left: percent(value), width: percent(target - value) }} />
@@ -62,8 +62,8 @@ export function SkillLine({ skill, value, target, past, samples }: SkillStatus &
         )}
         {[25, 50, 75].map((p) => <div key={p} className="absolute top-0 h-5 w-px bg-vien" style={{ left: `${p}%` }} />)}
       </div>
-        {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
-          <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
+      {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
+        <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
     </div>
   );
 }
@@ -81,7 +81,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       <p className="mt-2 flex items-center gap-2 text-sm text-chu-phu">
         <span className="inline-block h-2.5 w-6 border-b-2 border-bang bg-phan/60" aria-hidden /> phần còn thiếu tới mục tiêu
       </p>
-        {skills.some((s) => !s.samples && s.past !== undefined && s.value !== undefined && Math.abs(s.past - s.value) >= 4) && (
+      {skills.some((s) => !s.samples && s.past !== undefined && s.value !== undefined && Math.abs(s.past - s.value) >= 4) && (
         <p className="flex items-center gap-2 text-sm text-chu-phu"><span className="inline-block h-4 w-1 bg-chu mx-2.5" aria-hidden /> chỗ của bạn 30 ngày trước</p>
       )}
     </div>
