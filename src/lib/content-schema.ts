@@ -10,7 +10,7 @@ const line = z.tuple([voice, text]);
 const point = z.object({
   text,
   any: z.array(text).min(1, "Mỗi ý cần ít nhất một chữ nhận biết.")
-    .describe("English words or phrases that prove the point was made. Put ~ before a word that is too general to prove it, e.g. ~so"),
+    .describe("English words or phrases that each prove the point was made. Leave out words that are too general, such as so, but, my"),
 });
 
 export const passageSchema = z.object({

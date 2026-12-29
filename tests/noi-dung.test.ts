@@ -133,7 +133,7 @@ it("mẹo và câu trên bảng của bài nghe, bài đọc không nói trướ
   const SMALL = new Set("a an the to of in on at for is are was were be been it he she we you i and or by with from their his her that this there will do does did not no has have had as so if".split(" "));
   const main = (s: string) => normalize(s.replace("___", " ")).split(" ").filter((w) => !SMALL.has(w));
   for (const l of lessons.filter((x) => (x.skill === "nghe" || x.skill === "doc") && (!x.set || x.set === "luyen"))) {
-    const shown = [l.hook, l.tip.text, ...l.tip.examples.map((e) => e[0])];
+    const shown = [l.title, l.hook, l.tip.text, ...l.tip.examples.map((e) => e[0])];
     for (const i of l.items) {
       const answer = i.kind === "choice" ? main(i.options[0]) : i.kind === "dictation" ? main(i.say[1]) : [];
       for (const s of shown) {
@@ -200,15 +200,14 @@ describe("dò lỗi theo quy tắc", () => {
   it("tính đủ ý theo chữ nhận biết", () => {
     expect(checkPoints([{ text: "lý do", any: ["because", "so"] }], "I was late because of rain.")).toEqual([{ text: "lý do", ok: true }]);
     expect(checkPoints([{ text: "lý do", any: ["so"] }], "It is also cheap.")[0].ok).toBe(false);
-    expect(checkPoints([{ text: "lý do", any: ["because", "~so"] }], "It was late, so I left.")).toEqual([{ text: "lý do", ok: false, maybe: true }]);
-    expect(["Is it free?", "Is it free? Can I park?"].map((t) => checkPoints([{ text: "hai câu hỏi", any: ["??", "~?"] }], t)[0].ok)).toEqual([false, true]);
+    expect(checkPoints([{ text: "lý do", any: ["because"] }], "It was late, so I left.")).toEqual([{ text: "lý do", ok: false, maybe: true }]);
+    expect(["Is it free?", "Is it free? Can I park?"].map((t) => checkPoints([{ text: "hai câu hỏi", any: ["??"] }], t)[0].ok)).toEqual([false, true]);
   });
   it("chỉ xác nhận số người trong nhà khi bài có nêu số người", () => {
     const item = lessons.find((l) => l.id === "viet-a2-4")!.items[2] as Compose;
-    const state = (t: string) => { const p = reviewByRules(item, t).points[0]; return p.ok ? "có" : p.maybe ? "chưa chắc" : "chưa thấy"; };
+    const state = (t: string) => { const p = reviewByRules(item, t).points[0]; return p.ok ? "có" : p.maybe ? "chưa nhận ra" : "thiếu"; };
     for (const t of ["There are four people in my family.", "My family has 5 members.", "There are three of us.", "We are a family of four."]) expect(state(t), t).toBe("có");
-    for (const t of ["I love my family. My mother works in a bank.", "My family lives in Hue. My sister is ten."]) expect(state(t), t).toBe("chưa chắc");
-    expect(state("My sister is ten.")).toBe("chưa thấy");
+    for (const t of ["I love my family. My mother works in a bank.", "My family lives in Hue. My sister is ten.", "My sister is ten."]) expect(state(t), t).toBe("chưa nhận ra");
   });
   it("nhận dạng chia của chữ bắt buộc, không nhận chữ khác trông giống", () => {
     const used = (word: string, t: string) => reviewByRules({ kind: "compose", point: "", explain: "", ask: "", words: [word], min: 5, points: [], model: "" }, t).points[0].ok;

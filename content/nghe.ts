@@ -58,7 +58,7 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-a2-3", skill: "nghe", level: "A2", topic: "du-lich",
-    title: "Hỏi đường ra ga",
+    title: "Hỏi đường",
     hook: "Excuse me, how do I ___ there?",
     tip: {
       text: "Chỉ đường thường có ba mảnh: đi thẳng, rẽ ở đâu, nằm cạnh cái gì. Nghe từng mảnh theo thứ tự.",
@@ -87,7 +87,7 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-b1-1", skill: "nghe", level: "B1", topic: "cong-viec",
-    title: "Khách báo giao thiếu hàng",
+    title: "Điện thoại từ quán cà phê",
     hook: "We really need them ___ the weekend.",
     tip: {
       text: "Cuộc gọi khiếu nại có khuôn: vấn đề, nguyên nhân, cách giải quyết. Đoán trước khuôn này thì nghe nhẹ hơn nhiều.",
@@ -173,7 +173,7 @@ export const nghe: Lesson[] = [
   },
   {
     id: "nghe-b2-1", skill: "nghe", level: "B2", topic: "cong-viec",
-    title: "Họp bàn lùi ngày ra mắt",
+    title: "Họp về ngày ra mắt",
     hook: "They've already ___ some clients about the date.",
     tip: {
       text: "Trong cuộc họp, “we could…, but I'd rather…” nghĩa là: cách thứ nhất làm được, nhưng người nói muốn cách thứ hai. Ý thật nằm sau “but”.",

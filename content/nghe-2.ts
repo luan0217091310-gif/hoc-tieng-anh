@@ -23,7 +23,7 @@ export const nghe2: Lesson[] = [
   },
   {
     id: "nghe-a2-5", skill: "nghe", level: "A2", topic: "cong-nghe",
-    title: "Hỏi mật khẩu Wi-Fi", hook: "The password is all in ___ letters.",
+    title: "Hỏi nhân viên quán cà phê", hook: "The password is all in ___ letters.",
     tip: { text: "Khi đọc mật khẩu, “capital B” là B viết hoa, “small b” là b viết thường, “dot” là dấu chấm, “dash” là dấu gạch ngang.",
       examples: [["capital letters", "chữ in hoa"], ["a small letter", "một chữ thường"]] },
     audio: [

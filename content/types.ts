@@ -62,7 +62,7 @@ export type Hear = Base & { kind: "hear"; prompt?: Line; voice: Voice; options: 
 
 /**
  * Một ý cần có trong bài nói, bài viết. `any` là các chữ cho biết ý đó đã có.
- * Chữ quá chung thì viết `~` đằng trước: máy chỉ bảo người học tự xem lại, không xác nhận. `#` là một số đếm, `??` là hai dấu hỏi.
+ * Chỉ ghi cụm đủ rõ: thấy là máy xác nhận, không thấy thì bảo người học tự xem lại. `#` là một số đếm, `??` là hai dấu hỏi.
  */
 export type Point = { text: string; any: string[] };
 /** Nói tự do. Thời gian tính bằng giây, chỉ dùng khi thi thử. */

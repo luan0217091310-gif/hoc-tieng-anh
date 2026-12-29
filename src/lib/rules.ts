@@ -8,7 +8,7 @@ export type Review = {
   /** Ai xem bài: AI, hay các quy tắc soạn sẵn. Màn hình luôn nói rõ điều này. */
   by: "ai" | "quy-tac";
   notes: Note[];
-  /** `maybe`: máy chỉ thấy chữ quá chung, chưa đủ để nói là đã có. */
+  /** `maybe`: máy không nhận ra, nhưng cũng không dám nói là thiếu. */
   points: { text: string; ok: boolean; maybe?: true }[];
   words: number;
   praise?: string;
@@ -79,18 +79,23 @@ const RULES: Rule[] = [
 const countWords = (text: string) => normalize(text.replace(/[^\p{L}\d'’.,%:\s-]/gu, " ")).split(" ").filter(Boolean).length;
 export { countWords };
 
-const COUNT = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
-function has(text: string, phrase: string) {
-  if (/^\?+$/.test(phrase)) return text.split("?").length > phrase.length;
-  if (phrase.includes("#")) return new RegExp(`\\b${normalize(phrase.replace("#", "sodem")).replace("sodem", COUNT)}\\b`).test(normalize(text));
-  return ` ${normalize(text)} `.includes(` ${normalize(phrase)} `);
+const COUNT = new Set("one two three four five six seven eight nine ten eleven twelve".split(" "));
+/** Dò cụm chữ trong bài. Chữ ghi ở dạng gốc thì nhận mọi dạng chia: brother thấy cả brothers, buy thấy cả bought. */
+function finder(text: string) {
+  const words = normalize(text).split(" ");
+  const bases = words.map((w) => lookup(w)?.word);
+  return (phrase: string) => {
+    if (/^\?+$/.test(phrase)) return text.split("?").length > phrase.length;
+    const want = normalize(phrase.replace("#", "sodem")).split(" ");
+    return !!want[0] && words.some((_, i) => want.every((w, k) => (w === "sodem" ? COUNT.has(words[i + k]) : words[i + k] === w || bases[i + k] === w)));
+  };
 }
 
-export const checkPoints = (points: Point[], text: string): Review["points"] => points.map((p) => {
-  const ok = p.any.some((a) => !a.startsWith("~") && has(text, a));
-  const maybe = !ok && p.any.some((a) => a.startsWith("~") && has(text, a.slice(1)));
-  return { text: p.text, ok, ...(maybe ? { maybe } : {}) };
-});
+/** Chỉ xác nhận ý nào thấy rõ. Không thấy chưa chắc là thiếu, vì cùng một ý có nhiều cách nói. */
+export function checkPoints(points: Point[], text: string): Review["points"] {
+  const has = finder(text);
+  return points.map((p) => (p.any.some(has) ? { text: p.text, ok: true } : { text: p.text, ok: false, maybe: true }));
+}
 
 /** Tìm các lỗi chắc chắn. `spoken` thì bỏ qua chính tả, viết hoa, dấu câu vì máy tự ghi ra. */
 export function findMistakes(text: string, spoken = false): Note[] {
@@ -130,13 +135,13 @@ export function reviewByRules(item: Compose | Speak, text: string): Review {
 
 /** Chấp nhận dạng chia của từ: write, writing, wrote; shelf, shelves. */
 function usesWord(text: string, word: string) {
-  if (has(text, word)) return true;
+  if (finder(text)(word)) return true;
   const target = normalize(word);
   if (!/^[a-z]{2,}$/.test(target)) return false;
   const stem = target.replace(/(e|f|fe|y)$/, "");
   const regular = new RegExp(`^(?:${target}(?:s|es|d|ed|ing)?|${stem}(?:ing|ed|es|ies|ied|ves)|${target}${target.at(-1)}(?:ed|ing))$`);
-  return normalize(text).split(" ").some((w) => regular.test(w) || lookup(w)?.word === target);
+  return normalize(text).split(" ").some((w) => regular.test(w));
 }
 
 /** Lượt nói trong đóng vai: đã nói đúng việc cần nói chưa. */
-export const turnDone = (talk: Talk, step: number, said: string) => talk.turns[step]?.any.some((a) => has(said, a)) ?? true;
+export const turnDone = (talk: Talk, step: number, said: string) => talk.turns[step]?.any.some(finder(said)) ?? true;
