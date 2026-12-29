@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-thu/
 next-env.d.ts
 *.tsbuildinfo
 data/

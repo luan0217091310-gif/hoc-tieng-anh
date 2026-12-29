@@ -41,7 +41,7 @@
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-bang); outline-offset: 2px; }
   .tren-bang :focus-visible { outline-color: var(--color-phan); }
-  input:not([type="radio"], [type="checkbox"], [type="range"]), textarea {
+  input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select {
     width: 100%; min-height: 48px; padding: 10px 14px; font-size: 1rem;
     background: var(--color-mat); border: 1px solid var(--color-vien); border-radius: var(--radius-o);
   }
@@ -54,6 +54,7 @@
     border-radius: var(--radius-o); font-weight: 600; text-align: center; border: 1px solid transparent;
     transition: transform 120ms var(--ease-ra), background-color 120ms;
   }
+  @media (max-width: 379px) { .nut { padding-inline: 14px; } }
   .nut:active:not(:disabled) { transform: scale(0.97); }
   .nut-chinh { background: var(--color-bang); color: #fff; }
   .nut-chinh:hover:not(:disabled) { background: var(--color-bang-dam); }
@@ -71,6 +72,9 @@
     border-bottom: 0.09em solid var(--color-bang); background: color-mix(in srgb, var(--color-phan) 38%, transparent);
   }
   .tren-bang .cho-trong { border-bottom: 0.1em solid var(--color-phan); background: none; }
+
+  .tra-tu { cursor: pointer; border-radius: 3px; }
+  .tra-tu:hover { background: color-mix(in srgb, var(--color-phan) 45%, transparent); }
 
   .khung { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 16px; }
   @media (min-width: 640px) { .khung { padding-inline: 32px; } }

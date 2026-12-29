@@ -1,10 +1,17 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { SKILLS, TOPICS } from "@content/types.ts";
+import { revalidatePath } from "next/cache";
+import { LEVELS, SKILLS, TOPICS } from "@content/types.ts";
+import { deleteDraft, draftWithAi, giveTemporaryPassword, isStatus, requireAdmin, saveLesson, setRole, setStatus } from "./admin.ts";
+import { AiError } from "./ai.ts";
 import { changePassword, requireUser, signIn, signOut, signUp } from "./auth.ts";
+import { checkLesson, lessonSchema } from "./content-schema.ts";
+import { EXAM_SETS } from "./exam.ts";
+import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
+import { addDeck, removeWord } from "./vocab.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
 
@@ -77,4 +84,85 @@ export async function postponePlacementAction(form: FormData) {
   const user = await requireUser();
   await postponePlacement(user.id, skillOf(form));
   redirect("/xep-trinh-do");
+}
+
+/* ---------- Từ vựng, thi thử ---------- */
+
+export async function addDeckAction(form: FormData) {
+  const user = await requireUser();
+  await addDeck(user.id, text(form, "deck"));
+  revalidatePath("/on-lai", "layout");
+}
+
+export async function removeWordAction(form: FormData) {
+  const user = await requireUser();
+  await removeWord(user.id, text(form, "word"));
+  revalidatePath("/on-lai", "layout");
+}
+
+export async function startExamAction(form: FormData) {
+  const user = await requireUser();
+  redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")))}`);
+}
+
+/* ---------- Quản lý ---------- */
+
+export type SaveResult = { id: string; problems?: undefined } | { id?: undefined; problems: string[] };
+
+export async function saveLessonAction(id: string | null, raw: unknown): Promise<SaveResult> {
+  await requireAdmin();
+  const input = lessonSchema.safeParse(raw);
+  if (!input.success) return { problems: [...new Set(input.error.issues.slice(0, 6).map((i) => {
+    const at = i.path.indexOf("items");
+    return `${at >= 0 && typeof i.path[at + 1] === "number" ? `Câu ${Number(i.path[at + 1]) + 1}: ` : ""}${i.message}`;
+  }))] };
+  const problems = checkLesson(input.data);
+  if (problems.length) return { problems };
+  const saved = await saveLesson(id, input.data);
+  revalidatePath("/quan-ly", "layout");
+  return { id: saved };
+}
+
+export async function setStatusAction(form: FormData) {
+  await requireAdmin();
+  const status = form.get("status");
+  if (isStatus(status)) await setStatus(text(form, "lesson"), status);
+  revalidatePath("/quan-ly", "layout");
+}
+
+export async function deleteDraftAction(form: FormData) {
+  await requireAdmin();
+  await deleteDraft(text(form, "lesson"));
+  redirect("/quan-ly?loc=draft");
+}
+
+export async function previewLessonAction(form: FormData) {
+  const user = await requireAdmin();
+  const id = await startLesson(user.id, text(form, "lesson"), "preview");
+  redirect(id ? `/hoc/${id}` : "/quan-ly");
+}
+
+export async function draftLessonAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireAdmin();
+  const pick = z.object({ skill: z.enum(SKILLS), level: z.enum(LEVELS), topic: z.enum(TOPICS) }).safeParse(Object.fromEntries(form));
+  if (!pick.success) return { error: "Bạn chọn đủ kỹ năng, trình độ và chủ đề nhé." };
+  let id: string;
+  try {
+    id = await draftWithAi(user.id, pick.data.skill, pick.data.level, pick.data.topic, text(form, "wish").slice(0, 500));
+  } catch (error) {
+    if (error instanceof AiError) return { error: error.message };
+    throw error;
+  }
+  redirect(`/quan-ly/bai/${id}`);
+}
+
+export async function setRoleAction(form: FormData) {
+  await requireAdmin();
+  await setRole(text(form, "user"), form.get("role") === "admin" ? "admin" : "learner");
+  revalidatePath("/quan-ly/nguoi-hoc");
+}
+
+export async function temporaryPasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  return { done: await giveTemporaryPassword(text(form, "user")) };
 }

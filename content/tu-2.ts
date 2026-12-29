@@ -1,0 +1,88 @@
+import { choice, order, write, type Lesson } from "./types.ts";
+
+export const tu2: Lesson[] = [
+  {
+    id: "tu-a2-4", skill: "tu", level: "A2", topic: "doi-song",
+    title: "Hỏi cho đúng: do, does, did", hook: "Where ___ you live?",
+    tip: { text: "Câu hỏi cần trợ động từ đứng trước chủ ngữ: do (I, you, we, they), does (he, she, it), did (quá khứ). Có does hoặc did rồi thì động từ trở về dạng gốc.",
+      examples: [["Does she work here?", "Cô ấy làm ở đây không? (không phải “works”)"], ["Did you call him?", "Bạn đã gọi anh ấy chưa? (không phải “called”)"]] },
+    items: [
+      choice("Trợ động từ", { sentence: "___ your brother like football?" }, ["Does", "Do", "Is", "Did he"], "“Your brother” là ngôi thứ ba số ít nên hỏi bằng “Does”, động từ giữ dạng gốc “like”."),
+      choice("Trợ động từ", { sentence: "Where ___ you go last weekend?" }, ["did", "do", "were", "have"], "“Last weekend” là quá khứ nên dùng “did”."),
+      write("Đặt câu hỏi", "Sửa lỗi trong câu này.", "Did you saw the news?", ["Did you see the news?"], "Đã có “did” thì động từ về dạng gốc: “see”."),
+      order("Trật tự câu", "Mấy giờ tàu tới?", ["What time", "does", "the train", "arrive?"], "Từ để hỏi, trợ động từ, chủ ngữ, động từ. Đừng nói “What time the train arrives?”"),
+      choice("Trợ động từ", { sentence: "How much ___ these shoes cost?" }, ["do", "does", "are", "is"], "“These shoes” số nhiều nên dùng “do”."),
+      write("Đặt câu hỏi", "Viết câu hỏi cho phần trả lời: “She works at a bank.” Bắt đầu bằng Where.", "Where ___?", ["does she work"], "Chủ ngữ “she” cần “does”, và “work” không thêm “-s”."),
+    ],
+  },
+  {
+    id: "tu-a2-5", skill: "tu", level: "A2", topic: "suc-khoe",
+    title: "Nên, phải, không cần", hook: "You ___ drink more water.",
+    tip: { text: "Should là nên, must là bắt buộc, don't have to là không cần, mustn't là cấm. Hai cái cuối khác nhau hẳn, đừng đổi cho nhau.",
+      examples: [["You don't have to pay.", "Bạn không cần trả tiền."], ["You mustn't smoke here.", "Cấm hút thuốc ở đây."]] },
+    items: [
+      choice("Động từ khuyết thiếu", { sentence: "You look tired. You ___ go to bed early tonight." }, ["should", "mustn't", "don't have to", "can't"], "Đây là lời khuyên nên dùng “should”."),
+      choice("Động từ khuyết thiếu", { sentence: "The doctor is free today. You ___ pay anything." }, ["don't have to", "mustn't", "shouldn't have", "must"], "Miễn phí nên không cần trả: “don't have to”. “Mustn't” sẽ thành cấm trả tiền."),
+      choice("Động từ khuyết thiếu", { sentence: "You ___ touch that. It's very hot!" }, ["mustn't", "don't have to", "should", "need"], "Cảnh báo nguy hiểm thì dùng “mustn't”: không được chạm."),
+      write("Động từ khuyết thiếu", "Sửa lỗi trong câu này.", "You should to see a doctor.", ["You should see a doctor."], "Sau “should, must, can” dùng thẳng động từ gốc, không có “to”."),
+      order("Lời khuyên", "Bạn không nên ăn khuya.", ["You", "shouldn't", "eat", "late at night"], "“Shouldn't” + động từ gốc."),
+      choice("Vốn từ", { sentence: "I have a pain in my ___. I ate too much." }, ["stomach", "ankle", "elbow", "shoulder"], "Ăn quá no thì đau bụng: “stomach”. Ba từ kia là mắt cá chân, khuỷu tay, vai."),
+    ],
+  },
+  {
+    id: "tu-b1-4", skill: "tu", level: "B1", topic: "doi-song",
+    title: "Kể lại lời người khác", hook: "She said she ___ tired.",
+    tip: { text: "Khi thuật lại, động từ lùi một thì: am thành was, will thành would, can thành could. “Tomorrow” thành “the next day”.",
+      examples: [["“I'm tired.” → She said she was tired.", "Cô ấy nói cô ấy mệt."], ["tell somebody / say something", "tell đi với người, say đi với điều được nói"]] },
+    items: [
+      choice("Câu tường thuật", { sentence: "Tom said that he ___ us the next day." }, ["would call", "will call", "calls", "is calling"], "“Will” lùi thành “would” khi thuật lại, và có “the next day”."),
+      choice("Say và tell", { sentence: "Maria ___ me that the shop was closed." }, ["told", "said", "spoke", "talked"], "“Tell” đi thẳng với người: “told me”. “Said” phải là “said to me”."),
+      write("Câu tường thuật", "Thuật lại lời nói này.", "“I can't swim,” she said. → She said she ___.", ["couldn't swim", "could not swim"], "“Can't” lùi thành “couldn't”."),
+      write("Câu tường thuật", "Thuật lại câu hỏi này.", "“Where do you live?” he asked me. → He asked me where I ___.", ["lived"], "Câu hỏi thuật lại dùng trật tự câu kể, không còn “do”, và động từ lùi về quá khứ."),
+      order("Câu tường thuật", "Cô ấy hỏi tôi có thích cà phê không.", ["She asked me", "if", "I", "liked coffee"], "Câu hỏi có không thuật lại bằng “if” hoặc “whether”."),
+      choice("Câu tường thuật", { sentence: "The teacher told us ___ late." }, ["not to be", "don't be", "to not being", "not be"], "Thuật lại lời dặn “Don't be late” bằng “told us not to be late”."),
+    ],
+  },
+  {
+    id: "tu-b1-5", skill: "tu", level: "B1", topic: "mua-sam",
+    title: "Too, enough, so, such", hook: "This box is ___ heavy to carry.",
+    tip: { text: "Too đứng trước tính từ và mang ý xấu: quá mức. Enough đứng sau tính từ nhưng trước danh từ. So đi với tính từ, such đi với cụm có danh từ.",
+      examples: [["big enough / enough money", "đủ lớn / đủ tiền"], ["so expensive / such an expensive shirt", "đắt quá / một cái áo đắt quá"]] },
+    items: [
+      choice("Too và enough", { sentence: "These shoes are ___ small. I can't put them on." }, ["too", "enough", "such", "so much"], "Chật tới mức không mang được: “too small”."),
+      choice("Too và enough", { sentence: "Is the room ___ for ten people?" }, ["big enough", "enough big", "too big enough", "so big"], "“Enough” đứng sau tính từ: “big enough”."),
+      choice("So và such", { sentence: "It was ___ good offer that I bought two." }, ["such a", "so", "such", "so a"], "Có danh từ đếm được “offer” nên dùng “such a”."),
+      write("Too và enough", "Viết lại bằng “too”, giữ nguyên nghĩa.", "The bag is so heavy that I can't carry it.", ["The bag is too heavy for me to carry.", "The bag is too heavy to carry."], "“Too + tính từ + to + động từ”: quá… để mà… Không nhắc lại “it” ở cuối."),
+      write("Too và enough", "Sửa lỗi trong câu này.", "I don't have money enough to buy it.", ["I don't have enough money to buy it."], "Với danh từ, “enough” đứng trước: “enough money”."),
+      choice("Vốn từ", { sentence: "It's 50% off today. That's a real ___!" }, ["bargain", "receipt", "charge", "queue"], "“Bargain” là món hời. “Receipt” là hóa đơn, “queue” là hàng người chờ."),
+    ],
+  },
+  {
+    id: "tu-b2-4", skill: "tu", level: "B2", topic: "doi-song",
+    title: "Tiếc chuyện đã qua", hook: "I wish I ___ taken that job.",
+    tip: { text: "Tiếc chuyện hiện tại: wish + quá khứ đơn. Tiếc chuyện đã qua: wish + had + V3. Trách nhẹ: should have + V3.",
+      examples: [["I wish I had more time.", "Ước gì tôi có nhiều thời gian hơn. (bây giờ)"], ["I wish I had called her.", "Giá mà lúc đó tôi đã gọi cho cô ấy."]] },
+    items: [
+      choice("Câu ước", { sentence: "I wish I ___ harder when I was at school." }, ["had studied", "studied", "have studied", "would study"], "Chuyện đã qua “when I was at school” nên dùng “had studied”."),
+      choice("Câu ước", { sentence: "I wish it ___ raining. I want to go out." }, ["would stop", "stops", "had stopped", "will stop"], "Mong một việc thay đổi ngay bây giờ thì dùng “would”."),
+      write("Should have", "Viết lại bằng “should have”.", "I'm sorry I didn't tell you.", ["I should have told you."], "“Should have told” là đáng lẽ đã nên nói, nhưng thực tế không nói."),
+      write("Câu điều kiện", "Viết lại bằng “If”.", "I didn't know about the party, so I didn't come.", ["If I had known about the party, I would have come.", "If I'd known about the party, I would have come.", "I would have come if I had known about the party."], "Điều trái với quá khứ: “If + had + V3, would have + V3”."),
+      order("Suy đoán quá khứ", "Hẳn là cô ấy đã quên buổi hẹn.", ["She", "must have", "forgotten", "the appointment"], "“Must have + V3” là suy đoán gần như chắc chắn về quá khứ."),
+      choice("Vốn từ", { sentence: "Looking back, I have no ___ about moving here." }, ["regrets", "apologies", "sorrows", "complains"], "“Have no regrets” là không hối tiếc. “Complains” là động từ, danh từ phải là “complaints”."),
+    ],
+  },
+  {
+    id: "tu-b2-5", skill: "tu", level: "B2", topic: "cong-viec",
+    title: "Động từ ghép ở chỗ làm", hook: "We had to ___ off the meeting.",
+    tip: { text: "Nghĩa của động từ ghép ít khi suy ra được từ từng chữ. Học theo cặp việc và vật: put off a meeting, carry out a plan, come up with an idea.",
+      examples: [["put off the meeting", "hoãn cuộc họp"], ["come up with an idea", "nghĩ ra một ý"]] },
+    items: [
+      choice("Động từ ghép", { sentence: "The meeting was put ___ until next week." }, ["off", "on", "up", "out"], "“Put off” là hoãn, bằng nghĩa với “postpone”."),
+      choice("Động từ ghép", { sentence: "Who came ___ this brilliant idea?" }, ["up with", "out of", "down to", "over"], "“Come up with” là nghĩ ra."),
+      choice("Động từ ghép", { sentence: "The team ___ out a survey last month." }, ["carried", "brought", "made", "took"], "“Carry out a survey” là tiến hành khảo sát."),
+      write("Động từ ghép", "Điền một động từ ghép hai chữ, nghĩa là “từ chối”.", "She ___ the job offer because of the long hours. (turn)", ["turned down"], "“Turn down” là từ chối lời mời, lời đề nghị."),
+      write("Động từ ghép", "Điền một động từ ghép hai chữ, nghĩa là “hết sạch”.", "We have ___ of paper. (run)", ["run out"], "“Run out of” là dùng hết. V3 của “run” vẫn là “run”."),
+      choice("Động từ ghép", { sentence: "I'm calling to follow ___ on our conversation yesterday." }, ["up", "through to", "after", "down"], "“Follow up on” là liên lạc tiếp về một việc đã bàn. Rất hay gặp trong email."),
+    ],
+  },
+];

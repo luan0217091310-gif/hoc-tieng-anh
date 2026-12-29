@@ -8,7 +8,7 @@ Người học nghỉ vài ngày rồi quay lại thì câu vẫn nằm đó, kh
 
 ## Nét nhận diện, không được đụng
 
-- **Chỗ trống** (gạch vàng phấn dưới khoảng trắng). Xuất hiện ở: câu trên bảng của trang chính, câu điền ở màn chào, câu khai mục tiêu, thước trình độ, câu hỏi điền từ. Không dùng chỗ trống để trang trí ở nơi không có gì để điền.
+- **Chỗ trống** (gạch vàng phấn dưới khoảng trắng). Xuất hiện ở: câu trên bảng của trang chính, câu điền ở màn chào, câu khai mục tiêu, thước trình độ, câu hỏi điền từ, thẻ từ vựng, lượt nói đang chờ bạn khi đóng vai. Không dùng chỗ trống để trang trí ở nơi không có gì để điền.
 - **Phông nói lên ngôn ngữ.** Tiếng Anh luôn là Literata, tiếng Việt luôn là Be Vietnam Pro. Nhìn là biết câu nào cần đọc bằng tiếng nào.
 
 ## Màu theo vai
@@ -31,16 +31,30 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 ## Chữ, bo góc, bóng
 
 - Thân 16 px, cao dòng 1,6. Câu tiếng Anh trên bảng 28–44 px.
-- Bo góc hai bậc: 6 px cho ô, nút; 12 px cho khối nổi. Không bóng, trừ thanh trả lời dính đáy.
+- Bo góc hai bậc: 6 px cho ô, nút; 12 px cho khối nổi. Không bóng, trừ thanh dính đáy và tấm nghĩa của từ.
 - Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng.
 
 ## Bố cục từng màn
 
 - **Hôm nay:** bảng chiếm phần đầu, một câu dở, một nút "Học tiếp", một dòng lý do. Dưới là các bài kế tiếp và năm dòng trình độ.
-- **Làm bài:** một câu mỗi lúc; nút chính luôn ở thanh đáy; giải thích hiện ngay trên thanh đó.
+- **Làm bài:** một câu mỗi lúc; nút chính luôn ở thanh đáy; giải thích hiện ngay trên thanh đó. Nộp bài viết, bài nói thì cuộn thẳng tới góp ý.
+- **Đọc:** máy tính chia hai cột, bài đọc bên trái, câu hỏi bên phải. Chạm vào từ thì nghĩa hiện ở tấm dính đáy (điện thoại) hoặc góc phải dưới, trên thanh nút (máy tính).
+- **Viết:** ô viết, rồi "Tự sửa trước đã" chỉ có gợi ý. Cách sửa và bài mẫu chỉ mở sau khi nộp.
+- **Đóng vai:** lời thoại xếp dọc theo tên vai, không dùng bong bóng chat. Lượt của bạn là một chỗ trống kèm ý cần nói.
+- **Thẻ từ:** câu ví dụ có chỗ trống và nghĩa tiếng Việt; tự nhớ rồi mới lật. Hai nút "Chưa nhớ", "Nhớ rồi".
+- **TOEIC:** bốn đề thi thử ở trên, luyện từng phần ở dưới.
+- **Phòng thi:** thanh trên có Tạm dừng, tên đề, giờ còn lại; thanh đáy có số câu đã làm và nút đi tiếp. Phần nghe tự chạy, phần đọc đi lại tự do. Kết quả nằm trên bảng, dưới là từng phần rồi lời giải.
 - **Tự chọn:** lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
-- **Ôn lại, Tiến bộ, Tài khoản:** một cột.
-- Điện thoại: bốn mục điều hướng ở đáy. Máy tính: cùng bốn mục trên đầu trang. Khi đang làm bài thì ẩn điều hướng.
+- **Ôn lại, Tiến bộ, Tài khoản:** một cột. Danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
+- **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
+- Điện thoại: năm mục điều hướng ở đáy, vào Quản lý từ Tài khoản. Máy tính: cùng năm mục trên đầu trang. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
+
+## Khi có AI
+
+- Góp ý nào cũng ghi ai xem: "AI" hoặc "Máy dò theo quy tắc, không phải AI". Hai loại dùng cùng một khung.
+- AI góp ý bằng tiếng Việt, người học quyết sửa hay giữ. Không nghe được giọng thì không nhận xét phát âm.
+- Bài do AI soạn luôn vào mục Chờ duyệt. Người quản lý duyệt thì người học mới thấy.
+- AI hỏng, hết lượt hoặc chưa nối thì máy dò theo quy tắc làm thay và nói rõ như vậy.
 
 ## Điều cấm
 
@@ -54,10 +68,12 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 |---|---|---|---|
 | H-01 | Không ép giờ học, không phạt khi nghỉ | Người dùng | 29/12/2026 |
 | H-02 | Trang chính thấy ngay "Học tiếp" | Người dùng | 29/12/2026 |
-| H-03 | Làm từng phần, xem thử rồi mới sang phần kế | Người dùng | 29/12/2026 |
+| H-03 | Làm từng phần, xem thử rồi mới sang phần kế. **Đã thay bằng H-04** | Người dùng | 29/12/2026 |
+| H-04 | Làm hết các phần, câu hỏi nào chưa có trả lời thì vẫn làm phần khác | Người dùng | 29/12/2026 |
 
 ## Chưa chốt
 
 - Ý tưởng "câu viết dở trên bảng", màu và phông (người làm chọn, chờ người dùng xem).
+- Ai là người quản lý; tạm lấy tài khoản đăng ký đầu tiên trên máy.
 - Nền tối cho người học đêm.
 - Tên gọi của trang; tạm dùng "Học tiếng Anh".

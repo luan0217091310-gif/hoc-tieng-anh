@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { Dictionary, Tap } from "@/components/reader.tsx";
+import { ReviewView } from "@/components/player/review.tsx";
+import { ModelAnswer } from "@/components/player/compose.tsx";
 import { Player } from "@/components/player/player.tsx";
-import { StartLesson, StartPlacement, StartReview } from "@/components/start.tsx";
+import { StartPlacement, StartStep, stepTitle } from "@/components/start.tsx";
 import { SkillLines } from "@/components/ui.tsx";
 import { targetAbility } from "@/lib/engine.ts";
 import { levelText, SKILL_NAME } from "@/lib/labels.ts";
@@ -14,6 +17,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
   const { user, profile } = await requireLearner();
   const study = await getStudy(user.id, (await params).id);
   if (!study) notFound();
+  if (study.kind === "exam") redirect(`/thi/${study.id}`);
   if (study.status === "open") return <Player key={study.id} initial={study} />;
 
   const [summary, abilities, plan] = await Promise.all([getSummary(user.id, study), getAbilities(user.id), getPlan(user.id, profile, 1)]);
@@ -23,6 +27,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
   const main = "nut nut-phan min-h-14 px-8 text-lg";
 
   return (
+    <Dictionary>
     <main className="pb-16">
       <div className="tren-bang bg-bang text-white">
         <div className="khung max-w-3xl! py-10 sm:py-14">
@@ -30,15 +35,15 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
           <p className="mt-3 max-w-xl text-white/85">
             {study.kind === "placement"
               ? nextSkill ? `Phần kế tiếp là ${SKILL_NAME[nextSkill]}. Nghỉ ở đây cũng được, lần sau vào làm tiếp.` : "Đã đủ để xếp bài cho riêng bạn."
-              : next?.reason}
+              : study.kind === "preview" ? "Đây là bài xem thử, không tính vào kết quả học của bạn." : next?.reason}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             {study.kind === "placement" ? (
               nextSkill
                 ? <StartPlacement skill={nextSkill} className={main}>Đo tiếp phần {SKILL_NAME[nextSkill]}</StartPlacement>
                 : <Link href="/xep-trinh-do" className={main}>Xem kết quả cả năm phần</Link>
-            ) : next?.kind === "review" ? <StartReview className={main}>Học tiếp: ôn câu từng sai</StartReview>
-              : next && <StartLesson id={next.lesson.id} className={main}>Học tiếp: {next.lesson.title}</StartLesson>}
+            ) : study.kind === "preview" ? <Link href="/quan-ly" className={main}>Về trang quản lý</Link>
+              : next && <StartStep step={next} className={main}>Học tiếp: {next.kind === "lesson" ? next.lesson.title : stepTitle(next).toLowerCase()}</StartStep>}
             <Link href="/hom-nay" className="inline-flex min-h-11 items-center underline underline-offset-4">Dừng ở đây</Link>
           </div>
         </div>
@@ -46,6 +51,14 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
 
       <div className="khung max-w-3xl! space-y-12 pt-10">
         {study.skill && <SkillLines skills={[{ skill: study.skill, value: abilities[study.skill] }]} target={target} />}
+        {summary.works.map((w) => (
+          <section key={w.key} className="space-y-5">
+            <h2 className="text-xl">{w.prompt}</h2>
+            <p lang="en" className="whitespace-pre-line rounded-khoi border border-ke bg-mat p-5 text-lg leading-relaxed"><Tap text={w.said} /></p>
+            <ReviewView review={w.review} />
+            {w.model && <ModelAnswer text={w.model} explain="So với bài của bạn: chỗ nào bài mẫu nói gọn hơn, chỗ nào bạn đã làm được rồi?" />}
+          </section>
+        ))}
         {summary.mistakes.length > 0 && study.kind !== "placement" && (
           <section>
             <h2 className="text-xl">Câu cần xem lại</h2>
@@ -54,7 +67,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
               {summary.mistakes.map((m) => (
                 <li key={m.key} className="py-4">
                   <p className="text-chu-phu" lang={/[À-ỹ]/.test(m.prompt) ? undefined : "en"}>{m.prompt}</p>
-                  <p className="text-lg font-semibold" lang="en">{m.answer}</p>
+                  <p className="text-lg font-semibold" lang="en"><Tap text={m.answer} /></p>
                   <p className="mt-1">{m.explain}</p>
                 </li>
               ))}
@@ -63,12 +76,13 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
         )}
       </div>
     </main>
+    </Dictionary>
   );
 }
 
 function headline(study: StudyView, s: Summary) {
   if (study.kind === "placement") return `${SKILL_NAME[study.skill!]}: ${levelText(s.level)}`;
-  if (s.total === 0) return "Xong bài. Lần này không có câu nào được chấm.";
+  if (s.total === 0) return s.works.length ? "Xong bài. Góp ý cho phần bạn làm ở bên dưới." : "Xong bài. Lần này không có câu nào được chấm.";
   if (s.right === 0) return "Bài này còn khó, từng câu sẽ quay lại";
   if (s.right === s.total) return `Đúng cả ${s.total} câu ngay lần đầu`;
   return `Đúng ${s.right} trên ${s.total} câu ngay lần đầu`;

@@ -25,8 +25,10 @@ const PROBLEM: Record<string, string> = {
   network: "Mất kết nối tới dịch vụ chuyển giọng nói. Kiểm tra mạng rồi thử lại.",
 };
 
-export function SpeechInput({ heard, onHeard, disabled }: { heard: string[]; onHeard: (list: string[]) => void; disabled: boolean }) {
-  const state = useSyncExternalStore(() => () => {}, support, () => "ok");
+export const useSpeechSupport = () => useSyncExternalStore(() => () => {}, support, () => "ok");
+
+/** Nghe từ micro. Tách riêng để màn thi tự bấm giờ mà không cần nút. */
+export function useSpeech(onHeard: (list: string[]) => void) {
   const ref = useRef<Recognition | null>(null);
   const [listening, setListening] = useState(false);
   const [live, setLive] = useState("");
@@ -59,20 +61,27 @@ export function SpeechInput({ heard, onHeard, disabled }: { heard: string[]; onH
     r.start();
   }
 
+  return { listening, live, problem, start, stop: () => ref.current?.stop() };
+}
+
+export function SpeechInput({ heard, onHeard, disabled, skippable = true }: { heard: string[]; onHeard: (list: string[]) => void; disabled: boolean; skippable?: boolean }) {
+  const state = useSpeechSupport();
+  const { listening, live, problem, start, stop } = useSpeech(onHeard);
+
   if (state !== "ok")
     return (
       <p className="rounded-khoi border border-ke bg-mat p-4">
         {state === "insecure"
           ? "Trình duyệt chỉ cho dùng micro khi địa chỉ trang bắt đầu bằng https, hoặc mở ngay trên máy đang chạy trang."
           : "Trình duyệt này chưa chuyển được giọng nói thành chữ. Mở trang bằng Chrome, Edge hoặc Safari để luyện nói."}{" "}
-        Bạn có thể bỏ qua câu này, không bị tính sai.
+        {skippable ? "Bạn có thể bỏ qua câu này, không bị tính sai." : "Bạn gõ câu của mình vào ô bên dưới cũng được."}
       </p>
     );
 
   return (
     <div className="rounded-khoi border border-ke bg-mat p-4">
       <div className="flex items-center gap-4">
-        <button type="button" disabled={disabled} onClick={() => (listening ? ref.current?.stop() : start())}
+        <button type="button" disabled={disabled} onClick={() => (listening ? stop() : start())}
           className={`nut size-16 rounded-full p-0! ${listening ? "bg-sai text-white" : "nut-chinh"}`} aria-label={listening ? "Nói xong" : heard.length ? "Nói lại" : "Bắt đầu nói"}>
           <Icon name={listening ? "stop" : "mic"} className={`size-7 ${listening ? "nhip" : ""}`} />
         </button>

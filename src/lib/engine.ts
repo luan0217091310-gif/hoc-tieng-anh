@@ -1,4 +1,4 @@
-import { LEVELS, SKILLS, type Level, type Skill, type Topic } from "@content/types.ts";
+import { LEVELS, SKILLS, type Level, type Part, type Skill, type Topic } from "@content/types.ts";
 import { SKILL_NAME, TOPIC_NAME, type Goal, type Reached } from "./labels.ts";
 
 /*
@@ -106,7 +106,7 @@ export function nextReview(box: number, correct: boolean): { box: number; days: 
 
 /* ---------- Lộ trình ---------- */
 
-export type LessonInfo = { id: string; skill: Skill; level: Level; topic: Topic; title: string; hook: string };
+export type LessonInfo = { id: string; skill: Skill; level: Level; topic: Topic; title: string; hook: string; part?: Part | null };
 /** Bài đã học xong, mới nhất đứng đầu. `score` là tỉ lệ đúng ngay lần đầu. */
 export type Finished = { lessonId: string; skill: Skill; level: Level; score: number };
 
@@ -117,9 +117,15 @@ export type PlanInput = {
   topics: Topic[];
   finished: Finished[];
   dueReviews: number;
+  dueWords?: number;
+  /** Số bài đã học từ lần thi thử gần nhất, và đã từng thi thử chưa. */
+  sinceExam?: { lessons: number; before: boolean };
 };
 
-export type PlanStep = { kind: "review"; count: number; reason: string } | { kind: "lesson"; lesson: LessonInfo; reason: string };
+export type PlanStep =
+  | { kind: "review" | "words"; count: number; reason: string }
+  | { kind: "exam"; reason: string }
+  | { kind: "lesson"; lesson: LessonInfo; reason: string };
 
 const GOAL_WEIGHT: Record<Goal, Record<Skill, number>> = {
   toeic: { nghe: 1.25, doc: 1.25, tu: 1.15, noi: 0.75, viet: 0.75 },
@@ -131,6 +137,8 @@ const GOAL_WEIGHT: Record<Goal, Record<Skill, number>> = {
 /** Đủ nhiều để nên ôn trước khi học bài mới. */
 export const REVIEW_FIRST = 5;
 const RECENT = 12;
+/** Học bao nhiêu bài thì nên thi thử lại một lần. */
+export const EXAM_EVERY = 12;
 
 /** Kỹ năng chưa đo thì tạm coi ngang kỹ năng yếu nhất đã đo. */
 export const assumed = (a: Abilities, skill: Skill) => a[skill] ?? Math.min(100, ...SKILLS.flatMap((s) => a[s] ?? []));
@@ -153,7 +161,10 @@ export function studyLevel(value: number, skill: Skill, finished: Finished[]): {
 }
 
 export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number): PlanStep[] {
-  const { abilities, goal, toeic, topics, finished, dueReviews } = input;
+  const { abilities, goal, toeic, topics, finished, dueReviews, dueWords = 0, sinceExam } = input;
+  // Bài luyện theo từng phần TOEIC chỉ dành cho người có mục tiêu TOEIC.
+  const forToeic = goal === "toeic" || toeic !== null;
+  if (!forToeic) lessons = lessons.filter((l) => !l.part);
   const target = targetAbility(toeic, abilities);
   const values = SKILLS.map((s) => assumed(abilities, s));
   const lowest = Math.min(...values);
@@ -174,6 +185,10 @@ export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number
   const steps: PlanStep[] = [];
   if (dueReviews >= REVIEW_FIRST)
     steps.push({ kind: "review", count: dueReviews, reason: `${dueReviews} câu từng làm sai đã đến lúc gặp lại. Ôn trước thì bài mới dễ vào hơn.` });
+  if (dueWords >= REVIEW_FIRST && steps.length < count)
+    steps.push({ kind: "words", count: dueWords, reason: `${dueWords} từ đã lưu đến lúc gặp lại, mất khoảng ${Math.ceil(dueWords / 8)} phút.` });
+  if (forToeic && sinceExam && sinceExam.lessons >= EXAM_EVERY && steps.length < count - 1)
+    steps.push({ kind: "exam", reason: sinceExam.before ? `Bạn đã học ${sinceExam.lessons} bài từ lần thi thử trước. Thi lại để thấy điểm nhích tới đâu.` : `Bạn đã học ${sinceExam.lessons} bài. Thi thử một đề rút gọn để biết điểm đang ở khoảng nào.` });
 
   const used = new Set<string>();
   while (steps.length < count) {

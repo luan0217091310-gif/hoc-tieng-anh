@@ -16,33 +16,61 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 
 **Xem bằng điện thoại:** chạy `npm run start:wifi`, rồi mở `http://<địa chỉ IP của máy>:3000` trên điện thoại cùng mạng. Chỉ dùng ở mạng nhà, vì mọi máy trong mạng đều mở được trang. Bài nói không chạy theo cách này: trình duyệt chỉ cho dùng micro khi địa chỉ là https hoặc localhost.
 
+**Người quản lý:** tài khoản đăng ký đầu tiên trên máy là người quản lý, có thêm mục Quản lý. Người này giao quyền cho người khác ở trang Người học.
+
 ## Đã có gì
 
-| Phần | Nội dung | Tình trạng |
-|---|---|---|
-| 1 | Tài khoản, mục tiêu, đo năm kỹ năng, lộ trình, 45 bài, học tiếp đúng câu đang dở, ôn câu sai, tiến bộ | Xong |
-| 2 | Nghe và Đọc đầy đủ, chạm vào từ để xem nghĩa và lưu lại | Chưa làm |
-| 3 | Nói và Viết với AI: đóng vai, sửa lỗi bằng tiếng Việt | Chưa làm |
-| 4 | Thẻ từ vựng, nhắc từ sắp quên | Chưa làm |
-| 5 | TOEIC đủ bốn kỹ năng, thi thử tính giờ | Chưa làm |
-| 6 | Trang quản lý bài học và câu hỏi | Chưa làm |
+| Phần | Nội dung |
+|---|---|
+| Lộ trình | Đo riêng năm kỹ năng, xếp bài theo chỗ yếu và nói lý do, học tiếp đúng câu đang dở |
+| Nghe | Hội thoại, thông báo, chép chính tả, đổi tốc độ; lời thoại chỉ hiện sau khi trả lời |
+| Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
+| Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
+| Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
+| Từ và ngữ pháp | Bài theo trình độ và chủ đề, 18 bộ từ, thẻ ôn có nhắc từ sắp quên |
+| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, đề Nói 11 câu, đề Viết 8 câu |
+| Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
+
+Tất cả có 163 bài, 699 câu và 54 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.
+
+## Bật AI
+
+Không có AI thì trang vẫn chạy: bài nói và bài viết được máy dò theo quy tắc, chỉ bắt các lỗi hay gặp và nói rõ đó không phải AI. Có AI thì trang sửa lỗi kỹ hơn bằng tiếng Việt, đóng vai tự nhiên hơn, chấm đề Nói và Viết, soạn bài nháp cho người quản lý. Dùng AI có tốn tiền, tính theo tài khoản Claude Console.
+
+Trên máy của bạn, đăng nhập một lần rồi ghi `AI=bat` vào tệp `.env.local`:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Trên máy chủ thì đặt biến `ANTHROPIC_API_KEY` trong phần cài đặt bí mật của nơi chạy trang. Đừng ghi khóa vào mã nguồn. Khởi động lại trang sau khi đổi.
+
+- `AI_DAILY`: mỗi người được nhờ AI bao nhiêu lần một ngày, mặc định 80.
+- `AI_MODEL`: mặc định `claude-opus-5-6`. Mô hình này yêu cầu lưu dữ liệu 30 ngày phía Anthropic.
+
+Chữ người học viết hoặc nói (đã đổi thành chữ) được gửi tới Anthropic để góp ý. Tên và tài khoản thì không.
 
 ## Trang xếp bài thế nào
 
 - **Trình độ:** mỗi kỹ năng có một số từ 0 đến 400; 100 là A2, 200 là B1, 300 là B2. Trả lời đúng câu khó thì tăng nhiều, đúng câu dễ thì tăng ít.
 - **Bài kế tiếp:** kỹ năng càng xa mục tiêu càng được xếp nhiều. Hai bài liền quá khó thì lùi một mức, hai bài liền gần đúng hết thì tiến một mức.
 - **Ôn lại:** câu sai quay lại sau 1, 3, 7, 16, 35 ngày. Quên thì đếm lại từ đầu.
-- **Điểm TOEIC:** đổi từ trình độ theo [bảng của ETS](https://www.ets.org/pdfs/toeic/toeic-mapping-cefr-reference.pdf), luôn ghi là ước tính.
+- **Điểm TOEIC:** đổi từ trình độ theo [bảng của ETS](https://www.ets.org/pdfs/toeic/toeic-mapping-cefr-reference.pdf), luôn ghi là ước tính. ETS không công bố bảng đổi số câu đúng ra điểm, nên kết quả thi thử là một khoảng.
 
 Luật nằm ở `src/lib/engine.ts`, cách chấm ở `src/lib/grade.ts`.
 
 ## Thêm bài
 
-Bài học ở thư mục `content/`, mỗi kỹ năng một tệp. Với câu trắc nghiệm, luôn viết đáp án đúng ở vị trí đầu; trang tự xáo khi hiện. Thêm câu có tiếng thì tạo tệp âm thanh:
+**Trên trang:** vào Quản lý, thêm bài, làm thử rồi duyệt. Bài sửa ở đây được giữ nguyên khi cập nhật mã.
+
+**Trong mã:** bài học ở thư mục `content/`. Với câu trắc nghiệm, luôn viết đáp án đúng ở vị trí đầu; trang tự xáo khi hiện.
+
+Câu nghe chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
 
 ```bash
 npm install --no-save --ignore-scripts kokoro-js   # một lần, cần có ffmpeg
 npm run am-thanh                                   # chỉ tạo tệp còn thiếu
+npm run build                                      # rồi khởi động lại trang
 ```
 
 Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0).
@@ -52,7 +80,7 @@ Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo 
 ```bash
 npm run kieu       # kiểu dữ liệu
 npm test           # nội dung bài, cách chấm, lộ trình, lượt học
-npm run build && npm run test:web   # đi qua cả trang bằng trình duyệt, khổ điện thoại và máy tính
+npm run test:web   # đi qua cả trang bằng trình duyệt, khổ điện thoại và máy tính; build riêng, không đụng bản đang chạy
 ```
 
 ## Đưa lên mạng

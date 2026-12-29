@@ -36,16 +36,16 @@ async function startSession(userId: string) {
   });
 }
 
-export type User = { id: string; username: string; name: string };
+export type User = { id: string; username: string; name: string; role: "learner" | "admin" };
 
 export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const row = await one<User>(
-    "SELECT u.id, u.username, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?",
+    "SELECT u.id, u.username, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?",
     [hashToken(token), Date.now()],
   );
-  return row ? { id: row.id, username: row.username, name: row.name } : null;
+  return row ? { id: row.id, username: row.username, name: row.name, role: row.role } : null;
 });
 
 export async function requireUser(): Promise<User> {
@@ -54,7 +54,9 @@ export async function requireUser(): Promise<User> {
 
 export async function signUp(username: string, name: string, password: string): Promise<string | null> {
   const id = randomUUID();
-  const added = await run("INSERT INTO users (id, username, name, password, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING",
+  // Người đăng ký đầu tiên là người quản lý.
+  const added = await run(`INSERT INTO users (id, username, name, password, created_at, role)
+    VALUES (?, ?, ?, ?, ?, CASE WHEN EXISTS (SELECT 1 FROM users WHERE role = 'admin') THEN 'learner' ELSE 'admin' END) ON CONFLICT(username) DO NOTHING`,
     [id, username, name, await hashPassword(password), Date.now()]);
   if (added === 0) return "Tên đăng nhập này đã có người dùng. Bạn thử thêm số hoặc chữ khác.";
   await startSession(id);
@@ -93,4 +95,10 @@ export async function changePassword(userId: string, current: string, next: stri
   await run("DELETE FROM sessions WHERE user_id = ?", [userId]);
   await startSession(userId);
   return null;
+}
+
+/** Người quản lý đặt mật khẩu tạm. Mọi thiết bị của tài khoản đó phải đăng nhập lại. */
+export async function resetPassword(userId: string, password: string) {
+  await run("UPDATE users SET password = ? WHERE id = ?", [await hashPassword(password), userId]);
+  await run("DELETE FROM sessions WHERE user_id = ?", [userId]);
 }

@@ -13,6 +13,9 @@ const PATHS = {
   today: <path d="M4 5h16v11H4zM8 20h8M7 12h7" />,
   pick: <path d="M4 6h16M4 12h16M4 18h9" />,
   review: <path d="M20 5v5h-5M4 19v-5h5M19 10a7.5 7.5 0 0 0-13.6-2.5M5 14a7.5 7.5 0 0 0 13.6 2.5" />,
+  exam: <path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" />,
+  search: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5" />,
+  blank: <path d="M4 18h16" strokeWidth="2.5" strokeDasharray="4 4" />,
   progress: <path d="M4 19h16M5 15l5-5 4 3 5-7" />,
 } as const;
 
@@ -39,7 +42,7 @@ export function Sentence({ text, fill, className }: { text: string; fill?: strin
 const percent = (value: number) => `${Math.min(100, value / 4)}%`;
 
 /** Thước trình độ: phần đã có là nét liền, từ đó tới mục tiêu là chỗ trống còn phải điền. */
-export function SkillLine({ skill, value, target }: { skill: Skill; value: number | undefined; target: number }) {
+export function SkillLine({ skill, value, target, past }: { skill: Skill; value: number | undefined; target: number; past?: number }) {
   const label = value === undefined ? "chưa đo" : levelText(reached(value));
   return (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-0.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
@@ -52,16 +55,17 @@ export function SkillLine({ skill, value, target }: { skill: Skill; value: numbe
               <div className="absolute top-1/2 h-2.5 -translate-y-1/2 border-b-2 border-bang bg-phan/60" style={{ left: percent(value), width: percent(target - value) }} />
             )}
             <div className="absolute left-0 top-1/2 h-2.5 -translate-y-1/2 bg-bang" style={{ width: percent(value) }} />
+            {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
         {[25, 50, 75].map((p) => <div key={p} className="absolute top-0 h-5 w-px bg-vien" style={{ left: `${p}%` }} />)}
       </div>
-      <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}</span>
+      <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>
     </div>
   );
 }
 
-export function SkillLines({ skills, target }: { skills: { skill: Skill; value: number | undefined }[]; target: number }) {
+export function SkillLines({ skills, target }: { skills: { skill: Skill; value: number | undefined; past?: number }[]; target: number }) {
   return (
     <div className="@container">
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 text-sm text-chu-phu @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]" aria-hidden>
@@ -74,6 +78,9 @@ export function SkillLines({ skills, target }: { skills: { skill: Skill; value: 
       <p className="mt-2 flex items-center gap-2 text-sm text-chu-phu">
         <span className="inline-block h-2.5 w-6 border-b-2 border-bang bg-phan/60" aria-hidden /> phần còn thiếu tới mục tiêu
       </p>
+      {skills.some((s) => s.past !== undefined && s.value !== undefined && Math.abs(s.past - s.value) >= 4) && (
+        <p className="flex items-center gap-2 text-sm text-chu-phu"><span className="inline-block h-4 w-1 bg-chu mx-2.5" aria-hidden /> chỗ của bạn 30 ngày trước</p>
+      )}
     </div>
   );
 }

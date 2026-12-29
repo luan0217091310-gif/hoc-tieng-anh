@@ -1,4 +1,4 @@
-import type { Item } from "@content/types.ts";
+import type { Item } from "../../content/types.ts";
 
 const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
@@ -95,10 +95,12 @@ function gradeText(answers: string[], text: string): Graded {
 
 export function grade(item: Item, given: Given): Graded {
   if (given.kind === "skip") return { correct: null, score: 0 };
+  // Bài nói, bài viết tự do không có một đáp án: việc góp ý nằm ở rules.ts và ai.ts.
+  if (item.kind === "speak" || item.kind === "compose" || item.kind === "talk") return { correct: null, score: 0 };
   if (given.kind === "unknown") return WRONG;
 
   switch (item.kind) {
-    case "choice":
+    case "choice": case "hear":
       return given.kind === "choice" && given.index === 0 ? { correct: true, score: 1 } : WRONG;
 
     case "order":
@@ -138,7 +140,7 @@ export function grade(item: Item, given: Given): Graded {
 }
 
 /** Xáo trộn ổn định: cùng `seed` thì luôn ra cùng thứ tự, nên thoát ra vào lại câu hỏi không đổi chỗ. */
-export function shuffled(length: number, seed: string): number[] {
+export function mixed(length: number, seed: string): number[] {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const random = () => {
@@ -152,6 +154,12 @@ export function shuffled(length: number, seed: string): number[] {
     const j = Math.floor(random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
+  return list;
+}
+
+/** Như trên nhưng không bao giờ giữ nguyên thứ tự gốc. Chỉ dùng cho câu xếp cụm, vì với đáp án thì nó làm lệch chỗ câu đúng. */
+export function shuffled(length: number, seed: string): number[] {
+  const list = mixed(length, seed);
   if (length > 1 && list.every((v, i) => v === i)) list.push(list.shift()!);
   return list;
 }

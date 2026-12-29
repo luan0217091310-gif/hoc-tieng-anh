@@ -13,12 +13,24 @@ export type Topic = (typeof TOPICS)[number];
 export type Voice = "W" | "M" | "BW" | "BM";
 export type Line = [Voice, string];
 
+export const FORMS = ["email", "thong-bao", "tin-nhan", "bai-bao", "danh-gia", "quang-cao", "lich", "hoa-don", "trang-web", "phieu"] as const;
+
 export type Passage = {
-  form: "email" | "thong-bao" | "tin-nhan" | "bai-bao" | "danh-gia";
+  form: (typeof FORMS)[number];
   title?: string;
   meta?: [string, string][];
+  /** Trong bài điền từ, [1] [2]… là các chỗ trống. */
   body: string[];
+  /** Hàng đầu là tên cột. */
+  table?: string[][];
 };
+
+/** Các phần của đề TOEIC: p1–p7 nghe đọc, s1–s5 nói, w1–w3 viết. */
+export const PARTS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "s1", "s2", "s3", "s4", "s5", "w1", "w2", "w3"] as const;
+export type Part = (typeof PARTS)[number];
+/** "luyen" là bài luyện từng phần; các bộ còn lại chỉ hiện trong phần thi thử. */
+export const SETS = ["luyen", "de-ngan", "de-1", "noi-1", "viet-1"] as const;
+export type TestSet = (typeof SETS)[number];
 
 type Base = {
   /** Điểm kiến thức, dùng để thống kê lỗi hay sai. */
@@ -26,6 +38,10 @@ type Base = {
   explain: string;
   audio?: Line[];
   passage?: Passage;
+  /** Bài đọc thứ hai, thứ ba đi kèm. */
+  more?: Passage[];
+  /** Tên ảnh trong public/anh. */
+  image?: string;
 };
 
 /** Chọn một trong bốn. Đáp án đúng luôn viết ĐẦU TIÊN; máy chủ tự xáo khi đưa ra. */
@@ -41,7 +57,22 @@ export type Read = Base & { kind: "read"; text: string; voice?: Voice };
 /** Nói một câu theo tình huống. Mỗi nhóm trong `must` cần có ít nhất một cách nói. */
 export type Say = Base & { kind: "say"; ask: string; answers: string[]; must: string[][] };
 
-export type Item = Choice | Write | Dictation | Order | Read | Say;
+/** Nghe các câu trả lời rồi chọn A, B, C, D; chữ chỉ hiện sau khi trả lời. Câu đúng viết ĐẦU TIÊN, thứ tự đọc tự xáo. */
+export type Hear = Base & { kind: "hear"; prompt?: Line; voice: Voice; options: string[] };
+
+/** Một ý cần có trong bài nói, bài viết. `any` là các chữ cho biết ý đó đã có. */
+export type Point = { text: string; any: string[] };
+/** Nói tự do. Thời gian tính bằng giây, chỉ dùng khi thi thử. */
+export type Speak = Base & { kind: "speak"; ask: string; cue?: string; prep: number; seconds: number; points: Point[]; model: string };
+/** Viết câu, email hoặc đoạn văn. `words` là các chữ bắt buộc dùng. */
+export type Compose = Base & { kind: "compose"; ask: string; cue?: string; words?: string[]; min: number; points: Point[]; model: string };
+/** Đóng vai. Khi không có AI thì đi theo `turns`; có AI thì `scene` và `goals` là đề bài cho AI. */
+export type Turn = { say: string; hint: string; any: string[]; sample: string };
+export type Talk = Base & { kind: "talk"; scene: string; you: string; partner: string; voice: Voice; goals: string[]; turns: Turn[]; bye: string };
+
+export type Item = Choice | Write | Dictation | Order | Read | Say | Hear | Speak | Compose | Talk;
+/** Các dạng mở: không có một đáp án duy nhất, không đưa vào phần ôn lại. */
+export const OPEN_KINDS: Item["kind"][] = ["speak", "compose", "talk"];
 
 export type Lesson = {
   id: string;
@@ -54,6 +85,8 @@ export type Lesson = {
   tip: { text: string; examples: [en: string, vi: string][] };
   audio?: Line[];
   passage?: Passage;
+  part?: Part;
+  set?: TestSet;
   items: Item[];
 };
 
@@ -64,7 +97,7 @@ export const choice = (
   q: { ask: string } | { sentence: string } | { ask: string; sentence: string },
   options: Choice["options"],
   explain: string,
-  extra: Pick<Base, "audio" | "passage"> = {},
+  extra: Pick<Base, "audio" | "passage" | "more" | "image"> = {},
 ): Choice => ({ kind: "choice", point, options, explain, ...q, ...extra });
 
 export const write = (point: string, ask: string, given: string, answers: string[], explain: string): Write => ({
@@ -84,3 +117,17 @@ export const read = (text: string, explain: string, point = "Phát âm", voice?:
 export const say = (point: string, ask: string, answers: string[], must: string[][], explain: string): Say => ({
   kind: "say", point, ask, answers, must, explain,
 });
+
+export const point = (text: string, ...any: string[]): Point => ({ text, any });
+
+export const speak = (
+  p: string, ask: string, model: string, points: Point[], explain: string,
+  extra: Partial<Pick<Speak, "cue" | "image" | "passage" | "prep" | "seconds">> = {},
+): Speak => ({ kind: "speak", point: p, ask, model, points, explain, prep: 45, seconds: 30, ...extra });
+
+export const compose = (
+  p: string, ask: string, min: number, points: Point[], model: string, explain: string,
+  extra: Partial<Pick<Compose, "cue" | "image" | "passage" | "words">> = {},
+): Compose => ({ kind: "compose", point: p, ask, min, points, model, explain, ...extra });
+
+export const turn = (sayIt: string, hint: string, any: string[], sample: string): Turn => ({ say: sayIt, hint, any, sample });

@@ -64,13 +64,13 @@ export default async function Page() {
             const later = profile.skipped.includes(skill);
             return (
               <li key={skill} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                <div className="min-w-48 flex-1">
+                <div className="min-w-40 flex-1">
                   <p className="font-semibold">{SKILL_NAME[skill]}</p>
                   <p className="text-chu-phu">
                     {doing ? `Đang dở ở câu ${doing.position + 1}` : later ? `Để sau. ${ABOUT[skill]}.` : `${ABOUT[skill]}.`}
                   </p>
                 </div>
-                {skill !== next && <StartPlacement skill={skill} className="nut nut-vien" label={`Đo phần ${SKILL_NAME[skill]}`}>Đo phần này</StartPlacement>}
+                {skill !== next && <StartPlacement skill={skill} className="nut nut-vien" label={`Đo phần ${SKILL_NAME[skill]}`}>Đo</StartPlacement>}
                 {!later && (
                   <form action={postponePlacementAction}>
                     <input type="hidden" name="skill" value={skill} />

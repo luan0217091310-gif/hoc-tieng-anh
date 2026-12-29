@@ -1,38 +1,18 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { beforeAll, beforeEach, expect, it } from "vitest";
 import { lessons } from "@content/index.ts";
 import { run } from "@/lib/db.ts";
 import {
-  getAbilities, getFinished, getOpen, getReviewList, getStudy, getSummary, saveGoal, startLesson, startPlacement, startReview, submitAnswer,
+  getAbilities, getFinished, getOpen, getReviewList, getStudy, getSummary, reviewDraft, saveDraft, startLesson, startPlacement, startReview, submitAnswer, talkOn,
   type AnswerInput, type StudyView,
 } from "@/lib/study.ts";
+import { correct as answerFor, itemOf, newUser, useTempDb } from "./may-thu.ts";
 
-// Chạy với cơ sở dữ liệu thật trong thư mục tạm.
-process.env.DATABASE_URL = pathToFileURL(path.join(mkdtempSync(path.join(tmpdir(), "hoc-")), "thu.db")).href;
-
+useTempDb();
 let user = "";
-let n = 0;
 beforeAll(async () => { await getOpen("khoi-dong"); }, 30_000);
-beforeEach(async () => {
-  user = `u${++n}`;
-  await run("INSERT INTO users (id, username, name, password, created_at) VALUES (?, ?, 'Thử', 'x', 0)", [user, user]);
-  await saveGoal(user, "toeic", 650, []);
-});
+beforeEach(async () => { user = await newUser(); });
 
-const correct = (view: StudyView): AnswerInput["answer"] => {
-  const item = lessons.flatMap((l) => l.items.map((it, i) => ({ key: `${l.id}-${i + 1}`, it }))).find((x) => x.key === view.item!.key)!.it;
-  switch (item.kind) {
-    case "choice": return { type: "choice", index: view.item!.options!.indexOf(item.options[0]) };
-    case "write": return { type: "text", text: item.answers[0] };
-    case "order": return { type: "order", order: item.chunks.map((c) => view.item!.chunks!.indexOf(c)) };
-    case "dictation": return { type: "text", text: item.say[1] };
-    case "read": return { type: "speech", heard: [item.text] };
-    case "say": return { type: "speech", heard: [item.answers[0]] };
-  }
-};
+const correct = (view: StudyView) => answerFor(view.item!);
 
 async function send(view: StudyView, answer: AnswerInput["answer"]) {
   const r = await submitAnswer(user, view.id, { position: view.position, answer });
@@ -116,4 +96,63 @@ it("ôn lại: trả lời đúng thì hẹn xa hơn", async () => {
   expect((await send(view, correct(view))).next.status).toBe("done");
   const list = await getReviewList(user);
   expect([list.due.length, list.later.length]).toEqual([0, 1]);
+});
+
+/** Bỏ qua tới câu đầu tiên thuộc dạng cần thử. */
+async function openAt(kind: "compose" | "talk" | "speak") {
+  const lesson = lessons.find((l) => !l.set && l.items.some((i) => i.kind === kind))!;
+  let view = await open(lesson.id);
+  while (view.item!.kind !== kind) view = (await send(view, correct(view))).next;
+  return view;
+}
+
+it("bài viết: lưu nháp, góp ý không lộ cách sửa, nộp xong mới có bài mẫu", async () => {
+  const view = await openAt("compose");
+  const item = itemOf(view.item!.key);
+  if (item.kind !== "compose") throw new Error();
+  expect(JSON.stringify(view)).not.toContain(item.model);
+  expect(await saveDraft(user, view.id, view.position, "She go home.")).toBe(true);
+  expect((await getStudy(user, view.id))!.item!.work!.text).toBe("She go home.");
+  const review = (await reviewDraft(user, view.id, view.position, "She go home."))!;
+  expect(review.by).toBe("quy-tac");
+  expect(review.notes.length).toBeGreaterThan(0);
+  expect(review.notes.every((n) => n.fix === undefined)).toBe(true);
+  expect((await getStudy(user, view.id))!.item!.work!.review).toBeDefined();
+  const { reveal } = await send(view, { type: "text", text: "She go home." });
+  expect(reveal!.review!.notes.some((n) => n.fix)).toBe(true);
+  expect(reveal!.answers).toEqual([item.model]);
+  // Máy dò theo quy tắc thì không chấm đúng sai và không đổi trình độ.
+  expect(reveal!.correct).toBeNull();
+});
+
+it("bài viết của người khác thì không lưu, không xem được", async () => {
+  const view = await openAt("compose");
+  expect(await saveDraft("nguoi-khac", view.id, view.position, "x")).toBe(false);
+  expect(await reviewDraft("nguoi-khac", view.id, view.position, "x")).toBeNull();
+});
+
+it("đóng vai không có AI: chưa rõ ý thì nhắc, đủ các lượt thì kết thúc", async () => {
+  const view = await openAt("talk");
+  const item = itemOf(view.item!.key);
+  if (item.kind !== "talk") throw new Error();
+  const vague = (await talkOn(user, view.id, view.position, "Banana.", false))!;
+  expect(vague.unclear).toEqual({ hint: item.turns[0].hint, sample: item.turns[0].sample });
+  expect(vague.work.lines).toHaveLength(1);
+  let work = vague.work;
+  for (const t of item.turns) work = (await talkOn(user, view.id, view.position, t.sample, false))!.work;
+  expect(work.over).toBe(true);
+  expect(work.lines!.at(-1)!.text).toBe(item.bye);
+  // Thoát ra vào lại vẫn còn lời thoại.
+  expect((await getStudy(user, view.id))!.item!.work!.lines).toHaveLength(item.turns.length * 2 + 1);
+  const { reveal } = await send(view, { type: "done" });
+  expect(reveal!.review!.points.every((p) => p.ok)).toBe(true);
+});
+
+it("xem thử của người quản lý không tính vào kết quả", async () => {
+  let view = (await getStudy(user, (await startLesson(user, "tu-a2-1", "preview"))!))!;
+  view = (await send(view, { type: "unknown" })).next;
+  while (view.status === "open") view = (await send(view, correct(view))).next;
+  expect(await getFinished(user)).toHaveLength(0);
+  expect(await getAbilities(user)).toEqual({});
+  expect((await getReviewList(user)).later).toHaveLength(0);
 });

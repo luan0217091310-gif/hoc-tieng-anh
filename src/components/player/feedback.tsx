@@ -1,0 +1,60 @@
+import type { ClientItem, Reveal } from "@/lib/study.ts";
+import { Tap } from "../reader.tsx";
+import { Icon } from "../ui.tsx";
+import { hasSound, SoundButton } from "./audio.tsx";
+
+export const isOpenKind = (item: ClientItem) => item.kind === "speak" || item.kind === "compose" || item.kind === "talk";
+
+export function Marks({ marks }: { marks: NonNullable<Reveal["marks"]> }) {
+  return marks.map((m, i) => (
+    <span key={i}>{m.ok ? m.text : <mark className="bg-sai-nhat text-sai underline decoration-2 underline-offset-4">{m.text}</mark>} </span>
+  ));
+}
+
+export const SPEAKER = { W: "Nữ", BW: "Nữ", M: "Nam", BM: "Nam" } as const;
+
+function titleOf(reveal: Reveal, item: ClientItem, gaveUp: boolean) {
+  if (isOpenKind(item) && reveal.review)
+    return reveal.correct === null ? "Đã nộp. Góp ý ở ngay phía trên" : reveal.correct ? "Đạt yêu cầu của đề" : "Chưa đủ ý, xem góp ý phía trên";
+  if (reveal.correct === null) return "Đã bỏ qua, không tính điểm";
+  if (gaveUp) return "Đáp án đây, câu này sẽ gặp lại";
+  return reveal.correct ? "Đúng" : reveal.near ? "Chưa đúng, chỉ còn lệch một chữ" : "Chưa đúng";
+}
+
+export function Feedback({ reveal, item, gaveUp, wide, children }: { reveal: Reveal; item: ClientItem; gaveUp: boolean; wide: boolean; children: React.ReactNode }) {
+  const open = isOpenKind(item);
+  const neutral = reveal.correct === null || gaveUp;
+  const others = open ? [] : (reveal.answers ?? []).slice(1, 4);
+  const picking = item.kind === "choice" || item.kind === "hear";
+  const showAnswer = !open && item.kind !== "read" && reveal.answers && !(picking && reveal.correct);
+  return (
+    <div className={`hien sticky bottom-0 z-10 border-t-4 bg-mat pb-[env(safe-area-inset-bottom)] shadow-day ${neutral ? "border-bang" : reveal.correct ? "border-dung" : "border-sai"}`}>
+      <div className={`khung flex flex-col gap-4 py-4 sm:flex-row sm:items-end sm:gap-8 ${wide ? "" : "max-w-3xl!"}`}>
+        <div className="max-h-[42dvh] min-w-0 flex-1 space-y-2 overflow-y-auto" aria-live="polite">
+          <p className={`flex items-center gap-2 text-lg font-bold ${neutral ? "text-bang" : reveal.correct ? "text-dung" : "text-sai"}`}>
+            {!neutral && <Icon name={reveal.correct ? "check" : "cross"} className="size-6" />}{titleOf(reveal, item, gaveUp)}
+          </p>
+          {showAnswer && (
+            <p lang="en" className="text-xl leading-snug">
+              {item.kind === "hear" && `${item.options![reveal.correctIndex!]}. `}{reveal.marks && !reveal.correct && !gaveUp && item.kind === "dictation" ? <Marks marks={reveal.marks} /> : <Tap text={reveal.answers![0]} />}
+            </p>
+          )}
+          {others.length > 0 && <p>Cũng đúng: {others.map((a, i) => <span key={a}>{i > 0 && " "}<span lang="en">{a}</span></span>)}</p>}
+          {item.kind === "dictation" && !reveal.correct && !gaveUp && <p>Chữ gạch đỏ là chữ bạn viết thiếu hoặc khác.</p>}
+          {item.kind === "read" && !reveal.correct && !neutral && <p>Chữ gạch đỏ là chữ máy chưa nghe ra. Nghe lại câu mẫu rồi để ý các chữ đó.</p>}
+          {!open && <p>{reveal.explain}</p>}
+          {reveal.model && item.kind === "say" && hasSound(reveal.model) && <p className="flex items-center gap-3"><SoundButton sound={reveal.model} label="Nghe câu mẫu" />Nghe câu mẫu</p>}
+          {reveal.transcript && (
+            <details open={item.kind === "hear"}>
+              <summary className="noi inline-flex min-h-11 items-center">Xem lời thoại</summary>
+              <div className="space-y-1">
+                {reveal.transcript.map(([voice, text], i) => <p key={i}><span className="text-chu-phu">{SPEAKER[voice]}: </span><span lang="en" className="text-lg"><Tap text={text} /></span></p>)}
+              </div>
+            </details>
+          )}
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}

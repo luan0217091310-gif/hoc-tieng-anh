@@ -1,0 +1,7 @@
+import { de1Doc } from "./de-1-doc.ts";
+import { de1Nghe } from "./de-1-nghe.ts";
+import { deNgan } from "./de-ngan.ts";
+import { toeicLuyen } from "./luyen.ts";
+import { noi1, viet1 } from "./noi-viet.ts";
+
+export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...noi1, ...viet1];

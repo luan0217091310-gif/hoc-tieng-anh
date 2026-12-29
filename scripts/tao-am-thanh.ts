@@ -4,31 +4,60 @@
  *   npm i --no-save --ignore-scripts kokoro-js
  *   npm run am-thanh                 (thêm "1/4", "2/4"… để chạy bốn tiến trình song song)
  *
+ * Bài do người quản lý thêm được đọc từ cơ sở dữ liệu. Xong thì build lại trang để dùng tệp mới.
  * Cần ffmpeg trong PATH. Máy khác đã có kokoro-js thì đặt KOKORO_DIR trỏ tới thư mục đó.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
-import type { Line, Voice } from "../content/types.ts";
-import { audioId, itemLines } from "../src/lib/audio-id.ts";
+import type { Item, Line, Voice } from "../content/types.ts";
+import { audioId, itemClips } from "../src/lib/audio-id.ts";
 
 const VOICES: Record<Voice, string> = { W: "af_heart", M: "am_michael", BW: "bf_emma", BM: "bm_george" };
 const OUT = path.resolve("public/audio");
 const PAUSE_SECONDS = 0.45;
 
+async function addedLessons(): Promise<(Line[] | undefined)[]> {
+  const file = path.resolve("data/hoc-tieng-anh.db");
+  if (!process.env.DATABASE_URL && !existsSync(file)) return [];
+  const db = createClient({ url: process.env.DATABASE_URL ?? pathToFileURL(file).href, authToken: process.env.DATABASE_AUTH_TOKEN });
+  const [items, rows] = await Promise.all([
+    db.execute("SELECT data FROM items WHERE status = 'published' AND source <> 'built-in'"), db.execute("SELECT data FROM lessons WHERE source <> 'built-in'"),
+  ]);
+  return [...items.rows.flatMap((r) => itemClips(JSON.parse(String(r.data)) as Item)), ...rows.rows.map((r) => (JSON.parse(String(r.data)) as { audio?: Line[] }).audio)];
+}
+
+/** Danh sách tệp đã có, để trang biết câu nào phải nhờ trình duyệt đọc. */
+function writeList() {
+  const ids = readdirSync(OUT).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4)).sort();
+  writeFileSync("content/am-thanh.ts", `// Tệp này do npm run am-thanh ghi ra. Đừng sửa tay.\nexport const CLIPS: string[] = [\n${ids.map((i) => `  "${i}",\n`).join("")}];\n`);
+}
+
 const clips = new Map<string, Line[]>();
 for (const lines of [
-  ...lessons.flatMap((l) => [l.audio, ...l.items.map(itemLines)]),
-  ...placement.map(itemLines),
+  ...await addedLessons(),
+  ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
+  ...placement.flatMap(itemClips),
 ]) if (lines) clips.set(audioId(lines), lines);
+
+/** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
+function sentences(text: string): string[] {
+  const list = text.replace(/\s+/g, " ").split(/(?<=[.!?]["”]?)(?<!\b(?:Mr|Ms|Mrs|Dr|St|[ap]\.m)\.) (?=["“A-Z])/);
+  return list.reduce<string[]>((out, s) => {
+    const last = out.at(-1);
+    if (last && last.length + s.length < 220) out[out.length - 1] = `${last} ${s}`; else out.push(s);
+    return out;
+  }, []);
+}
 
 const [part, parts] = (process.argv[2] ?? "1/1").split("/").map(Number);
 const todo = [...clips].filter(([id], i) => i % parts === part - 1 && !existsSync(path.join(OUT, `${id}.mp3`)));
 console.log(`${clips.size} đoạn, phần ${part}/${parts} còn thiếu ${todo.length}`);
-if (todo.length === 0) process.exit(0);
+if (todo.length === 0) { writeList(); process.exit(0); }
 
 const entry = createRequire(path.join(process.env.KOKORO_DIR ?? process.cwd(), "x.js")).resolve("kokoro-js");
 const { KokoroTTS } = await import(pathToFileURL(entry).href);
@@ -39,9 +68,12 @@ for (const [id, lines] of todo) {
   const pieces: Float32Array[] = [];
   let rate = 24000;
   for (const [voice, text] of lines) {
-    const audio = await tts.generate(text, { voice: VOICES[voice], speed: 0.95 });
-    rate = audio.sampling_rate;
-    pieces.push(audio.audio, new Float32Array(Math.round(rate * PAUSE_SECONDS)));
+    for (const part of sentences(text)) {
+      const audio = await tts.generate(part, { voice: VOICES[voice], speed: 0.95 });
+      rate = audio.sampling_rate;
+      pieces.push(audio.audio);
+    }
+    pieces.push(new Float32Array(Math.round(rate * PAUSE_SECONDS)));
   }
   const pcm = Buffer.concat(pieces.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)));
   const run = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "f32le", "-ar", String(rate), "-ac", "1", "-i", "pipe:0",
@@ -49,3 +81,4 @@ for (const [id, lines] of todo) {
   if (run.status !== 0) throw new Error(run.stderr.toString());
   console.log(id, lines[0][1].slice(0, 50));
 }
+writeList();

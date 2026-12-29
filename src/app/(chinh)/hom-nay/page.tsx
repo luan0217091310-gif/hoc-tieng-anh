@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SKILLS } from "@content/types.ts";
-import { StartLesson, StartPlacement, StartReview } from "@/components/start.tsx";
+import { StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";
 import { Sentence, SkillLines } from "@/components/ui.tsx";
 import { targetAbility } from "@/lib/engine.ts";
 import { placeText, SKILL_NAME } from "@/lib/labels.ts";
@@ -11,8 +11,12 @@ export const metadata = { title: "Hôm nay" };
 
 const BIG = "nut nut-phan min-h-14 px-10 text-lg";
 
+const openHref = (s: OpenStudy) => (s.kind === "exam" ? `/thi/${s.id}` : `/hoc/${s.id}`);
+const openPlace = (s: OpenStudy) =>
+  s.kind === "exam" ? `đã làm ${s.position} trên ${s.total} câu` : s.kind === "placement" ? `câu ${s.position + 1}` : placeText(s);
+
 const openTitle = (s: OpenStudy) =>
-  s.kind === "lesson" ? s.title! : s.kind === "review" ? "Ôn câu từng sai" : `Đo trình độ phần ${SKILL_NAME[s.skill!]}`;
+  s.kind === "lesson" ? s.title! : s.kind === "exam" ? `Thi thử TOEIC: ${s.title!.toLowerCase()}` : s.kind === "review" ? "Ôn câu từng sai" : `Đo trình độ phần ${SKILL_NAME[s.skill!]}`;
 
 export default async function Today() {
   const { user, profile } = await requireLearner();
@@ -27,10 +31,10 @@ export default async function Today() {
   // Trên bảng luôn có đúng một câu dở, một lý do và một nút.
   const board = current
     ? {
-        sentence: current.hook ?? (current.kind === "review" ? "You have seen this sentence ___." : "My English level is ___."),
+        sentence: current.hook ?? (current.kind === "review" ? "You have seen this sentence ___." : current.kind === "exam" ? "My TOEIC score is about ___." : "My English level is ___."),
         title: openTitle(current),
-        why: current.kind === "placement" ? "Bạn đang làm dở phần này. Đo xong mới xếp được bài vừa sức." : `Bạn đang dở ở ${placeText(current)}. Vào là làm tiếp đúng câu đó.`,
-        button: <Link href={`/hoc/${current.id}`} className={BIG}>Học tiếp</Link>,
+        why: current.kind === "placement" ? "Bạn đang làm dở phần này. Đo xong mới xếp được bài vừa sức." : current.kind === "exam" ? `Bạn ${openPlace(current)}. Đồng hồ dừng từ lúc bạn rời đi.` : `Bạn đang dở ở ${openPlace(current)}. Vào là làm tiếp đúng câu đó.`,
+        button: <Link href={openHref(current)} className={BIG}>Học tiếp</Link>,
       }
     : unmeasured.length
       ? {
@@ -39,11 +43,9 @@ export default async function Today() {
           why: `Còn ${unmeasured.length} phần chưa đo. Đo xong thì bài học mới vừa sức với từng kỹ năng của bạn.`,
           button: <StartPlacement skill={unmeasured[0]} className={BIG}>Học tiếp</StartPlacement>,
         }
-      : first?.kind === "review"
-        ? { sentence: "You have seen this sentence ___.", title: `Ôn ${Math.min(10, first.count)} câu từng sai`, why: first.reason, button: <StartReview className={BIG}>Học tiếp</StartReview> }
-        : first
-          ? { sentence: first.lesson.hook, title: `${SKILL_NAME[first.lesson.skill]}: ${first.lesson.title}`, why: first.reason, button: <StartLesson id={first.lesson.id} className={BIG}>Học tiếp</StartLesson> }
-          : null;
+      : first
+        ? { sentence: stepSentence(first), title: stepTitle(first), why: first.reason, button: <StartStep step={first} className={BIG}>Học tiếp</StartStep> }
+        : null;
 
   return (
     <>
@@ -70,15 +72,14 @@ export default async function Today() {
           </div>
           <ul className="danh-sach">
             {open.slice(1).map((s) => (
-              <Row key={s.id} title={openTitle(s)} why={`Còn dở ở ${s.kind === "placement" ? `câu ${s.position + 1}` : placeText(s)}.`}>
-                <Link href={`/hoc/${s.id}`} className="nut nut-vien" aria-label={`Làm tiếp: ${openTitle(s)}`}>Làm tiếp</Link>
+              <Row key={s.id} title={openTitle(s)} why={s.kind === "exam" ? `Còn dở, ${openPlace(s)}.` : `Còn dở ở ${openPlace(s)}.`}>
+                <Link href={openHref(s)} className="nut nut-vien" aria-label={`Làm tiếp: ${openTitle(s)}`}>Làm tiếp</Link>
               </Row>
             ))}
-            {rest.map((step) => step.kind === "review" ? (
-              <Row key="on" title={`Ôn ${Math.min(10, step.count)} câu từng sai`} why={step.reason}><StartReview className="nut nut-vien">Ôn</StartReview></Row>
-            ) : (
-              <Row key={step.lesson.id} title={step.lesson.title} tag={`${SKILL_NAME[step.lesson.skill]} ${step.lesson.level}`} why={step.reason}>
-                <StartLesson id={step.lesson.id} className="nut nut-vien" label={`Học: ${step.lesson.title}`}>Học</StartLesson>
+            {rest.map((step) => (
+              <Row key={step.kind === "lesson" ? step.lesson.id : step.kind} title={step.kind === "lesson" ? step.lesson.title : stepTitle(step)}
+                tag={step.kind === "lesson" ? `${SKILL_NAME[step.lesson.skill]} ${step.lesson.level}` : undefined} why={step.reason}>
+                <StartStep step={step} className="nut nut-vien" label={`Học: ${stepTitle(step)}`}>{step.kind === "lesson" ? "Học" : step.kind === "exam" ? "Thi" : "Ôn"}</StartStep>
               </Row>
             ))}
           </ul>

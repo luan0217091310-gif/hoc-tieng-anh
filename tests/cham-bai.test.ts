@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dictation, read, say, write } from "@content/types.ts";
-import { compareWords, grade, normalize, shuffled } from "@/lib/grade.ts";
+import { compareWords, grade, normalize, mixed } from "@/lib/grade.ts";
 
 describe("so câu", () => {
   it.each([
@@ -60,8 +60,8 @@ describe("chấm", () => {
 });
 
 it("xáo đáp án: ổn định theo lượt học và chia đều vị trí đúng", () => {
-  expect(shuffled(4, "a/b")).toEqual(shuffled(4, "a/b"));
+  expect(mixed(4, "a/b")).toEqual(mixed(4, "a/b"));
   const spots = [0, 0, 0, 0];
-  for (let i = 0; i < 4000; i++) spots[shuffled(4, `luot-${i}/cau`).indexOf(0)]++;
+  for (let i = 0; i < 4000; i++) spots[mixed(4, `luot-${i}/cau`).indexOf(0)]++;
   for (const n of spots) expect(n / 4000).toBeGreaterThan(0.2);
 });

@@ -14,13 +14,15 @@
     "start:wifi": "next start -H 0.0.0.0",
     "kieu": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:web": "playwright test",
+    "test:web": "node scripts/thu-web.mjs",
     "am-thanh": "node scripts/tao-am-thanh.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/literata": "^6.0.2",
     "@fontsource/be-vietnam-pro": "^6.0.1",
     "@libsql/client": "^0.18.0",
+    "cmu-pronouncing-dictionary": "^3.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

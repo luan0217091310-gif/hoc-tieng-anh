@@ -1,0 +1,185 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Group, RawAnswer, Step } from "@/lib/exam-store.ts";
+import { PART_GUIDE, PART_NAME } from "@/lib/labels.ts";
+import { Sentence } from "../ui.tsx";
+import { playSound } from "../player/audio.tsx";
+import { Passages, Photo } from "../player/passage.tsx";
+import { Options } from "../player/question.tsx";
+import { useSpeech } from "../player/speech.tsx";
+
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+type Common = { step: Step; answers: Record<string, RawAnswer>; answer: (key: string, value: RawAnswer) => void; next: () => void };
+
+/** Các câu chọn đáp án của một nhóm, dùng cho cả phần nghe và phần đọc. */
+export function GroupQuestions({ group, answers, answer }: { group: Group; answers: Common["answers"]; answer: Common["answer"] }) {
+  return (
+    <div className="space-y-10">
+      {group.items.map((item, i) => (
+        <section key={item.key} aria-labelledby={`cau-${item.key}`}>
+          {item.image && <div className="mb-4"><Photo image={item.image} /></div>}
+          <h2 id={`cau-${item.key}`} className="mb-3 text-lg font-normal!">
+            <span className="mr-2 font-bold tabular-nums">{group.from + i}.</span>
+            {item.kind === "hear" ? "Chọn câu đúng" : <span lang="en" className="text-xl">{item.sentence ? <Sentence text={item.sentence} fill={typeof answers[item.key] === "number" ? item.options![answers[item.key] as number] : undefined} /> : item.ask}</span>}
+          </h2>
+          <Options name={item.key} options={item.options!} index={typeof answers[item.key] === "number" ? (answers[item.key] as number) : undefined} pick={(v) => answer(item.key, v)} busy={false} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Phần nghe: băng tự chạy một lần, dừng vài giây cho chọn rồi sang câu. */
+export function ListeningStep({ step, answers, answer, next }: Common) {
+  const group = step.groups[0];
+  const [phase, setPhase] = useState<"wait" | "play" | "pick" | "failed">("wait");
+  const [left, setLeft] = useState(step.prep!);
+  const [round, setRound] = useState(0);
+  const go = useRef(next);
+  useEffect(() => { go.current = next; });
+
+  const start = () => { setPhase("play"); setLeft(step.seconds!); };
+
+  useEffect(() => { if (phase === "play") return playSound(group, 1, (failed) => setPhase(failed ? "failed" : "pick")); }, [phase, group, round]);
+  useEffect(() => {
+    if (phase !== "pick" && phase !== "wait") return;
+    const timer = setInterval(() => setLeft((s) => s - 1), 1000);
+    return () => clearInterval(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (left > 0) return;
+    if (phase === "wait") { setPhase("play"); setLeft(step.seconds!); }
+    if (phase === "pick") go.current();
+  }, [left, phase, step.seconds]);
+
+  return (
+    <div className="space-y-6">
+      <p role="status" className="flex min-h-13 items-center gap-3 rounded-o border border-ke bg-mat px-4 py-2">
+        {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={start}>Phát luôn</button>}</>
+          : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
+          : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
+          : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { setPhase("play"); setRound((n) => n + 1); }}>Phát lại</button></>}
+      </p>
+      <GroupQuestions group={group} answers={answers} answer={answer} />
+    </div>
+  );
+}
+
+/** Phần đọc: đi lại tự do giữa các trang câu hỏi. */
+export function ReadingStep({ step, answers, answer }: Omit<Common, "next">) {
+  const firstOpen = step.groups.findIndex((g) => g.items.some((i) => answers[i.key] == null));
+  const [page, setPage] = useState(Math.max(0, firstOpen));
+  const group = step.groups[page];
+  const top = useRef<HTMLDivElement>(null);
+  const turn = (to: number) => { setPage(to); requestAnimationFrame(() => { window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }); };
+  const wide = group.passages.length > 0;
+  return (
+    <div ref={top} tabIndex={-1} className="outline-none!">
+      <nav aria-label="Các nhóm câu" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+        {step.groups.map((g, i) => {
+          const done = g.items.filter((q) => answers[q.key] != null).length;
+          const to = g.from + g.items.length - 1;
+          return (
+            <button key={g.key} type="button" aria-current={i === page ? "page" : undefined} onClick={() => turn(i)}
+              className="min-h-11 shrink-0 rounded-o border border-vien bg-mat px-3 tabular-nums hover:bg-bang-nhat aria-[current=page]:border-bang aria-[current=page]:bg-bang aria-[current=page]:font-semibold aria-[current=page]:text-white">
+              {g.from}{to > g.from && `–${to}`}{done < g.items.length && <span className="ml-1.5 inline-block w-3 border-b-3 border-current align-middle"><span className="sr-only">còn câu chưa làm</span></span>}
+            </button>
+          );
+        })}
+      </nav>
+      <p className="mt-1 text-sm text-chu-phu">Nhóm có gạch ngang là còn câu chưa làm.</p>
+      <p className="mt-5"><strong>{PART_NAME[group.part]}.</strong> {PART_GUIDE[group.part]}</p>
+      <div className={`mt-6 ${wide ? "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-12" : "max-w-3xl"}`}>
+        {wide && <Passages list={group.passages} />}
+        <div>
+          <GroupQuestions group={group} answers={answers} answer={answer} />
+          <div className="mt-10 flex gap-3">
+            {page > 0 && <button type="button" className="nut nut-vien" onClick={() => turn(page - 1)}>Nhóm trước</button>}
+            {page < step.groups.length - 1 && <button type="button" className="nut nut-chinh ml-auto" onClick={() => turn(page + 1)}>Nhóm sau</button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function WritingStep({ step, answers, answer }: Omit<Common, "next">) {
+  const many = step.groups.length > 1;
+  return (
+    <div className="space-y-12">
+      {step.groups.map((g) => {
+        const item = g.items[0];
+        const text = typeof answers[item.key] === "string" ? (answers[item.key] as string) : "";
+        const words = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+        const field = (
+          <div className="space-y-4">
+            <h2 className="text-lg"><span className="mr-2 tabular-nums">{g.from}.</span>{item.ask}</h2>
+            {item.image && <Photo image={item.image} />}
+            {item.cue && <p lang="en" className="text-xl leading-snug">{item.cue}</p>}
+            {item.words && <p className="text-lg">Dùng hai chữ: <strong lang="en">{item.words.join(", ")}</strong></p>}
+            <label className="block">
+              <span className="mb-1 flex justify-between gap-4"><span className="font-semibold">Bài của bạn</span>{!many && <span className="text-sm text-chu-phu tabular-nums">{words} chữ</span>}</span>
+              <textarea lang="en" rows={many ? 2 : 14} maxLength={6000} value={text} onChange={(e) => answer(item.key, e.target.value)} spellCheck={false} autoCorrect="off" autoComplete="off" className="text-lg! leading-relaxed" />
+            </label>
+          </div>
+        );
+        return g.passages.length ? <div key={g.key} className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-12"><Passages list={g.passages} />{field}</div> : <div key={g.key} className="max-w-3xl">{field}</div>;
+      })}
+    </div>
+  );
+}
+
+/** Phần nói: nghe câu hỏi, chuẩn bị, rồi máy tự bật micro đúng số giây. */
+export function SpeakingStep({ step, answer, next }: Common) {
+  const group = step.groups[0];
+  const item = group.items[0];
+  // Có bảng thông tin thì được xem trước, sau đó mới nghe câu hỏi.
+  const readFirst = step.prep! > 10 && group.passages.length > 0;
+  const cue = item.kind === "speak" && !!item.cue;
+  const [phase, setPhase] = useState<"ask" | "prep" | "talk" | "saving">(readFirst || !cue ? "prep" : "ask");
+  const [left, setLeft] = useState(step.prep!);
+  const heard = useRef("");
+  const speech = useSpeech((list) => { heard.current = list[0] ?? ""; });
+  const act = useRef({ next, answer, speech });
+  useEffect(() => { act.current = { next, answer, speech }; });
+
+  useEffect(() => {
+    if (phase === "ask") return playSound(group, 1, () => { if (readFirst) { setLeft(step.seconds!); setPhase("talk"); } else setPhase("prep"); });
+    if (phase === "talk") act.current.speech.start();
+    if (phase === "saving") {
+      act.current.speech.stop();
+      const timer = setTimeout(() => { act.current.answer(item.key, heard.current); act.current.next(); }, 1500);
+      return () => clearTimeout(timer);
+    }
+    const timer = setInterval(() => setLeft((s) => s - 1), 1000);
+    return () => clearInterval(timer);
+  }, [phase, group, item.key, readFirst, step.seconds]);
+
+  useEffect(() => {
+    if (left > 0) return;
+    if (phase === "prep") { if (readFirst && cue) setPhase("ask"); else { setLeft(step.seconds!); setPhase("talk"); } }
+    if (phase === "talk") setPhase("saving");
+  }, [left, phase, readFirst, cue, step.seconds]);
+
+  return (
+    <div className="space-y-6">
+      <p role="status" className={`flex min-h-13 items-center gap-3 rounded-o border px-4 py-2 ${phase === "talk" ? "border-sai bg-sai-nhat font-semibold text-sai" : "border-ke bg-mat"}`}>
+        {phase === "ask" ? "Nghe câu hỏi" : phase === "prep" ? <>{readFirst ? "Xem thông tin" : "Chuẩn bị"}, còn <strong className="tabular-nums">{Math.max(0, left)} giây</strong></>
+          : phase === "talk" ? <><span className="nhip size-3 rounded-full bg-sai" aria-hidden />Nói đi, micro đang bật, còn <span className="tabular-nums">{Math.max(0, left)} giây</span></> : "Đang lưu câu trả lời"}
+      </p>
+      {item.kind === "read" ? <><h2 className="text-lg">Đọc to đoạn này</h2><p lang="en" className="max-w-3xl text-2xl leading-relaxed">{item.text}</p></> : (
+        <>
+          <h2 className="text-lg">{item.ask}</h2>
+          {item.image && <Photo image={item.image} />}
+          {cue && (!readFirst || phase !== "prep") && <p lang="en" className="text-2xl leading-snug">{item.cue}</p>}
+          {group.passages.length > 0 && <Passages list={group.passages} />}
+        </>
+      )}
+      {phase === "talk" && speech.live && <p lang="en" className="text-lg text-chu-phu" aria-hidden>{speech.live}</p>}
+      {speech.problem && <p role="alert" className="font-semibold text-sai">{speech.problem}</p>}
+      {phase === "talk" && <button type="button" className="nut nut-vien" onClick={() => setPhase("saving")}>Nói xong rồi</button>}
+      {phase === "prep" && !readFirst && <button type="button" className="nut nut-vien" onClick={() => setLeft(0)}>Nói luôn, không cần chờ</button>}
+    </div>
+  );
+}

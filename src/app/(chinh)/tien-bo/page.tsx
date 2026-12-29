@@ -3,9 +3,11 @@ import { SKILLS } from "@content/types.ts";
 import { StartPlacement } from "@/components/start.tsx";
 import { SkillLines } from "@/components/ui.tsx";
 import { reached, targetAbility, toeicEstimate } from "@/lib/engine.ts";
-import { levelText, SKILL_NAME } from "@/lib/labels.ts";
+import { scoreText } from "@/lib/exam.ts";
+import { getExams } from "@/lib/exam-store.ts";
+import { levelText, PART_NAME, SET_NAME, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { getAbilities, getFinished, getWeakPoints } from "@/lib/study.ts";
+import { getAbilities, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
 
 export const metadata = { title: "Tiến bộ" };
 
@@ -13,7 +15,9 @@ const date = (ms: number) => new Intl.DateTimeFormat("vi-VN", { day: "numeric", 
 
 export default async function Progress() {
   const { user, profile } = await requireLearner();
-  const [abilities, finished, weak] = await Promise.all([getAbilities(user.id), getFinished(user.id), getWeakPoints(user.id)]);
+  const [abilities, past, finished, weak, parts, exams] = await Promise.all([
+    getAbilities(user.id), getPastAbilities(user.id), getFinished(user.id), getWeakPoints(user.id), getPartScores(user.id), getExams(user.id),
+  ]);
   const estimate = toeicEstimate(abilities);
   const target = targetAbility(profile.toeic, abilities);
   const unmeasured = SKILLS.filter((s) => abilities[s] === undefined);
@@ -23,7 +27,7 @@ export default async function Progress() {
       <h1 className="text-3xl">Tiến bộ</h1>
       <section className="mt-6">
         <h2 className="text-xl">Trình độ từng kỹ năng</h2>
-        <div className="mt-3"><SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill] }))} target={target} /></div>
+        <div className="mt-3"><SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], past: past[skill] }))} target={target} /></div>
         {unmeasured.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-3">
             {unmeasured.map((s) => <StartPlacement key={s} skill={s} className="nut nut-vien">Đo phần {SKILL_NAME[s]}</StartPlacement>)}
@@ -44,6 +48,27 @@ export default async function Progress() {
           </>
         ) : <p className="mt-2">Cần đo xong Nghe, Đọc, Từ và ngữ pháp thì mới ước tính được.</p>}
       </section>
+
+      {(exams.past.length > 0 || parts.length > 0) && (
+        <section className="mt-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-xl">Kết quả TOEIC</h2><Link href="/toeic" className="noi inline-flex min-h-11 items-center">Luyện TOEIC</Link></div>
+          {exams.past.length > 0 && (
+            <ul className="danh-sach mt-1">
+              {exams.past.slice(0, 5).map((e) => (
+                <li key={e.id}><Link href={`/thi/${e.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:bg-bang-nhat"><span className="font-semibold tabular-nums">{scoreText(e.result)}</span><span className="text-chu-phu">{SET_NAME[e.set]}, ngày {date(e.at)}</span></Link></li>
+              ))}
+            </ul>
+          )}
+          {parts.length > 0 && (
+            <>
+              <h3 className="mt-6 font-semibold">Từng phần, 90 ngày qua</h3>
+              <ul className="danh-sach mt-1">
+                {parts.map((p) => <li key={p.part} className="flex flex-wrap justify-between gap-x-4 py-3"><span>{PART_NAME[p.part]}</span><span className="tabular-nums">đúng {p.right} trên {p.total} câu</span></li>)}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="mt-12">
         <h2 className="text-xl">Hay sai ở đâu</h2>
@@ -67,7 +92,7 @@ export default async function Progress() {
               <li key={f.studyId}>
                 <Link href={`/hoc/${f.studyId}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:bg-bang-nhat">
                   <span><strong>{f.title}</strong> <span className="text-chu-phu">{SKILL_NAME[f.skill]} {f.level}</span></span>
-                  <span className="tabular-nums text-chu-phu">đúng {Math.round(f.score * 100)}%, ngày {date(f.at)}</span>
+                  <span className="tabular-nums text-chu-phu">{f.graded ? `đúng ${Math.round(f.score * 100)}%` : "đã làm"}, ngày {date(f.at)}</span>
                 </Link>
               </li>
             ))}

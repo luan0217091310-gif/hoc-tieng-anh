@@ -2,8 +2,14 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lessons, placement } from "@content/index.ts";
 import { LEVELS, SKILLS, type Item } from "@content/types.ts";
-import { audioId, itemLines } from "@/lib/audio-id.ts";
+import { CLIPS } from "@content/am-thanh.ts";
+import { PHOTOS } from "@content/anh.ts";
+import { decks } from "@content/bo-tu.ts";
+import { audioId, hearOrder, itemClips } from "@/lib/audio-id.ts";
+import { checkLesson, lessonSchema } from "@/lib/content-schema.ts";
 import { grade, normalize } from "@/lib/grade.ts";
+import { checkPoints, findMistakes, reviewByRules, turnDone } from "@/lib/rules.ts";
+import { ipa, lookup } from "@/lib/words.ts";
 
 const items: [string, Item][] = [
   ...lessons.flatMap((l) => l.items.map((item, i): [string, Item] => [`${l.id}-${i + 1}`, item])),
@@ -18,13 +24,40 @@ describe("bài học", () => {
   });
 
   it("câu trên bảng có đúng một chỗ trống", () => {
-    for (const l of lessons) expect(l.hook.split("___").length, l.id).toBe(2);
+    for (const l of lessons) if (!l.part) expect(l.hook.split("___").length, l.id).toBe(2);
   });
 
-  it("bài nghe có hội thoại, bài đọc có bài đọc", () => {
-    for (const l of lessons) {
-      if (l.skill === "nghe") expect(l.audio, l.id).toBeDefined();
-      if (l.skill === "doc") expect(l.passage, l.id).toBeDefined();
+  it("bài nào cũng qua được khâu kiểm của trang quản lý", () => {
+    for (const { id, ...l } of lessons) {
+      expect(lessonSchema.safeParse(l).error?.issues ?? [], id).toEqual([]);
+      if (l.set === undefined || l.set === "luyen") expect(checkLesson(l), id).toEqual([]);
+    }
+  });
+
+  it("đề thi đủ số câu ở từng phần như cấu trúc ETS công bố", () => {
+    const count = (set: string) => {
+      const parts: Record<string, number> = {};
+      for (const l of lessons) if (l.set === set) parts[l.part!] = (parts[l.part!] ?? 0) + l.items.length;
+      return parts;
+    };
+    expect(count("de-1")).toEqual({ p1: 6, p2: 25, p3: 39, p4: 30, p5: 30, p6: 16, p7: 54 });
+    expect(count("de-ngan")).toEqual({ p1: 2, p2: 6, p3: 6, p4: 6, p5: 12, p6: 4, p7: 14 });
+    expect(count("noi-1")).toEqual({ s1: 2, s2: 2, s3: 3, s4: 3, s5: 1 });
+    expect(count("viet-1")).toEqual({ w1: 5, w2: 2, w3: 1 });
+  });
+
+  it("đáp án đúng của câu nghe rải đều, không dồn vào một chữ", () => {
+    const spots = [0, 0, 0];
+    for (const l of lessons) if (l.set === "de-1" && l.part === "p2") for (const i of l.items) if (i.kind === "hear") spots[hearOrder(i).indexOf(0)]++;
+    expect(Math.max(...spots) - Math.min(...spots), spots.join()).toBeLessThanOrEqual(3);
+  });
+
+  it("không có hai câu trùng nhau", () => {
+    const seen = new Map<string, string>();
+    for (const [id, i] of items) {
+      const key = JSON.stringify(i);
+      expect(seen.get(key), id).toBeUndefined();
+      seen.set(key, id);
     }
   });
 
@@ -59,12 +92,98 @@ describe.each(items)("%s", (_, item) => {
       case "say":
         for (const heard of item.answers) expect(grade(item, { kind: "speech", heard: [heard] }).correct, heard).toBe(true);
         break;
+      case "hear":
+        expect(new Set(item.options).size).toBe(item.image ? 4 : 3);
+        expect(!!item.prompt).toBe(!item.image);
+        break;
+      case "speak": case "compose": {
+        // Bài mẫu phải đạt chính các yêu cầu của đề và không bị máy bắt lỗi oan.
+        const review = reviewByRules(item, item.model);
+        expect(review.points.filter((p) => !p.ok)).toEqual([]);
+        expect(review.notes).toEqual([]);
+        break;
+      }
+      case "talk":
+        expect(item.goals).toHaveLength(item.turns.length);
+        item.turns.forEach((t, n) => {
+          expect(turnDone(item, n, t.sample), t.sample).toBe(true);
+          expect(findMistakes(t.sample, true)).toEqual([]);
+        });
+        break;
     }
   });
 });
 
+it("máy dò lỗi: sửa đúng thì của câu và không bắt oan", () => {
+  const fixes = (text: string) => findMistakes(text).map((n) => n.fix);
+  expect(fixes("She go to work every day.")).toEqual(["She goes"]);
+  expect(fixes("She go to the office yesterday.")).toEqual(["She went / She goes"]);
+  expect(fixes("My mother cook dinner. We went out last night.")).toEqual(["My mother cooks"]);
+  expect(fixes("I writing to you about the job.")).toEqual(["I am writing"]);
+  expect(fixes("They working in the garden now.")).toEqual(["They are working"]);
+  expect(fixes("Yesterday we buy a new table.")).toEqual(["Yesterday we bought"]);
+  for (const ok of [
+    "What are they doing now?", "Is he working today?", "Are you and I going?", "I saw him and she was working.", "Why aren't we going?",
+    "I want to return the shirt I bought yesterday.", "Did she go home yesterday?", "I think he called two days ago.", "The rain made my mother stay home.",
+    "I heard he left last week.", "He made my brother work last summer.",
+  ]) expect(findMistakes(ok), ok).toEqual([]);
+});
+
 it("mọi đoạn nghe đều có tệp âm thanh (thiếu thì chạy npm run am-thanh)", () => {
-  const missing = [...lessons.map((l) => l.audio), ...items.map(([, i]) => itemLines(i))]
-    .filter((lines) => lines && !existsSync(`public/audio/${audioId(lines)}.mp3`));
-  expect(missing).toEqual([]);
+  const needed = [...lessons.flatMap((l) => (l.audio ? [l.audio] : [])), ...items.flatMap(([, i]) => itemClips(i))].map(audioId);
+  expect(needed.filter((id) => !CLIPS.includes(id))).toEqual([]);
+  expect(CLIPS.filter((id) => !existsSync(`public/audio/${id}.mp3`))).toEqual([]);
+});
+
+it("ảnh nào dùng trong bài cũng có tệp và lời tả", () => {
+  for (const [id, i] of items) if (i.image) {
+    expect(PHOTOS[i.image]?.[2], id).toBeTruthy();
+    expect(existsSync(`public/anh/${i.image}.webp`), id).toBe(true);
+  }
+});
+
+describe("từ điển", () => {
+  // Đuôi địa chỉ web, email và chữ viết tắt trong bài đọc không cần nghĩa.
+  const SKIP = new Set("caf bluedoor t d m p millstreetkitchen r hotelmarlow trailcameras".split(" "));
+  it("tra được mọi từ tiếng Anh trong bài học", () => {
+    const text = [
+      ...lessons.flatMap((l) => [...(l.audio ?? []).map((x) => x[1]), ...(l.passage ? [l.passage.title ?? "", ...l.passage.body] : []), ...l.tip.examples.map((e) => e[0])]),
+      ...items.flatMap(([, i]) => [...(i.passage?.body ?? []), ...(i.more ?? []).flatMap((p) => p.body), ...itemClips(i).flat().map((x) => x[1]), ...("options" in i ? i.options : [])]),
+    ].join(" ");
+    const missing = [...new Set(text.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g))].filter((w) => !SKIP.has(w.toLowerCase()) && !lookup(w));
+    expect(missing).toEqual([]);
+  });
+  it("đưa về đúng từ gốc", () => {
+    const base = (w: string) => lookup(w)?.word;
+    expect(["went", "children", "studies", "planned", "bigger", "making", "Easily"].map(base)).toEqual(["go", "child", "study", "plan", "big", "make", "easy"]);
+    expect(lookup("xyzzy")).toBeNull();
+  });
+  it("phiên âm đặt dấu nhấn đúng chỗ", () => {
+    expect([ipa("hotel"), ipa("coffee"), ipa("receipt"), ipa("xyzzy")]).toEqual(["/hoʊˈtel/", "/ˈkɑːfi/", "/rɪˈsiːt/", null]);
+  });
+  it("bộ từ: đủ mười từ, câu ví dụ có đúng từ cần nhớ, không trùng", () => {
+    expect(decks).toHaveLength(18);
+    const all = decks.flatMap((d) => d.words);
+    expect(new Set(all.map((w) => w.word)).size).toBe(180);
+    for (const w of all) {
+      expect(w.example.match(/\*/g)?.length, w.word).toSatisfy((n: number) => n > 0 && n % 2 === 0);
+      expect(w.translation && w.meaning, w.word).toBeTruthy();
+    }
+  });
+});
+
+describe("dò lỗi theo quy tắc", () => {
+  const quotes = (t: string) => findMistakes(t).map((n) => n.quote.toLowerCase());
+  it("bắt được lỗi người Việt hay mắc", () => {
+    expect(quotes("She go to work every day.").join()).toContain("she go");
+    expect(quotes("I am agree with you.").join()).toContain("am agree");
+    expect(quotes("He is a teacher").length).toBeGreaterThan(0);
+  });
+  it("câu đúng thì không bắt lỗi", () => {
+    for (const t of ["She goes to work every day.", "My boss suggested that he go home.", "Does she like coffee?", "I have been here for two years."]) expect(quotes(t), t).toEqual([]);
+  });
+  it("tính đủ ý theo chữ nhận biết", () => {
+    expect(checkPoints([{ text: "lý do", any: ["because", "so"] }], "I was late because of rain.")).toEqual([{ text: "lý do", ok: true }]);
+    expect(checkPoints([{ text: "lý do", any: ["so"] }], "It is also cheap.")[0].ok).toBe(false);
+  });
 });

@@ -1,4 +1,4 @@
-import type { Level, Skill, Topic } from "@content/types.ts";
+import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
 export const SKILL_NAME: Record<Skill, string> = { nghe: "Nghe", noi: "Nói", doc: "Đọc", viet: "Viết", tu: "Từ và ngữ pháp" };
 
@@ -17,7 +17,29 @@ export type Goal = keyof typeof GOALS;
 
 export const TOEIC_TARGETS = [450, 550, 650, 750, 850] as const;
 
-export const FORM_NAME = { email: "Email", "thong-bao": "Thông báo", "tin-nhan": "Tin nhắn", "bai-bao": "Bài báo ngắn", "danh-gia": "Bài đánh giá" } as const;
+export const FORM_NAME: Record<Passage["form"], string> = {
+  email: "Email", "thong-bao": "Thông báo", "tin-nhan": "Tin nhắn", "bai-bao": "Bài báo ngắn", "danh-gia": "Bài đánh giá",
+  "quang-cao": "Quảng cáo", lich: "Lịch", "hoa-don": "Hóa đơn", "trang-web": "Trang web", phieu: "Phiếu",
+};
+
+export const PART_NAME: Record<Part, string> = {
+  p1: "Part 1: tả ảnh", p2: "Part 2: hỏi đáp", p3: "Part 3: hội thoại", p4: "Part 4: bài nói ngắn",
+  p5: "Part 5: điền câu", p6: "Part 6: điền đoạn", p7: "Part 7: đọc hiểu",
+  s1: "Câu 1–2: đọc to", s2: "Câu 3–4: tả ảnh", s3: "Câu 5–7: trả lời câu hỏi", s4: "Câu 8–10: trả lời theo thông tin", s5: "Câu 11: nêu ý kiến",
+  w1: "Câu 1–5: viết câu theo ảnh", w2: "Câu 6–7: trả lời email", w3: "Câu 8: bài nêu ý kiến",
+};
+export const PART_GUIDE: Record<Part, string> = {
+  p1: "Nghe bốn câu, chọn câu tả đúng bức ảnh.", p2: "Nghe một câu nói và ba lời đáp, chọn lời đáp hợp nhất.",
+  p3: "Đọc trước ba câu hỏi, nghe hội thoại rồi trả lời.", p4: "Đọc trước ba câu hỏi, nghe bài nói rồi trả lời.",
+  p5: "Chọn từ điền vào chỗ trống.", p6: "Chọn từ hoặc câu điền vào từng chỗ trống trong bài.", p7: "Đọc bài rồi trả lời câu hỏi.",
+  s1: "Chuẩn bị rồi đọc to đoạn văn.", s2: "Nhìn ảnh rồi tả bằng tiếng Anh.", s3: "Trả lời câu hỏi phỏng vấn.",
+  s4: "Xem thông tin rồi trả lời người gọi điện.", s5: "Nêu ý kiến, có lý do và ví dụ.",
+  w1: "Viết một câu tả ảnh, dùng cả hai chữ đã cho.", w2: "Đọc email rồi viết thư trả lời.", w3: "Viết bài nêu ý kiến, có lý do và ví dụ.",
+};
+export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
+  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói", "viet-1": "Đề Viết",
+};
+export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
 
 export type Reached = Level | null;
 export const levelText = (level: Reached) => level ?? "Chưa tới A2";

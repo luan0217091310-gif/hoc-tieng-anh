@@ -51,9 +51,22 @@ const MIGRATIONS = [
   );
   CREATE INDEX reviews_due ON reviews(user_id, due_on);
   `,
+  `
+  ALTER TABLE lessons ADD COLUMN part TEXT;
+  ALTER TABLE lessons ADD COLUMN test_set TEXT;
+  ALTER TABLE studies ADD COLUMN data TEXT;
+  CREATE TABLE words (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, word TEXT NOT NULL, meaning TEXT NOT NULL,
+    example TEXT NOT NULL DEFAULT '', translation TEXT NOT NULL DEFAULT '', box INTEGER NOT NULL DEFAULT 0,
+    due_on TEXT, added_at INTEGER NOT NULL, PRIMARY KEY (user_id, word)
+  );
+  CREATE INDEX words_due ON words(user_id, due_on);
+  CREATE TABLE ai_usage (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (user_id, day));
+  UPDATE users SET role = 'admin' WHERE id = (SELECT id FROM users ORDER BY created_at LIMIT 1) AND NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin');
+  `,
 ];
 
-const meta = (sql: string, args: (string | number)[] = []): InStatement => ({ sql, args });
+const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });
 
 async function migrate(db: Client) {
   await db.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
@@ -75,9 +88,9 @@ async function seed(db: Client) {
   const row = (await db.execute("SELECT value FROM meta WHERE key = 'content'")).rows[0];
   if (row?.value === hash) return;
 
-  const lessonSql = `INSERT INTO lessons (id, skill, level, topic, title, hook, data, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  const lessonSql = `INSERT INTO lessons (id, skill, level, topic, title, hook, data, position, part, test_set) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, topic = excluded.topic, title = excluded.title,
-      hook = excluded.hook, data = excluded.data, position = excluded.position WHERE lessons.source = 'built-in'`;
+      hook = excluded.hook, data = excluded.data, position = excluded.position, part = excluded.part, test_set = excluded.test_set WHERE lessons.source = 'built-in'`;
   const itemSql = `INSERT INTO items (id, lesson_id, skill, level, data, position) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET skill = excluded.skill, level = excluded.level, data = excluded.data, position = excluded.position
       WHERE items.source = 'built-in'`;
@@ -85,7 +98,7 @@ async function seed(db: Client) {
   const statements: InStatement[] = [];
   lessons.forEach(({ items, ...l }, position) => {
     const data = JSON.stringify({ tip: l.tip, audio: l.audio, passage: l.passage });
-    statements.push(meta(lessonSql, [l.id, l.skill, l.level, l.topic, l.title, l.hook, data, position]));
+    statements.push(meta(lessonSql, [l.id, l.skill, l.level, l.topic, l.title, l.hook, data, position, l.part ?? null, l.set ?? null]));
     items.forEach((item, i) => statements.push({ sql: itemSql, args: [`${l.id}-${i + 1}`, l.id, l.skill, l.level, JSON.stringify(item), i] }));
   });
   const counter = new Map<string, number>();

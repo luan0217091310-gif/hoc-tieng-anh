@@ -1,0 +1,87 @@
+import { beforeAll, beforeEach, expect, it } from "vitest";
+import { sectionRange } from "@/lib/exam.ts";
+import { getExam, getExamResult, getExams, saveExam, startExam, type ExamView, type RawAnswer } from "@/lib/exam-store.ts";
+import { getAbilities, getOpen, getPartScores, getReviewList } from "@/lib/study.ts";
+import { correct, itemOf, newUser, useTempDb } from "./may-thu.ts";
+
+useTempDb();
+let user = "";
+beforeAll(async () => { await getOpen("khoi-dong"); }, 30_000);
+beforeEach(async () => { user = await newUser(); });
+
+const items = (e: ExamView) => e.steps.flatMap((s) => s.groups.flatMap((g) => g.items));
+const view = async (id: string) => { const e = await getExam(user, id); if (!e || e === "done") throw new Error(String(e)); return e; };
+const right = (e: ExamView): Record<string, RawAnswer> => Object.fromEntries(items(e).map((i) => {
+  const a = correct(i);
+  return [i.key, a.type === "choice" ? a.index : a.type === "text" ? a.text : a.type === "speech" ? a.heard[0] : null];
+}));
+const save = (e: ExamView, answers: Record<string, RawAnswer>, extra = {}) => saveExam(user, e.id, { step: 3, left: 100, over: false, answers, ...extra });
+
+it("đề không kèm đáp án, lời thoại hay giải thích", async () => {
+  const e = await view(await startExam(user, "de-1"));
+  expect(items(e)).toHaveLength(200);
+  expect(e.steps.map((s) => s.groups.at(-1)!.from + s.groups.at(-1)!.items.length - 1).at(-1)).toBe(200);
+  const text = JSON.stringify(e);
+  expect(text).not.toMatch(/"(explain|transcript|say|correct\w*)":/);
+  for (const i of items(e)) { const it = itemOf(i.key); if (it.kind === "hear") expect(text).not.toContain(it.options[0]); }
+});
+
+it("dừng giữa chừng rồi vào lại còn nguyên chỗ, giờ và câu đã làm", async () => {
+  const e = await view(await startExam(user, "de-ngan"));
+  const key = items(e)[0].key;
+  await save(e, { [key]: 2, "cau-la": 1 });
+  expect(await startExam(user, "de-ngan")).toBe(e.id);
+  const again = await view(e.id);
+  expect([again.step, again.left, again.answers]).toEqual([3, 100, { [key]: 2 }]);
+  expect((await getOpen(user))[0]).toMatchObject({ kind: "exam", position: 1, total: 50 });
+  expect(await getExam("nguoi-khac", e.id)).toBeNull();
+});
+
+it("làm đúng hết thì được khoảng điểm cao nhất, từng phần đúng số câu", async () => {
+  const e = await view(await startExam(user, "de-ngan"));
+  expect(await save(e, right(e), { finish: true })).toBe("done");
+  const r = (await getExamResult(user, e.id))!;
+  expect(r.result.listening!.high).toBe(495);
+  expect(r.result.reading!.high).toBe(495);
+  expect(r.result.parts.every((p) => p.right === p.total)).toBe(true);
+  expect((await getPartScores(user)).reduce((n, p) => n + p.total, 0)).toBe(50);
+  expect((await getExams(user)).past).toHaveLength(1);
+  // Nộp lần hai không ghi thêm.
+  expect(await save(e, {}, { finish: true })).toBe("done");
+  expect((await getPartScores(user)).reduce((n, p) => n + p.total, 0)).toBe(50);
+});
+
+it("câu bỏ trống tính sai nhưng không kéo trình độ xuống, không vào danh sách ôn", async () => {
+  const e = await view(await startExam(user, "de-ngan"));
+  const first = items(e)[0];
+  const good = right(e)[first.key] as number;
+  await save(e, { [first.key]: (good + 1) % 4 }, { finish: true, over: true });
+  const r = (await getExamResult(user, e.id))!;
+  expect(r.result.over).toBe(true);
+  expect(r.result.parts.reduce((n, p) => n + p.right, 0)).toBe(0);
+  expect((await getReviewList(user)).later).toHaveLength(1);
+  expect(Object.keys(await getAbilities(user))).toEqual(["nghe"]);
+  const shown = r.groups[0].items[0];
+  expect(shown.options!.filter((o) => o.mine || o.right)).toHaveLength(2);
+});
+
+it("đề nói và viết: thời gian đúng, chưa có AI thì không cho điểm", async () => {
+  const speaking = await view(await startExam(user, "noi-1"));
+  expect(speaking.steps.map((s) => [s.part, s.prep, s.seconds])).toEqual([
+    ["s1", 45, 45], ["s1", 45, 45], ["s2", 45, 30], ["s2", 45, 30], ["s3", 3, 15], ["s3", 3, 15], ["s3", 3, 30], ["s4", 45, 15], ["s4", 3, 15], ["s4", 3, 30], ["s5", 45, 60],
+  ]);
+  const writing = await view(await startExam(user, "viet-1"));
+  expect(writing.steps.map((s) => [s.part, s.groups.length, s.seconds])).toEqual([["w1", 5, 480], ["w2", 1, 600], ["w2", 1, 600], ["w3", 1, 1800]]);
+  await save(writing, right(writing), { finish: true });
+  const r = (await getExamResult(user, writing.id))!;
+  expect(r.result.open).toBeUndefined();
+  expect(r.ungraded).toBe(8);
+  expect(r.groups.flatMap((g) => g.items).every((i) => i.review!.points.every((p) => p.ok))).toBe(true);
+});
+
+it("khoảng điểm nằm trong thang và tăng theo số câu đúng", () => {
+  const list = [0, 25, 50, 75, 100].map((n) => sectionRange(n, 100));
+  expect(list[0].low).toBe(5);
+  expect(list[4].high).toBe(495);
+  for (let i = 1; i < list.length; i++) expect(list[i].low).toBeGreaterThan(list[i - 1].low);
+});
