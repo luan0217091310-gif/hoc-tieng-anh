@@ -74,6 +74,7 @@ export default async function Practice() {
           <Tile href="/ghi-chu" pic={drawn("notebook")} name="Ghi chú của tôi" what="Lưu câu hay, lỗi hay sai và từ cần nhớ" note="Tìm lại nhanh" />
           <Tile href="/toeic" pic={drawn("medal")} name="Thi thử TOEIC" what="Thi như thật, luyện có gợi ý và từng phần" note="Đủ bốn kỹ năng" />
           <Tile href="/vstep" pic={drawn("school")} name="Thi thử VSTEP (B1–C1)" what="Đề đủ bốn kỹ năng, quy đổi bậc 3–5" note="80 câu, thang điểm 10" />
+          <Tile href="/ielts" pic={drawn("university")} name="Thi thử IELTS Academic" what="Đề đủ bốn kỹ năng, có điền chữ và nối ý" note="91 câu, thang điểm 9" />
         </ul>
       </section>
     </div>

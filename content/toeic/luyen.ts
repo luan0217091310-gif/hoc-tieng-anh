@@ -107,7 +107,7 @@ export const toeicLuyen: Lesson[] = [
       examples: [["We'll be short-staffed.", "Chúng ta sẽ thiếu người."], ["There won't be enough workers.", "Sẽ không đủ nhân viên. (cùng ý)"]] },
     items: [
       ...questions([
-        ["Người nghe", "Who most likely are the listeners?", ["Restaurant workers", "Hotel guests", "Farmers", "Food critics"], "Có “servers”, “kitchen”, “menu”, “tables”: nhân viên nhà hàng."],
+        ["Người nghe", "Who most likely are the listeners?", ["Restaurant workers", "Hotel guests", "Farmers", "Food critics"], "Có “servers”, “kitchen”, “menu”, “guests”: nhân viên nhà hàng."],
         ["Chi tiết", "What will be different starting tomorrow?", ["The menu will be shorter", "The restaurant will open earlier", "Prices will go up", "Uniforms will be blue"], "“We're cutting it from sixty dishes to twenty-five”: thực đơn ngắn lại."],
         ["Chi tiết", "What are the listeners asked to do this afternoon?", ["Taste some dishes", "Clean the kitchen", "Print the menus", "Call some guests"], "“The kitchen will prepare every dish so that you can try it”: nếm thử món."],
       ], { audio: [["W", "Thanks for coming in early, everyone. As you know, guests have been waiting too long for their food, and the reason is simple: our menu is too long. So starting tomorrow, we're cutting it from sixty dishes to twenty-five. The kitchen will be faster, and the food will be fresher. Servers, guests are going to ask you what's good, so you need to know. At three this afternoon, the kitchen will prepare every dish so that you can try it. Come hungry."]] }),

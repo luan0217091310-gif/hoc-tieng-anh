@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "CapyUp", template: "%s | CapyUp" },
-  description: "Đo trình độ từng kỹ năng, rồi học tiếp đúng chỗ còn yếu. Từ A2 đến C1, có luyện thi TOEIC và VSTEP.",
+  description: "Đo trình độ từng kỹ năng, rồi học tiếp đúng chỗ còn yếu. Từ A2 đến C1, có luyện thi TOEIC, VSTEP và IELTS.",
 };
 export const viewport: Viewport = {
   themeColor: [

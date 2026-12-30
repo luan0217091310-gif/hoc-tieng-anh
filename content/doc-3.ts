@@ -1,0 +1,151 @@
+import { choice, type Lesson } from "./types.ts";
+
+/** Đọc về công nghệ và sức khỏe, mỗi mức một bài cho từng chủ đề. */
+export const doc3: Lesson[] = [
+  {
+    id: "doc-a2-6", skill: "doc", level: "A2", topic: "cong-nghe",
+    title: "Máy in của thư viện", hook: "Put your card on the reader to ___ your pages.",
+    tip: { text: "Hướng dẫn thường chia bước bằng “First”, “Then”, “After that”. Đánh số từng bước trong đầu trước khi trả lời.",
+      examples: [["First, choose a color.", "Trước hết, chọn màu."], ["After that, press the button.", "Sau đó, bấm nút."]] },
+    passage: { form: "thong-bao", title: "How to print at the library", body: [
+      "First, send your file to print@cityread.example. You can do this from your phone or from home.",
+      "Then come to the machine next to the front desk. Put your library card on the reader and choose your file.",
+      "Black-and-white pages cost 10 cents each. Color pages cost 50 cents each. You can pay with coins or with your card.",
+      "We keep your file for 24 hours. After that, it is deleted and you will need to send it again.",
+    ] },
+    items: [
+      choice("Đọc chi tiết", { ask: "What should people do first?" }, ["Send the file by e-mail", "Go to the front desk", "Pay for the pages", "Get a new card"], "Bước “First” là gửi tệp tới một địa chỉ email. Tới máy in là bước sau."),
+      choice("Đọc chi tiết", { ask: "How much do four color pages cost?" }, ["$2.00", "$0.40", "$0.50", "$4.00"], "Trang màu 50 xu một trang, bốn trang là 2 đô. 40 xu là giá bốn trang đen trắng."),
+      choice("Đọc suy luận", { ask: "Ben sent a file on Monday morning and came on Wednesday. What will he find?" }, ["His file is not there", "His pages are ready", "The library is closed", "The machine is broken"], "Tệp chỉ giữ 24 giờ. Từ sáng thứ Hai tới thứ Tư đã quá hạn nên phải gửi lại."),
+      choice("Đoán nghĩa từ", { ask: "What is the “reader” in this text?", sentence: "Put your library card on the reader." }, ["A part of the machine", "A person with a book", "A worker at the desk", "A kind of card"], "“Reader” ở đây là đầu đọc thẻ gắn trên máy, không phải người đọc sách."),
+    ],
+  },
+  {
+    id: "doc-a2-7", skill: "doc", level: "A2", topic: "suc-khoe",
+    title: "Tin nhắn trong nhóm chạy bộ", hook: "Don't forget to ___ some water.",
+    tip: { text: "Tin nhắn hay dùng “it”, “that”, “there” để chỉ điều vừa nói ở trên. Thấy mấy chữ này thì nhìn lại một dòng.",
+      examples: [["The park? I love it there.", "Công viên hả? Tôi thích chỗ đó."], ["That's too early for me.", "Giờ đó sớm quá với tôi."]] },
+    passage: { form: "tin-nhan", title: "Sunday runners", body: [
+      "Kim (18:02): Hi everyone! Are we meeting at the lake at 6 tomorrow?",
+      "Raj (18:05): It will be 35 degrees by 9, so yes, let's start early.",
+      "Olga (18:06): My foot still hurts. I'll come by bicycle and carry your water.",
+      "Kim (18:07): You're the best! How far are we going?",
+      "Raj (18:09): Once around the lake is five kilometers. New people can walk half of it.",
+      "Kim (18:10): Great. My brother is coming, and he has never run before.",
+    ] },
+    items: [
+      choice("Đọc chi tiết", { ask: "Why do they want to start early?" }, ["It will be hot later", "The lake closes at nine", "Raj has to work", "The bus leaves at six"], "“It will be 35 degrees by 9”: tới chín giờ là nóng lắm rồi."),
+      choice("Đọc chi tiết", { ask: "What will Olga do on Sunday?" }, ["Ride a bicycle", "Run five kilometers", "Stay at home", "See a doctor"], "Chân cô còn đau nên cô đi xe đạp và chở nước cho mọi người."),
+      choice("Đọc suy luận", { ask: "What will Kim's brother probably do?" }, ["Walk part of the way", "Run around the lake twice", "Bring the water", "Come at nine"], "Anh chưa chạy bao giờ, mà Raj nói người mới có thể đi bộ một nửa quãng đường."),
+      choice("Đoán nghĩa từ", { ask: "“Once around the lake” means …", sentence: "Once around the lake is five kilometers." }, ["one full circle", "a long time ago", "only on one side", "at the same time"], "“Once” ở đây là một lần, một vòng. Nghĩa “ngày xưa” chỉ có khi kể chuyện quá khứ."),
+    ],
+  },
+  {
+    id: "doc-b1-6", skill: "doc", level: "B1", topic: "cong-nghe",
+    title: "Một tuần dùng điện thoại nút bấm", hook: "I didn't expect to ___ the maps so much.",
+    tip: { text: "Bài kể trải nghiệm thường đi theo ba chặng: trước, trong, sau. Tìm chỗ người viết đổi ý, câu hỏi hay nằm ở đó.",
+      examples: [["At first, I hated it.", "Lúc đầu tôi ghét nó."], ["By Friday, I had changed my mind.", "Tới thứ Sáu tôi đã đổi ý."]] },
+    passage: { form: "bai-bao", title: "Seven days with a simple phone", body: [
+      "My daughter told me that I look at my phone more than I look at her. She is eight. So last month I put my smartphone in a drawer and used a phone that can only call and send messages.",
+      "The first two days were hard. I reached for my pocket every few minutes, even when there was nothing there to check. On the third day I got lost on my way to a meeting because I had no map. I had to ask three strangers for help, and one of them walked with me to the door.",
+      "By the weekend something had changed. I read a whole book. My daughter taught me a card game, and I didn't take a single photo of it.",
+      "I am using my smartphone again now because I need it for work. But every evening at seven it goes back into the drawer until morning, and nobody at my office has complained.",
+    ] },
+    items: [
+      choice("Đọc chi tiết", { ask: "Why did the writer start this test?" }, ["Because of something a child said", "Because the old phone broke", "Because a doctor advised it", "Because the bills were too high"], "Con gái tám tuổi nói người viết nhìn điện thoại nhiều hơn nhìn mình."),
+      choice("Đọc chi tiết", { ask: "What happened on the third day?" }, ["Strangers helped the writer", "The writer missed a birthday", "The writer finished a book", "The phone was stolen"], "Không có bản đồ nên bị lạc, phải hỏi ba người lạ, một người còn dẫn tới tận cửa."),
+      choice("Đọc suy luận", { ask: "What does the writer suggest about the card game?" }, ["It was more fun without a camera", "It was too difficult", "It was played on a phone", "It was a present from work"], "“I didn't take a single photo of it”: mải chơi, không cần chụp lại."),
+      choice("Đọc chi tiết", { ask: "What does the writer do now?" }, ["Puts the smartphone away every night", "Uses only the simple phone", "Works fewer hours", "Shares one phone with the family"], "Vẫn dùng điện thoại thông minh vì công việc, nhưng bảy giờ tối là cất vào ngăn kéo tới sáng."),
+      choice("Đoán nghĩa từ", { ask: "“I reached for my pocket” means the writer …", sentence: "I reached for my pocket every few minutes." }, ["moved a hand toward it", "arrived at it", "looked inside it", "emptied it"], "“Reach for something” là đưa tay ra lấy. “Reach” còn có nghĩa là tới nơi, nhưng khi đó không có “for”."),
+    ],
+  },
+  {
+    id: "doc-b1-7", skill: "doc", level: "B1", topic: "suc-khoe",
+    title: "Thư mời hiến máu", hook: "One hour of your day could ___ someone's life.",
+    tip: { text: "Thư mời kiểu này có một đoạn nêu điều kiện. Đọc đoạn đó theo từng dòng và tự hỏi: người trong câu hỏi có đủ điều kiện không?",
+      examples: [["You must be over eighteen.", "Bạn phải trên mười tám tuổi."], ["unless you have a cold", "trừ khi bạn đang bị cảm"]] },
+    passage: { form: "email", title: "Give blood on March 12", meta: [["From", "Westfield Hospital"], ["To", "All neighbors"]], body: [
+      "Dear neighbors,",
+      "On Tuesday, March 12, our blood bus will be in front of the town hall from 9 a.m. to 5 p.m. The whole visit takes about an hour, but giving blood takes only ten minutes of that. The rest is a short health check and a break with juice and cookies.",
+      "To give blood, you must be between 18 and 65 and weigh at least 50 kilos. Please eat a normal breakfast or lunch before you come. If you have had a cold in the last two weeks, please wait for our next visit in June.",
+      "You do not need an appointment, but mornings are usually quieter than afternoons. Bring an ID card with a photo.",
+      "Thank you,\nThe blood team",
+    ] },
+    items: [
+      choice("Đọc ý chính", { ask: "What is the main purpose of the e-mail?" }, ["To ask people to give blood", "To announce a new hospital", "To invite people to a party", "To explain a new rule for buses"], "Cả thư báo ngày giờ, điều kiện và cách chuẩn bị để đi hiến máu."),
+      choice("Đọc chi tiết", { ask: "What takes up most of the visit?" }, ["The health check and the break", "Giving blood", "Waiting for the bus", "Filling in forms"], "Cả buổi một giờ mà hiến máu chỉ mười phút, còn lại là khám nhanh và nghỉ ăn nhẹ."),
+      choice("Đọc suy luận", { ask: "Who can give blood on March 12?" }, ["A healthy woman of 40 who weighs 60 kilos", "A student of 17", "A man who had a cold last week", "A woman who weighs 45 kilos"], "Ba người kia lần lượt chưa đủ 18 tuổi, mới bị cảm trong hai tuần, và nhẹ hơn 50 ký."),
+      choice("Đọc chi tiết", { ask: "What should people do before they come?" }, ["Have a meal", "Call for an appointment", "Drink only juice", "Visit their doctor"], "“Please eat a normal breakfast or lunch before you come.” Không cần hẹn trước."),
+    ],
+  },
+  {
+    id: "doc-b2-6", skill: "doc", level: "B2", topic: "cong-nghe",
+    title: "Quyền được sửa đồ", hook: "Repairing it would cost more than ___ a new one.",
+    tip: { text: "Bài bàn về một luật mới thường có hai phe. Gạch tên từng phe rồi ghi một lý do cho mỗi bên, sau đó mới xem người viết nghiêng về đâu.",
+      examples: [["Supporters say that…", "Người ủng hộ nói rằng…"], ["Critics point out that…", "Người phản đối chỉ ra rằng…"]] },
+    passage: { form: "bai-bao", title: "Glued shut", body: [
+      "When Marta Oliveira's washing machine stopped, the problem was a plastic part worth two dollars. The part, however, was sealed inside a larger one that cost two hundred. “The machine was five years old,” she says. “The repairman was almost embarrassed to tell me.”",
+      "Stories like hers are behind a group of new laws often called the right to repair. They require manufacturers to sell spare parts for a certain number of years and to share repair instructions with independent shops, not only with their own service centers.",
+      "Manufacturers are not enthusiastic. They warn that untrained people could hurt themselves, and that machines that can be opened easily are harder to protect against water. The second argument deserves attention. The first is less convincing, given that people have been repairing cars in their garages for a century.",
+      "What the laws cannot do is make repair cheap. An hour of a skilled person's time costs the same whether the part is two dollars or two hundred. But they do give customers something they have been missing: a choice.",
+    ] },
+    items: [
+      choice("Đọc ý chính", { ask: "Why does the writer begin with Ms. Oliveira's story?" }, ["To show why the laws were created", "To criticize a repairman", "To compare washing machines", "To explain how plastic is made"], "“Stories like hers are behind a group of new laws”: chuyện của bà là ví dụ cho lý do ra luật."),
+      choice("Đọc chi tiết", { ask: "What do the laws require companies to do?" }, ["Give information to other repair shops", "Repair machines without charge", "Make machines without plastic", "Lower the price of new machines"], "Hãng phải bán linh kiện và chia sẻ hướng dẫn sửa cho cả tiệm bên ngoài."),
+      choice("Đọc quan điểm", { ask: "What does the writer think of the safety argument?" }, ["It is weak", "It is the strongest one", "It is new", "It is a secret"], "“The first is less convincing”: lập luận thứ nhất là về an toàn, và người viết nêu chuyện tự sửa xe ở nhà cả trăm năm nay."),
+      choice("Đọc suy luận", { ask: "According to the last paragraph, why might repairs remain expensive?" }, ["Workers must still be paid", "Parts will become rare", "Laws change too often", "Customers prefer new things"], "Tiền công một giờ của thợ giỏi không đổi, dù linh kiện rẻ hay đắt."),
+      choice("Đoán nghĩa từ", { ask: "In this text, “sealed” is closest in meaning to …", sentence: "The part was sealed inside a larger one." }, ["closed so that it cannot be opened", "painted in another color", "sold together", "hidden by mistake"], "“Sealed” là bịt kín. Vì vậy phải thay cả khối 200 đô dù chỉ hỏng miếng nhựa 2 đô."),
+    ],
+  },
+  {
+    id: "doc-b2-7", skill: "doc", level: "B2", topic: "suc-khoe",
+    title: "Mười nghìn bước từ đâu ra?", hook: "The number was chosen because it ___ good.",
+    tip: { text: "Bài phá một niềm tin quen thuộc thường có ba phần: niềm tin, nguồn gốc của nó, và điều nên tin thay vào đó. Câu trả lời cho “ý chính” nằm ở phần thứ ba.",
+      examples: [["It is widely believed that…", "Nhiều người tin rằng…"], ["In fact, …", "Thật ra, …"]] },
+    passage: { form: "bai-bao", title: "Who decided on ten thousand?", body: [
+      "Millions of people look at their wrists before bed and go for one more walk around the kitchen, because they are two hundred steps short. Ten thousand has become a kind of exam that we pass or fail every day. Few of us ask who wrote it.",
+      "The number did not come from a laboratory. In the 1960s, a Japanese company sold a step counter whose name meant “ten-thousand-step meter.” It was a round number, it was easy to remember, and it helped to sell the product.",
+      "Researchers have looked at the question since then. Their studies do not all agree on one figure, but they agree on the pattern. Going from very few steps to a moderate number brings the greatest benefit. Beyond that, each extra thousand helps a little less, and for older adults the line becomes almost flat well before ten thousand.",
+      "None of this is a reason to sit down. It is good news for anyone who has looked at 6,000 on a screen and felt lazy. If you enjoy the big number, keep it. If it makes you give up, choose a smaller one that you will actually reach.",
+    ] },
+    items: [
+      choice("Đọc ý chính", { ask: "What is the main message of the article?" }, ["Fewer steps can still be very good for you", "Step counters are usually wrong", "Everyone should walk more than 10,000 steps", "Walking is better than other sports"], "Bài nói lợi ích lớn nhất đến từ việc đi từ rất ít lên mức vừa, nên không đủ 10.000 bước cũng đừng nản."),
+      choice("Đọc chi tiết", { ask: "Where did the number come from?" }, ["The name of a product", "A government report", "A university study", "A sports competition"], "Một công ty Nhật bán máy đếm bước có tên nghĩa là “máy đo mười nghìn bước”."),
+      choice("Đọc suy luận", { ask: "Which person would probably gain the most from extra walking?" }, ["Someone who hardly walks at all", "Someone who walks 9,000 steps a day", "A runner who trains every day", "An older adult who walks 8,000 steps a day"], "“Going from very few steps to a moderate number brings the greatest benefit.”"),
+      choice("Đọc giọng điệu", { ask: "Why does the writer compare the number to an exam?" }, ["To show that people judge themselves by it", "To say that it is taught at school", "To prove that it is difficult", "To suggest that experts should test it"], "“A kind of exam that we pass or fail every day”: người ta tự chấm mình đậu hay rớt theo con số đó."),
+      choice("Đoán nghĩa từ", { ask: "“Two hundred steps short” means that they …", sentence: "They are two hundred steps short." }, ["need two hundred more", "took two hundred too many", "took very small steps", "walked for a short time"], "“Be … short” là còn thiếu bấy nhiêu."),
+    ],
+  },
+  {
+    id: "c1-doc-dong-y", skill: "doc", level: "C1", topic: "cong-nghe",
+    title: "Nút đồng ý", hook: "Consent that cannot be ___ is hardly consent.",
+    tip: { text: "Tác giả có thể mượn lời đối phương rồi đẩy nó tới chỗ vô lý. Xem câu nào là lời của họ, câu nào là lời được nhắc lại.", examples: [["So the argument goes.", "Lập luận là như vậy (tôi chưa chắc đồng tình)."]] },
+    passage: { form: "bai-bao", title: "I have read and agree", body: [
+      "A small London organisation once slipped a line into its online terms promising a bottle of good wine to the first reader who noticed it. Three months passed before anybody wrote in to claim it. The line was a joke, and the joke was on all of us.",
+      "Consent, so the argument goes, is what separates a service from an intrusion. Nobody is forced to press the button. Yet a choice between accepting forty pages of legal prose and being cut off from one's own family's photographs is a choice only in the most generous sense of the word.",
+      "Shorter documents would help, though rather less than their advocates suppose. What is missing is not brevity but the possibility of saying no to one thing while saying yes to another. Until then, the button records little more than the fact that we were in a hurry.",
+    ] },
+    items: [
+      choice("Đọc mục đích chi tiết", { ask: "What does the story about the wine illustrate?" }, ["Hardly anyone reads the terms", "Companies are generous to users", "Jokes have no place in contracts", "The application was unpopular"], "Ba tháng mới có người đòi chai rượu, tức là gần như chẳng ai đọc điều khoản."),
+      choice("Đọc thái độ", { ask: "How does the writer regard the claim that nobody is forced?" }, ["As technically true but misleading", "As a complete fabrication", "As the best defence available", "As irrelevant to photographs"], "“A choice only in the most generous sense of the word”: về chữ nghĩa thì có chọn, thực tế thì không."),
+      choice("Đọc đề xuất", { ask: "What change would the writer welcome most?" }, ["Being able to refuse individual items", "A shorter agreement", "A ban on free services", "Clearer photographs"], "“Saying no to one thing while saying yes to another.” Viết ngắn hơn chỉ giúp được chút ít."),
+      choice("Đoán nghĩa từ", { ask: "In this text, “prose” suggests writing that is …" , sentence: "forty pages of legal prose" }, ["dense and tiresome", "poetic and moving", "short and simple", "carefully illustrated"], "“Legal prose” dài bốn mươi trang gợi văn bản luật đặc chữ, khó nuốt."),
+    ],
+  },
+  {
+    id: "c1-doc-loi-khuyen", skill: "doc", level: "C1", topic: "suc-khoe",
+    title: "Khi lời khuyên thay đổi", hook: "Changing one's mind is not a sign of ___.",
+    tip: { text: "Ở mức này, câu chủ đề có thể nằm giữa bài, sau một lời nhượng bộ dài. Tìm chỗ tác giả thôi thuật lại và bắt đầu đánh giá.", examples: [["It is tempting to conclude that…", "Người ta dễ kết luận rằng… (nhưng khoan đã)"]] },
+    passage: { form: "bai-bao", title: "In praise of revised advice", body: [
+      "Eggs were condemned, then pardoned. Butter has been in and out of favour so often that one half expects it to apply for a passport. It is tempting to conclude that nutritionists have no idea what they are talking about, and that one might as well order the chips.",
+      "The temptation should be resisted. Advice that never altered would be a far more worrying sign, since it would imply that nobody was checking. What has changed least, moreover, is seldom reported: eat plenty of vegetables, not too much of anything, and preferably in company.",
+      "The fault lies less with the science than with the headlines, which treat each new study as a verdict instead of a contribution. A single study is a voice in a long conversation. It would be odd to walk in, catch one sentence, and leave convinced that the matter had been settled.",
+    ] },
+    items: [
+      choice("Đọc luận điểm", { ask: "What is the writer's central claim?" }, ["Revised advice shows that science is working", "Nutritionists should admit defeat", "Eggs are healthier than butter", "Studies ought to be kept private"], "“Advice that never altered would be a far more worrying sign”: lời khuyên có sửa nghĩa là vẫn có người kiểm lại."),
+      choice("Đọc giọng điệu", { ask: "What is the effect of the remark about a passport?" }, ["It pokes fun at frequent reversals", "It introduces a point about travel", "It praises foreign food", "It questions the price of butter"], "Bơ “ra vào” liên tục như người qua cửa khẩu: câu đùa về chuyện lời khuyên đổi qua đổi lại."),
+      choice("Đọc trách nhiệm", { ask: "Whom does the writer blame most?" }, ["Those who report the findings", "Those who carry out studies", "Those who order chips", "Those who grow vegetables"], "“The fault lies less with the science than with the headlines.”"),
+      choice("Đọc phép so sánh", { ask: "What does the image of a conversation suggest?" }, ["One study cannot settle a question", "Scientists talk too much", "Readers should interview experts", "Meals are best enjoyed with others"], "Nghe một câu rồi bỏ đi thì chưa hiểu cuộc trò chuyện; đọc một nghiên cứu cũng vậy."),
+    ],
+  },
+];

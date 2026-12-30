@@ -1,6 +1,6 @@
 # CapyUp
 
-Trang học tiếng Anh từ A2 đến C1, có luyện thi TOEIC và VSTEP. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
+Trang học tiếng Anh từ A2 đến C1, có luyện thi TOEIC, VSTEP và IELTS Academic. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
 
 ## Chạy trên máy
 
@@ -30,7 +30,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
 | Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
-| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
+| TOEIC | Luyện từng phần; đề rút gọn 50 câu, hai đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
 Tất cả có 163 bài, 699 câu và 54 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.

@@ -17,6 +17,8 @@ export default function Sources() {
       <p>Các video ngắn ở mục Học qua video lấy từ <a href="https://learningenglish.voanews.com" className="noi" rel="noreferrer" target="_blank">VOA Learning English (Voice of America)</a>, tác phẩm của Chính phủ Hoa Kỳ thuộc phạm vi công cộng (Public Domain, 17 U.S.C. § 105).</p>
       <h2 className="mt-8 text-xl">Trình độ của từ</h2>
       <p>Xếp theo danh sách <a href="http://www.cefr-j.org/download.html" className="noi" rel="noreferrer" target="_blank">CEFR-J Wordlist</a> của nhóm Yukio Tono, Đại học Ngoại ngữ Tokyo, và danh sách C1, C2 của Octanove Labs (giấy phép CC BY-SA 4.0). Từ nào hai danh sách không có thì người làm trang tự xếp.</p>
+      <h2 className="mt-8 text-xl">Danh sách từ TOEIC và từ học thuật</h2>
+      <p>Chọn từ dựa trên TOEIC Service List của Charles Browne và Brent Culligan, và New Academic Word List của Browne, Culligan và Joseph Phillips, thuộc <a href="https://www.newgeneralservicelist.com" className="noi" rel="noreferrer" target="_blank">New General Service List Project</a> (giấy phép CC BY-SA 4.0). Nghĩa tiếng Việt và câu ví dụ viết mới cho trang này. Đây không phải danh sách từ của ETS.</p>
       <h2 className="mt-8 text-xl">Hình của từ vựng</h2>
       <p>Hình do Sergio Palao vẽ cho <a href="https://arasaac.org" className="noi" rel="noreferrer" target="_blank">ARASAAC</a>, thuộc Chính quyền vùng Aragón, Tây Ban Nha, giấy phép CC BY-NC-SA 4.0: dùng tự do khi không kinh doanh. Trang đổi cỡ và định dạng tệp, không sửa nét vẽ.</p>
       <h2 className="mt-8 text-xl">Ảnh trong bài học</h2>

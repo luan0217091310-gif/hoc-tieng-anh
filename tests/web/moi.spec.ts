@@ -152,8 +152,11 @@ test("đề Nói: tự đếm giờ chuẩn bị, tự bật micro, lưu lời n
     // Đồng hồ giả chạy từng giây; đoạn hỏi thì phát theo giờ thật.
     await expect.poll(async () => { if (!(await done.isVisible())) await page.clock.runFor(1000); return done.isVisible(); }, { timeout: 30_000, intervals: [60] }).toBe(true);
     await done.click();
-    await page.clock.runFor(1600);
-    if (i < 11) await expect(page.getByText("Đang lưu câu trả lời")).toBeHidden();
+    // Máy chậm thì hẹn giờ lưu được đặt sau cú bấm một nhịp, nên phải vặn đồng hồ tới khi lưu xong.
+    const saved = i < 11 ? page.getByText("Đang lưu câu trả lời") : page.getByRole("button", { name: "Nộp và xem kết quả" });
+    const finished = async () => (await saved.isVisible()) === (i === 11);
+    if (i < 11) await expect(saved).toBeVisible();
+    await expect.poll(async () => { if (!(await finished())) await page.clock.runFor(500); return finished(); }, { timeout: 15_000, intervals: [60] }).toBe(true);
   }
   await page.getByRole("button", { name: "Nộp và xem kết quả" }).click();
   await expect(page.getByText("Đã nộp bài")).toBeVisible();

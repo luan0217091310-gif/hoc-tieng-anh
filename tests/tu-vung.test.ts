@@ -1,13 +1,15 @@
 import { existsSync, readdirSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CLIPS } from "@content/am-thanh.ts";
 import { NEAR } from "@content/tu-vung/gan-nhau.ts";
 import { wordSets } from "@content/tu-vung/index.ts";
 import { WORD_GROUPS, WORD_LEVELS, type SetWord } from "@content/tu-vung/khuon.ts";
+import { audioId, exampleLines, wordLines } from "@/lib/audio-id.ts";
 import { one, run } from "@/lib/db.ts";
 import { KIND_NAME, PLAYS, type Play } from "@/lib/labels.ts";
 import { dayInVietnam, getOpen, inDays } from "@/lib/study.ts";
 import { answerCard, getSets, getWordStats, listWords } from "@/lib/vocab.ts";
-import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, playHint, spreadModes, type Round } from "@/lib/word-play.ts";
+import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, others, playHint, spreadModes, type Round } from "@/lib/word-play.ts";
 import { confusable, findSet, findWord, partsOf, sets, wordKey } from "@/lib/word-sets.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
@@ -15,8 +17,8 @@ const words = wordSets.flatMap((s) => s.words);
 
 describe("nội dung bộ từ", () => {
   it("đủ chủ đề, đủ cột, không trùng từ trong một bộ", () => {
-    expect(wordSets.length).toBeGreaterThanOrEqual(33);
-    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(1650);
+    expect(wordSets.length).toBeGreaterThanOrEqual(51);
+    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(2150);
     expect(new Set(sets.map((s) => s.id)).size).toBe(sets.length);
     for (const s of wordSets) {
       expect(WORD_GROUPS, s.id).toContain(s.group);
@@ -75,6 +77,14 @@ describe("lượt chơi", () => {
       if (round.boards) expect(round.boards.flat().sort(), set.id).toEqual(round.questions.map((q) => wordOf(q.id).word).sort());
     }
   }, 60_000);
+
+  it("hình dùng chung cho hai từ không làm đáp án sai khi một trong hai từ dễ lẫn với từ đang hỏi", () => {
+    for (const set of sets) for (const w of set.words) for (let n = 0; n < 6; n++) {
+      const shown = others(w, set.words, 3, `${n}`, (x) => !!x.pic).map((x) => x.pic);
+      const near = set.words.filter((x) => x.pic && shown.includes(x.pic) && confusable(x, w));
+      expect(near.map((x) => x.word), `${set.id} ${w.word}`).toEqual([]);
+    }
+  });
 
   it("từ mới hẹn ngày mai; đúng trước hẹn không giãn lịch, đúng khi tới hẹn mới giãn, sai thì về đầu", async () => {
     const id = wordKey("gia-dinh", partsOf(findSet("gia-dinh")!)[0].words[0].word);
@@ -147,4 +157,9 @@ describe("lượt chơi", () => {
     const bare = words.find((w) => !w.example);
     if (bare) expect(modesFor(bare)).not.toContain("dien");
   });
+});
+
+it("từ nào và câu ví dụ nào cũng có giọng đọc (thiếu thì chạy npm run am-thanh)", () => {
+  const silent = sets.flatMap((s) => s.words).filter((w) => !CLIPS.includes(audioId(wordLines(w.word))) || (w.example && !CLIPS.includes(audioId(exampleLines(w.example)))));
+  expect(silent.map((w) => w.word)).toEqual([]);
 });

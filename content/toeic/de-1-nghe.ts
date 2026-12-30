@@ -93,7 +93,7 @@ export const de1Nghe: Lesson[] = [
     ["BW", "Two more are coming from the Leeds office, so make it twelve. And one of them doesn't eat meat."], ["BM", "No problem. I'll call the café now, before they close."],
   ] })),
   unit(S, "p3", 3, "B1", "du-lich", questions([
-    ["Vai người nói", "Who most likely is the man?", ["A hotel clerk", "A taxi driver", "A tour guide", "A travel writer"], "Ông kiểm tra đặt phòng, đưa chìa khóa: nhân viên khách sạn."],
+    ["Vai người nói", "Who most likely is the man?", ["A hotel clerk", "A taxi driver", "A tour guide", "A travel writer"], "Ông tra thông tin đặt phòng và báo giờ nhận phòng: nhân viên khách sạn."],
     ["Chi tiết", "Why is the woman's room not ready?", ["She arrived early", "She booked the wrong date", "The room is being painted", "The hotel is full"], "Nhận phòng từ ba giờ, còn bà đến lúc trưa: “check-in starts at three”."],
     ["Việc sắp làm", "What does the man suggest the woman do?", ["Leave her bags", "Change hotels", "Pay a deposit", "Take a bus tour"], "“You can leave your luggage with us”: gửi hành lý rồi đi dạo."],
   ], { audio: [
@@ -129,7 +129,7 @@ export const de1Nghe: Lesson[] = [
   unit(S, "p3", 7, "B1", "suc-khoe", questions([
     ["Nơi nói chuyện", "Where does the woman most likely work?", ["At a dental clinic", "At a gym", "At a drugstore", "At an insurance company"], "“Dr. Shah's dental office”: phòng khám răng."],
     ["Mục đích gọi", "Why does the man want to change his appointment?", ["He has to travel for work", "He is feeling better", "He forgot the address", "He has a cold"], "“My company is sending me to Berlin that day”: phải đi công tác."],
-    ["Chi tiết", "What time will the man's new appointment be?", ["8:30", "9:00", "3:15", "5:30"], "Ông cần giờ trước khi đi làm, nên chọn “eight thirty on Tuesday”."],
+    ["Chi tiết", "What time will the man's new appointment be?", ["8:30", "9:00", "3:15", "5:30"], "Ông cần giờ trước khi đi làm, nên chọn “Tuesday at eight thirty”."],
   ], { audio: [
     ["W", "Dr. Shah's dental office. How may I help you?"], ["M", "Hi, I have an appointment on the fifteenth, but my company is sending me to Berlin that day. Can I move it?"],
     ["W", "Of course. The following week we have Monday at three fifteen, or Tuesday at eight thirty."], ["M", "Tuesday is better. I can come before work."],
@@ -137,7 +137,7 @@ export const de1Nghe: Lesson[] = [
   ] })),
   unit(S, "p3", 8, "B1", "cong-viec", questions([
     ["Vai người nói", "What department do the speakers most likely work in?", ["Human resources", "Shipping", "Research", "Security"], "Họ đọc hồ sơ và chọn người phỏng vấn, nên là bộ phận nhân sự."],
-    ["Chi tiết", "What impressed the woman about the applicant?", ["He speaks three languages", "He owns a company", "He lives nearby", "He won an award"], "“She was impressed” vì “he speaks three languages”."],
+    ["Chi tiết", "What impressed the woman about the applicant?", ["He speaks three languages", "He owns a company", "He lives nearby", "He won an award"], "“One really stands out. He speaks three languages”: người này nổi hẳn lên vì nói được ba thứ tiếng."],
     ["Việc sắp làm", "What will the man probably do this afternoon?", ["Contact an applicant", "Write an advertisement", "Move to another office", "Train a new employee"], "Ông nói sẽ mời phỏng vấn: “I'll invite him for an interview this afternoon”."],
   ], { audio: [
     ["M", "Have you looked at the applications for the sales position?"], ["BW", "Yes, all thirty of them. One really stands out. He speaks three languages, and he already knows our Asian markets."],
@@ -172,7 +172,7 @@ export const de1Nghe: Lesson[] = [
     ["BM", "Good idea. Let's go and look at it at lunchtime."],
   ] })),
   unit(S, "p3", 12, "B2", "cong-nghe", questions([
-    ["Ý chính", "What kind of product are the speakers discussing?", ["A fitness application", "A digital camera", "A kitchen tool", "A video game"], "Có “track their runs”, “users”: ứng dụng theo dõi tập luyện."],
+    ["Ý chính", "What kind of product are the speakers discussing?", ["A fitness application", "A digital camera", "A kitchen tool", "A video game"], "Có “track their runs”, “the first screen”: ứng dụng theo dõi tập luyện."],
     ["Chi tiết", "According to the woman, what do users dislike?", ["The number of steps to start", "The monthly price", "The color of the screen", "The sound of the voice"], "“It takes five taps before you can start a run”: phải bấm quá nhiều bước mới bắt đầu."],
     ["Chi tiết", "When will the new version be tested?", ["In two weeks", "Tomorrow", "Next month", "At the end of the year"], "“We can put it in front of testers in two weeks”."],
   ], { audio: [
@@ -181,7 +181,7 @@ export const de1Nghe: Lesson[] = [
     ["M", "Send it over. I'll look at it right after this."],
   ] })),
   unit(S, "p3", 13, "B2", "cong-viec", questions([
-    ["Vai người nói", "Who most likely is the woman?", ["A store manager", "A bank teller", "A news reporter", "A building owner"], "Bà lo việc xếp ca và nhân viên của cửa hàng, nên là quản lý."],
+    ["Vai người nói", "Who most likely is the woman?", ["A store manager", "A bank teller", "A news reporter", "A building owner"], "Bà cân nhắc đổi giờ mở cửa và giữ khách quen, việc của người quản lý cửa hàng."],
     ["Chi tiết", "What change does the man suggest?", ["Opening later on weekdays", "Hiring a security guard", "Selling fewer products", "Moving to a new address"], "“Hardly anyone comes in before ten on weekdays”, nên ông đề nghị mở cửa lúc mười giờ."],
     ["Hàm ý", "What is the woman concerned about?", ["Losing regular customers", "Paying higher rent", "Finding parking spaces", "Training new staff"], "Bà nhắc nhóm khách quen lớn tuổi luôn đến lúc chín giờ, sợ họ không vui."],
   ], { audio: [
@@ -206,7 +206,7 @@ export const de1Nghe: Lesson[] = [
     ["Chi tiết", "Why should Mr. Reyes use the side entrance?", ["The front doors are being repaired", "The front desk is closed", "It is closer to the train", "The interview is outdoors"], "“The front doors are being repaired this week.”"],
   ], { audio: [["W", "Hello, this message is for Carlos Reyes. This is Janet Wu from Meridian Bank. I'm calling to confirm your interview on Thursday at ten a.m. Please bring a photo ID, because you'll need it to enter the building. Also, the front doors are being repaired this week, so please use the side entrance on Cedar Street. If you have any questions, call me at 555-0142. We look forward to meeting you."]] })),
   unit(S, "p4", 4, "B1", "doi-song", questions([
-    ["Chủ đề", "What is the broadcast mainly about?", ["The weather", "Road repairs", "A sports match", "A local election"], "Bản tin nói về mưa, gió, nhiệt độ."],
+    ["Chủ đề", "What is the broadcast mainly about?", ["The weather", "Road repairs", "A sports match", "A local election"], "Bản tin nói về mưa, nắng và nhiệt độ: “your local weather”."],
     ["Chi tiết", "What are listeners advised to do this evening?", ["Avoid driving near the river", "Water their gardens", "Stay away from the airport", "Close their stores early"], "Mưa lớn có thể làm ngập “roads near the river”, nên tránh lái xe ở đó."],
     ["Chi tiết", "What will the weather be like on the weekend?", ["Sunny", "Snowy", "Windy", "Foggy"], "“Sunny skies on Saturday and Sunday.”"],
   ], { audio: [["BM", "Good afternoon. This is Neil Foster with your local weather. The light rain we've had all day will become heavy after six this evening. Roads near the river may flood, so please avoid driving there tonight if you can. The rain will stop by tomorrow afternoon, and you can expect sunny skies on Saturday and Sunday, with a high of twenty-four degrees. Next, the sports news with Tina Bell."]] })),
@@ -231,7 +231,7 @@ export const de1Nghe: Lesson[] = [
     ["Chi tiết", "Who is Dr. Amara Cole?", ["A battery researcher", "A photographer", "A store owner", "A radio host"], "Khách mời là người “studies batteries at Weston University”."],
   ], { audio: [["BM", "Hello, and welcome back to Everyday Tech. Today we're talking about how to make your phone's battery last longer. Let me start with a common mistake. Many people close their apps all day long because they think it saves power. In fact, opening them again uses even more power than leaving them alone. What really helps is a darker screen. Later in the show, I'll be joined by Dr. Amara Cole, who studies batteries at Weston University. But first, a word from our sponsor."]] })),
   unit(S, "p4", 9, "B2", "cong-viec", questions([
-    ["Mục đích", "Why is the speaker thanking the listeners?", ["They finished a project early", "They donated money", "They worked during a holiday", "They found a mistake"], "“You opened the bridge two weeks ahead of schedule”: xong sớm hai tuần."],
+    ["Mục đích", "Why is the speaker thanking the listeners?", ["They finished a project early", "They donated money", "They worked during a holiday", "They found a mistake"], "“You opened it two weeks ahead of schedule”: mở cầu sớm hai tuần so với kế hoạch."],
     ["Chi tiết", "What was the most difficult part of the work?", ["The bad weather", "The lack of workers", "The price of steel", "The noise at night"], "“The storms in March” làm công việc khó nhất."],
     ["Hàm ý", "Why does the speaker say, “I walked across it this morning”?", ["To show that he is proud", "To explain why he is late", "To complain about the distance", "To describe his exercise plan"], "Ông kể tự đi bộ qua cầu sáng nay để bày tỏ niềm tự hào về công trình."],
   ], { audio: [["BM", "Thank you all for coming tonight. A year ago, many people said this bridge would never open on time. You opened it two weeks ahead of schedule. It wasn't easy. The storms in March stopped our work for nine days, and that was the hardest part of the whole project. But you came back and worked twice as hard. I walked across it this morning. There were children on bicycles and people taking photos. That is what you built. So please enjoy your dinner. You have earned it."]] })),

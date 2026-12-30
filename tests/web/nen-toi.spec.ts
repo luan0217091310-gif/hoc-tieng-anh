@@ -46,6 +46,16 @@ test("nền tối các trang học: bật trên thanh điều hướng, nhớ kh
 test.describe("máy đặt sẵn nền tối", () => {
   test.use({ colorScheme: "dark" });
 
+  test("hình từ vựng có nền sáng phía sau để thấy nét đen", async ({ page }) => {
+    await signUp(page);
+    for (const route of ["/tu-vung", "/tu-vung/gia-dinh"]) {
+      await page.goto(route);
+      const pic = page.locator("main img[src^='/tu/']").first();
+      await expect(pic, route).toBeVisible();
+      await expect(pic, route).toHaveCSS("background-color", "rgb(219, 231, 226)");
+    }
+  });
+
   test("mặc định mở nền tối theo máy và đủ tương phản chữ >= 4,5:1, viền >= 3:1", async ({ page }) => {
     await signUp(page);
     await page.goto("/hom-nay");

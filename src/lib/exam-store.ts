@@ -4,19 +4,22 @@ import { OPEN_KINDS, type Item, type Line, type Part, type Passage, type Skill }
 import { aiReady, aiReview, AiError } from "./ai.ts";
 import { all, batch, one, run } from "./db.ts";
 import { assumed, updateAbility } from "./engine.ts";
-import { answerSeconds, EXAMS, EXAM_SETS, isListening, isVstep, LISTENING_PREP, maxPoints, openRange, sectionRange, speakingTime, vstepRange, WRITING_SECONDS, type ExamMode, type ExamSet, type Range, type VstepResult } from "./exam.ts";
+import {
+  answerSeconds, averageRange, EXAMS, EXAM_SETS, familyOf, ieltsRange, isFourSkill, isListening, LISTENING_PREP, maxPoints, openBand, openRange, sectionRange, speakingTime, vstepRange, WRITING_SECONDS,
+  type ExamMode, type ExamSet, type Family, type FourSkills, type Range,
+} from "./exam.ts";
 import { buildExamHint, type ExamHint } from "./exam-hint.ts";
-import { hearOrder, itemLines } from "./audio-id.ts";
-import { grade, mixed, type Given } from "./grade.ts";
+import { itemLines } from "./audio-id.ts";
+import { grade, type Given } from "./grade.ts";
 import { reviewByRules, type Review } from "./rules.ts";
 import {
-  abilityUpsert, answerOf, conversation, createStudy, decode, getAbilities, inDays, loadItems, orderSeed, promptOf, sound, toClient,
+  abilityUpsert, answerOf, conversation, createStudy, decode, getAbilities, inDays, loadItems, orderSeed, promptOf, shownOrder, sound, toClient,
   type ClientItem, type Loaded, type Sound, type StudyRow,
 } from "./study.ts";
 
 /* Một lần thi là một lượt học kiểu "exam". Bài làm dở nằm trong studies.data, chấm một lần khi nộp. */
 
-const rawSchema = z.union([z.number().int().min(0).max(3), z.string().max(8000), z.null()]);
+const rawSchema = z.union([z.number().int().min(0).max(11), z.string().max(8000), z.null()]);
 export type RawAnswer = z.infer<typeof rawSchema>;
 export type ListenPhase = "wait" | "play" | "pick" | "failed";
 export const saveSchema = z.object({
@@ -30,7 +33,7 @@ export const saveSchema = z.object({
 });
 export type SaveInput = z.infer<typeof saveSchema>;
 
-type Result = { listening?: Range; reading?: Range; open?: Range; vstep?: VstepResult; over?: boolean; /** Chế độ luyện có gợi ý: không quy ra điểm TOEIC/VSTEP. */ practice?: boolean; parts: { part: Part; right: number; total: number }[] };
+type Result = { listening?: Range; reading?: Range; open?: Range; vstep?: FourSkills; ielts?: FourSkills; over?: boolean; /** Chế độ luyện có gợi ý: không quy ra điểm. */ practice?: boolean; parts: { part: Part; right: number; total: number }[] };
 type ExamData = { set: ExamSet; mode?: ExamMode; step: number; group?: number; phase?: ListenPhase | null; left: number | null; over: boolean; /** Đã có phần nào làm quá giờ. */ late?: boolean; answers: Record<string, RawAnswer>; reviews?: Record<string, Review>; result?: Result };
 
 export type Group = Sound & { key: string; part: Part; from: number; passages: Passage[]; items: ClientItem[] };
@@ -64,7 +67,7 @@ const load = async (userId: string, id: string) => {
 const passagesOf = ({ item, lesson }: Loaded): Passage[] => [item.passage ?? lesson?.passage, ...(item.more ?? [])].filter((p): p is Passage => !!p);
 const bodyKey = (l: Loaded) => passagesOf(l).map((p) => p.body[0]).join("|");
 
-/** Gộp các câu dùng chung đoạn nghe hoặc bài đọc. Part 5 thì mỗi trang mười câu. */
+/** Gộp các câu dùng chung đoạn nghe hoặc bài đọc. Part 5 thì mỗi trang mười câu; bài đọc IELTS có tới 14 câu vẫn đi liền một trang. */
 function group(loaded: { l: Loaded; part: Part }[], studyId: string): Group[] {
   const out: (Group & { id: string })[] = [];
   loaded.forEach(({ l, part }, index) => {
@@ -73,7 +76,7 @@ function group(loaded: { l: Loaded; part: Part }[], studyId: string): Group[] {
     const last = out.at(-1);
     const { audio, say, passage: _p, more: _m, ...client } = toClient(l, studyId, false);
     const open = OPEN_KINDS.includes(l.item.kind);
-    if (last && last.id === same && last.part === part && !open && last.items.length < 10) last.items.push(client);
+    if (last && last.id === same && last.part === part && !open && last.items.length < (part === "p5" ? 10 : 20)) last.items.push(client);
     else out.push({ id: same, part, key: l.id, from: index + 1, passages: passagesOf(l), audio, say, items: [client] });
   });
   return out.map(({ id: _id, ...g }) => g);
@@ -88,15 +91,15 @@ function buildSteps(set: ExamSet, loaded: { l: Loaded; part: Part }[], studyId: 
     return [{ id: "w1", mode: "viet", part: "w1", groups: first, seconds: WRITING_SECONDS.w1 },
       ...groups.filter((g) => g.part !== "w1").map((g): Step => ({ id: g.key, mode: "viet", part: g.part, groups: [g], seconds: WRITING_SECONDS[g.part] }))];
   }
-  if (kind === "vstep") {
+  if (kind === "vstep" || kind === "ielts") {
     const byKey = new Map(loaded.map((e) => [e.l.id, e.l.item]));
     const listening = groups.filter((g) => isListening(g.part));
-    const reading = groups.filter((g) => g.part.startsWith("vr"));
-    const writing = groups.filter((g) => g.part.startsWith("vw"));
-    const speaking = groups.filter((g) => g.part.startsWith("vs"));
+    const reading = groups.filter((g) => isFourSkill(g.part, "r"));
+    const writing = groups.filter((g) => isFourSkill(g.part, "w"));
+    const speaking = groups.filter((g) => isFourSkill(g.part, "s"));
     return [
       ...listening.map((g): Step => ({ id: g.key, mode: "nghe", part: g.part, groups: [g], prep: LISTENING_PREP[g.part], seconds: answerSeconds(g.part) * g.items.length })),
-      ...(reading.length ? [{ id: "vstep-doc", mode: "doc" as const, part: reading[0].part, groups: reading, seconds: readingSeconds }] : []),
+      ...(reading.length ? [{ id: `${kind}-doc`, mode: "doc" as const, part: reading[0].part, groups: reading, seconds: readingSeconds }] : []),
       ...writing.map((g): Step => ({ id: g.key, mode: "viet", part: g.part, groups: [g], seconds: WRITING_SECONDS[g.part] })),
       ...speaking.map((g): Step => ({ id: g.key, mode: "noi", part: g.part, groups: [g], ...speakingTime(byKey.get(g.key)!) })),
     ];
@@ -199,15 +202,16 @@ async function finish(userId: string, id: string, queue: string[], data: ExamDat
   const list = [...parts].map(([part, s]) => ({ part, ...s }));
   const sum = (listening: boolean) => list.filter((p) => isListening(p.part) === listening).reduce((a, p) => ({ right: a.right + p.right, total: a.total + p.total }), { right: 0, total: 0 });
   const [l, r] = [sum(true), sum(false)];
+  const family = familyOf(data.set);
   const result: Result = practice
     ? { parts: list, practice: true }
-    : isVstep(data.set)
+    : family !== "toeic"
       ? {
           parts: list,
           over: data.late,
-          vstep: {
-            ...(l.total ? { listening: vstepRange(l.right, l.total) } : {}),
-            ...(r.total ? { reading: vstepRange(r.right, r.total) } : {}),
+          [family]: {
+            ...(l.total ? { listening: family === "ielts" ? ieltsRange("listening", l.right, l.total) : vstepRange(l.right, l.total) } : {}),
+            ...(r.total ? { reading: family === "ielts" ? ieltsRange("reading", r.right, r.total) : vstepRange(r.right, r.total) } : {}),
           },
         }
       : { parts: list, over: data.late, ...(l.total ? { listening: sectionRange(l.right, l.total) } : {}), ...(r.total ? { reading: sectionRange(r.right, r.total) } : {}) };
@@ -242,25 +246,20 @@ export async function gradeExam(userId: string, id: string): Promise<string | nu
   const practice = modeOf(exam.data) === "luyen";
   let result = exam.data.result!;
   if (!problem && !practice) {
-    if (isVstep(exam.data.set)) {
-      const scoreParts = (prefix: string) => {
-        const subset = loaded.filter(({ part }) => part.startsWith(prefix));
+    const family = familyOf(exam.data.set);
+    if (family !== "toeic") {
+      const scoreParts = (skill: "w" | "s") => {
+        const subset = loaded.filter(({ part }) => isFourSkill(part, skill));
         const max = subset.reduce((s, { part }) => s + maxPoints(part), 0);
         const earned = subset.reduce((s, { l, part }) => s + (reviews[l.id]?.score ?? 0) * maxPoints(part), 0);
-        return max ? vstepRange(earned, max) : undefined;
+        return max ? openBand(family, earned, max) : undefined;
       };
-      const writing = scoreParts("vw");
-      const speaking = scoreParts("vs");
-      const prev = exam.data.result!.vstep ?? {};
+      const writing = scoreParts("w");
+      const speaking = scoreParts("s");
+      const prev = exam.data.result![family] ?? {};
       const allFour = [prev.listening, prev.reading, writing, speaking].filter((x): x is Range => !!x);
-      const roundHalf = (n: number) => Math.round(n * 2) / 2;
-      const overall = allFour.length === 4
-        ? {
-            low: roundHalf(allFour.reduce((s, x) => s + x.low, 0) / 4),
-            high: roundHalf(allFour.reduce((s, x) => s + x.high, 0) / 4),
-          }
-        : undefined;
-      result = { ...exam.data.result!, vstep: { ...prev, ...(writing ? { writing } : {}), ...(speaking ? { speaking } : {}), ...(overall ? { overall } : {}) } };
+      const overall = allFour.length === 4 ? averageRange(allFour) : undefined;
+      result = { ...exam.data.result!, [family]: { ...prev, ...(writing ? { writing } : {}), ...(speaking ? { speaking } : {}), ...(overall ? { overall } : {}) } };
     } else {
       const earned = loaded.reduce((s, { l, part }) => s + (reviews[l.id]?.score ?? 0) * maxPoints(part), 0);
       const max = loaded.reduce((s, { part }) => s + maxPoints(part), 0);
@@ -276,6 +275,8 @@ export async function gradeExam(userId: string, id: string): Promise<string | nu
 export type ResultItem = {
   key: string; number: number; prompt: string; correct: boolean | null; blank: boolean; explain: string;
   options?: { text: string; right: boolean; mine: boolean }[]; image?: { src: string; alt: string };
+  /** Câu điền chữ: chữ người học đã gõ và các cách viết được tính đúng. */
+  typed?: { mine: string; answers: string[] };
   said?: string; review?: Review; model?: string;
 };
 export type ResultGroup = { key: string; part: Part; passages: Passage[]; transcript?: Line[]; sound?: Sound; items: ResultItem[] };
@@ -293,11 +294,12 @@ export async function getExamResult(userId: string, id: string): Promise<ExamRes
     const raw = data.answers[l.id];
     const given = toGiven(raw, l, id);
     const open = item.kind === "read" || OPEN_KINDS.includes(item.kind);
-    const order = item.kind === "hear" ? hearOrder(item) : item.kind === "choice" ? mixed(4, orderSeed(id, l.id)) : null;
+    const order = item.kind === "hear" || item.kind === "choice" ? shownOrder(item, orderSeed(id, l.id)) : null;
     const entry: ResultItem = {
       key: l.id, number: i + 1, prompt: promptOf(item), explain: item.explain, blank: given.kind === "unknown",
       correct: open ? null : grade(item, given).correct,
       ...(order && "options" in item ? { options: order.map((o, shown) => ({ text: item.options[o], right: o === 0, mine: raw === shown })) } : {}),
+      ...(item.kind === "write" ? { typed: { mine: typeof raw === "string" ? raw.trim() : "", answers: item.answers } } : {}),
       image: toClient(l, id, false).image,
       ...(open ? {
         said: typeof raw === "string" ? raw : "", model: answerOf(item),
@@ -316,12 +318,12 @@ export async function getExamResult(userId: string, id: string): Promise<ExamRes
 export type ExamPast = { id: string; set: ExamSet; mode: ExamMode; at: number; result: Result };
 export type ExamCard = { set: ExamSet; questions: number; open: { id: string; answered: number } | null; openPractice: { id: string; answered: number } | null };
 
-export async function getExams(userId: string, kind: "toeic" | "vstep" = "toeic"): Promise<{ cards: ExamCard[]; past: ExamPast[] }> {
+export async function getExams(userId: string, family: Family = "toeic"): Promise<{ cards: ExamCard[]; past: ExamPast[] }> {
   const rows = await all<StudyRow>("SELECT * FROM studies WHERE user_id = ? AND kind = 'exam' ORDER BY updated_at DESC", [userId]);
   const counts = new Map((await all<{ set: ExamSet; n: number }>(`SELECT l.test_set AS "set", COUNT(*) AS n FROM items i JOIN lessons l ON l.id = i.lesson_id
     WHERE l.test_set IS NOT NULL AND l.status = 'published' AND i.status = 'published' GROUP BY l.test_set`)).map((r) => [r.set, r.n]));
   const data = (r: StudyRow) => JSON.parse(r.data!) as ExamData;
-  const match = (s: ExamSet) => (kind === "vstep" ? isVstep(s) : !isVstep(s));
+  const match = (s: ExamSet) => familyOf(s) === family;
   return {
     cards: EXAM_SETS.filter((s) => match(s) && counts.get(s)).map((set) => {
       const openThat = rows.find((r) => r.status === "open" && data(r).set === set && modeOf(data(r)) === "that");
