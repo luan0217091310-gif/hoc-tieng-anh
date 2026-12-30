@@ -14,6 +14,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
+import { practiceSets } from "../content/nghe-noi/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
 import { audioId, itemClips } from "../src/lib/audio-id.ts";
 
@@ -42,6 +43,7 @@ for (const lines of [
   ...await addedLessons(),
   ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
   ...placement.flatMap(itemClips),
+  ...practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
 ]) if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
@@ -61,7 +63,7 @@ if (todo.length === 0) { writeList(); process.exit(0); }
 
 const entry = createRequire(path.join(process.env.KOKORO_DIR ?? process.cwd(), "x.js")).resolve("kokoro-js");
 const { KokoroTTS } = await import(pathToFileURL(entry).href);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, lines] of todo) {

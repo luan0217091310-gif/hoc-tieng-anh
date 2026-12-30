@@ -78,6 +78,13 @@ const MIGRATIONS = [
   CREATE INDEX ai_calls_by_day ON ai_calls(day, created_at);
   CREATE INDEX ai_calls_by_user_day ON ai_calls(user_id, day);
   `,
+  `
+  CREATE TABLE practice (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, set_id TEXT NOT NULL, mode TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0, lines TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, set_id, mode)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

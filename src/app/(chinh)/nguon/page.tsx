@@ -9,6 +9,8 @@ export default function Sources() {
       <p className="mt-4">Câu hỏi, bài đọc, hội thoại và lời giải được viết mới cho trang này, không lấy từ đề thi thật. TOEIC là nhãn hiệu của ETS; trang này không do ETS làm hay xác nhận.</p>
       <h2 className="mt-8 text-xl">Giọng đọc</h2>
       <p>Tạo bằng mô hình mã nguồn mở Kokoro 82M (giấy phép Apache 2.0), không phải giọng người thật.</p>
+      <h2 className="mt-8 text-xl">Chấm phát âm</h2>
+      <p>Dùng mô hình mở wav2vec2-base-en-phoneme-ctc-41h (giấy phép Apache 2.0) và ONNX Runtime Web (giấy phép MIT), chạy ngay trong trình duyệt của bạn. Giọng thu không gửi đi đâu.</p>
       <h2 className="mt-8 text-xl">Phiên âm</h2>
       <p>Theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ.</p>
       <h2 className="mt-8 text-xl">Ảnh</h2>

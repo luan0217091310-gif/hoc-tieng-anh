@@ -27,6 +27,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
 | Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
+| Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, 18 bộ từ, thẻ ôn có nhắc từ sắp quên |
 | TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
@@ -50,6 +51,16 @@ Trên máy chủ thì đặt biến `ANTHROPIC_API_KEY` trong phần cài đặt
 - `AI_MODEL`: mặc định `claude-opus-5-6`. Mô hình này yêu cầu lưu dữ liệu 30 ngày phía Anthropic.
 
 Chữ người học viết hoặc nói (đã đổi thành chữ) được gửi tới Anthropic để góp ý. Tên và tài khoản thì không.
+
+## Bật chấm giọng
+
+Màn Nói theo thu và nghe lại được ngay. Muốn máy chỉ ra âm nào chưa rõ thì cài thêm bộ chấm giọng, khoảng 140 MB, nằm ngoài repo:
+
+1. Ghi `KHO_DIR=C:/duong-dan/kho` vào `.env.local`. Đây là thư mục chứa dữ liệu lớn, chưa có thì tạo thư mục trống.
+2. Chạy `npm run cai-giong`. Cần có [uv](https://docs.astral.sh/uv/) để đổi mô hình sang dạng chạy trong trình duyệt.
+3. Khởi động lại trang.
+
+Trình duyệt của người học tải bộ này một lần rồi tự chấm. Giọng thu không gửi đi đâu, kể cả về máy chủ của trang; trang chỉ lưu điểm và tên các âm chưa rõ. Máy chấm đúng tới đâu: `docs/do-giong.md`.
 
 ## Trang xếp bài thế nào
 
