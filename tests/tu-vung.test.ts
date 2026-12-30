@@ -1,8 +1,10 @@
 import { existsSync, readdirSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CLIPS } from "@content/am-thanh.ts";
 import { NEAR } from "@content/tu-vung/gan-nhau.ts";
 import { wordSets } from "@content/tu-vung/index.ts";
 import { WORD_GROUPS, WORD_LEVELS, type SetWord } from "@content/tu-vung/khuon.ts";
+import { audioId, exampleLines, wordLines } from "@/lib/audio-id.ts";
 import { one, run } from "@/lib/db.ts";
 import { KIND_NAME, PLAYS, type Play } from "@/lib/labels.ts";
 import { dayInVietnam, getOpen, inDays } from "@/lib/study.ts";
@@ -134,4 +136,9 @@ describe("lượt chơi", () => {
     const bare = words.find((w) => !w.example);
     if (bare) expect(modesFor(bare)).not.toContain("dien");
   });
+});
+
+it("từ nào và câu ví dụ nào cũng có giọng đọc (thiếu thì chạy npm run am-thanh)", () => {
+  const silent = sets.flatMap((s) => s.words).filter((w) => !CLIPS.includes(audioId(wordLines(w.word))) || (w.example && !CLIPS.includes(audioId(exampleLines(w.example)))));
+  expect(silent.map((w) => w.word)).toEqual([]);
 });
