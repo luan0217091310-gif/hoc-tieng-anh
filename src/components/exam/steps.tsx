@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
 import type { Group, RawAnswer, Step } from "@/lib/exam-store.ts";
 import { PART_GUIDE, PART_NAME } from "@/lib/labels.ts";
 import { Sentence } from "../ui.tsx";
@@ -44,9 +45,15 @@ export function ListeningStep({ step, answers, answer, next }: Common) {
   useEffect(() => { if (phase === "play") return playSound(group, 1, (failed) => setPhase(failed ? "failed" : "pick")); }, [phase, group, round]);
   useEffect(() => {
     if (phase !== "pick" && phase !== "wait") return;
-    const timer = setInterval(() => setLeft((s) => s - 1), 1000);
-    return () => clearInterval(timer);
-  }, [phase]);
+    let state: ClockState = { remainingMs: (phase === "wait" ? step.prep! : step.seconds!) * 1000, last: clockSample() };
+    const sync = () => {
+      state = advanceClock(state, clockSample()).state;
+      setLeft(remainingSeconds(state.remainingMs));
+    };
+    const timer = setInterval(sync, CLOCK_TICK_MS);
+    document.addEventListener("visibilitychange", sync);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
+  }, [phase, step.prep, step.seconds]);
   useEffect(() => {
     if (left > 0) return;
     if (phase === "wait") { setPhase("play"); setLeft(step.seconds!); }
@@ -152,9 +159,15 @@ export function SpeakingStep({ step, answer, next }: Common) {
       const timer = setTimeout(() => { act.current.answer(item.key, heard.current); act.current.next(); }, 1500);
       return () => clearTimeout(timer);
     }
-    const timer = setInterval(() => setLeft((s) => s - 1), 1000);
-    return () => clearInterval(timer);
-  }, [phase, group, item.key, readFirst, step.seconds]);
+    let state: ClockState = { remainingMs: (phase === "prep" ? step.prep! : step.seconds!) * 1000, last: clockSample() };
+    const sync = () => {
+      state = advanceClock(state, clockSample()).state;
+      setLeft(remainingSeconds(state.remainingMs));
+    };
+    const timer = setInterval(sync, CLOCK_TICK_MS);
+    document.addEventListener("visibilitychange", sync);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
+  }, [phase, group, item.key, readFirst, step.prep, step.seconds]);
 
   useEffect(() => {
     if (left > 0) return;

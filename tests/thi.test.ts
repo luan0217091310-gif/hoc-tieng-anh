@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, expect, it } from "vitest";
 import { sectionRange } from "@/lib/exam.ts";
+import { advanceClock, HIDDEN_SLEEP_MS, remainingSeconds, VISIBLE_SLEEP_MS, type ClockState } from "@/lib/exam-clock.ts";
 import { getExam, getExamResult, getExams, saveExam, startExam, type ExamView, type RawAnswer } from "@/lib/exam-store.ts";
 import { getAbilities, getOpen, getPartScores, getReviewList } from "@/lib/study.ts";
 import { correct, itemOf, newUser, useTempDb } from "./may-thu.ts";
@@ -85,4 +86,60 @@ it("khoảng điểm nằm trong thang và tăng theo số câu đúng", () => {
   expect(list[0].low).toBe(5);
   expect(list[4].high).toBe(495);
   for (let i = 1; i < list.length; i++) expect(list[i].low).toBeGreaterThan(list[i - 1].low);
+});
+
+it("đồng hồ thi tính theo giờ thật khi tab bị ẩn và bị làm chậm nhịp", () => {
+  let state: ClockState = { remainingMs: 480_000, last: { mono: 1_000, wall: 100_000, hidden: false } };
+  // Chuyển sang tab khác sau 300 ms
+  state = advanceClock(state, { mono: 1_300, wall: 100_300, hidden: true }).state;
+  // Giả lập trình duyệt chỉ đánh thức mỗi 1,7 giây trong 70 giây (giống đo thật trên Edge)
+  let t = 1_300;
+  let w = 100_300;
+  for (let i = 0; i < 41; i++) {
+    t += 1_700; w += 1_700;
+    state = advanceClock(state, { mono: t, wall: w, hidden: true }).state;
+  }
+  // Sau 5 phút, trình duyệt đánh thức mỗi 60 giây một lần
+  for (let i = 0; i < 3; i++) {
+    t += 60_000; w += 60_000;
+    const step = advanceClock(state, { mono: t, wall: w, hidden: true });
+    expect(step.slept).toBe(false);
+    state = step.state;
+  }
+  // Quay lại tab thi
+  t += 500; w += 500;
+  state = advanceClock(state, { mono: t, wall: w, hidden: false }).state;
+  const elapsed = t - 1_000;
+  expect(state.remainingMs).toBe(480_000 - elapsed);
+  expect(remainingSeconds(state.remainingMs)).toBe(Math.ceil((480_000 - elapsed) / 1000));
+});
+
+it("đồng hồ thi không trừ giờ khi máy ngủ hoặc đổi giờ hệ thống", () => {
+  const start: ClockState = { remainingMs: 300_000, last: { mono: 5_000, wall: 1_000_000, hidden: false } };
+  // Máy ngủ 2 phút lúc đang mở tab thi (Windows: cả mono và wall cùng nhảy)
+  const visSleep = advanceClock(start, { mono: 5_000 + VISIBLE_SLEEP_MS + 60_000, wall: 1_000_000 + VISIBLE_SLEEP_MS + 60_000, hidden: false });
+  expect(visSleep.slept).toBe(true);
+  expect(visSleep.state.remainingMs).toBe(300_000);
+
+  // Máy ngủ 3 phút lúc tab đang ẩn (vượt ngưỡng đánh thức 75 giây)
+  const hiddenStart: ClockState = { remainingMs: 300_000, last: { mono: 5_000, wall: 1_000_000, hidden: true } };
+  const hiddenSleep = advanceClock(hiddenStart, { mono: 5_000 + HIDDEN_SLEEP_MS + 60_000, wall: 1_000_000 + HIDDEN_SLEEP_MS + 60_000, hidden: false });
+  expect(hiddenSleep.slept).toBe(true);
+  expect(hiddenSleep.state.remainingMs).toBe(300_000);
+
+  // macOS/Linux ngủ 5 phút: mono hầu như không tăng, wall nhảy 5 phút
+  const unixSleep = advanceClock(start, { mono: 5_500, wall: 1_300_500, hidden: false });
+  expect(unixSleep.slept).toBe(true);
+  expect(unixSleep.state.remainingMs).toBe(300_000);
+
+  // Giờ hệ thống lùi lại do đồng bộ NTP: đồng hồ vẫn trừ theo mono bình thường
+  const ntpBack = advanceClock(start, { mono: 6_000, wall: 900_000, hidden: false });
+  expect(ntpBack.slept).toBe(false);
+  expect(ntpBack.state.remainingMs).toBe(299_000);
+
+  // Chạm 0 thì dừng ở 0, không âm
+  const nearEnd: ClockState = { remainingMs: 10_000, last: { mono: 1_000, wall: 100_000, hidden: true } };
+  const zero = advanceClock(nearEnd, { mono: 31_000, wall: 130_000, hidden: false });
+  expect(zero.state.remainingMs).toBe(0);
+  expect(remainingSeconds(zero.state.remainingMs)).toBe(0);
 });

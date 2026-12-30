@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
 import type { ExamView, RawAnswer, SaveInput } from "@/lib/exam-store.ts";
 import { EXAMS } from "@/lib/exam.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
@@ -24,6 +25,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const support = useSpeechSupport();
   const dialog = useRef<HTMLDialogElement>(null);
   const state = useRef({ at, answers, left, over });
+  const clockRef = useRef<{ stepId: string; clock: ClockState } | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const step = exam.steps[at];
@@ -31,8 +33,20 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const timed = step.mode === "doc" || step.mode === "viet";
   const seconds = timed ? left ?? step.seconds! : null;
   const count = useMemo(() => Object.values(answers).filter(filled).length, [answers]);
-  const fresh = exam.step === 0 && count === 0 && at === 0;
+  const fresh = exam.step === 0 && count === 0 && at === 0 && left === null;
   useEffect(() => { state.current = { at, answers, left, over }; });
+
+  const syncClock = useCallback(() => {
+    const entry = clockRef.current;
+    if (!entry || entry.stepId !== step.id) return;
+    const { state: nextClock } = advanceClock(entry.clock, clockSample());
+    entry.clock = nextClock;
+    const nextLeft = remainingSeconds(nextClock.remainingMs);
+    if (state.current.left !== nextLeft) {
+      state.current.left = nextLeft;
+      setLeft(nextLeft);
+    }
+  }, [step.id]);
 
   const payload = useCallback((finish?: boolean): SaveInput => {
     const { at: step, ...rest } = state.current;
@@ -59,14 +73,25 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
 
   useEffect(() => {
     if (!running) return;
-    const tick = timed && !over ? setInterval(() => setLeft((s) => Math.max(0, (s ?? step.seconds!) - 1)), 1000) : undefined;
-    const auto = setInterval(() => void save(), 20000);
-    const leave = () => {
+    let tick: ReturnType<typeof setInterval> | undefined;
+    if (timed && !over) {
+      const now = clockSample();
+      if (clockRef.current?.stepId === step.id) {
+        clockRef.current.clock = { remainingMs: clockRef.current.clock.remainingMs, last: now };
+      } else {
+        const startSeconds = state.current.left ?? step.seconds!;
+        clockRef.current = { stepId: step.id, clock: { remainingMs: startSeconds * 1000, last: now } };
+      }
+      tick = setInterval(syncClock, CLOCK_TICK_MS);
+    }
+    const auto = setInterval(() => { if (timed && !over) syncClock(); void save(); }, 20000);
+    const onVisibility = () => {
+      if (timed && !over) syncClock();
       if (document.visibilityState === "hidden") navigator.sendBeacon(`/api/thi/${exam.id}`, new Blob([JSON.stringify(payload())], { type: "application/json" }));
     };
-    document.addEventListener("visibilitychange", leave);
-    return () => { clearInterval(tick); clearInterval(auto); document.removeEventListener("visibilitychange", leave); };
-  }, [running, timed, over, step, save, payload, exam.id]);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { clearInterval(tick); clearInterval(auto); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [running, timed, over, step.id, step.seconds, syncClock, save, payload, exam.id]);
 
   useEffect(() => { if (timed && left === 0 && !over) { setOver(true); setAsking(true); } }, [left, timed, over]);
   useEffect(() => { if (asking) dialog.current?.showModal(); else dialog.current?.close(); }, [asking]);
@@ -74,6 +99,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const answer = useCallback((key: string, value: RawAnswer) => setAnswers((a) => ({ ...a, [key]: value })), []);
   const next = useCallback(() => {
     if (last) { setAsking(true); return; }
+    clockRef.current = null;
     setAt((n) => n + 1); setLeft(null);
     if (over && step.mode !== "doc") setOver(false);
     window.scrollTo(0, 0);
@@ -93,7 +119,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     if (await save(true)) { router.refresh(); return; }
     setSending(false);
   }
-  const pause = () => { setRunning(false); void save(); };
+  const pause = () => { if (timed && !over) syncClock(); setRunning(false); void save(); };
 
   const speaking = EXAMS[exam.set].kind === "noi";
   const total = exam.total;
