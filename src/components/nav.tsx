@@ -6,9 +6,14 @@ import { Icon } from "./ui.tsx";
 
 const LINKS = [
   { href: "/hom-nay", name: "Hôm nay", icon: "today" },
-  { href: "/luyen-tap", name: "Luyện tập", icon: "pick", also: ["/tu-chon", "/tu-vung"] },
+  {
+    href: "/luyen-tap",
+    name: "Luyện tập",
+    icon: "pick",
+    also: ["/tu-chon", "/tu-vung", "/tu-dien", "/nghe-noi", "/phat-am", "/giao-tiep", "/truyen", "/podcast", "/video", "/ngu-phap", "/chu-de", "/ghi-chu"],
+  },
   { href: "/on-lai", name: "Ôn lại", icon: "review" },
-  { href: "/toeic", name: "TOEIC", icon: "exam" },
+  { href: "/toeic", name: "TOEIC", icon: "exam", also: ["/vstep"] },
   { href: "/tien-bo", name: "Tiến bộ", icon: "progress" },
 ] as const satisfies readonly { href: string; name: string; icon: string; also?: readonly string[] }[];
 
