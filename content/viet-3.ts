@@ -1,0 +1,120 @@
+import { compose, order, point, write, type Lesson } from "./types.ts";
+
+const SUA_LOI = "Câu này có một lỗi. Viết lại cho đúng.";
+
+/** Viết về công nghệ và sức khỏe, mỗi mức một bài cho từng chủ đề. */
+export const viet3: Lesson[] = [
+  {
+    id: "viet-a2-6", skill: "viet", level: "A2", topic: "cong-nghe",
+    title: "Tự viết: nhắn hỏi mua máy tính cũ", hook: "Is the laptop still ___?",
+    tip: { text: "Hỏi mua đồ cũ thì hỏi ba điều: còn không, dùng bao lâu rồi, xem ở đâu. Mỗi điều một câu ngắn.",
+      examples: [["Is it still available?", "Nó còn không?"], ["How old is it?", "Nó dùng bao lâu rồi?"]] },
+    items: [
+      write("Trật tự câu hỏi", SUA_LOI, "How old the laptop is?", ["How old is the laptop?"], "Câu hỏi đưa “is” lên trước chủ ngữ: “How old is…?”"),
+      write("Mạo từ", "Điền một từ.", "I need ___ computer for my English class.", ["a"], "“Computer” đếm được, nhắc lần đầu và nói chung chung nên dùng “a”."),
+      order("Trật tự câu", "Tôi có thể tới xem nó vào thứ Bảy không?", ["Can I", "come and see it", "on Saturday?"], "“Can I” đứng đầu câu xin phép. Ngày đi với “on”.", ["On Saturday can I come and see it?"]),
+      compose("Viết tin nhắn", "Bạn thấy một người bán máy tính xách tay cũ giá 200 đô. Viết tin nhắn: hỏi còn máy không, hỏi máy dùng bao lâu rồi, hẹn một ngày tới xem.", 25,
+        [point("Lời chào", "hi", "hello", "dear"), point("Hỏi còn máy không", "still available", "still have", "still for sale", "available"), point("Hỏi máy dùng bao lâu", "how old", "how long"), point("Hẹn ngày xem", "come and see", "see it", "look at it", "visit", "meet", "come on", "on saturday", "on sunday")],
+        "Hi,\n\nI saw your laptop online. Is it still available? How old is it, and is the battery good? If you still have it, can I come and see it on Saturday morning?\n\nThank you,\nHoa",
+        "“Is it still available?” là câu mở đầu quen thuộc khi mua đồ cũ. “Come and see” là tới xem."),
+    ],
+  },
+  {
+    id: "viet-a2-7", skill: "viet", level: "A2", topic: "suc-khoe",
+    title: "Tự viết: xin phép cô giáo cho con nghỉ", hook: "My son is sick and cannot ___ to school today.",
+    tip: { text: "Tin xin nghỉ cho con cần: ai, bị gì, nghỉ mấy ngày. Bệnh thông thường dùng “has a”: has a fever, has a cough.",
+      examples: [["He has a fever.", "Cháu bị sốt."], ["She will be back on Monday.", "Thứ Hai cháu sẽ đi học lại."]] },
+    items: [
+      write("Hòa hợp chủ ngữ", SUA_LOI, "My daughter have a fever.", ["My daughter has a fever."], "“My daughter” là ngôi thứ ba số ít nên dùng “has”."),
+      write("Động từ khuyết thiếu", SUA_LOI, "He cannot to go to school today.", ["He cannot go to school today.", "He can't go to school today."], "Sau “can, cannot” là động từ nguyên thể, không có “to”."),
+      order("Trật tự câu", "Bác sĩ nói cháu nên ở nhà hai ngày.", ["The doctor says", "he should stay", "at home", "for two days."], "“For two days” chỉ khoảng thời gian, đứng cuối câu."),
+      compose("Viết tin nhắn", "Con bạn (tên An) bị sốt. Viết tin nhắn cho cô giáo Green: con bị gì, nghỉ mấy ngày, hỏi bài tập về nhà.", 25,
+        [point("Chào đúng tên", "green"), point("Nói con bị gì", "fever", "sick", "ill", "a cold", "a cough", "not well"), point("Nghỉ bao lâu", "today", "tomorrow", "# days", "two days", "three days", "a few days", "back on", "until", "a week"), point("Hỏi bài tập", "homework", "schoolwork", "exercises", "lessons")],
+        "Dear Ms. Green,\n\nMy son An has a fever and cannot go to school today. The doctor says he should stay at home for two days. He will be back on Thursday. Could you please send me his homework?\n\nThank you very much,\nHoa Le",
+        "“Could you please send me…?” là cách nhờ lịch sự với thầy cô. “Homework” không có số nhiều."),
+    ],
+  },
+  {
+    id: "viet-b1-7", skill: "viet", level: "B1", topic: "cong-nghe",
+    title: "Tự viết: báo lỗi cho bộ phận kỹ thuật", hook: "Every time I open the file, the program ___.",
+    tip: { text: "Người sửa lỗi cần biết: bạn đang làm gì, chuyện gì xảy ra, bạn đã thử cách nào. Viết theo đúng thứ tự đó, đừng chỉ viết “It doesn't work”.",
+      examples: [["Every time I click Save, the screen freezes.", "Cứ bấm Lưu là màn hình đứng."], ["I have already restarted it twice.", "Tôi đã khởi động lại hai lần rồi."]] },
+    items: [
+      write("Hiện tại hoàn thành", SUA_LOI, "I have already try another browser.", ["I have already tried another browser.", "I've already tried another browser."], "Sau “have” cần quá khứ phân từ: “tried”. “Already” đứng giữa hai động từ."),
+      write("Hiện tại đơn", "Điền dạng đúng của từ trong ngoặc.", "Every time I click Print, the program ___ (close).", ["closes"], "“Every time” nói việc lặp lại nên dùng hiện tại đơn; “the program” số ít nên thêm “s”."),
+      compose("Viết email", "Phần mềm ở chỗ làm tự tắt mỗi khi bạn in. Viết email cho bộ phận kỹ thuật: vấn đề là gì, bắt đầu từ khi nào, bạn đã thử cách nào, bạn cần xong trước lúc nào.", 50,
+        [point("Tả vấn đề", "closes", "close", "stops", "freezes", "crashes", "does not print", "cannot print", "will not print", "shuts down"), point("Bắt đầu từ khi nào", "since", "yesterday", "this morning", "started", "began", "last week", "on monday"), point("Đã thử cách nào", "i have tried", "i have already", "i tried", "i restarted", "i have restarted", "i checked", "i have checked"), point("Cần trước lúc nào", "by", "before", "deadline")],
+        "Hello,\n\nI'm having a problem with the invoice program. Every time I click Print, it closes without a message. This started yesterday afternoon, after the last update. I have already restarted my computer and tried another printer, but nothing has changed.\n\nI need to print twelve invoices before noon tomorrow. Could someone please look at it today?\n\nThank you,\nQuang Do",
+        "Chi tiết như “after the last update” giúp người sửa tìm ra nguyên nhân nhanh hơn. Kết bằng hạn và lời nhờ cụ thể."),
+    ],
+  },
+  {
+    id: "viet-b1-8", skill: "viet", level: "B1", topic: "suc-khoe",
+    title: "Tự viết: kể lần đầu thử một môn thể thao", hook: "I was so nervous that I almost ___ home.",
+    tip: { text: "Kể chuyện có cảm xúc: trước đó mình thấy sao, chuyện gì xảy ra, sau đó mình thấy sao. “So… that…” nối cảm xúc với kết quả.",
+      examples: [["I was so tired that I fell asleep on the bus.", "Tôi mệt tới mức ngủ quên trên xe buýt."], ["To my surprise, …", "Tôi ngạc nhiên là…"]] },
+    items: [
+      write("So và such", "Điền một từ.", "The water was ___ cold that I screamed.", ["so"], "“So” đi với tính từ đứng một mình; “such” đi với cụm có danh từ."),
+      write("Quá khứ đơn", SUA_LOI, "At first I feel nervous, but then I started to enjoy it.", ["At first I felt nervous, but then I started to enjoy it.", "At first, I felt nervous, but then I started to enjoy it."], "Cả câu chuyện ở quá khứ nên “feel” thành “felt”."),
+      order("Trật tự câu", "Tôi mệt tới mức không đi nổi về nhà.", ["I was", "so tired", "that", "I couldn't walk home."], "“So” + tính từ + “that” + mệnh đề chỉ kết quả."),
+      compose("Kể chuyện", "Kể lần đầu bạn thử một môn thể thao hoặc một cách tập mới. Nói bạn thấy sao lúc đầu, chuyện gì xảy ra, và bạn học được gì.", 60,
+        [point("Nói môn gì và khi nào", "last year", "last month", "last summer", "when i was", "years ago", "the first time", "last week", "in 20"), point("Cảm xúc lúc đầu", "nervous", "scared", "excited", "afraid", "worried", "shy", "at first"), point("Một chuyện xảy ra", "fell", "lost", "helped", "laughed", "forgot", "hit", "stopped", "won", "hurt", "taught", "showed", "tried"), point("Cảm nhận sau đó", "in the end", "now", "after that", "since then", "finally", "learned")],
+        "Last summer my cousin took me to a climbing gym for the first time. I was so nervous that I almost went home. The wall looked as high as a house. Halfway up, I made the mistake of looking down, and I stopped moving. My cousin didn't laugh. She told me where to put my left foot, and then my right hand. Five minutes later I touched the top. Since then we have gone every Friday. I learned that I don't have to be brave for the whole wall, only for the next step.",
+        "Chọn một khoảnh khắc nhỏ (nhìn xuống rồi đứng im) và kể kỹ, thay vì liệt kê cả buổi."),
+    ],
+  },
+  {
+    id: "viet-b2-6", skill: "viet", level: "B2", topic: "cong-nghe",
+    title: "Tự viết: xin lỗi khách vì trang bị sập", hook: "We are ___ sorry for the trouble this has caused.",
+    tip: { text: "Thư xin lỗi tốt có bốn phần: chuyện gì xảy ra, ảnh hưởng tới ai, đã sửa thế nào, bù ra sao. Nhận trách nhiệm bằng “we”, đừng núp sau câu bị động “mistakes were made”.",
+      examples: [["We should have told you sooner.", "Lẽ ra chúng tôi phải báo sớm hơn."], ["To make up for this, …", "Để bù lại, …"]] },
+    items: [
+      write("Should have", "Viết lại câu, dùng “should have”.", "We didn't warn you, and that was wrong. → We should ___ you.", ["have warned"], "“Should have” + quá khứ phân từ: lẽ ra phải làm mà không làm."),
+      write("Giới từ", "Điền một từ.", "We apologize ___ the inconvenience.", ["for"], "“Apologize for something”, còn “apologize to somebody”."),
+      compose("Viết thư", "Trang bán vé của công ty bạn bị sập ba tiếng tối qua. Viết email cho khách: chuyện gì xảy ra, vé đã mua có còn không, bạn đã làm gì, bù cho khách thế nào.", 70,
+        [point("Nhận lỗi", "sorry", "apologize", "apologise", "apologies"), point("Nói chuyện gì đã xảy ra", "last night", "yesterday", "three hours", "# hours", "between"), point("Trấn an về vé đã mua", "your ticket", "your tickets", "all tickets", "tickets", "bookings", "your booking"), point("Đã sửa thế nào", "fixed", "repaired", "we have added", "working again", "back online", "solved", "restored"), point("Bù cho khách", "discount", "refund", "free", "voucher", "make up for", "percent")],
+        "Dear customers,\n\nLast night our website was down for almost three hours, just as tickets for the spring festival went on sale. We are truly sorry. We knew that many of you would visit at the same time, and we should have been better prepared.\n\nIf you received a confirmation, your ticket is safe, and you don't need to do anything. The site is working again, and we have added more servers so that it can handle a crowd.\n\nTo make up for the trouble, we will keep the early price until Sunday evening. If you were charged twice, please reply to this message, and we will refund you today.\n\nBest regards,\nThe ticket team",
+        "Câu khách cần nhất, “your ticket is safe”, nên đứng sớm và viết thật rõ. Lời bù có thời hạn cụ thể."),
+    ],
+  },
+  {
+    id: "viet-b2-7", skill: "viet", level: "B2", topic: "suc-khoe",
+    title: "Tự viết: có nên đánh thuế nước ngọt?", hook: "Opponents argue that such a tax would ___ poorer families most.",
+    tip: { text: "Bài nêu quan điểm mạnh khi có một đoạn cho phía bên kia. Viết lý lẽ hay nhất của họ, rồi trả lời nó: “It is true that… However, …”",
+      examples: [["It is true that prices matter.", "Đúng là giá cả có ảnh hưởng."], ["Even so, the evidence is encouraging.", "Dù vậy, bằng chứng khá khả quan."]] },
+    items: [
+      write("Nhượng bộ", "Điền một từ.", "___ the tax is unpopular, it seems to work.", ["Although", "Though", "While"], "Hai mệnh đề trái ý nhau, nối bằng “although”. “Despite” không đi thẳng với mệnh đề."),
+      order("Lập luận", "Người phản đối cho rằng ai cũng nên được tự chọn thứ mình uống.", ["Opponents argue that", "people should be free", "to choose", "what they drink."], "“Argue that” dẫn lời một phía. “Free to” + động từ nguyên thể."),
+      compose("Nêu quan điểm", "Có nên đánh thuế cao hơn vào nước ngọt có đường không? Nêu ý kiến của bạn, một lý do, lập luận của phía bên kia và cách bạn trả lời.", 90,
+        [point("Nêu ý kiến rõ ràng", "i believe", "in my opinion", "i think", "i support", "i am against", "i agree", "i do not think", "i am in favor"), point("Đưa lý do hoặc ví dụ", "because", "for example", "for instance", "the main reason", "since"), point("Nêu lập luận bên kia", "it is true that", "opponents", "critics", "some people", "others argue", "admittedly"), point("Trả lời lập luận đó", "however", "even so", "but this", "nevertheless", "that said", "still"), point("Kết luận", "for these reasons", "in conclusion", "overall", "on balance", "therefore", "in short")],
+        "I believe that sugary drinks should be taxed more heavily, as long as the money is spent on health. The main reason is that price changes habits in a way that advice does not. When a bottle of water costs half as much as a soda, many people choose the water without thinking about it. Companies react as well, because a tax based on sugar encourages them to put less of it in each can.\n\nIt is true that poorer families spend a larger share of their income on food and drinks, so a tax can feel unfair. However, the same families often live far from sports centers and good clinics. If the income pays for free school meals and safe places to play, they gain more than they lose.\n\nOn balance, a small tax with a clear purpose seems reasonable to me. Without that purpose, it would simply be another bill.",
+        "Bài mẫu đặt điều kiện ngay câu đầu (“as long as the money is spent on health”) rồi quay lại điều kiện đó ở câu kết."),
+    ],
+  },
+  {
+    id: "c1-viet-su-co", skill: "viet", level: "C1", topic: "cong-nghe",
+    title: "Biên bản sau sự cố", hook: "The outage could have been ___ had the alert been read.",
+    tip: { text: "Biên bản sau sự cố tìm nguyên nhân trong quy trình, không tìm người để trách. Tách ba thứ: diễn biến, nguyên nhân, việc sẽ đổi.", examples: [["The alert was sent but went unread.", "Cảnh báo đã được gửi nhưng không ai đọc."]] },
+    items: [
+      write("Bị động ở quá khứ giả định", "Điền dạng đúng của avoid.", "The delay could have been ___ with a simple checklist.", ["avoided"], "Could have been cộng quá khứ phân từ: lẽ ra đã có thể được tránh."),
+      order("Đảo ngữ thay if", "Xếp câu bắt đầu bằng Had.", ["Had the backup been tested,", "the fault", "would have come to light", "weeks earlier."], "Had the backup been tested thay cho If the backup had been tested. Come to light là lộ ra."),
+      compose("Viết biên bản", "Hệ thống đặt lịch của phòng khám ngừng hai tiếng vì ổ đĩa đầy; cảnh báo đã gửi tới hộp thư không ai đọc. Viết biên bản tiếng Anh: diễn biến, nguyên nhân, hai việc sẽ đổi. Không nêu tên người có lỗi.", 60,
+        [point("Diễn biến và thời lượng", "two hours", "2 hours", "unavailable", "stopped", "outage"), point("Nguyên nhân trực tiếp", "disk", "storage", "space", "full"), point("Lỗ hổng trong quy trình", "alert", "warning", "inbox", "mailbox"), point("Việc sẽ đổi", "will now", "from now on", "in future", "we will", "will be")],
+        "On Monday the booking system was unavailable for two hours, during which patients had to be registered on paper. No records were lost.\n\nThe immediate cause was a full disk. A warning had been issued nine days earlier, but it was sent to a shared inbox that nobody is responsible for reading. The failure therefore lay less in the equipment than in the way warnings reach us.\n\nFrom now on, alerts will go to whoever is on duty and will be repeated until somebody responds. We will also review storage at the beginning of each month, well before it becomes urgent.",
+        "Câu “The failure lay less in the equipment than in…” chỉ ra lỗ hổng quy trình mà không cần nêu tên ai."),
+    ],
+  },
+  {
+    id: "c1-viet-thu-ngo", skill: "viet", level: "C1", topic: "suc-khoe",
+    title: "Thư gửi hội đồng về phòng khám", hook: "Closing the clinic may save money, but at ___ cost?",
+    tip: { text: "Thư kiến nghị thuyết phục khi công nhận ràng buộc của người nhận trước, rồi mới đưa bằng chứng và một phương án thay thế họ làm được.", examples: [["We appreciate the pressure on the budget.", "Chúng tôi hiểu áp lực ngân sách."]] },
+    items: [
+      write("Danh hóa động từ", "Điền danh từ của close (việc đóng cửa).", "The proposed ___ of the clinic has alarmed many residents.", ["closure"], "Closure là danh từ của close khi nói về việc đóng cửa hẳn một nơi."),
+      order("Cấu trúc nhấn mạnh", "Xếp câu bắt đầu bằng What concerns us.", ["What concerns us most", "is the effect", "on residents", "who cannot drive."], "What concerns us most là chủ ngữ, theo sau là is. Cách này đẩy điều quan trọng ra cuối câu."),
+      compose("Viết thư kiến nghị", "Hội đồng định đóng phòng khám nhỏ trong khu phố để tiết kiệm. Viết thư tiếng Anh: công nhận khó khăn về ngân sách, nêu ai bị ảnh hưởng, đề nghị một phương án khác.", 60,
+        [point("Công nhận ràng buộc", "budget", "savings", "save money", "costs", "financial"), point("Nêu người chịu ảnh hưởng", "elderly", "older", "without a car", "cannot drive", "patients", "parents", "residents"), point("Đề nghị phương án khác", "instead", "alternative", "could we", "we propose", "we suggest", "would you consider", "we urge you"), point("Lời kết", "sincerely", "faithfully", "regards", "look forward")],
+        "Dear council members,\n\nWe appreciate that the budget is under severe pressure and that every service must be examined. Nevertheless, we ask you to reconsider the closure of the Mill Lane clinic.\n\nWhat concerns us most is the effect on older residents. The nearest alternative is fifty minutes away by bus, and a journey of that length tends to turn a minor complaint into one that is ignored until it is serious.\n\nWe propose that the clinic open three mornings a week instead of five days, sharing its rooms with the library. This would reduce the cost considerably while keeping care within walking distance. We would welcome the chance to discuss the figures with you.\n\nYours sincerely,\nMill Lane Residents' Group",
+        "Phương án giữ ba buổi sáng cho hội đồng một lối ra, dễ đồng ý hơn yêu cầu giữ nguyên tất cả."),
+    ],
+  },
+];

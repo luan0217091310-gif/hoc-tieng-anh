@@ -64,7 +64,7 @@ describe("bài học", () => {
     const allIds = items.map(([id]) => id);
     expect(new Set(allIds).size).toBe(allIds.length);
     const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
-    expect(lessonIds).toHaveLength(798 + 45 + 200);
+    expect(lessonIds).toHaveLength(798 + 45 + 200 + 176);
     expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);
@@ -171,7 +171,7 @@ it("ảnh nào dùng trong bài cũng có tệp và lời tả", () => {
 
 describe("từ điển", () => {
   // Đuôi địa chỉ web, email và chữ viết tắt trong bài đọc không cần nghĩa.
-  const SKIP = new Set("caf s bluedoor t d m p millstreetkitchen r hotelmarlow trailcameras".split(" "));
+  const SKIP = new Set("caf s bluedoor cityread t d m p millstreetkitchen r hotelmarlow trailcameras".split(" "));
   it("tra được mọi từ tiếng Anh trong bài học", () => {
     const text = [
       ...lessons.flatMap((l) => [...(l.audio ?? []).map((x) => x[1]), ...(l.passage ? [l.passage.title ?? "", ...l.passage.body] : []), ...l.tip.examples.map((e) => e[0])]),

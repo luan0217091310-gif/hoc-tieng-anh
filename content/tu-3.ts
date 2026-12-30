@@ -1,0 +1,113 @@
+import { choice, order, write, type Lesson } from "./types.ts";
+
+/** Từ vựng và ngữ pháp về công nghệ, sức khỏe, mỗi mức một bài cho từng chủ đề. */
+export const tu3: Lesson[] = [
+  {
+    id: "tu-a2-6", skill: "tu", level: "A2", topic: "cong-nghe",
+    title: "Bật, tắt, vặn nhỏ, sạc", hook: "Please turn ___ the lights when you leave.",
+    tip: { text: "“Turn on” là bật, “turn off” là tắt, “turn up” là vặn to, “turn down” là vặn nhỏ. Với “it”, “it” phải đứng giữa: “turn it off”.",
+      examples: [["Turn the TV on.", "Bật ti vi lên."], ["Can you turn it down?", "Vặn nhỏ nó xuống được không?"]] },
+    items: [
+      choice("Cụm động từ", { sentence: "The music is too loud. Can you turn it ___?" }, ["down", "up", "on", "in"], "Nhạc to quá nên nhờ vặn nhỏ: “turn down”."),
+      choice("Cụm động từ", { sentence: "It's dark in here. Let me turn ___ the light." }, ["on", "off", "down", "out"], "Trời tối thì bật đèn: “turn on”."),
+      write("Vị trí của it", "Sửa lỗi trong câu này.", "The TV is on. Please turn off it.", ["The TV is on. Please turn it off."], "Đại từ “it” phải đứng giữa: “turn it off”. Danh từ thì đứng giữa hay cuối đều được."),
+      choice("Vốn từ", { sentence: "My phone is almost dead. I need to ___ it." }, ["charge", "change", "send", "press"], "“Dead” ở đây là hết pin, nên cần “charge”: sạc. “Change” là đổi, rất dễ nhầm mặt chữ."),
+      order("Trật tự câu", "Bạn có thể vặn to nhạc lên không?", ["Can you", "turn up", "the music, please?"], "Danh từ dài đứng sau cả cụm: “turn up the music”.", ["Can you please turn up the music?"]),
+      choice("Vốn từ", { sentence: "Click the ___ to open the page." }, ["link", "line", "list", "ring"], "“Link” là đường dẫn bấm vào để mở trang."),
+    ],
+  },
+  {
+    id: "tu-a2-7", skill: "tu", level: "A2", topic: "suc-khoe",
+    title: "Bao nhiêu lần một tuần?", hook: "I go swimming ___ a week.",
+    tip: { text: "Hỏi mức thường xuyên bằng “How often”. Trả lời bằng “once, twice, three times” cộng “a day, a week, a month”, và đặt ở cuối câu.",
+      examples: [["How often do you exercise?", "Bạn tập thể dục bao lâu một lần?"], ["I run three times a week.", "Tôi chạy ba lần một tuần."]] },
+    items: [
+      choice("Từ để hỏi", { sentence: "“___ do you see your dentist?” “Every six months.”" }, ["How often", "How long", "How many", "How much"], "Trả lời “sáu tháng một lần” là mức thường xuyên nên hỏi “How often”."),
+      choice("Số lần", { sentence: "Take this medicine ___ a day: in the morning and in the evening." }, ["twice", "two", "second", "once"], "Sáng và tối là hai lần: “twice a day”. Không nói “two a day” khi chỉ số lần uống."),
+      write("Trật tự từ", "Sửa lỗi trong câu này.", "I three times a week go to the gym.", ["I go to the gym three times a week."], "Cụm chỉ số lần đứng cuối câu, sau động từ và nơi chốn."),
+      choice("Danh từ không đếm được", { sentence: "How ___ water do you drink every day?" }, ["much", "many", "often", "long"], "“Water” không đếm được nên dùng “how much”. Đếm ly thì mới “how many glasses”."),
+      order("Trật tự câu", "Anh ấy hiếm khi ăn sáng.", ["He", "hardly ever", "eats", "breakfast."], "“Hardly ever” là hầu như không bao giờ, đứng trước động từ thường như “never”."),
+      choice("Vốn từ", { sentence: "I'm not hungry, but I'm very ___. Can I have some water?" }, ["thirsty", "tired", "sleepy", "angry"], "Muốn uống nước là “thirsty”: khát. “Angry” là giận, đừng nhầm với “hungry”."),
+    ],
+  },
+  {
+    id: "tu-b1-6", skill: "tu", level: "B1", topic: "cong-nghe",
+    title: "Từng quen, đang quen, đã quen", hook: "We ___ to write letters.",
+    tip: { text: "“Used to” + động từ: ngày trước hay làm, giờ thôi. “Be used to” + “-ing”: đã quen với. “Get used to” + “-ing”: đang dần quen.",
+      examples: [["I used to have a desktop.", "Trước đây tôi có máy để bàn."], ["I'm used to working online.", "Tôi quen làm việc trên mạng rồi."]] },
+    items: [
+      choice("Used to", { sentence: "People used to ___ maps made of paper in their cars." }, ["keep", "keeping", "kept", "be keeping them"], "“Used to” nói thói quen cũ, theo sau là động từ nguyên thể: “keep”."),
+      choice("Be used to", { sentence: "She works from home, so she is used to ___ video calls." }, ["making", "make", "made", "makes"], "“Is used to” là đã quen với, “to” là giới từ nên theo sau là “-ing”."),
+      write("Used to", "Sửa lỗi trong câu này.", "I didn't used to like computers.", ["I didn't use to like computers."], "Đã có “didn't” thì động từ về dạng gốc: “use to”, bỏ chữ “d”."),
+      choice("Get used to", { sentence: "The new keyboard felt strange, but I soon ___ used to it." }, ["got", "was getting to", "did", "made"], "“Get used to” là quen dần. Việc đã xong trong quá khứ nên là “got”."),
+      choice("Vốn từ", { sentence: "Always ___ a copy of your photos in case your phone breaks." }, ["keep", "hold on", "stay", "remain"], "“Keep a copy” là giữ một bản. “Stay” và “remain” không có tân ngữ."),
+      write("Get used to", "Điền dạng đúng của từ trong ngoặc.", "It took me a month to get used to ___ (drive) an electric car.", ["driving"], "Sau “get used to” là “-ing”: “driving”."),
+    ],
+  },
+  {
+    id: "tu-b1-7", skill: "tu", level: "B1", topic: "suc-khoe",
+    title: "Stop, try, remember: to hay -ing?", hook: "He stopped ___ sugar in his coffee.",
+    tip: { text: "Một số động từ đổi nghĩa theo dạng đi sau. “Stop doing” là thôi hẳn; “stop to do” là dừng lại để làm việc khác. “Remember to do” là nhớ phải làm; “remember doing” là nhớ đã làm.",
+      examples: [["He stopped smoking.", "Anh ấy bỏ thuốc."], ["He stopped to smoke.", "Anh ấy dừng lại để hút thuốc."]] },
+    items: [
+      choice("Stop", { sentence: "My knee was hurting, so I stopped ___ and walked home." }, ["running", "to run", "run", "ran"], "Đau đầu gối nên thôi chạy: “stopped running”."),
+      choice("Remember", { sentence: "Please remember ___ your medicine before you go to bed tonight." }, ["to take", "taking", "take", "took"], "Nhớ phải làm một việc sắp tới: “remember to take”."),
+      choice("Try", { sentence: "“I can't sleep.” “Have you tried ___ your phone in another room?”" }, ["leaving", "to leaving", "leave", "left"], "“Try doing” là thử một cách xem có đỡ không. “Try to do” là cố làm một việc khó."),
+      write("Stop", "Điền dạng đúng của từ trong ngoặc.", "After an hour on the bikes, we stopped ___ (drink) some water, then rode on.", ["to drink"], "Dừng xe lại để uống nước nên dùng “to drink”. “Stopped drinking” là thôi uống."),
+      choice("Vốn từ", { sentence: "It took her two weeks to ___ from the flu." }, ["recover", "repair", "return", "rescue"], "“Recover from” là khỏi bệnh. “Repair” chỉ dùng cho đồ vật."),
+      order("Forget", "Tôi sẽ không bao giờ quên lần gặp bác sĩ ấy.", ["I will", "never forget", "meeting", "that doctor."], "Nhớ hay quên một việc đã xảy ra thì dùng “-ing”: “forget meeting”."),
+    ],
+  },
+  {
+    id: "tu-b2-6", skill: "tu", level: "B2", topic: "cong-nghe",
+    title: "Tương lai nhìn từ hai phía", hook: "By 2040, most of these jobs will ___ changed.",
+    tip: { text: "“Will be doing” là đang làm vào một lúc ở tương lai. “Will have done” là làm xong trước một mốc. Thấy “by” cộng mốc thời gian thì nghĩ tới “will have done”.",
+      examples: [["This time tomorrow, I'll be flying.", "Giờ này ngày mai tôi đang bay."], ["By Friday, we'll have finished.", "Tới thứ Sáu là chúng tôi xong."]] },
+    items: [
+      choice("Tương lai hoàn thành", { sentence: "By the end of the year, the company ___ all its old servers." }, ["will have replaced", "will be replacing", "replaces", "has replaced"], "“By the end of the year” là mốc phải xong trước đó nên dùng “will have replaced”."),
+      choice("Tương lai tiếp diễn", { sentence: "Don't call at nine. I ___ the new system to the board then." }, ["will be presenting", "will have presented", "present", "have presented"], "Lúc chín giờ việc đang diễn ra: “will be presenting”."),
+      write("Tương lai hoàn thành", "Điền dạng đúng của từ trong ngoặc.", "By the time you land, I will have ___ (send) you the files.", ["sent"], "“Will have” + quá khứ phân từ. “Send” thành “sent”."),
+      choice("Kết hợp từ", { sentence: "The update is expected to ___ into effect on May 1." }, ["come", "make", "do", "take"], "“Come into effect” là bắt đầu có hiệu lực. “Take effect” cùng nghĩa nhưng không có “into”."),
+      choice("Vốn từ", { sentence: "The old software is no longer ___ with the new devices." }, ["compatible", "comparable", "capable", "competitive"], "“Compatible with” là chạy được cùng nhau, tương thích."),
+      order("Tương lai tiếp diễn", "Giờ này tuần sau chúng tôi sẽ đang chạy thử ứng dụng.", ["This time next week,", "we will be", "testing", "the app."], "“This time next week” đi với “will be doing”.", ["We will be testing the app this time next week."]),
+    ],
+  },
+  {
+    id: "tu-b2-7", skill: "tu", level: "B2", topic: "suc-khoe",
+    title: "Người ta nói rằng: be said to", hook: "Green tea is ___ to help you relax.",
+    tip: { text: "Chưa chắc về một điều thì đừng khẳng định thẳng: “is said to”, “is thought to”, “is believed to” cộng động từ. Việc đã qua dùng “to have done”.",
+      examples: [["He is thought to be about ninety.", "Người ta nghĩ ông ấy chừng chín mươi tuổi."], ["She is said to have lived here.", "Người ta kể bà ấy từng sống ở đây."]] },
+    items: [
+      choice("Bị động tường thuật", { sentence: "Regular walking is believed ___ the risk of heart disease." }, ["to reduce", "reducing", "that reduces", "reduce"], "“Is believed to” + động từ nguyên thể."),
+      write("Viết lại câu", "Viết lại, bắt đầu như gợi ý.", "People say that honey is good for a cough. → Honey is said ___ for a cough.", ["to be good"], "“People say that X is…” thành “X is said to be…”"),
+      choice("Bị động tường thuật", { sentence: "The village doctor is said ___ over a thousand babies before she retired." }, ["to have delivered", "to deliver", "delivering", "having delivered"], "Việc xảy ra trước lúc nói nên dùng “to have delivered”."),
+      choice("Kết hợp từ", { sentence: "Doctors recommend that you ___ a balanced diet." }, ["eat", "eating", "to eat", "eaten"], "“Recommend that somebody do something”: động từ nguyên thể cho mọi ngôi."),
+      choice("Vốn từ", { sentence: "The rash is a common side ___ of this medicine." }, ["effect", "affect", "result", "product"], "“Side effect” là tác dụng phụ. “Affect” là động từ: ảnh hưởng tới."),
+      choice("Vốn từ", { sentence: "He has a slight fever, but it's nothing ___." }, ["serious", "strict", "severely", "heavy-duty"], "“Nothing serious” là không có gì nghiêm trọng. Sau “nothing” cần tính từ, “severely” là trạng từ."),
+    ],
+  },
+  {
+    id: "c1-tu-cong-nghe", skill: "tu", level: "C1", topic: "cong-nghe",
+    title: "Nói về đổi mới cho chính xác", hook: "The technology is still in its ___.",
+    tip: { text: "Tránh những từ rỗng như revolutionary. Chọn cụm nói rõ công nghệ đang ở đâu: còn non, đã phổ biến, hay sắp bị thay.", examples: [["The device has fallen out of use.", "Thiết bị đó không còn ai dùng."]] },
+    items: [
+      choice("Cụm cố định", { sentence: "Fax machines have been rendered ___ by e-mail in most offices." }, ["obsolete", "absolute", "absent", "obscure"], "Render something obsolete là khiến thứ gì lỗi thời. Obscure là ít người biết."),
+      choice("Kết hợp từ", { sentence: "The company is at the ___ of battery research." }, ["forefront", "foreground", "forecast", "foresight"], "At the forefront of là đi đầu trong lĩnh vực. Foreground là tiền cảnh trong ảnh."),
+      choice("Động từ kết hợp", { sentence: "Rising costs have ___ the future of the project in doubt." }, ["placed", "laid", "drawn", "held"], "Place something in doubt là khiến điều gì trở nên không chắc."),
+      choice("Danh từ trừu tượng", { sentence: "The sheer ___ of the data makes it impossible to check by hand." }, ["volume", "loudness", "altitude", "length of time"], "Volume of data là lượng dữ liệu. Sheer nhấn vào độ lớn."),
+      write("Tiền tố", "Điền dạng phủ định của precedented.", "The speed of change is ___.", ["unprecedented"], "Unprecedented là chưa từng có tiền lệ, đi với speed, scale, demand."),
+    ],
+  },
+  {
+    id: "c1-tu-suc-khoe", skill: "tu", level: "C1", topic: "suc-khoe",
+    title: "Nói giảm và nói có chừng mực", hook: "The treatment is by no ___ a cure.",
+    tip: { text: "Viết về y khoa cần chừng mực: tend to, by no means, to some extent. Mỗi cụm đặt lời khẳng định ở một mức chắc chắn khác nhau.", examples: [["The benefits are modest at best.", "Lợi ích cùng lắm cũng chỉ vừa phải."]] },
+    items: [
+      choice("Cụm giới hạn", { sentence: "The results are encouraging, but they are by no means ___." }, ["conclusive", "included", "exclusive", "concluded"], "By no means conclusive là hoàn toàn chưa đủ để kết luận. Exclusive là độc quyền."),
+      choice("Danh từ chỉ mức", { sentence: "Diet can, to some ___, make up for a lack of sleep." }, ["extent", "amount", "size", "distance"], "To some extent là ở một mức độ nào đó."),
+      choice("Tính từ đi với giới từ", { sentence: "Older patients are more ___ to infection." }, ["susceptible", "suspicious", "sustainable", "acceptable"], "Susceptible to là dễ mắc, dễ bị ảnh hưởng. Suspicious đi với of."),
+      choice("Động từ y khoa", { sentence: "The nurse gave him an injection to ___ the pain." }, ["relieve", "release", "rely", "revive"], "Relieve pain là làm dịu cơn đau. Release là thả ra, revive là làm tỉnh lại."),
+      write("Danh từ của recover", "Điền dạng danh từ của recover.", "She made a full ___ within six weeks.", ["recovery"], "Make a full recovery là khỏi hẳn. Đây là cụm cố định với make."),
+    ],
+  },
+];
