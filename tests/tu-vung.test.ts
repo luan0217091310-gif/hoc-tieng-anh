@@ -15,8 +15,8 @@ const words = wordSets.flatMap((s) => s.words);
 
 describe("nội dung bộ từ", () => {
   it("đủ chủ đề, đủ cột, không trùng từ trong một bộ", () => {
-    expect(wordSets.length).toBeGreaterThanOrEqual(33);
-    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(1650);
+    expect(wordSets.length).toBeGreaterThanOrEqual(51);
+    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(2150);
     expect(new Set(sets.map((s) => s.id)).size).toBe(sets.length);
     for (const s of wordSets) {
       expect(WORD_GROUPS, s.id).toContain(s.group);
