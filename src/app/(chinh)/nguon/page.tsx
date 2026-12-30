@@ -11,6 +11,8 @@ export default function Sources() {
       <p>Tạo bằng mô hình mã nguồn mở Kokoro 82M (giấy phép Apache 2.0), không phải giọng người thật.</p>
       <h2 className="mt-8 text-xl">Phiên âm</h2>
       <p>Theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ.</p>
+      <h2 className="mt-8 text-xl">Video học tiếng Anh</h2>
+      <p>Các video ngắn ở mục Học qua video lấy từ <a href="https://learningenglish.voanews.com" className="noi" rel="noreferrer" target="_blank">VOA Learning English (Voice of America)</a>, tác phẩm của Chính phủ Hoa Kỳ thuộc phạm vi công cộng (Public Domain, 17 U.S.C. § 105).</p>
       <h2 className="mt-8 text-xl">Ảnh</h2>
       <p>Lấy từ StockSnap và Wikimedia Commons, giấy phép CC0, dùng tự do.</p>
       <ul className="danh-sach mt-2">

@@ -32,7 +32,10 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
     <div className="khung pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h1 className="text-3xl">Tự chọn bài</h1>
-        <Link href="/ngu-phap" className="noi inline-flex min-h-11 items-center">Ngữ pháp</Link>
+        <div className="flex flex-wrap gap-x-4">
+          <Link href="/video" className="noi inline-flex min-h-11 items-center">Video phụ đề</Link>
+          <Link href="/ngu-phap" className="noi inline-flex min-h-11 items-center">Ngữ pháp</Link>
+        </div>
       </div>
       <p className="mt-2 text-chu-phu">Bài theo từng phần của đề thi nằm ở <Link href="/toeic" className="noi">trang TOEIC</Link>. Bộ từ theo chủ đề ở <Link href="/on-lai/bo-tu" className="noi">trang Bộ từ</Link>.</p>
       <div className="mt-6 space-y-4">
