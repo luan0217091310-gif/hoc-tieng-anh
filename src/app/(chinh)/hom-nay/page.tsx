@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SKILLS } from "@content/types.ts";
+import { Dictionary, LookupButton } from "@/components/reader.tsx";
 import { StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";
 import { Sentence, SkillLines } from "@/components/ui.tsx";
 import { targetAbility } from "@/lib/engine.ts";
@@ -65,12 +66,18 @@ export default async function Today() {
         </section>
       )}
 
-      <div className="khung grid gap-12 pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16 lg:pt-12">
-        <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 className="text-xl">Sau đó</h2>
-            <Link href="/tu-chon" className="noi inline-flex min-h-11 items-center">Tự chọn bài khác</Link>
-          </div>
+      <Dictionary>
+        <div className="khung grid gap-12 pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16 lg:pt-12">
+          <section>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h2 className="text-xl">Sau đó</h2>
+              <div className="flex flex-wrap items-center gap-x-4">
+                <LookupButton />
+                <Link href="/chu-de" className="noi inline-flex min-h-11 items-center">Theo chủ đề</Link>
+                <Link href="/ghi-chu" className="noi inline-flex min-h-11 items-center">Ghi chú</Link>
+                <Link href="/tu-chon" className="noi inline-flex min-h-11 items-center">Tự chọn bài khác</Link>
+              </div>
+            </div>
           <ul className="danh-sach">
             {open.slice(1).map((s) => (
               <Row key={s.id} title={openTitle(s)} why={s.kind === "exam" ? `Còn dở, ${openPlace(s)}.` : `Còn dở ở ${openPlace(s)}.`}>
@@ -93,6 +100,7 @@ export default async function Today() {
           <SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], samples: estimates[skill] }))} target={target} />
         </section>
       </div>
+      </Dictionary>
     </>
   );
 }
