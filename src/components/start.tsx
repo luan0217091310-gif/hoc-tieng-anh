@@ -2,7 +2,7 @@ import type { Skill } from "@content/types.ts";
 import Link from "next/link";
 import { startExamAction, startLessonAction, startPlacementAction, startReviewAction } from "@/lib/actions.ts";
 import type { PlanStep } from "@/lib/engine.ts";
-import type { ExamSet } from "@/lib/exam.ts";
+import type { ExamMode, ExamSet } from "@/lib/exam.ts";
 import { SET_NAME, SKILL_NAME } from "@/lib/labels.ts";
 import { Submit } from "./submit.tsx";
 
@@ -26,9 +26,10 @@ export const StartPlacement = ({ skill, className, children, label }: Props & { 
   </form>
 );
 
-export const StartExam = ({ set, className, children, label }: Props & { set: ExamSet }) => (
+export const StartExam = ({ set, mode = "that", className, children, label }: Props & { set: ExamSet; mode?: ExamMode }) => (
   <form action={startExamAction} className="contents">
     <input type="hidden" name="set" value={set} />
+    {mode !== "that" && <input type="hidden" name="mode" value={mode} />}
     <Submit className={className} aria-label={label}>{children}</Submit>
   </form>
 );
