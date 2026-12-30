@@ -6,7 +6,7 @@ import type { Part } from "@content/types.ts";
 import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
 import { EXAM_MODE_INFO, examPartList, modeSummary } from "@/lib/exam-guide.ts";
 import type { ExamHint } from "@/lib/exam-hint.ts";
-import type { ExamView, RawAnswer, SaveInput } from "@/lib/exam-store.ts";
+import type { ExamView, ListenPhase, RawAnswer, SaveInput } from "@/lib/exam-store.ts";
 import { EXAMS } from "@/lib/exam.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { primeAudio } from "../player/audio.tsx";
@@ -24,6 +24,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const [at, setAt] = useState(Math.min(exam.step, exam.steps.length - 1));
   const [answers, setAnswers] = useState(exam.answers);
   const [left, setLeft] = useState<number | null>(exam.left);
+  const [listenPhase, setListenPhase] = useState<ListenPhase | null>(exam.phase ?? null);
   const [over, setOver] = useState(exam.over);
   const [running, setRunning] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -35,13 +36,16 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const [readPage, setReadPage] = useState(() => {
     const docStep = exam.steps[Math.min(exam.step, exam.steps.length - 1)];
     if (docStep?.mode !== "doc") return 0;
+    if (typeof exam.group === "number" && exam.group >= 0 && exam.group < docStep.groups.length) return exam.group;
     const firstOpen = docStep.groups.findIndex((g) => g.items.some((i) => exam.answers[i.key] == null));
     return Math.max(0, firstOpen);
   });
-  const seenParts = useRef(new Set<Part>());
+  const seenParts = useRef(new Set<Part>(
+    exam.steps.flatMap((s) => s.groups.filter((g) => g.items.some((i) => filled(exam.answers[i.key]))).map((g) => g.part)),
+  ));
   const support = useSpeechSupport();
   const dialog = useRef<HTMLDialogElement>(null);
-  const state = useRef({ at, answers, left, over });
+  const state = useRef({ at, readPage, answers, left, listenPhase, over });
   const clockRef = useRef<{ stepId: string; clock: ClockState } | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -51,10 +55,10 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const timed = !practice && (step.mode === "doc" || step.mode === "viet");
   const seconds = timed ? left ?? step.seconds! : null;
   const count = useMemo(() => Object.values(answers).filter(filled).length, [answers]);
-  const fresh = exam.step === 0 && count === 0 && at === 0 && left === null;
+  const fresh = exam.step === 0 && count === 0 && at === 0 && left === null && listenPhase === null;
   const parts = useMemo(() => examPartList(exam.steps), [exam.steps]);
   const entries = useMemo(() => buildSheetEntries(exam.steps), [exam.steps]);
-  useEffect(() => { state.current = { at, answers, left, over }; });
+  useEffect(() => { state.current = { at, readPage, answers, left, listenPhase, over }; });
 
   const syncClock = useCallback(() => {
     const entry = clockRef.current;
@@ -69,9 +73,16 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   }, [step.id]);
 
   const payload = useCallback((finish?: boolean): SaveInput => {
-    const { at: step, ...rest } = state.current;
-    return { step, ...rest, ...(finish ? { finish } : {}) };
-  }, []);
+    const { at: stepIdx, readPage: groupIdx, listenPhase: phase, ...rest } = state.current;
+    const cur = exam.steps[stepIdx];
+    return {
+      step: stepIdx,
+      ...(cur?.mode === "doc" ? { group: groupIdx } : {}),
+      phase: cur?.mode === "nghe" && !practice ? phase : null,
+      ...rest,
+      ...(finish ? { finish } : {}),
+    };
+  }, [exam.steps, practice]);
 
   /** Lần nào cũng gửi đủ bài làm và gửi lần lượt, nên lần lưu hỏng sẽ được lần sau bù lại. */
   const save = useCallback((finish?: boolean) => {
@@ -124,10 +135,22 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
 
   const answer = useCallback((key: string, value: RawAnswer) => setAnswers((a) => ({ ...a, [key]: value })), []);
   const onHint = useCallback((key: string, hint: ExamHint) => setHints((h) => ({ ...h, [key]: hint })), []);
+  const onListenProgress = useCallback((phase: ListenPhase, leftSec: number) => {
+    state.current.listenPhase = phase;
+    state.current.left = leftSec;
+    setListenPhase(phase);
+    setLeft(leftSec);
+  }, []);
+
   const goToStep = useCallback((index: number, groupIdx = 0) => {
     clockRef.current = null;
+    state.current.at = index;
+    state.current.left = null;
+    state.current.listenPhase = null;
+    state.current.readPage = exam.steps[index]?.mode === "doc" ? groupIdx : 0;
     setAt(index);
     setLeft(null);
+    setListenPhase(null);
     if (exam.steps[index]?.mode === "doc") setReadPage(groupIdx);
     if (over && step.mode !== "doc") setOver(false);
     window.scrollTo(0, 0);
@@ -160,9 +183,21 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     const timer = setTimeout(() => void save(), 800);
     return () => clearTimeout(timer);
   }, [answers, running, save]);
-  // Sang phần mới là lưu ngay.
+  // Sang phần mới, đổi nhóm đọc hoặc vừa nghe xong một đoạn thì lưu ngay.
   const savedAt = useRef(at);
-  useEffect(() => { if (savedAt.current !== at) { savedAt.current = at; void save(); } }, [at, save]);
+  const savedGroup = useRef(readPage);
+  const savedPhase = useRef(listenPhase);
+  useEffect(() => {
+    const pickedNow = listenPhase === "pick" && savedPhase.current !== "pick";
+    if (savedAt.current !== at || (step.mode === "doc" && savedGroup.current !== readPage) || pickedNow) {
+      savedAt.current = at;
+      savedGroup.current = readPage;
+      savedPhase.current = listenPhase;
+      void save();
+    } else {
+      savedPhase.current = listenPhase;
+    }
+  }, [at, readPage, listenPhase, step.mode, save]);
 
   async function submit() {
     setSending(true);
@@ -218,7 +253,11 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
             <p className="mt-4 text-lg">
               Đang ở {place}{step.mode !== "doc" && `, câu ${step.groups[0].from}`}. Đã làm {count} trên {total} câu
               {!practice && seconds !== null && !over && `, còn ${clock(seconds)}`}.
-              {step.mode === "nghe" && !practice && " Vào lại thì đoạn nghe này phát từ đầu."}
+              {step.mode === "nghe" && !practice && (
+                listenPhase === "pick"
+                  ? ` Đoạn nghe này đã phát xong; vào lại sẽ tiếp tục thời gian chọn đáp án${left !== null ? ` (còn ${Math.max(0, left)} giây)` : ""}.`
+                  : " Vào lại thì đoạn nghe này phát từ đầu."
+              )}
             </p>
           )}
           {speaking && support !== "ok" && <p role="alert" className="mt-5 font-semibold text-sai">{support === "insecure" ? "Trình duyệt chỉ cho dùng micro khi địa chỉ trang bắt đầu bằng https, hoặc mở ngay trên máy đang chạy trang." : "Trình duyệt này chưa chuyển được giọng nói thành chữ. Bạn mở trang bằng Chrome, Edge hoặc Safari để thi phần Nói."}</p>}
@@ -246,7 +285,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
               </details>
             )}
             {step.mode !== "doc" && <p className="mb-5"><strong>{place}.</strong> {PART_GUIDE[step.part]}</p>}
-            {step.mode === "nghe" && <ListeningStep key={step.id} step={step} answers={answers} answer={answer} next={next} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}
+            {step.mode === "nghe" && <ListeningStep key={step.id} step={step} answers={answers} answer={answer} next={next} examId={exam.id} practice={practice} hints={hints} onHint={onHint} initialPhase={listenPhase} initialLeft={left} onProgress={onListenProgress} />}
             {step.mode === "noi" && <SpeakingStep key={step.id} step={step} answers={answers} answer={answer} next={next} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}
             {step.mode === "doc" && <ReadingStep key={step.id} step={step} answers={answers} answer={answer} examId={exam.id} practice={practice} hints={hints} onHint={onHint} page={readPage} onPageChange={setReadPage} />}
             {step.mode === "viet" && <WritingStep key={step.id} step={step} answers={answers} answer={answer} examId={exam.id} practice={practice} hints={hints} onHint={onHint} />}

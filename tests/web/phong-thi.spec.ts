@@ -64,20 +64,24 @@ test("phòng thi chế độ Luyện có gợi ý: hướng dẫn từng phần,
   await hintCall;
   await expect(page.getByText(/^Gợi ý ·/)).toBeVisible();
 
-  // Chọn đáp án câu 1 rồi nhảy sang câu phần Đọc qua Phiếu trả lời.
+  // Chọn đáp án câu 1 rồi nhảy sang câu 50 (Part 7) qua Phiếu trả lời.
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /Phiếu trả lời/ }).click();
-  await page.getByRole("region", { name: "Phiếu trả lời" }).getByRole("button", { name: /^Tới câu 21:/ }).click();
+  await page.getByRole("region", { name: "Phiếu trả lời" }).getByRole("button", { name: /^Tới câu 50:/ }).click();
 
-  // Sang Part 5 cũng hiện màn hướng dẫn phần mới.
-  await expect(page.getByRole("heading", { name: "Part 5: điền câu" })).toBeVisible();
-  await page.getByRole("button", { name: "Vào Part 5" }).click();
+  // Sang Part 7 hiện màn hướng dẫn phần mới, vào Part 7, chọn đáp án, tạm dừng, tải lại vẫn giữ đúng Part 7.
+  await expect(page.getByRole("heading", { name: "Part 7: đọc hiểu" })).toBeVisible();
+  await page.getByRole("button", { name: "Vào Part 7" }).click();
   await page.getByRole("radio").first().check();
 
-  // Dừng bất kỳ lúc nào rồi làm tiếp.
+  const savedPause = page.waitForResponse((r) => r.url().includes("/api/thi/") && r.ok());
   await page.getByRole("button", { name: "Tạm dừng" }).click();
-  await expect(page.getByText(/Đang tạm dừng/)).toBeVisible();
+  await savedPause;
+  await expect(page.getByText(/Đang ở Part 7: đọc hiểu/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Đang ở Part 7: đọc hiểu/)).toBeVisible();
   await page.getByRole("button", { name: "Làm tiếp" }).click();
+  await expect(page.getByText(/^Part 7: đọc hiểu\./)).toBeVisible();
 
   // Nộp bài luyện: không quy ra điểm TOEIC, vẫn có phiếu từng phần và nút chuyển sang Thi như thật.
   await page.getByRole("button", { name: "Nộp bài" }).click();
@@ -86,4 +90,29 @@ test("phòng thi chế độ Luyện có gợi ý: hướng dẫn từng phần,
   await expect(page.getByText("điểm ước tính")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Phiếu kết quả từng phần" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Thi như thật đề này" })).toBeVisible();
+});
+
+test("thi như thật: nghe trọn câu 1 rồi tạm dừng và làm tiếp thì không phát lại băng", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/toeic");
+  await page.getByRole("button", { name: "Thi Đề rút gọn" }).click();
+  await page.waitForURL("**/thi/**");
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+
+  // Chờ nghe trọn câu 1 sang giai đoạn chọn đáp án.
+  await expect(page.getByText("Đang phát, chỉ một lần")).toBeVisible();
+  await page.getByRole("radio").first().check();
+  await expect(page.getByText(/Chọn đáp án, sang câu sau/)).toBeVisible({ timeout: 30_000 });
+
+  // Tạm dừng sau khi băng đã phát xong, rồi làm tiếp -> phải ở lại giai đoạn chọn đáp án, không phát lại băng.
+  const saved = page.waitForResponse((r) => r.url().includes("/api/thi/") && r.ok());
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await saved;
+  await expect(page.getByText(/Đoạn nghe này đã phát xong/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(/Đoạn nghe này đã phát xong/)).toBeVisible();
+  await page.getByRole("button", { name: "Làm tiếp" }).click();
+  await expect(page.getByText(/Chọn đáp án, sang câu sau/)).toBeVisible();
+  await expect(page.getByText("Đang phát, chỉ một lần")).toHaveCount(0);
 });

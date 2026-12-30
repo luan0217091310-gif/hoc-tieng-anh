@@ -18,8 +18,11 @@ import {
 
 const rawSchema = z.union([z.number().int().min(0).max(3), z.string().max(8000), z.null()]);
 export type RawAnswer = z.infer<typeof rawSchema>;
+export type ListenPhase = "wait" | "play" | "pick" | "failed";
 export const saveSchema = z.object({
   step: z.number().int().min(0).max(300),
+  group: z.number().int().min(0).max(200).optional(),
+  phase: z.enum(["wait", "play", "pick", "failed"]).nullable().optional(),
   left: z.number().min(0).max(10000).nullable(),
   over: z.boolean(),
   answers: z.record(z.string().max(80), rawSchema),
@@ -28,11 +31,11 @@ export const saveSchema = z.object({
 export type SaveInput = z.infer<typeof saveSchema>;
 
 type Result = { listening?: Range; reading?: Range; open?: Range; over?: boolean; /** Chế độ luyện có gợi ý: không quy ra điểm TOEIC. */ practice?: boolean; parts: { part: Part; right: number; total: number }[] };
-type ExamData = { set: ExamSet; mode?: ExamMode; step: number; left: number | null; over: boolean; /** Đã có phần nào làm quá giờ. */ late?: boolean; answers: Record<string, RawAnswer>; reviews?: Record<string, Review>; result?: Result };
+type ExamData = { set: ExamSet; mode?: ExamMode; step: number; group?: number; phase?: ListenPhase | null; left: number | null; over: boolean; /** Đã có phần nào làm quá giờ. */ late?: boolean; answers: Record<string, RawAnswer>; reviews?: Record<string, Review>; result?: Result };
 
 export type Group = Sound & { key: string; part: Part; from: number; passages: Passage[]; items: ClientItem[] };
 export type Step = { id: string; mode: "nghe" | "doc" | "noi" | "viet"; part: Part; groups: Group[]; seconds?: number; prep?: number };
-export type ExamView = { id: string; set: ExamSet; mode: ExamMode; total: number; steps: Step[]; step: number; left: number | null; over: boolean; answers: Record<string, RawAnswer> };
+export type ExamView = { id: string; set: ExamSet; mode: ExamMode; total: number; steps: Step[]; step: number; group?: number; phase?: ListenPhase | null; left: number | null; over: boolean; answers: Record<string, RawAnswer> };
 
 const modeOf = (data: ExamData): ExamMode => (data.mode === "luyen" ? "luyen" : "that");
 
@@ -103,8 +106,8 @@ export async function getExam(userId: string, id: string): Promise<ExamView | "d
   const exam = await load(userId, id);
   if (!exam) return null;
   if (exam.row.status === "done") return "done";
-  const { set, step, left, over, answers } = exam.data;
-  return { id, set, mode: modeOf(exam.data), total: exam.queue.length, steps: buildSteps(set, await loadedInOrder(exam.queue), id), step, left, over, answers };
+  const { set, step, group: groupIdx, phase, left, over, answers } = exam.data;
+  return { id, set, mode: modeOf(exam.data), total: exam.queue.length, steps: buildSteps(set, await loadedInOrder(exam.queue), id), step, group: groupIdx, phase: phase ?? null, left, over, answers };
 }
 
 /** Chỉ trả gợi ý khi đang ở chế độ Luyện có gợi ý; bấm mới tải, không bao giờ gửi kèm đề. */
@@ -129,7 +132,16 @@ export async function saveExam(userId: string, id: string, input: SaveInput): Pr
   if (exam.row.status === "done") return "done";
   const known = new Set(exam.queue);
   const answers = { ...exam.data.answers, ...Object.fromEntries(Object.entries(input.answers).filter(([k]) => known.has(k))) };
-  const data: ExamData = { ...exam.data, answers, step: input.step, left: input.left, over: input.over, late: exam.data.late || input.over };
+  const data: ExamData = {
+    ...exam.data,
+    answers,
+    step: input.step,
+    group: input.group,
+    phase: input.phase ?? null,
+    left: input.left,
+    over: input.over,
+    late: exam.data.late || input.over,
+  };
   if (!input.finish) {
     await run("UPDATE studies SET data = ?, position = ?, updated_at = ? WHERE id = ? AND status = 'open'",
       [JSON.stringify(data), Object.values(answers).filter((a) => a !== null && a !== "").length, Date.now(), id]);

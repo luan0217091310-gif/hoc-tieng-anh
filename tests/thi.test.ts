@@ -30,13 +30,13 @@ it("đề không kèm đáp án, lời thoại hay giải thích", async () => {
   for (const i of items(e)) { const it = itemOf(i.key); if (it.kind === "hear") expect(text).not.toContain(it.options[0]); }
 });
 
-it("dừng giữa chừng rồi vào lại còn nguyên chỗ, giờ và câu đã làm", async () => {
+it("dừng giữa chừng rồi vào lại còn nguyên chỗ, giờ, nhóm đọc, giai đoạn nghe và câu đã làm", async () => {
   const e = await view(await startExam(user, "de-ngan"));
   const key = items(e)[0].key;
-  await save(e, { [key]: 2, "cau-la": 1 });
+  await save(e, { [key]: 2, "cau-la": 1 }, { group: 4, phase: "pick" });
   expect(await startExam(user, "de-ngan")).toBe(e.id);
   const again = await view(e.id);
-  expect([again.step, again.left, again.answers]).toEqual([3, 100, { [key]: 2 }]);
+  expect([again.step, again.group, again.phase, again.left, again.answers]).toEqual([3, 4, "pick", 100, { [key]: 2 }]);
   expect((await getOpen(user))[0]).toMatchObject({ kind: "exam", position: 1, total: 50 });
   expect(await getExam("nguoi-khac", e.id)).toBeNull();
 });

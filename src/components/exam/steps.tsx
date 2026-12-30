@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockState } from "@/lib/exam-clock.ts";
 import type { ExamHint } from "@/lib/exam-hint.ts";
-import type { Group, RawAnswer, Step } from "@/lib/exam-store.ts";
+import type { Group, ListenPhase, RawAnswer, Step } from "@/lib/exam-store.ts";
 import { PART_GUIDE, PART_NAME } from "@/lib/labels.ts";
 import { Sentence } from "../ui.tsx";
 import { playSound, SoundButton } from "../player/audio.tsx";
@@ -41,37 +41,76 @@ export function GroupQuestions({ group, answers, answer, examId, practice, hints
   );
 }
 
-/** Phần nghe: thi thật thì băng phát một lần rồi tự sang câu; luyện có gợi ý thì nghe lại tự do. */
-export function ListeningStep({ step, answers, answer, next, examId, practice, hints, onHint }: Common) {
-  const group = step.groups[0];
-  const [phase, setPhase] = useState<"wait" | "play" | "pick" | "failed">("wait");
-  const [left, setLeft] = useState(step.prep!);
-  const [round, setRound] = useState(0);
-  const go = useRef(next);
-  useEffect(() => { go.current = next; });
+type ListeningProps = Common & {
+  initialPhase?: ListenPhase | null;
+  initialLeft?: number | null;
+  onProgress?: (phase: ListenPhase, left: number) => void;
+};
 
-  const start = () => { setPhase("play"); setLeft(step.seconds!); };
+/** Phần nghe: thi thật thì băng phát một lần rồi tự sang câu; luyện có gợi ý thì nghe lại tự do. */
+export function ListeningStep({ step, answers, answer, next, examId, practice, hints, onHint, initialPhase, initialLeft, onProgress }: ListeningProps) {
+  const group = step.groups[0];
+  const initPhase: ListenPhase = initialPhase === "pick" ? "pick" : initialPhase === "play" ? "play" : "wait";
+  const initLeft =
+    initPhase === "pick"
+      ? (initialLeft !== null && initialLeft !== undefined && initialLeft > 0 ? Math.min(initialLeft, step.seconds!) : step.seconds!)
+      : initPhase === "wait"
+        ? (initialLeft !== null && initialLeft !== undefined && initialLeft > 0 ? Math.min(initialLeft, step.prep!) : step.prep!)
+        : step.seconds!;
+
+  const [phase, setPhase] = useState<ListenPhase>(initPhase);
+  const [left, setLeft] = useState(initLeft);
+  const [round, setRound] = useState(0);
+  const leftRef = useRef(initLeft);
+  const go = useRef(next);
+  const report = useRef(onProgress);
+  useEffect(() => { go.current = next; report.current = onProgress; });
+
+  const enterPlay = () => {
+    leftRef.current = step.seconds!;
+    setLeft(step.seconds!);
+    setPhase("play");
+  };
+
+  useEffect(() => {
+    if (!practice) report.current?.(phase, left);
+  }, [practice, phase, left]);
 
   useEffect(() => {
     if (practice) return;
-    if (phase === "play") return playSound(group, 1, (failed) => setPhase(failed ? "failed" : "pick"));
-  }, [practice, phase, group, round]);
+    if (phase === "play") {
+      return playSound(group, 1, (failed) => {
+        if (failed) {
+          setPhase("failed");
+        } else {
+          leftRef.current = step.seconds!;
+          setLeft(step.seconds!);
+          setPhase("pick");
+        }
+      });
+    }
+  }, [practice, phase, group, round, step.seconds]);
+
   useEffect(() => {
     if (practice || (phase !== "pick" && phase !== "wait")) return;
-    let state: ClockState = { remainingMs: (phase === "wait" ? step.prep! : step.seconds!) * 1000, last: clockSample() };
+    const startSec = Math.max(0, leftRef.current);
+    let state: ClockState = { remainingMs: startSec * 1000, last: clockSample() };
     const sync = () => {
       state = advanceClock(state, clockSample()).state;
-      setLeft(remainingSeconds(state.remainingMs));
+      const nextSec = remainingSeconds(state.remainingMs);
+      leftRef.current = nextSec;
+      setLeft(nextSec);
     };
     const timer = setInterval(sync, CLOCK_TICK_MS);
     document.addEventListener("visibilitychange", sync);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
-  }, [practice, phase, step.prep, step.seconds]);
+  }, [practice, phase]);
+
   useEffect(() => {
     if (practice || left > 0) return;
-    if (phase === "wait") { setPhase("play"); setLeft(step.seconds!); }
+    if (phase === "wait") enterPlay();
     if (phase === "pick") go.current();
-  }, [practice, left, phase, step.seconds]);
+  }, [practice, left, phase]);
 
   return (
     <div className="space-y-6">
@@ -82,10 +121,10 @@ export function ListeningStep({ step, answers, answer, next, examId, practice, h
         </div>
       ) : (
         <p role="status" className="flex min-h-13 items-center gap-3 rounded-o border border-ke bg-mat px-4 py-2">
-          {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={start}>Phát luôn</button>}</>
+          {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={enterPlay}>Phát luôn</button>}</>
             : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
             : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
-            : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { setPhase("play"); setRound((n) => n + 1); }}>Phát lại</button></>}
+            : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { enterPlay(); setRound((n) => n + 1); }}>Phát lại</button></>}
         </p>
       )}
       <GroupQuestions group={group} answers={answers} answer={answer} examId={examId} practice={practice} hints={hints} onHint={onHint} />
