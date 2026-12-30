@@ -57,6 +57,9 @@ html[data-nen="toi"] .tren-bang {
   --color-bang-nhat: #cfe5dc;
 }
 
+/* Hình từ vựng có nền trong và nét đen: ở nền tối phải có tấm giấy sáng dịu phía sau thì mới thấy nét. */
+html[data-nen="toi"] .hinh-tu { background-color: #dbe7e2; }
+
 @layer base {
   html { background: var(--color-nen); color: var(--color-chu); color-scheme: light; -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100dvh; }
@@ -94,6 +97,9 @@ html[data-nen="toi"] .tren-bang {
   .nut-vien:hover:not(:disabled) { background: var(--color-bang-nhat); }
   .noi { color: var(--color-bang); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
   .noi:hover { text-decoration-thickness: 2px; }
+
+  .hinh-tu { border-radius: var(--radius-o); }
+  html[data-nen="toi"] .hinh-tu { padding: 4px; }
 
   /* Chỗ trống: nét nhận diện của trang. */
   .cho-trong {
