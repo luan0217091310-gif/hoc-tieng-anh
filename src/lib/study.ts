@@ -88,7 +88,7 @@ export async function getEstimateCounts(userId: string): Promise<Partial<Record<
     FROM answers a JOIN studies s ON s.id = a.study_id JOIN items i ON i.id = a.item_id
     WHERE a.user_id = ? AND a.first = 1 AND a.correct IS NOT NULL
       AND s.kind IN ('lesson', 'review', 'exam')
-      AND (s.kind <> 'exam' OR json_extract(a.given, '$.kind') <> 'unknown')
+      AND (s.kind <> 'exam' OR (json_extract(a.given, '$.kind') <> 'unknown' AND COALESCE(json_extract(s.data, '$.mode'), 'that') <> 'luyen'))
       AND NOT EXISTS (SELECT 1 FROM studies p WHERE p.user_id = a.user_id
         AND p.kind = 'placement' AND p.status = 'done' AND p.skill = i.skill)
     GROUP BY i.skill HAVING COUNT(*) < ?`, [userId, ENOUGH_ANSWERS]);
@@ -571,7 +571,7 @@ async function judgeOpen(userId: string, row: StudyRow, { id, item, level }: Loa
 async function nextPlacement(studyId: string, skill: Skill, queue: string[], itemId: string, correct: boolean) {
   const items = await placementItems(skill);
   const past = await all<{ item_id: string; correct: number | null }>("SELECT item_id, correct FROM answers WHERE study_id = ? ORDER BY position", [studyId]);
-  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [] };
+  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [], C1: [] };
   for (const a of [...past, { item_id: itemId, correct: Number(correct) }])
     results[items.find((i) => i.id === a.item_id)!.level].push(a.correct === 1);
   const step = placementStep(results, items.filter((i) => i.level === "B1").length);

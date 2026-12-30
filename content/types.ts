@@ -3,7 +3,7 @@
 export const SKILLS = ["nghe", "noi", "doc", "viet", "tu"] as const;
 export type Skill = (typeof SKILLS)[number];
 
-export const LEVELS = ["A2", "B1", "B2"] as const;
+export const LEVELS = ["A2", "B1", "B2", "C1"] as const;
 export type Level = (typeof LEVELS)[number];
 
 export const TOPICS = ["cong-viec", "doi-song", "du-lich", "mua-sam", "suc-khoe", "cong-nghe"] as const;
@@ -25,11 +25,19 @@ export type Passage = {
   table?: string[][];
 };
 
-/** Các phần của đề TOEIC: p1–p7 nghe đọc, s1–s5 nói, w1–w3 viết. */
-export const PARTS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "s1", "s2", "s3", "s4", "s5", "w1", "w2", "w3"] as const;
+/** Các phần của đề TOEIC (p1–p7, s1–s5, w1–w3) và VSTEP bậc 3–5 (vl1–vl3, vr1–vr4, vw1–vw2, vs1–vs3). */
+export const PARTS = [
+  "p1", "p2", "p3", "p4", "p5", "p6", "p7",
+  "s1", "s2", "s3", "s4", "s5",
+  "w1", "w2", "w3",
+  "vl1", "vl2", "vl3",
+  "vr1", "vr2", "vr3", "vr4",
+  "vw1", "vw2",
+  "vs1", "vs2", "vs3",
+] as const;
 export type Part = (typeof PARTS)[number];
 /** "luyen" là bài luyện từng phần; các bộ còn lại chỉ hiện trong phần thi thử. */
-export const SETS = ["luyen", "de-ngan", "de-1", "noi-1", "noi-2", "viet-1", "viet-2"] as const;
+export const SETS = ["luyen", "de-ngan", "de-1", "noi-1", "noi-2", "viet-1", "viet-2", "vstep-1"] as const;
 export type TestSet = (typeof SETS)[number];
 
 type Base = {

@@ -1,6 +1,6 @@
-# Học tiếng Anh
+# CapyUp
 
-Trang học tiếng Anh từ A2 đến B2, có mục tiêu TOEIC. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
+Trang học tiếng Anh từ A2 đến C1, có luyện thi TOEIC và VSTEP. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
 
 ## Chạy trên máy
 
@@ -27,7 +27,9 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
 | Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
-| Từ và ngữ pháp | Bài theo trình độ và chủ đề, 18 bộ từ, thẻ ôn có nhắc từ sắp quên |
+| Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
+| Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
+| Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
 | TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
@@ -51,6 +53,16 @@ Trên máy chủ thì đặt biến `ANTHROPIC_API_KEY` trong phần cài đặt
 
 Chữ người học viết hoặc nói (đã đổi thành chữ) được gửi tới Anthropic để góp ý. Tên và tài khoản thì không.
 
+## Bật chấm giọng
+
+Màn Nói theo thu và nghe lại được ngay. Muốn máy chỉ ra âm nào chưa rõ thì cài thêm bộ chấm giọng, khoảng 140 MB, nằm ngoài repo:
+
+1. Ghi `KHO_DIR=C:/duong-dan/kho` vào `.env.local`. Đây là thư mục chứa dữ liệu lớn, chưa có thì tạo thư mục trống.
+2. Chạy `npm run cai-giong`. Cần có [uv](https://docs.astral.sh/uv/) để đổi mô hình sang dạng chạy trong trình duyệt.
+3. Khởi động lại trang.
+
+Trình duyệt của người học tải bộ này một lần rồi tự chấm. Giọng thu không gửi đi đâu, kể cả về máy chủ của trang; trang chỉ lưu điểm và tên các âm chưa rõ. Máy chấm đúng tới đâu: `docs/do-giong.md`.
+
 ## Trang xếp bài thế nào
 
 - **Trình độ:** mỗi kỹ năng có một số từ 0 đến 400; 100 là A2, 200 là B1, 300 là B2. Trả lời đúng câu khó thì tăng nhiều, đúng câu dễ thì tăng ít.
@@ -71,7 +83,9 @@ Mỗi câu hỏi cần giữ nguyên mã cố định để lịch sử trả l�
 - Chèn câu mới vào giữa bài cũ: đặt `id` riêng cho câu mới (ví dụ `{ ...choice(...), id: "nghe-b1-1-them-1" }`), hàm `seed` trong `src/lib/db.ts` sẽ bỏ qua câu có `id` khi đánh số nên các câu cũ không bị đổi mã.
 - Đổi thứ tự hoặc bỏ câu trong bài cũ: ghi lại `id` cũ của từng câu bị dịch vị trí (ví dụ `nghe-b1-1-2`) và không dùng lại `id` của câu đã bỏ; câu bỏ khỏi `content/` sẽ tự chuyển sang trạng thái ẩn.
 
-Câu nghe chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
+**Bộ từ** nằm ở `content/tu-vung/`, mỗi dòng một từ: `từ|loại|nghĩa|số hình|trình độ|câu ví dụ|bản dịch`, từ cần nhớ trong câu đặt giữa hai dấu sao. Hình ở `public/tu/<số hình>.webp`, lấy từ ARASAAC. Hai từ dễ lẫn trong một câu đố (vì nghĩa hoặc hình gần nhau) thì ghi chung nhóm ở `gan-nhau.ts`.
+
+Câu nghe và từ chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
 
 ```bash
 npm install --no-save --ignore-scripts kokoro-js   # một lần, cần có ffmpeg
@@ -79,7 +93,7 @@ npm run am-thanh                                   # chỉ tạo tệp còn thi�
 npm run build                                      # rồi khởi động lại trang
 ```
 
-Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0).
+Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0). Hình của từ vựng theo giấy phép CC BY-NC-SA: trang mà chuyển sang kinh doanh thì phải thay hình hoặc xin phép ARASAAC.
 
 ## Kiểm tra
 

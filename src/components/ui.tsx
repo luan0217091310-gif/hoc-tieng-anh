@@ -1,4 +1,4 @@
-import type { Skill } from "@content/types.ts";
+import { LEVELS, type Skill } from "@content/types.ts";
 import { reached } from "@/lib/engine.ts";
 import { levelText, SKILL_NAME } from "@/lib/labels.ts";
 
@@ -17,6 +17,11 @@ const PATHS = {
   search: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5" />,
   blank: <path d="M4 18h16" strokeWidth="2.5" strokeDasharray="4 4" />,
   progress: <path d="M4 19h16M5 15l5-5 4 3 5-7" />,
+  picture: <path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9.5h.01" />,
+  sound: <path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />,
+  pair: <path d="M4 7h5M4 17h5M15 7h5M15 17h5M9 7l6 10M9 17l6-10" />,
+  pen: <path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />,
+  listen: <path d="M5 14v-2a7 7 0 0 1 14 0v2M5 14h3v6H5zM16 14h3v6h-3z" />,
 } as const;
 
 export function Icon({ name, className = "size-5" }: { name: keyof typeof PATHS; className?: string }) {
@@ -39,7 +44,7 @@ export function Sentence({ text, fill, className }: { text: string; fill?: strin
   );
 }
 
-const percent = (value: number) => `${Math.min(100, value / 4)}%`;
+const percent = (value: number) => `${Math.min(100, value / (LEVELS.length + 1))}%`;
 
 /** Thước trình độ: phần đã có là nét liền, từ đó tới mục tiêu là chỗ trống còn phải điền. */
 type SkillStatus = { skill: Skill; value: number | undefined; past?: number; samples?: number };
@@ -60,7 +65,7 @@ export function SkillLine({ skill, value, target, past, samples }: SkillStatus &
             {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
-        {[25, 50, 75].map((p) => <div key={p} className="absolute top-0 h-5 w-px bg-vien" style={{ left: `${p}%` }} />)}
+        {LEVELS.map((level, i) => <div key={level} className="absolute top-0 h-5 w-px bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
       </div>
       {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
         <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
@@ -74,7 +79,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 text-sm text-chu-phu @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]" aria-hidden>
         <span />
         <div className="relative h-6">
-          {(["A2", "B1", "B2"] as const).map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: `${(i + 1) * 25}%` }}>{l}</span>)}
+          {LEVELS.map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: percent(100 * (i + 1)) }}>{l}</span>)}
         </div>
       </div>
       {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}

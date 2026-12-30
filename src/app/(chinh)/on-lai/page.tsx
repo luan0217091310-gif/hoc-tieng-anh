@@ -49,14 +49,14 @@ export default async function Review() {
       <section className="mt-12">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 className="text-xl">Từ đã lưu</h2>
-          <Link href="/on-lai/bo-tu" className="noi inline-flex min-h-11 items-center">Thêm từ theo chủ đề</Link>
+          <Link href="/tu-vung" className="noi inline-flex min-h-11 items-center">Thêm từ theo chủ đề</Link>
         </div>
         {dueWords > 0 ? (
           <><p className="mt-1">{dueWords} từ đã đến lúc gặp lại.</p><Link href="/on-tu" className={`nut mt-4 ${sentencesFirst ? "nut-vien" : "nut-chinh"}`}>Ôn {Math.min(15, dueWords)} từ</Link></>
         ) : words.length ? (
           <p className="mt-1">{nextWord ? `Hôm nay chưa có từ nào cần ôn. Lượt gần nhất là ${day(nextWord.dueOn!)}.` : "Bạn đã thuộc hết các từ đã lưu."}</p>
         ) : (
-          <p className="mt-1">Chưa có từ nào. Khi đọc bài hoặc xem lời thoại, chạm vào một từ rồi bấm “Lưu để ôn”, hoặc lấy sẵn một bộ mười từ theo chủ đề.</p>
+          <p className="mt-1">Chưa có từ nào. Khi đọc bài hoặc xem lời thoại, chạm vào một từ rồi bấm “Lưu để ôn”, hoặc học một bộ từ có hình theo chủ đề.</p>
         )}
         {words.length > 0 && <ul className="danh-sach mt-4">{words.slice(0, 10).map((w) => <WordRow key={w.word} w={w} today={today} />)}</ul>}
         {words.length > 10 && (

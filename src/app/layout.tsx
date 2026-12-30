@@ -1,15 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { THEME_SCRIPT } from "@/lib/nen.ts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Học tiếng Anh", template: "%s | Học tiếng Anh" },
-  description: "Đo trình độ từng kỹ năng, rồi học tiếp đúng chỗ còn yếu. Từ A2 đến B2, có luyện thi TOEIC.",
+  title: { default: "CapyUp", template: "%s | CapyUp" },
+  description: "Đo trình độ từng kỹ năng, rồi học tiếp đúng chỗ còn yếu. Từ A2 đến C1, có luyện thi TOEIC và VSTEP.",
 };
-export const viewport: Viewport = { themeColor: "#17483a" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#17483a" },
+    { media: "(prefers-color-scheme: dark)", color: "#153f33" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body>{children}</body>
     </html>
   );

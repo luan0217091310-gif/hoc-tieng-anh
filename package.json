@@ -2,7 +2,7 @@
   "name": "hoc-tieng-anh",
   "version": "1.0.0",
   "private": true,
-  "description": "Học tiếng Anh theo lộ trình riêng, từ A2 đến B2, luyện thi TOEIC",
+  "description": "Học tiếng Anh theo lộ trình riêng, từ A2 đến C1, luyện thi TOEIC và VSTEP",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -16,18 +16,23 @@
     "test": "vitest run",
     "test:web": "node scripts/thu-web.mjs",
     "am-thanh": "node scripts/tao-am-thanh.ts",
+    "cai-giong": "node scripts/cai-giong.mjs",
     "viec": "node scripts/viec.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/literata": "^6.0.2",
+    "@fontsource/baloo-2": "^6.0.1",
     "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@gsap/react": "^2.1.2",
     "@libsql/client": "^0.18.0",
     "cmu-pronouncing-dictionary": "^3.0.0",
+    "gsap": "^3.15.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -36,6 +41,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

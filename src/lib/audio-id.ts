@@ -34,3 +34,7 @@ export function itemClips(item: Item): Line[][] {
     : item.kind === "speak" ? [[["W", item.model]]] : [];
   return [...(main ? [main] : []), ...more];
 }
+
+/** Tiếng của một từ trong bộ từ vựng, và của câu ví dụ. */
+export const wordLines = (word: string): Line[] => [["W", word]];
+export const exampleLines = (example: string): Line[] => [["M", example.replaceAll("*", "")]];

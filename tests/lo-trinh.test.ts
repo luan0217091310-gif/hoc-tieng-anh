@@ -11,7 +11,7 @@ const input = (extra: Partial<PlanInput> = {}): PlanInput => ({ abilities: even(
 const skillsOf = (i: PlanInput, n: number) => buildPlan(i, lessons, n).flatMap((s) => (s.kind === "lesson" ? s.lesson.skill : []));
 
 function place(size: number, answer: (level: Level) => boolean) {
-  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [] };
+  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [], C1: [] };
   for (let asked = 0; ; asked++) {
     const step = placementStep(results, size);
     if (step.done) return { value: step.value, asked };
@@ -20,11 +20,11 @@ function place(size: number, answer: (level: Level) => boolean) {
 }
 
 describe("xếp trình độ", () => {
-  it.each([[null, 0], ["A2", 1], ["B1", 2], ["B2", 3]] as const)("người biết tới %s được xếp đúng %s", (level, known) => {
+  it.each([[null, 0], ["A2", 1], ["B1", 2], ["B2", 3], ["C1", 4]] as const)("người biết tới %s được xếp đúng %s", (level, known) => {
     for (const size of [3, 4]) {
       const { value, asked } = place(size, (l) => LEVELS.indexOf(l) < known);
       expect(reached(value)).toBe(level);
-      expect(asked).toBeLessThanOrEqual(8);
+      expect(asked).toBeLessThanOrEqual(size * 3);
     }
   });
 
@@ -32,7 +32,7 @@ describe("xếp trình độ", () => {
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const runs = Array.from({ length: 4000 }, () => reached(place(4, () => random() < 0.25).value));
-    expect(runs.filter((r) => r === "B1" || r === "B2").length / 4000).toBeLessThan(0.07);
+    expect(runs.filter((r) => r === "B1" || r === "B2" || r === "C1").length / 4000).toBeLessThan(0.07);
   });
 });
 
@@ -59,6 +59,16 @@ describe("tăng giảm độ khó", () => {
 });
 
 describe("lộ trình", () => {
+  it("đã đạt B2 ở cả năm kỹ năng thì tiếp tục học C1", () => {
+    expect(targetAbility(null, even(320))).toBe(400);
+    expect(studyLevel(250, "nghe", [1, 2].map(n => ({
+      lessonId: String(n), level: "B2", skill: "nghe", score: 1,
+    })))).toEqual({level: "C1", shift: "up"});
+    const plan = buildPlan(input({abilities: even(320), toeic: null, goal: "giao-tiep"}), lessons, 12);
+    const next = plan.flatMap(p => p.kind === "lesson" ? [p.lesson] : []);
+    expect(new Set(next.map(l => l.skill))).toEqual(new Set(SKILLS));
+    expect(next.every(l => l.level === "C1")).toBe(true);
+  });
   it("kỹ năng yếu được xếp nhiều bài hơn, các kỹ năng khác vẫn có mặt", () => {
     const list = skillsOf(input({ abilities: { ...even(230), noi: 60 }, goal: "giao-tiep" }), 12);
     const count = (s: Skill) => list.filter((x) => x === s).length;
@@ -109,6 +119,8 @@ describe("TOEIC", () => {
     expect(at(100)).toBe(225);
     expect(at(200)).toBe(550);
     expect(at(300)).toBe(785);
+    expect(at(400)).toBe(945);
+    expect(at(500)).toBe(at(400));
   });
   it("không ước tính khi chưa đo đủ", () => expect(toeicEstimate({ nghe: 200, doc: 200 })).toBeNull());
   it("mục tiêu cao hơn cần trình độ cao hơn", () => {

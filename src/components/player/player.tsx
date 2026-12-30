@@ -42,6 +42,7 @@ export function Player({ initial }: { initial: StudyView }) {
 
   const item = view.item;
   const placement = view.kind === "placement";
+  const placementLimit = view.skill === "noi" || view.skill === "viet" ? 9 : 12;
   const answer = item && toAnswer(item, draft);
 
   useEffect(() => { if (reveal) continueButton.current?.focus({ preventScroll: true }); }, [reveal]);
@@ -140,8 +141,8 @@ export function Player({ initial }: { initial: StudyView }) {
             <h1 className="min-w-0 flex-1 truncate text-center text-base">{heading}</h1>
             <span className="shrink-0 tabular-nums text-chu-phu">{placement ? `Câu ${view.position + 1}` : view.position < view.fresh ? `Câu ${view.position + 1}/${view.fresh}` : `Làm lại ${view.position - view.fresh + 1}/${view.total - view.fresh}`}</span>
           </div>
-          <div className="h-1.5 bg-ke" role="progressbar" aria-label="Đã làm" aria-valuemin={0} aria-valuemax={placement ? 8 : view.total} aria-valuenow={done}>
-            <div className="h-full origin-left bg-bang transition-transform duration-300 ease-ra" style={{ transform: `scaleX(${done / (placement ? 8 : view.total)})` }} />
+          <div className="h-1.5 bg-ke" role="progressbar" aria-label="Đã làm" aria-valuemin={0} aria-valuemax={placement ? placementLimit : view.total} aria-valuenow={done}>
+            <div className="h-full origin-left bg-bang transition-transform duration-300 ease-ra" style={{ transform: `scaleX(${done / (placement ? placementLimit : view.total)})` }} />
           </div>
         </header>
 

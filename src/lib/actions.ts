@@ -7,11 +7,14 @@ import { deleteDraft, draftWithAi, getLesson, giveTemporaryPassword, isStatus, r
 import { AiError } from "./ai.ts";
 import { changePassword, requireUser, signIn, signOut, signUp } from "./auth.ts";
 import { checkLesson, lessonSchema } from "./content-schema.ts";
-import { EXAM_SETS } from "./exam.ts";
+import { EXAM_MODES, EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
+import { findSet, isMode, restart } from "./practice.ts";
 import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
+import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
+import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
 
@@ -91,18 +94,29 @@ export async function postponePlacementAction(form: FormData) {
 export async function addDeckAction(form: FormData) {
   const user = await requireUser();
   await addDeck(user.id, text(form, "deck"));
-  revalidatePath("/on-lai", "layout");
+  revalidatePath("/tu-vung", "layout");
+}
+
+export async function startPlayAction(form: FormData) {
+  const user = await requireUser();
+  const set = text(form, "set");
+  const play = z.enum(Object.keys(PLAYS) as [Play, ...Play[]]).parse(form.get("play"));
+  const round = await openPlay(user.id, set, z.coerce.number().int().min(0).max(99).parse(form.get("part")), play);
+  redirect(round ? "/choi-tu" : set === MINE ? "/tu-vung/cua-toi" : "/tu-vung");
 }
 
 export async function removeWordAction(form: FormData) {
   const user = await requireUser();
   await removeWord(user.id, text(form, "word"));
   revalidatePath("/on-lai", "layout");
+  revalidatePath("/tu-vung", "layout");
 }
 
 export async function startExamAction(form: FormData) {
   const user = await requireUser();
-  redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")))}`);
+  const rawMode = form.get("mode");
+  const mode = rawMode ? z.enum(EXAM_MODES).parse(rawMode) : "that";
+  redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")), mode)}`);
 }
 
 /* ---------- Quản lý ---------- */
@@ -166,4 +180,13 @@ export async function setRoleAction(form: FormData) {
 export async function temporaryPasswordAction(_: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   return { done: await giveTemporaryPassword(text(form, "user")) };
+}
+
+export async function restartPracticeAction(form: FormData) {
+  const user = await requireUser();
+  const set = findSet(text(form, "set"));
+  const mode = text(form, "mode");
+  if (!set || !isMode(mode)) redirect("/nghe-noi");
+  await restart(user.id, set.id, mode);
+  redirect(`/nghe-noi/${set.id}/${mode}`);
 }

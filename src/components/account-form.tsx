@@ -19,7 +19,7 @@ export function AccountForm({ mode }: { mode: "dang-nhap" | "dang-ky" }) {
   const [state, action] = useActionState<FormState, FormData>(isNew ? signUpAction : signInAction, {});
   return (
     <main className="khung max-w-md! py-10 sm:py-20">
-      <Link href="/" className="noi inline-flex min-h-11 items-center">Học tiếng Anh</Link>
+      <Link href="/" className="noi inline-flex min-h-11 items-center">CapyUp</Link>
       <h1 className="mt-4 text-3xl">{isNew ? "Tạo tài khoản" : "Đăng nhập"}</h1>
       <form action={action} className="mt-6 space-y-5">
         {isNew && <Field label="Tên của bạn" name="name" required maxLength={40} autoComplete="name" defaultValue={state.name} />}

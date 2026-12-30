@@ -78,6 +78,63 @@ const MIGRATIONS = [
   CREATE INDEX ai_calls_by_day ON ai_calls(day, created_at);
   CREATE INDEX ai_calls_by_user_day ON ai_calls(user_id, day);
   `,
+  `
+  ALTER TABLE words ADD COLUMN seen INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE words ADD COLUMN hits INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE IF NOT EXISTS word_days (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,
+    seen INTEGER NOT NULL DEFAULT 0, hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day)
+  );
+  CREATE TABLE IF NOT EXISTS word_rounds (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, set_id TEXT NOT NULL, part INTEGER NOT NULL, play TEXT NOT NULL,
+    seed TEXT NOT NULL, ids TEXT NOT NULL, done TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL
+  );
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS custom_sets (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    words TEXT NOT NULL DEFAULT '[]',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS custom_sets_by_user ON custom_sets(user_id, updated_at DESC);
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS practice (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, set_id TEXT NOT NULL, mode TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0, lines TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, set_id, mode)
+  );
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS notes (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_kind TEXT NOT NULL CHECK (target_kind IN ('chung', 'bai', 'tu')),
+    target_id TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS notes_by_user ON notes(user_id, updated_at DESC);
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS story_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, saved INTEGER NOT NULL DEFAULT 0, paragraph INTEGER, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (user_id, slug)
+  );
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS podcast_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, seconds REAL NOT NULL DEFAULT 0, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY(user_id, slug)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

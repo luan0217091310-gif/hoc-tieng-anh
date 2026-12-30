@@ -13,26 +13,29 @@ Người học nghỉ vài ngày rồi quay lại thì câu vẫn nằm đó, kh
 
 ## Màu theo vai
 
-| Vai | Tên | Giá trị |
-|---|---|---|
-| Nền trang | `nen` | `#f4f7f5` |
-| Mặt nổi | `mat` | `#ffffff` |
-| Chữ | `chu` | `#16241f` |
-| Chữ phụ | `chu-phu` | `#52635c` |
-| Đường kẻ | `ke` | `#d5ded9` |
-| Viền ô nhập | `vien` | `#7c8d85` |
-| Màu nhấn, cũng là màu bảng | `bang` | `#17483a` |
-| Phấn vàng, chỉ dùng trên bảng và chỗ trống | `phan` | `#f5cf4d` |
-| Đúng | `dung` | `#1c6b45` cùng dấu tích và chữ "Đúng" |
-| Sai, bút đỏ | `sai` | `#b3261e` cùng dấu gạch và chữ "Chưa đúng" |
+Hai bộ màu chọn riêng cho nền sáng và nền tối (không đảo màu), giữ tương phản chữ ≥ 4,5:1, viền ô nhập và biểu tượng ≥ 3:1.
 
-Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của thầy cô. Mặt bảng là mảng phẳng; không vân gỗ, không bụi phấn, không phông viết tay.
+| Vai | Tên | Nền sáng | Nền tối |
+|---|---|---|---|
+| Nền trang | `nen` | `#f4f7f5` | `#0f1715` |
+| Mặt nổi | `mat` | `#ffffff` | `#172320` |
+| Chữ | `chu` | `#16241f` | `#edf4f1` |
+| Chữ phụ | `chu-phu` | `#52635c` | `#a8bbb3` |
+| Đường kẻ | `ke` | `#d5ded9` | `#2c4039` |
+| Viền ô nhập | `vien` | `#7c8d85` | `#738e84` |
+| Màu nhấn | `bang` | `#17483a` | `#62d4a6` (trên mặt `.tren-bang` giữ xanh bảng trầm `#153f33`) |
+| Nền nhấn nhẹ | `bang-nhat` | `#e3eee9` | `#1d362e` |
+| Phấn vàng, dùng trên bảng và chỗ trống | `phan` | `#f5cf4d` | `#f5cf4d` |
+| Đúng | `dung` | `#1c6b45` cùng dấu tích và chữ "Đúng" | `#5cd49b` (trên `dung-nhat` `#153326`) |
+| Sai, bút đỏ | `sai` | `#b3261e` cùng dấu gạch và chữ "Chưa đúng" | `#f48278` (trên `sai-nhat` `#3b1c1c`) |
+
+Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của thầy cô. Nền tối là lớp học buổi tối, dịu mắt. Mặt bảng là mảng phẳng; không vân gỗ, không bụi phấn, không phông viết tay.
 
 ## Chữ, bo góc, bóng
 
 - Thân 16 px, cao dòng 1,6. Câu tiếng Anh trên bảng 28–44 px.
 - Bo góc hai bậc: 6 px cho ô, nút; 12 px cho khối nổi. Không bóng, trừ thanh dính đáy và tấm nghĩa của từ.
-- Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng.
+- Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng. Riêng thứ có hình minh họa thì xếp ô (`o-hinh`).
 
 ## Bố cục từng màn
 
@@ -44,10 +47,25 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 - **Thẻ từ:** câu ví dụ có chỗ trống và nghĩa tiếng Việt; tự nhớ rồi mới lật. Hai nút "Chưa nhớ", "Nhớ rồi".
 - **TOEIC:** các đề thi thử ở trên, luyện từng phần ở dưới.
 - **Phòng thi:** thanh trên có Tạm dừng, tên đề, giờ còn lại; thanh đáy có số câu đã làm và nút đi tiếp. Phần nghe tự chạy, phần đọc đi lại tự do. Kết quả nằm trên bảng, dưới là từng phần rồi lời giải.
-- **Tự chọn:** lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
+- **Luyện tập:** cửa vào mọi thứ để tự luyện: từ vựng, năm kỹ năng, TOEIC. Mỗi ô có một hình, một tên, một dòng nói bên trong có gì.
+- **Tự chọn:** vào từ Luyện tập; lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
+- **Từ vựng:** một thanh ba đoạn (đang học, đang ôn, đã thuộc) khi đã có từ, rồi các chủ đề xếp theo nhóm, mỗi chủ đề một ô hình. Trong chủ đề: một nút học tiếp, sáu trò chơi, rồi từng phần khoảng mười từ. Hình là thứ to nhất trong ô.
+- **Chơi với từ:** cùng khung với Làm bài: một câu mỗi lúc, nút và lời giải ở thanh đáy. Câu sai hỏi lại ở cuối lượt.
 - **Ôn lại, Tiến bộ, Tài khoản:** một cột. Danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
 - **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
 - Điện thoại: năm mục điều hướng ở đáy, vào Quản lý từ Tài khoản. Máy tính: cùng năm mục trên đầu trang. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
+
+## Trang đầu CapyUp
+
+Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt riêng: **một buổi tới trường cùng chú capybara đọc sách**. Từ màn đăng nhập trở đi vẫn là bảng xanh ở trên.
+
+- **Nét nhận diện:** capybara lông nâu đeo tai nghe cam; mọi khối đều có bề dày, bấm thì lún đúng bề dày đó.
+- **Màu:** nền kem `#fdf0d5`, cam `#f0914a`, nâu đất `#3a2618`, xanh lá nhạt `#9bcbab`. Nền tối là trường học ban đêm: `#23274a`, cửa sổ sáng đèn. Hai nền chọn màu riêng ở đầu `landing.module.css`.
+- **Phông:** tiêu đề và tên sách dùng Baloo 2; chữ thường vẫn Be Vietnam Pro, tiếng Anh vẫn Literata.
+- **Một mạch cuộn:** sân trường, qua cửa, ba chặng trong lớp (mỗi chặng một thẻ, máy quay đứng yên cho kịp đọc), tới tủ sách. Chữ trong lớp nằm trên thẻ đặc, không nằm trên hình đang động.
+- **Tủ sách:** ba cuốn là ba khóa thật; số bài, tên bài lấy từ `content/`. "750+" là mục tiêu người học đặt, không phải lời hứa.
+- **Cảnh 3D** (`src/components/landing/scene.ts`) tải sau khi chữ đã hiện. Máy không chạy được 3D hoặc đặt giảm chuyển động thì hiện ảnh tĩnh và ba thẻ xếp hàng. Mỗi khung hình phải vẽ xong trong 16 ms ở 1440 px; máy chậm thì tự giảm độ nét. Đổi dáng capybara, cây, mây ở `scripts/tao-hinh-3d.ts` rồi chạy lại tệp đó.
+- Điều cấm bên dưới vẫn áp dụng. Riêng trang này được dùng bóng và chuyển sắc, chỉ để tả độ dày của khối.
 
 ## Khi có AI
 
@@ -70,10 +88,14 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 | H-02 | Trang chính thấy ngay "Học tiếp" | Người dùng | 29/12/2026 |
 | H-03 | Làm từng phần, xem thử rồi mới sang phần kế. **Đã thay bằng H-04** | Người dùng | 29/12/2026 |
 | H-04 | Làm hết các phần, câu hỏi nào chưa có trả lời thì vẫn làm phần khác | Người dùng | 29/12/2026 |
+| H-05 | Từ vựng chia chủ đề có hình, thẻ, trò chơi và thống kê. Thống kê nằm trong mục của nó, không dồn lên đầu trang Hôm nay | Người dùng | 30/12/2026 |
+| H-06 | Học tới C1, không dừng ở B2 | Người dùng | 30/12/2026 |
+| H-07 | Học tính năng của trang khác, không chép giao diện hay nội dung | Người dùng | 30/12/2026 |
+| H-08 | Trang đầu là CapyUp: 3D dễ thương, cuộn từ sân trường vào lớp, tủ sách ba cuốn, la bàn, có nền tối | Người dùng gợi ý, Claude chọn chi tiết | 30/12/2026 |
+| H-09 | Tên trang là CapyUp | Người dùng | 30/12/2026 |
+| H-10 | Nền tối cho các trang học, dùng chung bộ lưu và nút chuyển với trang đầu CapyUp | Người dùng giao AI tự quyết | 30/12/2026 |
 
 ## Chưa chốt
 
 - Ý tưởng "câu viết dở trên bảng", màu và phông (người làm chọn, chờ người dùng xem).
 - Ai là người quản lý; tạm lấy tài khoản đăng ký đầu tiên trên máy.
-- Nền tối cho người học đêm.
-- Tên gọi của trang; tạm dùng "Học tiếng Anh".
