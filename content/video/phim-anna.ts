@@ -556,7 +556,7 @@ export const ANNA: VideoLesson[] = [
       { start: 151.99, end: 156.68, en: "They are my Uncle John's daughter and son.", vi: "Là con gái và con trai của chú John." },
       { start: 157.85, end: 160.21, en: "They are my cousins.", vi: "Là anh chị em họ của mình." },
       { start: 161.91, end: 164.2, en: "Speak.", vi: "Hãy nói." },
-      { start: 173.55, end: 177.12, en: "They are my Uncle John's daughter and son.", vi: "Là con gái và con trai của chú John." },
+      { start: 173.55, end: 177.12, en: "They are my uncle's daughter and son.", vi: "Họ là con gái và con trai của chú mình." },
       { start: 180.5, end: 182.78, en: "Speak.", vi: "Hãy nói." },
       { start: 189.2, end: 191.66, en: "What do they do?", vi: "Họ làm gì?" },
       { start: 191.66, end: 194.36, en: "They raise sheep and make sweaters.", vi: "Họ nuôi cừu và đan áo len." },
