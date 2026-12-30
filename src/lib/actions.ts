@@ -11,7 +11,9 @@ import { EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
+import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
+import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
 
@@ -91,13 +93,22 @@ export async function postponePlacementAction(form: FormData) {
 export async function addDeckAction(form: FormData) {
   const user = await requireUser();
   await addDeck(user.id, text(form, "deck"));
-  revalidatePath("/on-lai", "layout");
+  revalidatePath("/tu-vung", "layout");
+}
+
+export async function startPlayAction(form: FormData) {
+  const user = await requireUser();
+  const set = text(form, "set");
+  const play = z.enum(Object.keys(PLAYS) as [Play, ...Play[]]).parse(form.get("play"));
+  const round = await openPlay(user.id, set, z.coerce.number().int().min(0).max(99).parse(form.get("part")), play);
+  redirect(round ? "/choi-tu" : set === MINE ? "/tu-vung/cua-toi" : "/tu-vung");
 }
 
 export async function removeWordAction(form: FormData) {
   const user = await requireUser();
   await removeWord(user.id, text(form, "word"));
   revalidatePath("/on-lai", "layout");
+  revalidatePath("/tu-vung", "layout");
 }
 
 export async function startExamAction(form: FormData) {

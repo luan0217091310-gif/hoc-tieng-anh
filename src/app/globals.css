@@ -114,6 +114,11 @@ html[data-nen="toi"] .tren-bang {
   .khung { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 16px; }
   @media (min-width: 640px) { .khung { padding-inline: 32px; } }
   .danh-sach > * + * { border-top: 1px solid var(--color-ke); }
+
+  /* Ô hình: chỉ cho chủ đề và từ có hình minh họa. */
+  .luoi-hinh { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(9.25rem, calc(50% - 6px)), 1fr)); }
+  .o-hinh { display: flex; flex-direction: column; background: var(--color-mat); border: 1px solid var(--color-ke); border-radius: var(--radius-khoi); padding: 12px; }
+  a.o-hinh:hover, button.o-hinh:hover:not(:disabled) { border-color: var(--color-bang); background: var(--color-bang-nhat); }
 }
 
 /* Nút chính và nút đang chọn dùng bg-bang / bg-sai ngoài bảng xanh: đặt ngoài @layer để thắng text-white, giữ tương phản >= 6,7:1 ở nền tối. */

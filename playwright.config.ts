@@ -18,6 +18,7 @@ export default defineConfig({
   webServer: {
     command: `npx next start -H localhost -p ${port}`,
     port,
+    timeout: 180_000, // máy có nhiều AI cùng chạy thì mở trang lâu hơn bình thường
     reuseExistingServer: false,
     env: { DATABASE_URL: "file:./tests/web/.thu.db", BAN_THU: "1" },
   },

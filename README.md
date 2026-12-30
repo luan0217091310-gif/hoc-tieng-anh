@@ -27,7 +27,8 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
 | Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
-| Từ và ngữ pháp | Bài theo trình độ và chủ đề, 18 bộ từ, thẻ ôn có nhắc từ sắp quên |
+| Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
+| Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
 | TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
@@ -71,7 +72,9 @@ Mỗi câu hỏi cần giữ nguyên mã cố định để lịch sử trả l�
 - Chèn câu mới vào giữa bài cũ: đặt `id` riêng cho câu mới (ví dụ `{ ...choice(...), id: "nghe-b1-1-them-1" }`), hàm `seed` trong `src/lib/db.ts` sẽ bỏ qua câu có `id` khi đánh số nên các câu cũ không bị đổi mã.
 - Đổi thứ tự hoặc bỏ câu trong bài cũ: ghi lại `id` cũ của từng câu bị dịch vị trí (ví dụ `nghe-b1-1-2`) và không dùng lại `id` của câu đã bỏ; câu bỏ khỏi `content/` sẽ tự chuyển sang trạng thái ẩn.
 
-Câu nghe chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
+**Bộ từ** nằm ở `content/tu-vung/`, mỗi dòng một từ: `từ|loại|nghĩa|số hình|trình độ|câu ví dụ|bản dịch`, từ cần nhớ trong câu đặt giữa hai dấu sao. Hình ở `public/tu/<số hình>.webp`, lấy từ ARASAAC. Hai từ dễ lẫn trong một câu đố (vì nghĩa hoặc hình gần nhau) thì ghi chung nhóm ở `gan-nhau.ts`.
+
+Câu nghe và từ chưa có tệp tiếng thì dùng giọng của trình duyệt. Muốn có giọng ghi sẵn, kể cả cho bài thêm trên trang:
 
 ```bash
 npm install --no-save --ignore-scripts kokoro-js   # một lần, cần có ffmpeg
@@ -79,7 +82,7 @@ npm run am-thanh                                   # chỉ tạo tệp còn thi�
 npm run build                                      # rồi khởi động lại trang
 ```
 
-Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0).
+Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0). Hình của từ vựng theo giấy phép CC BY-NC-SA: trang mà chuyển sang kinh doanh thì phải thay hình hoặc xin phép ARASAAC.
 
 ## Kiểm tra
 

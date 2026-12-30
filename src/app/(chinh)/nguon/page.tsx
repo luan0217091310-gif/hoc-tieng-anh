@@ -1,17 +1,21 @@
 import { PHOTOS } from "@content/anh.ts";
 
-export const metadata = { title: "Nguồn ảnh, giọng đọc và từ điển" };
+export const metadata = { title: "Nguồn hình, giọng đọc và từ điển" };
 
 export default function Sources() {
   return (
     <div className="khung max-w-3xl! pt-8">
-      <h1 className="text-3xl">Nguồn ảnh, giọng đọc và từ điển</h1>
+      <h1 className="text-3xl">Nguồn hình, giọng đọc và từ điển</h1>
       <p className="mt-4">Câu hỏi, bài đọc, hội thoại và lời giải được viết mới cho trang này, không lấy từ đề thi thật. TOEIC là nhãn hiệu của ETS; trang này không do ETS làm hay xác nhận.</p>
       <h2 className="mt-8 text-xl">Giọng đọc</h2>
       <p>Tạo bằng mô hình mã nguồn mở Kokoro 82M (giấy phép Apache 2.0), không phải giọng người thật.</p>
       <h2 className="mt-8 text-xl">Phiên âm</h2>
       <p>Theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ.</p>
-      <h2 className="mt-8 text-xl">Ảnh</h2>
+      <h2 className="mt-8 text-xl">Trình độ của từ</h2>
+      <p>Xếp theo danh sách <a href="http://www.cefr-j.org/download.html" className="noi" rel="noreferrer" target="_blank">CEFR-J Wordlist</a> của nhóm Yukio Tono, Đại học Ngoại ngữ Tokyo, và danh sách C1, C2 của Octanove Labs (giấy phép CC BY-SA 4.0). Từ nào hai danh sách không có thì người làm trang tự xếp.</p>
+      <h2 className="mt-8 text-xl">Hình của từ vựng</h2>
+      <p>Hình do Sergio Palao vẽ cho <a href="https://arasaac.org" className="noi" rel="noreferrer" target="_blank">ARASAAC</a>, thuộc Chính quyền vùng Aragón, Tây Ban Nha, giấy phép CC BY-NC-SA 4.0: dùng tự do khi không kinh doanh. Trang đổi cỡ và định dạng tệp, không sửa nét vẽ.</p>
+      <h2 className="mt-8 text-xl">Ảnh trong bài học</h2>
       <p>Lấy từ StockSnap và Wikimedia Commons, giấy phép CC0, dùng tự do.</p>
       <ul className="danh-sach mt-2">
         {Object.entries(PHOTOS).map(([name, [by, url, alt]]) => (

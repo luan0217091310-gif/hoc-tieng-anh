@@ -3,6 +3,7 @@
  *
  *   npm i --no-save --ignore-scripts kokoro-js
  *   npm run am-thanh                 (thêm "1/4", "2/4"… để chạy bốn tiến trình song song)
+ *   npm run am-thanh danh-sach       (chỉ ghi lại danh sách tệp đang có, dùng khi gộp nhánh bị xung đột)
  *
  * Bài do người quản lý thêm được đọc từ cơ sở dữ liệu. Xong thì build lại trang để dùng tệp mới.
  * Cần ffmpeg trong PATH. Máy khác đã có kokoro-js thì đặt KOKORO_DIR trỏ tới thư mục đó.
@@ -10,12 +11,15 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
+import { decks } from "../content/bo-tu.ts";
+import { wordSets } from "../content/tu-vung/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
-import { audioId, itemClips } from "../src/lib/audio-id.ts";
+import { audioId, exampleLines, itemClips, wordLines } from "../src/lib/audio-id.ts";
 
 const VOICES: Record<Voice, string> = { W: "af_heart", M: "am_michael", BW: "bf_emma", BM: "bm_george" };
 const OUT = path.resolve("public/audio");
@@ -42,6 +46,7 @@ for (const lines of [
   ...await addedLessons(),
   ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
   ...placement.flatMap(itemClips),
+  ...[...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
 ]) if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
@@ -54,14 +59,18 @@ function sentences(text: string): string[] {
   }, []);
 }
 
+if (process.argv[2] === "danh-sach") { writeList(); process.exit(0); }
 const [part, parts] = (process.argv[2] ?? "1/1").split("/").map(Number);
 const todo = [...clips].filter(([id], i) => i % parts === part - 1 && !existsSync(path.join(OUT, `${id}.mp3`)));
 console.log(`${clips.size} đoạn, phần ${part}/${parts} còn thiếu ${todo.length}`);
 if (todo.length === 0) { writeList(); process.exit(0); }
 
 const entry = createRequire(path.join(process.env.KOKORO_DIR ?? process.cwd(), "x.js")).resolve("kokoro-js");
+// Việc này kéo dài, nên chạy ở mức ưu tiên thấp để máy vẫn dùng bình thường.
+os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
+// Bản đầy đủ nặng 325 MB nhưng đọc nhanh hơn bản nén q8 chừng ba lần trên CPU.
 const { KokoroTTS } = await import(pathToFileURL(entry).href);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, lines] of todo) {

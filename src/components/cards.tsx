@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/vocab.ts";
 import { Icon } from "./ui.tsx";
+import { Pic } from "./word/pic.tsx";
 import { speakLines } from "./voice.ts";
 
 /** Câu ví dụ, từ cần nhớ là chỗ trống cho tới khi lật. Từ ghép có thể nằm ở hai chỗ. */
@@ -51,7 +52,7 @@ export function Cards({ initial, more }: { initial: Card[]; more: number }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/hom-nay" className="nut nut-chinh">Về Hôm nay</Link>
           {more > 0 && <a href="/on-tu" className="nut nut-vien">Ôn thêm {Math.min(15, more)} từ</a>}
-          <Link href="/on-lai/bo-tu" className="nut nut-vien">Thêm bộ từ mới</Link>
+          <Link href="/tu-vung" className="nut nut-vien">Học thêm từ mới</Link>
         </div>
       </main>
     );
@@ -66,6 +67,7 @@ export function Cards({ initial, more }: { initial: Card[]; more: number }) {
         </div>
       </header>
       <main key={at} className="hien khung max-w-3xl! flex-1 py-10 sm:py-16">
+        {card.pic && <Pic id={card.pic} className="mb-4 size-36 rounded-khoi bg-mat p-2 sm:size-44" />}
         <p className="text-xl">{card.meaning}</p>
         {card.example
           ? <p lang="en" className="mt-4 text-3xl leading-snug sm:text-4xl sm:leading-snug"><Example text={card.example} open={open} /></p>

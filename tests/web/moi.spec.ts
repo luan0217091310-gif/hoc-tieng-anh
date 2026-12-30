@@ -86,9 +86,9 @@ test("chạm vào từ trong bài đọc: xem nghĩa, lưu lại, thấy ở m�
 
 test("thẻ từ: lấy bộ từ, quên thì hỏi lại cuối lượt", async ({ page }) => {
   await signUp(page);
-  await page.goto("/on-lai/bo-tu");
-  await page.getByRole("button", { name: "Lấy bộ từ Du lịch A2" }).click();
-  await expect(page.getByText("Đã lấy 10 từ, thuộc 0")).toBeVisible();
+  await page.goto("/tu-vung/du-lich-a2");
+  await page.getByRole("button", { name: "Đã biết rồi, đưa cả bộ vào lịch ôn" }).click();
+  await expect(page.getByText("Bạn đã học 10 từ.")).toBeVisible();
   await page.goto("/on-tu");
   for (let i = 0; i < 10; i++) {
     await expect(page.getByText(`Từ ${i + 1}/10`)).toBeVisible();
@@ -275,7 +275,7 @@ test("các màn mới không tràn ngang ở khổ 360", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await makeAdmin(await signUp(page));
   const fits = async (name: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
-  for (const path of ["/toeic", "/on-lai/bo-tu", "/quan-ly", "/quan-ly/bai/moi", "/quan-ly/bai/noi-a2-1", "/quan-ly/nguoi-hoc", "/nguon"]) { await page.goto(path); await fits(path); }
+  for (const path of ["/toeic", "/luyen-tap", "/tu-vung", "/tu-vung/gia-dinh", "/tu-vung/cua-toi", "/the-tu/gia-dinh/1", "/quan-ly", "/quan-ly/bai/moi", "/quan-ly/bai/noi-a2-1", "/quan-ly/nguoi-hoc", "/nguon"]) { await page.goto(path); await fits(path); }
   await openAt(page, "talk"); await fits("đóng vai");
   await page.goto("/toeic");
   await page.getByRole("button", { name: "Thi Đề rút gọn" }).click();

@@ -1,3 +1,4 @@
+import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
 export const SKILL_NAME: Record<Skill, string> = { nghe: "Nghe", noi: "Nói", doc: "Đọc", viet: "Viết", tu: "Từ và ngữ pháp" };
@@ -47,3 +48,25 @@ export const levelText = (level: Reached) => level ?? "Chưa tới A2";
 /** Đang ở câu nào. Câu sai hỏi lại cuối bài được đếm riêng, để số câu của bài không tăng lên khi làm sai. */
 export const placeText = ({ position, fresh, total }: { position: number; fresh: number; total: number }) =>
   position < fresh ? `câu ${position + 1} trên ${fresh}` : `phần làm lại, câu ${position - fresh + 1} trên ${total - fresh}`;
+
+/* ---------- Từ vựng ---------- */
+
+export const GROUP_NAME: Record<WordGroup, string> = {
+  "con-nguoi": "Con người", "doi-song": "Đời sống", "an-uong": "Ăn uống", "thien-nhien": "Thiên nhiên", "di-lai": "Đi lại", "cong-viec": "Công việc",
+  "hoc-tap": "Học tập", "giai-tri": "Giải trí", "khoa-hoc": "Khoa học", "xa-hoi": "Xã hội", "ngon-ngu": "Mô tả và hành động", "bai-hoc": "Từ đi cùng bài học",
+};
+export const KIND_NAME: Record<WordKind, string> = { dt: "danh từ", "đt": "động từ", tt: "tính từ", trt: "trạng từ" };
+
+/** Các trò chơi với từ. `tron` trộn mọi kiểu, dùng khi học một phần mới. */
+export const PLAYS = {
+  tron: { name: "Luyện trộn", hint: "Mỗi từ một kiểu hỏi khác nhau" },
+  hinh: { name: "Nhìn hình chọn từ", hint: "Bốn từ, một từ đúng với hình" },
+  nghe: { name: "Nghe rồi chọn hình", hint: "Nghe từ, chọn hình khớp" },
+  ghep: { name: "Ghép cặp", hint: "Nối từ với hình của nó" },
+  dien: { name: "Điền vào câu", hint: "Chọn từ hợp với chỗ trống" },
+  go: { name: "Nhìn hình viết từ", hint: "Tự viết từ, có gợi ý chữ đầu" },
+  chep: { name: "Nghe viết lại", hint: "Nghe từ rồi viết đúng chính tả" },
+} as const;
+export type Play = keyof typeof PLAYS;
+
+export const STATE_NAME = { "dang-hoc": "Đang học", "dang-on": "Đang ôn", "da-thuoc": "Đã thuộc" } as const;
