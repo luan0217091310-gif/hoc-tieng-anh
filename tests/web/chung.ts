@@ -70,7 +70,7 @@ export async function currentPlacement(page: Page, skill: Skill): Promise<Item> 
   const found = placement.filter((p) => p.skill === skill).find((p) => {
     if (p.kind === "choice") return radios.length === 4 && p.options.every((o) => radios.includes(o)) && (!p.ask || text.includes(p.ask));
     if (p.kind === "order") return text.includes(p.ask);
-    if (p.kind === "write") return text.includes(p.given);
+    if (p.kind === "write") return text.includes(p.given.replace("___", "chỗ trống"));
     if (p.kind === "read") return text.includes(p.text);
     if (p.kind === "say") return text.includes(p.ask);
     return false;
@@ -83,7 +83,7 @@ export async function measure(page: Page, skill: Skill, name: string, knows: boo
   await page.goto("/xep-trinh-do");
   await page.getByRole("button", { name: new RegExp(`(Bắt đầu|Đo) phần ${name}`) }).click();
   await page.waitForURL("**/hoc/**");
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 12; i++) {
     const bar = page.getByRole("button", { name: "Chưa biết" });
     if (knows) {
       await answer(page, await currentPlacement(page, skill));

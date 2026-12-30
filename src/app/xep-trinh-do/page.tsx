@@ -39,7 +39,7 @@ export default async function Page() {
           </h1>
           {next ? (
             <>
-              <p className="mt-3 max-w-xl text-white/85">Mỗi phần tối đa 8 câu và dừng sớm khi đã rõ trình độ. Câu đầu ở mức giữa. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
+              <p className="mt-3 max-w-xl text-white/85">Mỗi phần bắt đầu ở B1 và dừng sớm khi đã rõ trình độ. Nếu qua B2, bạn sẽ thử thêm C1. Mỗi phần có tối đa 12 câu. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
               <div className="mt-6">
                 <StartPlacement skill={next} className="nut nut-phan">
                   {inProgress.has(next) ? `Làm tiếp phần ${SKILL_NAME[next]}` : `Bắt đầu phần ${SKILL_NAME[next]}`}

@@ -3,7 +3,7 @@
 export const SKILLS = ["nghe", "noi", "doc", "viet", "tu"] as const;
 export type Skill = (typeof SKILLS)[number];
 
-export const LEVELS = ["A2", "B1", "B2"] as const;
+export const LEVELS = ["A2", "B1", "B2", "C1"] as const;
 export type Level = (typeof LEVELS)[number];
 
 export const TOPICS = ["cong-viec", "doi-song", "du-lich", "mua-sam", "suc-khoe", "cong-nghe"] as const;

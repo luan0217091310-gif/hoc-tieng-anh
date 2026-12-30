@@ -37,7 +37,7 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
       <p className="mt-2 text-chu-phu">Bài theo từng phần của đề thi nằm ở <Link href="/toeic" className="noi">trang TOEIC</Link>. Bộ từ theo chủ đề ở <Link href="/on-lai/bo-tu" className="noi">trang Bộ từ</Link>.</p>
       <div className="mt-6 space-y-4">
         <Filter label="Kỹ năng" options={[["Tất cả", link({ kynang: undefined }), !skill], ...SKILLS.map((s) => [SKILL_NAME[s], link({ kynang: s }), skill === s] as Choice)]} />
-        <Filter label="Trình độ" options={[["Vừa sức", link({ muc: undefined }), !level], ...LEVELS.map((l) => [l, link({ muc: l }), level === l] as Choice), ["Tất cả", link({ muc: "tatca" }), level === "tatca"]]} />
+        <Filter compact label="Trình độ" options={[["Vừa sức", link({ muc: undefined }), !level], ...LEVELS.map((l) => [l, link({ muc: l }), level === l] as Choice), ["Tất cả", link({ muc: "tatca" }), level === "tatca"]]} />
         <Filter label="Chủ đề" options={[["Tất cả", link({ chude: undefined }), !topic], ...TOPICS.map((t) => [TOPIC_NAME[t], link({ chude: t }), topic === t] as Choice)]} />
       </div>
 

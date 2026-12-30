@@ -23,7 +23,7 @@ export default async function Decks() {
       <Link href="/on-lai" className="noi inline-flex min-h-11 items-center">Về Ôn lại</Link>
       <h1 className="text-3xl">Bộ từ theo chủ đề</h1>
       <p className="mt-2">Mỗi bộ mười từ, có câu ví dụ. Lấy một bộ là các từ vào lượt ôn hôm nay.</p>
-      {[fit, ...LEVELS.filter((l) => l !== fit)].map((level) => (
+      {[fit, ...LEVELS.filter((l) => l !== fit)].filter(l => decks.some(d => d.level === l)).map((level) => (
         <section key={level} className="mt-10">
           <h2 className="text-xl">{level}{level === fit && <span className="font-normal text-chu-phu"> (vừa sức bạn)</span>}</h2>
           <ul className="danh-sach mt-1">
