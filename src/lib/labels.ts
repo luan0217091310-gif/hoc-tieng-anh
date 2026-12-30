@@ -54,7 +54,7 @@ export const PART_GUIDE: Record<Part, string> = {
   vs3: "Phát triển chủ đề theo dàn ý gợi ý rồi trả lời các câu hỏi mở rộng.",
 };
 export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
-  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
+  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "de-2": "Đề đầy đủ số 2", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
   "vstep-1": "Đề VSTEP số 1 (B1–C1)",
 };
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;

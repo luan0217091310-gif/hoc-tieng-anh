@@ -12,6 +12,7 @@ import { Stage } from "@/components/landing/stage.tsx";
 import { ThemeToggle } from "@/components/landing/theme.tsx";
 import { TryIt } from "@/components/try-it.tsx";
 import { currentUser } from "@/lib/auth.ts";
+import { EXAM_SETS, isVstep } from "@/lib/exam.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
 
 export const metadata: Metadata = { title: { absolute: "CapyUp: học tiếng Anh theo nhịp của bạn" } };
@@ -30,7 +31,7 @@ const COURSES: Course[] = [
   { id: "a2", name: "Tiếng Anh nền tảng", level: "A2", who: "Cho người mất gốc hoặc mới quay lại: câu ngắn, tình huống quen thuộc.", ...course("A2") },
   { id: "b1", name: "Giao tiếp hằng ngày", level: "B1", who: "Cho người đọc hiểu được nhưng còn ngại nói, ngại viết.", ...course("B1") },
   {
-    id: "toeic", name: "Luyện thi TOEIC", level: "Mục tiêu 750+", who: "Cho người cần chứng chỉ để đi làm hoặc ra trường.", size: `${parts.length} bài luyện, 4 đề thi thử`,
+    id: "toeic", name: "Luyện thi TOEIC", level: "Mục tiêu 750+", who: "Cho người cần chứng chỉ để đi làm hoặc ra trường.", size: `${parts.length} bài luyện, ${EXAM_SETS.filter((set) => !isVstep(set)).length} đề thi thử`,
     steps: [
       { name: "Luyện từng phần", note: `${parts.length} bài, từ tả ảnh tới đọc hiểu` }, { name: "Đề rút gọn", note: "50 câu, thử sức khi ít thời gian" },
       { name: "Đề đầy đủ", note: "200 câu, đúng giờ như thi thật" }, { name: "Nói và Viết", note: "11 câu nói, 8 câu viết" },

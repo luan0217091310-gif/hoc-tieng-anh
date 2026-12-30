@@ -9,6 +9,7 @@ export const EXAM_MODES = ["that", "luyen"] as const;
 export const EXAMS: Record<ExamSet, { kind: ExamKind; about: string; minutes: string; readingSeconds?: number }> = {
   "de-ngan": { kind: "nghe-doc", about: "50 câu, đủ bảy phần. Hợp để làm lần đầu hoặc khi ít thời gian.", minutes: "khoảng 35 phút", readingSeconds: 22 * 60 },
   "de-1": { kind: "nghe-doc", about: "200 câu, đúng số câu và thời gian như thi thật.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
+  "de-2": { kind: "nghe-doc", about: "200 câu mới, cùng cách thi với đề số 1.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
   "noi-1": { kind: "noi", about: "11 câu, cần micro và chỗ yên tĩnh.", minutes: "khoảng 20 phút" },
   "noi-2": { kind: "noi", about: "11 câu mới, cùng cách thi với đề số 1.", minutes: "khoảng 20 phút" },
   "viet-1": { kind: "viet", about: "8 câu: 5 câu tả ảnh, 2 email, 1 bài nêu ý kiến.", minutes: "khoảng 60 phút" },
