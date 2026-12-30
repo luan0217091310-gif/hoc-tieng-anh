@@ -90,6 +90,17 @@ const MIGRATIONS = [
     seed TEXT NOT NULL, ids TEXT NOT NULL, done TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL
   );
   `,
+  `
+  CREATE TABLE custom_sets (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    words TEXT NOT NULL DEFAULT '[]',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX custom_sets_by_user ON custom_sets(user_id, updated_at DESC);
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

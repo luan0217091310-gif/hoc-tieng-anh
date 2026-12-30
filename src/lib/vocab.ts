@@ -1,5 +1,7 @@
 import "server-only";
+import { getCustomSet, isCustomSetId } from "./custom-sets.ts";
 import { all, batch, one, run } from "./db.ts";
+import { lookupFull } from "./dict-store.ts";
 import { nextReview } from "./engine.ts";
 import { dayInVietnam, inDays } from "./study.ts";
 import { findSet, picOf, sets } from "./word-sets.ts";
@@ -27,13 +29,29 @@ const INSERT = `INSERT INTO words (user_id, word, meaning, example, translation,
 
 export const hasWord = async (userId: string, word: string) => !!(await one("SELECT 1 FROM words WHERE user_id = ? AND word = ?", [userId, word]));
 
-/** Lưu một từ vừa chạm trong bài. Câu chứa từ đó được giữ làm ví dụ. */
+/** Lưu một từ vừa chạm trong bài hoặc tra ở từ điển. Câu chứa từ đó được giữ làm ví dụ. */
 export async function saveWord(userId: string, raw: string, sentence: string): Promise<boolean> {
   const info = lookup(raw);
-  if (!info) return false;
-  const at = sentence.toLowerCase().indexOf(info.shown.toLowerCase());
-  const example = at < 0 ? "" : `${sentence.slice(0, at)}*${sentence.slice(at, at + info.shown.length)}*${sentence.slice(at + info.shown.length)}`;
-  await run(INSERT, [userId, info.word, info.vi, example, "", inDays(1), Date.now()]);
+  if (info) {
+    const at = sentence.toLowerCase().indexOf(info.shown.toLowerCase());
+    const example = at < 0 ? "" : `${sentence.slice(0, at)}*${sentence.slice(at, at + info.shown.length)}*${sentence.slice(at + info.shown.length)}`;
+    await run(INSERT, [userId, info.word, info.vi, example, "", inDays(1), Date.now()]);
+    return true;
+  }
+  const full = await lookupFull(raw);
+  if (!full || !full.senses[0]?.glosses[0]) return false;
+  const ex = full.examples[0];
+  let example = "";
+  let translation = "";
+  if (sentence) {
+    const at = sentence.toLowerCase().indexOf(full.shown.toLowerCase());
+    example = at < 0 ? sentence : `${sentence.slice(0, at)}*${sentence.slice(at, at + full.shown.length)}*${sentence.slice(at + full.shown.length)}`;
+  } else if (ex) {
+    const escaped = full.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    example = ex.en.replace(new RegExp(`\\b(${escaped})\\b`, "i"), "*$1*");
+    translation = ex.vi;
+  }
+  await run(INSERT, [userId, full.word, full.senses[0].glosses[0].slice(0, 160), example.slice(0, 260), translation.slice(0, 260), inDays(1), Date.now()]);
   return true;
 }
 
@@ -41,7 +59,7 @@ export const removeWord = (userId: string, word: string) => run("DELETE FROM wor
 
 /** Lấy cả bộ vào lượt ôn hôm nay, dành cho người đã biết sơ và chỉ muốn ôn. */
 export async function addDeck(userId: string, id: string): Promise<boolean> {
-  const set = findSet(id);
+  const set = isCustomSetId(id) ? await getCustomSet(userId, id) : findSet(id);
   if (!set) return false;
   const now = Date.now();
   await batch(set.words.map((w, i) => ({ sql: INSERT, args: [userId, w.word, w.meaning, w.example, w.translation, dayInVietnam(), now + i] })));

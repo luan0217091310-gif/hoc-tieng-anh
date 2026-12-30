@@ -28,7 +28,13 @@ export default async function Vocabulary({ searchParams }: PageProps<"/tu-vung">
 
   return (
     <div className="khung pt-8">
-      <h1 className="text-3xl">Từ vựng</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="text-3xl">Từ vựng</h1>
+        <div className="flex flex-wrap gap-x-4">
+          <Link href="/tu-dien" className="noi inline-flex min-h-11 items-center">Từ điển Anh–Việt</Link>
+          <Link href="/tu-vung/cua-toi#tao-bo" className="noi inline-flex min-h-11 items-center">Tự tạo bộ từ</Link>
+        </div>
+      </div>
       <p className="mt-2">{words.toLocaleString("vi-VN")} từ chia theo {sets.length} bộ, có hình và giọng đọc. Chọn một chủ đề, xem thẻ rồi chơi để nhớ.</p>
 
       {(open || stats.total > 0) && (

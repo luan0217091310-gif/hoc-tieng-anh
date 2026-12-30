@@ -41,9 +41,10 @@ export default async function Practice() {
       <p className="mt-2">Muốn luyện gì thì vào thẳng mục đó, thứ tự nào cũng được.</p>
       <section className="mt-8">
         <h2 className="text-xl">Từ vựng</h2>
-        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+        <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           <Tile href="/tu-vung" pic={drawn("dictionary")} name="Từ vựng theo chủ đề" what="Thẻ có hình, nghe đọc, câu ví dụ" note={`${sets.length} bộ từ`} />
-          <Tile href="/tu-vung/cua-toi" pic={drawn("dice")} name="Từ của tôi và trò chơi" what="Nhìn hình, nghe, ghép cặp, viết từ" note={stats.total ? `${stats.total} từ, ${stats.due} từ đến hẹn ôn` : "Chưa có từ nào"} />
+          <Tile href="/tu-vung/cua-toi" pic={drawn("dice")} name="Từ của tôi và bộ tự tạo" what="Tự dán bộ từ, chơi trò, nghe nối tiếp" note={stats.total ? `${stats.total} từ, ${stats.due} từ đến hẹn ôn` : "Chưa có từ nào"} />
+          <Tile href="/tu-dien" pic={drawn("book")} name="Từ điển Anh–Việt" what="Tra nghĩa, phiên âm, dạng từ, ví dụ" note="Lưu thẳng để ôn" />
         </ul>
       </section>
       <section className="mt-10">
