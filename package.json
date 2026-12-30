@@ -2,7 +2,7 @@
   "name": "hoc-tieng-anh",
   "version": "1.0.0",
   "private": true,
-  "description": "Học tiếng Anh theo lộ trình riêng, từ A2 đến B2, luyện thi TOEIC",
+  "description": "Học tiếng Anh theo lộ trình riêng, từ A2 đến C1, luyện thi TOEIC và VSTEP",
   "type": "module",
   "engines": {
     "node": ">=22"

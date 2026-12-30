@@ -24,7 +24,8 @@ const course = (level: Level) => {
     steps: SKILLS.map((s) => { const list = own.filter((l) => l.skill === s); return { name: SKILL_NAME[s], note: `${list.length} bài, mở đầu bằng “${list[0].title}”` }; }),
   };
 };
-const parts = lessons.filter((l) => l.part);
+/** Chỉ đếm bài luyện từng phần, không đếm các phần nằm trong đề thi thử. */
+const parts = lessons.filter((l) => l.part && (!l.set || l.set === "luyen"));
 const COURSES: Course[] = [
   { id: "a2", name: "Tiếng Anh nền tảng", level: "A2", who: "Cho người mất gốc hoặc mới quay lại: câu ngắn, tình huống quen thuộc.", ...course("A2") },
   { id: "b1", name: "Giao tiếp hằng ngày", level: "B1", who: "Cho người đọc hiểu được nhưng còn ngại nói, ngại viết.", ...course("B1") },

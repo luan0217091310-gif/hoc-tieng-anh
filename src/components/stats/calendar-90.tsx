@@ -85,19 +85,19 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
           <div className="inline-block min-w-full">
             <div className="mb-1.5 flex items-center gap-1 pl-7 text-xs text-chu-phu tabular-nums" aria-hidden>
               {weeks.map((_, i) => (
-                <span key={i} className="w-8 shrink-0 text-left sm:w-9">{monthLabels[i]}</span>
+                <span key={i} className="w-11 shrink-0 text-left sm:w-9">{monthLabels[i]}</span>
               ))}
             </div>
             <div className="flex gap-1">
               <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-xs text-chu-phu" aria-hidden>
                 {WEEKDAYS.map((w, idx) => (
-                  <span key={w} className="flex h-8 items-center sm:h-9">{idx % 2 === 0 ? w : ""}</span>
+                  <span key={w} className="flex h-11 items-center sm:h-9">{idx % 2 === 0 ? w : ""}</span>
                 ))}
               </div>
               {weeks.map((col, wIdx) => (
                 <div key={wIdx} className="flex flex-col gap-1">
                   {col.map((cell, rIdx) => {
-                    if (!cell) return <span key={rIdx} className="size-8 sm:size-9" aria-hidden />;
+                    if (!cell) return <span key={rIdx} className="size-11 sm:size-9" aria-hidden />;
                     const lvl = levelOf(cell.questions);
                     const active = cell.day === selected?.day;
                     const label = cell.questions > 0
@@ -111,7 +111,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
                         aria-pressed={active}
                         title={label}
                         onClick={() => setPicked(cell.day)}
-                        className={`size-8 rounded-[4px] border transition-colors sm:size-9 ${CELL_STYLE[lvl]} ${active ? "ring-2 ring-chu ring-offset-1" : "hover:border-bang"}`}
+                        className={`size-11 rounded-[4px] border transition-colors sm:size-9 ${CELL_STYLE[lvl]} ${active ? "ring-2 ring-chu ring-offset-1" : "hover:border-bang"}`}
                       />
                     );
                   })}

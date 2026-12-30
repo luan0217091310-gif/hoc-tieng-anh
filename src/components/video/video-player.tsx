@@ -202,10 +202,9 @@ export function VideoPlayer({
                 />
               ) : (
                 <div className="flex aspect-video flex-col justify-center gap-2 bg-bang-nhat p-6">
-                  <p className="font-semibold">Chưa gắn tệp video VOA trên máy</p>
+                  <p className="font-semibold">Chưa có hình của video này</p>
                   <p className="text-sm text-chu-phu">
-                    Đặt biến môi trường <code>KHO_DIR</code> và chạy <code>node scripts/trich-voa-video.mjs</code> để trích video từ <code>voa.zim</code>.
-                    Hiện bạn vẫn đọc đủ phụ đề song ngữ, chạm từ để tra và bấm nghe từng câu bằng giọng đọc trình duyệt.
+                    Bạn vẫn đọc đủ phụ đề hai thứ tiếng, chạm từ để tra và nghe từng câu bằng giọng đọc của trình duyệt.
                   </p>
                 </div>
               )}

@@ -5,11 +5,13 @@ import { pathToFileURL } from "node:url";
 import { createClient, type Client } from "@libsql/client";
 import { DICTIONARY, IRREGULAR, POS } from "@content/tu-dien.ts";
 import { sets } from "./word-sets.ts";
+import { sound, type Sound } from "./study.ts";
 import { ipa, lookup } from "./words.ts";
 
 export type DictSense = { pos: string; glosses: string[] };
 export type DictForm = { form: string; label: string };
 export type DictExample = { en: string; vi: string };
+export type SpokenExample = DictExample & { sound: Sound };
 
 export type DictEntry = {
   word: string;
@@ -17,7 +19,8 @@ export type DictEntry = {
   ipa: string | null;
   senses: DictSense[];
   forms: DictForm[];
-  examples: DictExample[];
+  examples: SpokenExample[];
+  sound: Sound;
   source: "noi-bo" | "kaikki" | "ket-hop";
 };
 
@@ -140,7 +143,8 @@ export async function lookupFull(raw: string): Promise<DictEntry | null> {
     ipa: local?.ipa ?? (kaikki?.ipa || ipa(headword)),
     senses,
     forms: forms.slice(0, 6),
-    examples: examples.slice(0, 4),
+    examples: examples.slice(0, 4).map((e) => ({ ...e, sound: sound([["M", e.en]]) })),
+    sound: sound([["W", headword]]),
     source: local && kaikki ? "ket-hop" : kaikki ? "kaikki" : "noi-bo",
   };
 }

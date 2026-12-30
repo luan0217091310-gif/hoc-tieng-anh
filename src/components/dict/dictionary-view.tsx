@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { DictEntry, DictSuggestion } from "@/lib/dict-store.ts";
+import { SoundButton } from "../player/audio.tsx";
 import { Icon } from "../ui.tsx";
-import { speakLines } from "../voice.ts";
 
 type FoundEntry = DictEntry & { saved: boolean };
 
@@ -128,14 +128,7 @@ export function DictionaryView({
           <div className="flex flex-wrap items-center gap-3">
             <h2 lang="en" className="text-3xl font-bold">{entry.word}</h2>
             {entry.ipa && <span className="text-lg text-chu-phu">{entry.ipa}</span>}
-            <button
-              type="button"
-              className="nut nut-vien size-11 p-0!"
-              aria-label={`Nghe từ ${entry.word}`}
-              onClick={() => speakLines([["W", entry.word]])}
-            >
-              <Icon name="play" />
-            </button>
+            <SoundButton key={entry.word} sound={entry.sound} label={`Nghe từ ${entry.word}`} />
             <div className="ml-auto">
               {entry.saved ? (
                 <span className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-dung" role="status">
@@ -184,14 +177,7 @@ export function DictionaryView({
                       <p lang="en" className="text-lg leading-snug">{ex.en}</p>
                       {ex.vi && <p className="mt-1 text-chu-phu">{ex.vi}</p>}
                     </div>
-                    <button
-                      type="button"
-                      className="nut nut-vien size-11 shrink-0 p-0!"
-                      aria-label={`Nghe câu ví dụ ${i + 1}`}
-                      onClick={() => speakLines([["W", ex.en]])}
-                    >
-                      <Icon name="play" />
-                    </button>
+                    <SoundButton key={ex.en} sound={ex.sound} label={`Nghe câu ví dụ ${i + 1}`} />
                   </li>
                 ))}
               </ul>
@@ -235,8 +221,8 @@ export function DictionaryView({
 
       <p className="text-sm text-chu-phu">
         {hasKaikki
-          ? "Đã nối kho Wiktionary/Kaikki trên máy (hơn 118.000 mục từ Anh–Việt)."
-          : "Đang dùng từ điển nội bộ của trang (gắn KHO_DIR có tu-dien.db để mở rộng hơn 118.000 mục từ Kaikki/Wiktionary)."}
+          ? "Tra được hơn 118.000 mục từ, lấy từ Wiktionary."
+          : "Đang tra trong từ điển riêng của trang, gồm những từ có trong bài học và bộ từ."}
       </p>
     </div>
   );

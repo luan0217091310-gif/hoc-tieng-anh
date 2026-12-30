@@ -56,7 +56,7 @@ export default async function Practice() {
       <section className="mt-10">
         <h2 className="text-xl">Nghe, nói và đọc mở rộng</h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <Tile href="/nghe-noi" pic={drawn("ear")} name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A2 tới B2`} />
+          <Tile href="/nghe-noi" pic={drawn("ear")} name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A2 tới C1`} />
           <Tile href="/phat-am" pic={drawn("mouth")} name="Phát âm 44 âm IPA" what="Bảng khẩu miệng, luyện cặp âm hay lẫn" note="44 âm chuẩn, có giọng mẫu" />
           <Tile href="/giao-tiep" pic={drawn("talk")} name="Giao tiếp, cụm từ và thành ngữ" what="20 tình huống, cụm từ, thành ngữ B1–C1" note="300 câu kèm câu đáp lại" />
           <Tile href="/truyen" pic={drawn("story")} name="Kệ truyện song ngữ" what="Đọc, nghe từng đoạn, chạm tra từ" note={`${stories.length} truyện, A1 tới C1`} />

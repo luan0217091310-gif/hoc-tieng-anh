@@ -73,7 +73,7 @@ export default async function VideoListPage({ searchParams }: { searchParams: Pr
                 <p className="mt-2 flex-1 text-chu-phu">{v.summary}</p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ke pt-3">
                   <span className="text-xs text-chu-phu">
-                    {v.source} · {ready ? "Sẵn video trên máy" : "Chế độ phụ đề + giọng đọc"}
+                    {v.source} · {ready ? "Có hình" : "Chỉ có phụ đề và giọng đọc"}
                   </span>
                   <Link href={`/video/${v.slug}`} className="nut nut-chinh">
                     Xem và học

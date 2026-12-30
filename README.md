@@ -1,6 +1,6 @@
 # CapyUp
 
-Trang học tiếng Anh từ A2 đến B2, có mục tiêu TOEIC. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
+Trang học tiếng Anh từ A2 đến C1, có luyện thi TOEIC và VSTEP. Trang đo riêng từng kỹ năng rồi xếp bài theo chỗ còn yếu.
 
 ## Chạy trên máy
 
