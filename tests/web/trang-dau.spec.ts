@@ -24,6 +24,9 @@ test("trang đầu: cuộn vào lớp, mở sách bằng bàn phím, sang tạo 
 });
 
 test("trang đầu: mở sách thì cảnh 3D phía sau nghỉ, đóng sách thì chạy tiếp", async ({ page }) => {
+  // Máy không có card đồ họa vẽ khung đầu mất nhiều giây, nên chờ lâu hơn mọi bài khác.
+  test.setTimeout(150_000);
+  const slow = { timeout: 40_000 };
   await page.addInitScript(() => {
     const w = window as unknown as { luotVe: number }, gl = WebGL2RenderingContext.prototype, real = gl.drawElements;
     w.luotVe = 0;
@@ -35,13 +38,13 @@ test("trang đầu: mở sách thì cảnh 3D phía sau nghỉ, đóng sách th�
     return w.luotVe - before;
   }, ms);
   await page.goto("/");
-  await expect(page.locator("[data-canh]")).toBeVisible({ timeout: 30_000 });
-  await expect.poll(() => drawn(300)).toBeGreaterThan(0);
+  await expect(page.locator("[data-canh]")).toBeVisible(slow);
+  await expect.poll(() => drawn(300), slow).toBeGreaterThan(0);
   // Mở hộp bằng mã để cảnh vẫn nằm trong khung nhìn, đúng lúc nó tốn sức nhất.
   await page.evaluate(() => document.querySelector("dialog")!.showModal());
-  await expect.poll(() => drawn(300)).toBe(0);
+  await expect.poll(() => drawn(300), slow).toBe(0);
   await page.evaluate(() => document.querySelector("dialog")!.close());
-  await expect.poll(() => drawn(300)).toBeGreaterThan(0);
+  await expect.poll(() => drawn(300), slow).toBeGreaterThan(0);
 });
 
 test("trang đầu: nền tối được nhớ khi mở lại", async ({ page }) => {
