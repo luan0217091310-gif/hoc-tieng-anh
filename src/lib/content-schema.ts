@@ -21,12 +21,13 @@ export const passageSchema = z.object({
 const base = {
   id: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/).optional(),
   point: text, explain: text, audio: z.array(line).min(1).optional(), passage: passageSchema.optional(),
-  more: z.array(passageSchema).optional(), image: z.string().regex(/^[a-z0-9-]+$/).optional(),
+  more: z.array(passageSchema).optional(), image: z.string().regex(/^[a-z0-9-]+$/).optional(), lead: text.optional(),
 };
-const four = z.array(text).length(4, "Cần đủ bốn đáp án.") as unknown as z.ZodType<[string, string, string, string]>;
 
 export const itemSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("choice"), ...base, ask: text.optional(), sentence: text.optional(), options: four }),
+  z.object({ kind: z.literal("choice"), ...base, ask: text.optional(), sentence: text.optional(), options: z.array(text), bank: z.array(text).min(2).max(12).optional() })
+    // `when`: báo thiếu đáp án ngay cả khi ô khác cũng đang trống.
+    .refine(({ options = [], bank }) => bank ? bank.length === options.length && options.every((o) => bank.includes(o)) : options.length === 4, { path: ["options"], error: "Cần đủ bốn đáp án.", when: () => true }),
   z.object({ kind: z.literal("hear"), ...base, prompt: line.optional(), voice, options: z.array(text).min(3, "Cần ba hoặc bốn câu trả lời.").max(4) }),
   z.object({ kind: z.literal("write"), ...base, ask: text, given: text, answers: z.array(text).min(1, "Cần ít nhất một đáp án.") }),
   z.object({ kind: z.literal("dictation"), ...base, say: line }),

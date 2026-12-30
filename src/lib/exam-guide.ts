@@ -1,4 +1,5 @@
 import type { Part } from "@content/types.ts";
+import { IELTS_DETAILS } from "./exam-guide-ielts.ts";
 import type { ExamSet } from "./exam.ts";
 
 export type PartSample = {
@@ -26,8 +27,9 @@ export type PartGuideInfo = {
   sample: PartSample;
 };
 
-/** Hướng dẫn đầy đủ trước mỗi phần thi TOEIC (tự viết mới, giữ ngôn ngữ đời thường). */
+/** Hướng dẫn đầy đủ trước mỗi phần thi (tự viết mới, giữ ngôn ngữ đời thường). */
 export const PART_DETAILS: Record<Part, PartGuideInfo> = {
+  ...IELTS_DETAILS,
   p1: {
     what: "Nhìn một bức ảnh rồi nghe bốn câu mô tả (A, B, C, D), chọn câu tả đúng nhất những gì thực sự có trong ảnh.",
     standardCount: "6 câu (đề rút gọn: 2 câu)",
@@ -647,6 +649,11 @@ export function modeSummary(set: ExamSet, mode: "that" | "luyen"): string {
     return mode === "luyen"
       ? "Chế độ luyện đề VSTEP: có hướng dẫn trước từng phần và nút gợi ý không lộ đáp án, không giới hạn giờ, nghe lại tự do. Không quy ra điểm chính thức."
       : "Đúng nhịp thi VSTEP bậc 3–5: Nghe 35 câu phát một lần, Đọc 40 câu (60 phút), Viết 2 bài (60 phút) và Nói 3 phần. Nộp xong có khoảng điểm ước tính thang 10.";
+  }
+  if (set === "ielts-1") {
+    return mode === "luyen"
+      ? "Chế độ luyện đề IELTS: có hướng dẫn trước từng phần và nút gợi ý không lộ đáp án, không giới hạn giờ, nghe lại tự do. Không quy ra điểm."
+      : "Đúng nhịp thi IELTS Academic: Nghe 40 câu phát một lần, Đọc 40 câu (60 phút), Viết 2 bài (60 phút) và Nói 3 phần. Nộp xong có khoảng điểm ước tính thang 9.";
   }
   if (mode === "luyen") return EXAM_MODE_INFO.luyen.summary;
   if (set === "noi-1" || set === "noi-2" || set === "viet-1" || set === "viet-2") return "Đúng giờ chuẩn bị và làm bài từng câu, không có gợi ý. Nộp xong so với bài mẫu hoặc nhờ AI chấm.";

@@ -1,4 +1,4 @@
-import type { Choice } from "../types.ts";
+import type { Four } from "../types.ts";
 
 export const grammarLevels = ["A1", "A2", "B1", "B2", "C1"] as const;
 export type Grammar = {
@@ -13,5 +13,5 @@ export type Grammar = {
   example: [english: string, vi: string];
   pitfall: string;
   hint: string;
-  practice: [sentence: string, options: Choice["options"], clue: string, reason: string][];
+  practice: [sentence: string, options: Four, clue: string, reason: string][];
 };

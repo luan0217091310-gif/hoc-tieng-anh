@@ -50,6 +50,7 @@ export function Question({ flush, studyId, position, item, draft, setDraft, reve
     case "write":
       return (
         <>
+          {hasSound(item) && <SoundPlayer sound={item} label="Nghe đoạn này" />}
           <h2 className="text-lg">{item.ask}</h2>
           <Sentence text={item.given!} className={`block ${BIG}`} />
           <TextAnswer label="Câu của bạn" draft={draft} setDraft={setDraft} busy={busy} />

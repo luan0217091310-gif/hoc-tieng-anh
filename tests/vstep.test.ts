@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { lessons } from "@content/index.ts";
-import { formatVstep, isVstep, vstepBandLabel, vstepRange } from "@/lib/exam.ts";
+import { familyOf, formatHalf, vstepBandLabel, vstepRange } from "@/lib/exam.ts";
 import { PART_DETAILS } from "@/lib/exam-guide.ts";
 import { buildExamHint } from "@/lib/exam-hint.ts";
 import { getExam, getExamHint, getExamResult, getExams, saveExam, startExam } from "@/lib/exam-store.ts";
@@ -13,10 +13,10 @@ beforeAll(async () => { await getOpen("khoi-dong"); }, 30_000);
 
 describe("đề VSTEP số 1 (B1–C1)", () => {
   it("đổi điểm thang 10 và phân bậc B1/B2/C1 đúng Quyết định 729/QĐ-BGDĐT", () => {
-    expect(isVstep("vstep-1")).toBe(true);
-    expect(isVstep("de-1")).toBe(false);
+    expect(familyOf("vstep-1")).toBe("vstep");
+    expect(familyOf("de-1")).toBe("toeic");
     expect(vstepRange(28, 35)).toEqual({ low: 7.5, high: 8.5 });
-    expect(formatVstep({ low: 7.5, high: 8.5 })).toBe("7,5–8,5");
+    expect(formatHalf({ low: 7.5, high: 8.5 })).toBe("7,5–8,5");
     expect(vstepBandLabel(3.5)).toBe("Chưa tới Bậc 3");
     expect(vstepBandLabel(4.0)).toBe("Bậc 3 (B1)");
     expect(vstepBandLabel(5.5)).toBe("Bậc 3 (B1)");

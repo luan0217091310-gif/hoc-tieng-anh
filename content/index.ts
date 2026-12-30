@@ -15,6 +15,7 @@ import { viet } from "./viet.ts";
 import { viet2 } from "./viet-2.ts";
 import { viet3 } from "./viet-3.ts";
 import { vstep } from "./vstep/index.ts";
+import { ielts } from "./ielts/index.ts";
 
 import { placement as initialPlacement } from "./xep-trinh-do.ts";
 import { advancedPlacement } from "./c1-placement.ts";
@@ -24,7 +25,7 @@ import { written } from "./c1-written.ts";
 
 export const placement = [...initialPlacement, ...advancedPlacement];
 export const lessons = [
-  ...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep,
+  ...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep, ...ielts,
   ...advancedCases, ...spoken, ...written,
   ...nghe3, ...noi3, ...doc3, ...viet3, ...tu3,
 ];

@@ -4,7 +4,7 @@ import type { Part } from "@content/types.ts";
 import type { RawAnswer, Step } from "@/lib/exam-store.ts";
 import { PART_NAME } from "@/lib/labels.ts";
 
-const LETTERS = ["A", "B", "C", "D"];
+const LETTERS = [..."ABCDEFGHIJKL"];
 
 export type SheetEntry = {
   number: number;

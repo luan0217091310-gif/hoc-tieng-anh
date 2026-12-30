@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import type { Part } from "@content/types.ts";
-import { isVstepPart } from "@/lib/exam.ts";
+import { partFamily } from "@/lib/exam.ts";
 import { PART_DETAILS } from "@/lib/exam-guide.ts";
 import { PART_NAME } from "@/lib/labels.ts";
 import { Icon } from "../ui.tsx";
+
+const STANDARD = { toeic: "Đề chuẩn ETS", vstep: "Đề chuẩn VSTEP (QĐ 729/QĐ-BGDĐT)", ielts: "Đề IELTS thật" };
 
 export function PartGuideCard({ part, countInExam }: { part: Part; countInExam?: number }) {
   const info = PART_DETAILS[part];
@@ -17,7 +19,7 @@ export function PartGuideCard({ part, countInExam }: { part: Part; countInExam?:
         </div>
         <div className="border-t border-ke pt-3">
           <p className="text-sm font-semibold text-chu-phu">Số câu</p>
-          <p className="mt-1 tabular-nums">{countInExam !== undefined ? `${countInExam} câu trong đề này` : info.standardCount}{countInExam !== undefined && <span className="block text-sm text-chu-phu">{isVstepPart(part) ? "Đề chuẩn VSTEP (QĐ 729/QĐ-BGDĐT)" : "Đề chuẩn ETS"}: {info.standardCount}</span>}</p>
+          <p className="mt-1 tabular-nums">{countInExam !== undefined ? `${countInExam} câu trong đề này` : info.standardCount}{countInExam !== undefined && <span className="block text-sm text-chu-phu">{STANDARD[partFamily(part)]}: {info.standardCount}</span>}</p>
         </div>
         <div className="border-t border-ke pt-3">
           <p className="text-sm font-semibold text-chu-phu">Thời gian</p>
