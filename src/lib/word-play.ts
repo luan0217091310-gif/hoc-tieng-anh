@@ -53,8 +53,11 @@ export function spreadModes(can: Mode[][], seed: string): Mode[] {
 }
 
 /** Từ gây nhiễu lấy trong cùng bộ (bổ sung từ bộ chung nếu là bộ tự tạo có quá ít từ), không dùng từ dễ lẫn. */
-function others(target: SetWord, pool: SetWord[], count: number, seed: string, fit: (w: SetWord) => boolean = () => true, allowFallback = false): SetWord[] {
+export function others(target: SetWord, pool: SetWord[], count: number, seed: string, fits: (w: SetWord) => boolean = () => true, allowFallback = false): SetWord[] {
   const at = pool.indexOf(target);
+  // Hai từ trong bộ có thể dùng chung một hình (travel, flight): hình đã gợi tới từ dễ lẫn thì từ nào mang nó cũng bỏ.
+  const seen = new Set(pool.filter((w) => w.pic && confusable(w, target)).map((w) => w.pic));
+  const fit = (w: SetWord) => fits(w) && !(w.pic && seen.has(w.pic));
   const near = pool.map((w, i) => ({ w, far: Math.abs(i - at) + (w.kind === target.kind ? 0 : pool.length) })).filter(({ w }) => w !== target && fit(w) && !confusable(w, target))
     .sort((a, b) => a.far - b.far).map((x) => x.w);
   const picked: SetWord[] = [];

@@ -9,7 +9,7 @@ import { one, run } from "@/lib/db.ts";
 import { KIND_NAME, PLAYS, type Play } from "@/lib/labels.ts";
 import { dayInVietnam, getOpen, inDays } from "@/lib/study.ts";
 import { answerCard, getSets, getWordStats, listWords } from "@/lib/vocab.ts";
-import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, playHint, spreadModes, type Round } from "@/lib/word-play.ts";
+import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, others, playHint, spreadModes, type Round } from "@/lib/word-play.ts";
 import { confusable, findSet, findWord, partsOf, sets, wordKey } from "@/lib/word-sets.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
@@ -77,6 +77,14 @@ describe("lượt chơi", () => {
       if (round.boards) expect(round.boards.flat().sort(), set.id).toEqual(round.questions.map((q) => wordOf(q.id).word).sort());
     }
   }, 60_000);
+
+  it("hình dùng chung cho hai từ không làm đáp án sai khi một trong hai từ dễ lẫn với từ đang hỏi", () => {
+    for (const set of sets) for (const w of set.words) for (let n = 0; n < 6; n++) {
+      const shown = others(w, set.words, 3, `${n}`, (x) => !!x.pic).map((x) => x.pic);
+      const near = set.words.filter((x) => x.pic && shown.includes(x.pic) && confusable(x, w));
+      expect(near.map((x) => x.word), `${set.id} ${w.word}`).toEqual([]);
+    }
+  });
 
   it("từ mới hẹn ngày mai; đúng trước hẹn không giãn lịch, đúng khi tới hẹn mới giãn, sai thì về đầu", async () => {
     const id = wordKey("gia-dinh", partsOf(findSet("gia-dinh")!)[0].words[0].word);
