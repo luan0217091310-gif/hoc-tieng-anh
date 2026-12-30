@@ -52,7 +52,7 @@ test("làm xong một bài TOEIC: lịch 90 ngày, số theo kỹ năng và phâ
     await Promise.all([answered(page), page.getByRole("button", { name: /^(Trả lời|Kiểm tra)$/ }).click()]);
     await page.getByRole("button", { name: /^(Câu tiếp theo|Xem kết quả)$/ }).click();
   }
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(p6.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đúng 1 trên 4 câu ngay lần đầu");
 
   // 1) Kiểm tra trang Tiến bộ: lịch 90 ngày + chi tiết ngày + thống kê từng kỹ năng.
   await page.goto("/tien-bo");
