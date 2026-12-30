@@ -1,6 +1,9 @@
 import "server-only";
 import type { Item, Part } from "@content/types.ts";
+import { isFourSkill, isListening } from "./exam.ts";
 import { normalize } from "./grade.ts";
+
+const isReading = (part: Part) => part === "p7" || isFourSkill(part, "r");
 
 export type ExamHint = {
   /** Điểm kiến thức hoặc dạng câu hỏi đang kiểm tra. */
@@ -59,8 +62,8 @@ function askHint(ask: string, part: Part): string | null {
   if (/^why\b|purpose|reason/.test(q)) return "Câu hỏi mục đích / lý do: câu trả lời thường nằm ngay phần mở đầu hoặc sau các từ như “because”, “so that”, “since”.";
   if (/next\b|will .* do|ask .* to do|suggest/.test(q)) return "Câu hỏi việc tiếp theo / lời đề nghị: tập trung vào một hai câu cuối của đoạn hội thoại hoặc bài đọc.";
   if (/impli|infer|suggest|most likely|probably/.test(q)) return "Câu hỏi suy luận: không lặp nguyên văn một từ, hãy ghép hai manh mối gần nhau để rút ra ý hợp lý nhất.";
-  if (part === "p3" || part === "p4" || part === "vl1" || part === "vl2" || part === "vl3") return "Đọc kỹ câu hỏi để giữ sẵn từ khóa trong đầu rồi bấm nghe lại đoạn liên quan.";
-  if (part === "p7" || part === "vr1" || part === "vr2" || part === "vr3" || part === "vr4") return "Dùng từ khóa trong câu hỏi (tên riêng, số liệu, tiêu đề mục) để tìm đúng đoạn văn trước khi so từng đáp án.";
+  if (isListening(part)) return "Đọc kỹ câu hỏi để giữ sẵn từ khóa trong đầu rồi bấm nghe lại đoạn liên quan.";
+  if (isReading(part)) return "Dùng từ khóa trong câu hỏi (tên riêng, số liệu, tiêu đề mục) để tìm đúng đoạn văn trước khi so từng đáp án.";
   return null;
 }
 
@@ -77,10 +80,17 @@ function part2PromptHint(promptText: string): string {
   return "Đây là câu trần thuật hoặc gợi ý ngắn: chọn lời phản hồi tự nhiên nhất theo ngữ cảnh, tránh đáp án chỉ lặp từ giống âm.";
 }
 
+const SPEAK_HINTS: Partial<Record<Part, string>> = {
+  is1: "Trả lời thẳng câu hỏi ngay câu đầu, rồi thêm một lý do hoặc một ví dụ của chính bạn.",
+  is2: "Dùng một phút ghi hai ba chữ khóa cho mỗi gợi ý trên thẻ, rồi kể lần lượt; dành nhiều thời gian nhất cho phần giải thích vì sao.",
+  is3: "Nói về mọi người nói chung: nêu ý chính, giải thích vì sao, cho ví dụ, rồi thêm một mặt khác.",
+};
+
 /** Danh sách chuỗi nhạy cảm (đáp án đúng, bài mẫu, lời thoại) tuyệt đối không được xuất hiện trong gợi ý. */
 function forbiddenPhrases(item: Item): string[] {
   const list: string[] = [];
   if (item.kind === "choice" || item.kind === "hear") list.push(item.options[0]);
+  if (item.kind === "write") list.push(...item.answers);
   if (item.kind === "hear" && item.prompt) list.push(item.prompt[1]);
   if (item.kind === "speak" || item.kind === "compose") list.push(item.model);
   if (item.kind === "read") list.push(item.text);
@@ -115,12 +125,20 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
     const byPoint = POINT_HINTS.find(([re]) => re.test(item.point))?.[1];
     const bySlot = item.sentence ? slotHint(item.sentence) : null;
     const byAsk = item.ask ? askHint(item.ask, part) : null;
-    hint = byAsk ?? bySlot ?? byPoint ?? "Đọc kỹ câu hỏi và loại trừ trước hai phương án rõ ràng sai ngữ pháp hoặc sai nghĩa.";
+    // Danh sách dùng chung: gợi ý như nhau ở mọi câu và không nhắc tên lựa chọn nào, để không lộ câu nào đúng.
+    const byBank = !item.bank || (item.bank.length <= 3 && !item.bank.includes("Not given")) ? null : item.bank.length <= 3
+      ? "Tìm câu trong bài nói về đúng ý này rồi so từng chữ: bài nói giống hệt, nói ngược lại, hay không hề nói tới?"
+      : "Đọc lại đoạn hoặc câu liên quan, tự tóm ý bằng tiếng Việt, rồi mới tìm mục có cùng ý trong danh sách.";
+    hint = byBank ?? byAsk ?? bySlot ?? byPoint ?? "Đọc kỹ câu hỏi và loại trừ trước hai phương án rõ ràng sai ngữ pháp hoặc sai nghĩa.";
     if (byPoint && byPoint !== hint) tips.push(byPoint);
     if (bySlot && bySlot !== hint) tips.push(bySlot);
     if (part === "p5" || part === "p6") tips.push("Đọc lại cả câu sau khi chọn nhẩm phương án để kiểm tra độ tự nhiên.");
-    if (part === "p3" || part === "p4" || part === "vl1" || part === "vl2" || part === "vl3") tips.push("Chú ý các chữ báo đổi ý như “actually”, “instead”, “however” trong đoạn nghe.");
-    if (part === "p7" || part === "vr1" || part === "vr2" || part === "vr3" || part === "vr4") tips.push("Đối chiếu bằng chứng trong bài đọc thay vì chọn theo trí nhớ.");
+    if (isListening(part)) tips.push("Chú ý các chữ báo đổi ý như “actually”, “instead”, “however” trong đoạn nghe.");
+    if (isReading(part)) tips.push("Đối chiếu bằng chứng trong bài đọc thay vì chọn theo trí nhớ.");
+  } else if (item.kind === "write") {
+    hint = slotHint(item.given) ?? "Nhìn chữ đứng ngay trước và ngay sau chỗ trống để đoán cần danh từ, động từ, con số hay tên riêng.";
+    tips.push(isListening(part) ? "Nghe lại đúng đoạn nhắc tới chữ đứng cạnh chỗ trống, rồi gõ đúng chữ nghe được." : "Tìm câu cùng ý trong bài, rồi chép đúng chữ trong bài, không đổi dạng.");
+    tips.push("Đếm lại số chữ đề cho phép và soát chính tả, nhất là chữ s ở cuối.");
   } else if (item.kind === "read") {
     hint = "Đọc nhẩm trước một lượt để xác định chỗ ngắt hơi theo dấu phẩy, dấu chấm và từ khóa cần nhấn giọng.";
     tips.push("Giữ nhịp vừa phải, đọc rõ âm cuối của danh từ số nhiều và động từ quá khứ.");
@@ -136,9 +154,9 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
             ? "Trả lời đủ cả hai chủ đề quen thuộc, mỗi câu hỏi mở rộng thêm một câu lý do hoặc ví dụ ngắn."
             : part === "vs2"
               ? "Chốt ngay 1 giải pháp trong 3 lựa chọn, nêu hai lý do chọn và chỉ ra hạn chế của hai phương án còn lại."
-              : part === "vs3"
+              : SPEAK_HINTS[part] ?? (part === "vs3"
                 ? "Giới thiệu chủ đề, phát triển lần lượt 2–3 ý gợi ý kèm ví dụ cụ thể rồi trả lời ngắn các câu hỏi mở rộng."
-                : "Trả lời thẳng vào từng vế của câu hỏi bằng câu ngắn, rõ ràng; thêm lý do ngắn nếu còn giờ.";
+                : "Trả lời thẳng vào từng vế của câu hỏi bằng câu ngắn, rõ ràng; thêm lý do ngắn nếu còn giờ.");
     for (const p of item.points) tips.push(`Nên có ý: ${p.text}.`);
   } else if (item.kind === "compose") {
     if (item.words?.length) {
@@ -146,7 +164,9 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
       tips.push(`Kiểm tra đủ hai chữ bắt buộc: ${item.words.join(", ")}.`);
       tips.push("Kiểm tra mạo từ (a/an/the), chia động từ theo chủ ngữ, viết hoa đầu câu và dấu chấm cuối câu.");
     } else {
-      hint = part === "w2" || part === "vw1"
+      hint = part === "iw1"
+        ? "Bốn bước: nói lại đề bằng chữ khác → câu tổng quan nêu điểm nổi bật nhất → đoạn so sánh nhóm số thứ nhất → đoạn so sánh nhóm còn lại. Không nêu ý kiến."
+        : part === "w2" || part === "vw1"
         ? "Chia thư thành ba phần gọn: lời chào đúng mức lịch sự → thân thư trả lời đủ từng yêu cầu của đề → lời kết và ký tên."
         : "Chia bài làm bốn đoạn rõ ràng: mở bài nêu lập trường → hai thân đoạn (mỗi đoạn một lý do kèm ví dụ) → kết bài.";
       for (const p of item.points) tips.push(`Ý cần đủ: ${p.text}.`);

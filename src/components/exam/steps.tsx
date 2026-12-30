@@ -22,21 +22,69 @@ export type HintProps = {
 
 type Common = HintProps & { step: Step; answers: Record<string, RawAnswer>; answer: (key: string, value: RawAnswer) => void; next: () => void };
 
-/** Các câu chọn đáp án của một nhóm, dùng cho cả phần nghe và phần đọc. */
+export const filled = (a: RawAnswer | undefined) => a !== null && a !== undefined && a !== "";
+const LETTERS = "ABCDEFGHIJKL";
+const sameList = (a?: string[], b?: string[]) => a?.join("|") === b?.join("|");
+
+/** Câu điền chữ: ô gõ nằm ngay tại chỗ trống trong câu. */
+function GapLine({ id, number, text, value, onChange }: { id: string; number: number; text: string; value: string; onChange: (v: string) => void }) {
+  const [before, after = ""] = text.split("___");
+  return (
+    <p id={id} className="text-lg leading-[3.4rem]">
+      <span className="mr-2 font-bold tabular-nums">{number}.</span>
+      <span lang="en" className="text-xl">
+        {before}
+        <input type="text" aria-label={`Câu ${number}, điền chỗ trống`} value={value} maxLength={80} onChange={(e) => onChange(e.target.value)}
+          autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} className="mx-1 inline-block w-44! max-w-full py-1! text-lg! font-semibold" />
+        {after}
+      </span>
+    </p>
+  );
+}
+
+/** Các câu của một nhóm, dùng cho cả phần nghe và phần đọc: chọn đáp án, chọn trong danh sách dùng chung, điền chữ. */
 export function GroupQuestions({ group, answers, answer, examId, practice, hints, onHint }: HintProps & { group: Group; answers: Common["answers"]; answer: Common["answer"] }) {
   return (
-    <div className="space-y-10">
-      {group.items.map((item, i) => (
-        <section key={item.key} id={`cau-khoi-${item.key}`} aria-labelledby={`cau-${item.key}`} className="scroll-mt-24">
-          {item.image && <div className="mb-4"><Photo image={item.image} /></div>}
-          <h2 id={`cau-${item.key}`} className="mb-3 text-lg font-normal!">
-            <span className="mr-2 font-bold tabular-nums">{group.from + i}.</span>
-            {item.kind === "hear" ? "Chọn câu đúng" : <span lang="en" className="text-xl">{item.sentence ? <Sentence text={item.sentence} fill={typeof answers[item.key] === "number" ? item.options![answers[item.key] as number] : undefined} /> : item.ask}</span>}
-          </h2>
-          <Options name={item.key} options={item.options!} index={typeof answers[item.key] === "number" ? (answers[item.key] as number) : undefined} pick={(v) => answer(item.key, v)} busy={false} />
-          {practice && <HintBox examId={examId} itemKey={item.key} cached={hints[item.key]} onLoaded={onHint} />}
-        </section>
-      ))}
+    <div>
+      {group.items.map((item, i) => {
+        const before = group.items[i - 1];
+        const newLead = !!item.lead && item.lead !== before?.lead;
+        const next = group.items.findIndex((x, k) => k > i && x.lead !== item.lead);
+        const last = group.from + (next < 0 ? group.items.length : next) - 1;
+        const long = (item.options?.length ?? 0) > 4;
+        const picked = typeof answers[item.key] === "number" ? (answers[item.key] as number) : undefined;
+        const tight = item.kind === "write" && before?.kind === "write" && !newLead;
+        return (
+          <div key={item.key} className={i === 0 ? "" : tight ? "mt-2" : newLead ? "mt-12" : "mt-10"}>
+            {newLead && <p className="mb-5 border-l-4 border-bang bg-bang-nhat px-4 py-3"><strong className="tabular-nums">Câu {group.from + i}{last > group.from + i && `–${last}`}.</strong> {item.lead}</p>}
+            {long && (newLead || !sameList(before?.options, item.options)) && (
+              <ol lang="en" className="mb-6 space-y-1.5 rounded-khoi border border-ke bg-mat p-4 text-lg leading-snug">
+                {item.options!.map((o, k) => <li key={o} className="flex gap-3"><strong className="w-5 shrink-0 text-bang">{LETTERS[k]}</strong><span>{o}</span></li>)}
+              </ol>
+            )}
+            <section id={`cau-khoi-${item.key}`} aria-labelledby={`cau-${item.key}`} className="scroll-mt-24">
+              {item.image && <div className="mb-4"><Photo image={item.image} /></div>}
+              {item.kind === "write" ? (
+                <GapLine id={`cau-${item.key}`} number={group.from + i} text={item.given!} value={typeof answers[item.key] === "string" ? (answers[item.key] as string) : ""} onChange={(v) => answer(item.key, v)} />
+              ) : (
+                <>
+                  <h2 id={`cau-${item.key}`} className="mb-3 text-lg font-normal!">
+                    <span className="mr-2 font-bold tabular-nums">{group.from + i}.</span>
+                    {item.kind === "hear" ? "Chọn câu đúng" : <span lang="en" className="text-xl">{item.sentence ? <Sentence text={item.sentence} fill={picked === undefined ? undefined : long ? LETTERS[picked] : item.options![picked]} /> : item.ask}</span>}
+                  </h2>
+                  {long ? (
+                    <select aria-label={`Câu ${group.from + i}, chọn một mục trong danh sách`} value={picked ?? ""} onChange={(e) => answer(item.key, e.target.value === "" ? null : Number(e.target.value))} className="max-w-xl">
+                      <option value="">Chọn một mục</option>
+                      {item.options!.map((o, k) => <option key={o} value={k} lang="en">{LETTERS[k]}. {o}</option>)}
+                    </select>
+                  ) : <Options name={item.key} options={item.options!} index={picked} pick={(v) => answer(item.key, v)} busy={false} />}
+                </>
+              )}
+              {practice && <HintBox examId={examId} itemKey={item.key} cached={hints[item.key]} onLoaded={onHint} />}
+            </section>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -146,7 +194,7 @@ export function ReadingStep({ step, answers, answer, examId, practice, hints, on
     <div ref={top} tabIndex={-1} className="outline-none!">
       <nav aria-label="Các nhóm câu" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
         {step.groups.map((g, i) => {
-          const done = g.items.filter((q) => answers[q.key] != null).length;
+          const done = g.items.filter((q) => filled(answers[q.key])).length;
           const to = g.from + g.items.length - 1;
           return (
             <button key={g.key} type="button" aria-current={i === safePage ? "page" : undefined} onClick={() => turn(i)}

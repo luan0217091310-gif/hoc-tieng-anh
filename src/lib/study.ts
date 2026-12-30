@@ -188,7 +188,7 @@ export type ClientWork = { text?: string; review?: Review; lines?: ClientLine[];
 export type ClientItem = Sound & {
   key: string; skill: Skill; level: Level; kind: Item["kind"]; again: boolean;
   ask?: string; sentence?: string; given?: string; text?: string; options?: string[]; chunks?: string[];
-  passage?: Passage; more?: Passage[]; image?: { src: string; alt: string };
+  passage?: Passage; more?: Passage[]; image?: { src: string; alt: string }; lead?: string;
   cue?: string; words?: string[]; min?: number; prep?: number; seconds?: number; points?: string[];
   you?: string; partner?: string; goals?: string[]; work?: ClientWork;
 };
@@ -215,8 +215,11 @@ export async function loadItems(ids: string[]): Promise<Map<string, Loaded>> {
 const recorded = new Set(CLIPS);
 export const sound = (lines: Line[]): Sound => (recorded.has(audioId(lines)) ? { audio: audioUrl(lines) } : { say: lines });
 
-/** Câu chọn đáp án dùng hội thoại hoặc bài đọc chung của bài; các dạng khác tự có đủ dữ liệu. */
-export const conversation = ({ item, lesson }: Loaded): Line[] | undefined => (item.kind === "choice" ? item.audio ?? lesson?.audio : undefined);
+/** Câu chọn đáp án và câu điền chỗ trống dùng hội thoại hoặc bài đọc chung của bài; các dạng khác tự có đủ dữ liệu. */
+export const conversation = ({ item, lesson }: Loaded): Line[] | undefined => (item.kind === "choice" || item.kind === "write" ? item.audio ?? lesson?.audio : undefined);
+/** Thứ tự hiện các lựa chọn: danh sách dùng chung thì giữ nguyên, còn lại thì xáo. */
+export const shownOrder = (item: Extract<Item, { kind: "choice" | "hear" }>, seed: string): number[] =>
+  item.kind === "hear" ? hearOrder(item) : item.bank ? item.bank.map((b) => item.options.indexOf(b)) : mixed(item.options.length, seed);
 export const orderSeed = (studyId: string, itemId: string) => `${studyId}/${itemId}`;
 
 type Work = { text?: string; reviewed?: string; review?: Review; lines?: TalkLine[]; ai?: boolean; over?: boolean; met?: number[]; notes?: Note[]; step?: number; notice?: string };
@@ -239,7 +242,7 @@ export function toClient(l: Loaded, studyId: string, again: boolean, work: Work 
   const { item } = l;
   const photo = item.image ? PHOTOS[item.image] : undefined;
   const base: ClientItem = {
-    key: l.id, skill: l.skill, level: l.level, kind: item.kind, again, passage: item.passage, more: item.more,
+    key: l.id, skill: l.skill, level: l.level, kind: item.kind, again, passage: item.passage, more: item.more, lead: item.lead,
     ...(item.image ? { image: { src: `/anh/${item.image}.webp`, alt: photo?.[2] ?? "Ảnh của câu này" } } : {}),
   };
   const seed = orderSeed(studyId, l.id);
@@ -247,12 +250,15 @@ export function toClient(l: Loaded, studyId: string, again: boolean, work: Work 
     case "choice": {
       const audio = conversation(l);
       return {
-        ...base, ask: item.ask, sentence: item.sentence, options: mixed(4, seed).map((i) => item.options[i]),
+        ...base, ask: item.ask, sentence: item.sentence, options: shownOrder(item, seed).map((i) => item.options[i]),
         ...(audio ? sound(audio) : {}), passage: item.passage ?? l.lesson?.passage,
       };
     }
     case "hear": return { ...base, options: LETTERS.slice(0, item.options.length), ...sound(itemLines(item)!) };
-    case "write": return { ...base, ask: item.ask, given: item.given };
+    case "write": {
+      const audio = conversation(l);
+      return { ...base, ask: item.ask, given: item.given, ...(audio ? sound(audio) : {}), passage: item.passage ?? l.lesson?.passage };
+    }
     case "order": return { ...base, ask: item.ask, chunks: shuffled(item.chunks.length, seed).map((i) => item.chunks[i]) };
     case "dictation": return { ...base, ...sound([item.say]) };
     case "read": return { ...base, text: item.text, ...sound(itemLines(item)!) };
@@ -413,7 +419,7 @@ export type AnswerResult = { reveal: Reveal | null; next: StudyView };
 export function decode(input: AnswerInput["answer"], l: Loaded, studyId: string): Given {
   const seed = orderSeed(studyId, l.id);
   switch (input.type) {
-    case "choice": return { kind: "choice", index: (l.item.kind === "hear" ? hearOrder(l.item) : mixed(4, seed))[input.index] ?? -1 };
+    case "choice": return { kind: "choice", index: l.item.kind === "choice" || l.item.kind === "hear" ? shownOrder(l.item, seed)[input.index] ?? -1 : -1 };
     case "order": {
       if (l.item.kind !== "order") return { kind: "unknown" };
       const { chunks } = l.item;
@@ -435,7 +441,7 @@ function toReveal(l: Loaded, graded: Graded, studyId: string, showTranscript: bo
     case "choice": {
       const lines = conversation(l);
       return {
-        ...reveal, correctIndex: mixed(4, orderSeed(studyId, l.id)).indexOf(0), answers: [item.options[0]],
+        ...reveal, correctIndex: shownOrder(item, orderSeed(studyId, l.id)).indexOf(0), answers: [item.options[0]],
         ...(lines && showTranscript ? { transcript: lines } : {}),
       };
     }
@@ -446,7 +452,10 @@ function toReveal(l: Loaded, graded: Graded, studyId: string, showTranscript: bo
         ...(item.prompt ? { transcript: [item.prompt] } : {}),
       };
     }
-    case "write": return { ...reveal, answers: item.answers };
+    case "write": {
+      const lines = conversation(l);
+      return { ...reveal, answers: item.answers, ...(lines && showTranscript ? { transcript: lines } : {}) };
+    }
     case "order": return { ...reveal, answers: [item.chunks.join(" ")] };
     case "dictation": return { ...reveal, answers: [item.say[1]] };
     case "read": return { ...reveal, model: sound(itemLines(item)!) };

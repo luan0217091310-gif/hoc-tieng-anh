@@ -32,6 +32,10 @@ export const PART_NAME: Record<Part, string> = {
   vr1: "Đọc Bài 1 (B1)", vr2: "Đọc Bài 2 (B1–B2)", vr3: "Đọc Bài 3 (B2)", vr4: "Đọc Bài 4 (B2–C1)",
   vw1: "Viết Bài 1: viết thư / email", vw2: "Viết Bài 2: bài luận",
   vs1: "Nói Phần 1: tương tác xã hội", vs2: "Nói Phần 2: thảo luận giải pháp", vs3: "Nói Phần 3: phát triển chủ đề",
+  il1: "Nghe Phần 1: trao đổi hằng ngày", il2: "Nghe Phần 2: lời giới thiệu", il3: "Nghe Phần 3: bàn chuyện học", il4: "Nghe Phần 4: bài giảng",
+  ir1: "Đọc Bài 1", ir2: "Đọc Bài 2", ir3: "Đọc Bài 3",
+  iw1: "Viết Bài 1: tả số liệu", iw2: "Viết Bài 2: bài luận",
+  is1: "Nói Phần 1: hỏi về bạn", is2: "Nói Phần 2: thẻ đề", is3: "Nói Phần 3: bàn sâu hơn",
 };
 export const PART_GUIDE: Record<Part, string> = {
   p1: "Nghe bốn câu, chọn câu tả đúng bức ảnh.", p2: "Nghe một câu nói và ba lời đáp, chọn lời đáp hợp nhất.",
@@ -52,10 +56,18 @@ export const PART_GUIDE: Record<Part, string> = {
   vs1: "Trả lời tự nhiên các câu hỏi về hai chủ đề quen thuộc hằng ngày.",
   vs2: "Chọn một giải pháp tốt nhất trong ba gợi ý, giải thích lý do chọn và lý do không chọn hai phương án còn lại.",
   vs3: "Phát triển chủ đề theo dàn ý gợi ý rồi trả lời các câu hỏi mở rộng.",
+  il1: "Đọc trước phiếu, nghe hai người trao đổi rồi điền chữ còn thiếu.",
+  il2: "Đọc trước câu hỏi, nghe lời giới thiệu rồi chọn đáp án.",
+  il3: "Đọc trước câu hỏi, nghe nhóm sinh viên bàn bài rồi chọn đáp án.",
+  il4: "Đọc trước bản ghi, nghe bài giảng rồi điền chữ còn thiếu.",
+  ir1: "Đọc bài rồi trả lời mười ba câu hỏi.", ir2: "Đọc bài rồi trả lời mười ba câu hỏi.", ir3: "Đọc bài rồi trả lời mười bốn câu hỏi.",
+  iw1: "Tả và so sánh số liệu trong bảng, ít nhất 150 từ, không nêu ý kiến.",
+  iw2: "Viết bài luận ít nhất 250 từ, trả lời đủ mọi ý đề hỏi.",
+  is1: "Trả lời câu hỏi ngắn về bản thân, mỗi câu hai ba ý.", is2: "Chuẩn bị một phút theo thẻ đề rồi nói tới hai phút.", is3: "Trả lời câu hỏi rộng hơn, có lý do và ví dụ.",
 };
 export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
-  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
-  "vstep-1": "Đề VSTEP số 1 (B1–C1)",
+  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "de-2": "Đề đầy đủ số 2", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
+  "vstep-1": "Đề VSTEP số 1 (B1–C1)", "ielts-1": "Đề IELTS Academic số 1",
 };
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
 

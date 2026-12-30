@@ -21,8 +21,8 @@ const right = (e: ExamView): Record<string, RawAnswer> => Object.fromEntries(ite
 }));
 const save = (e: ExamView, answers: Record<string, RawAnswer>, extra = {}) => saveExam(user, e.id, { step: 3, left: 100, over: false, answers, ...extra });
 
-it("đề không kèm đáp án, lời thoại hay giải thích", async () => {
-  const e = await view(await startExam(user, "de-1"));
+it.each(["de-1", "de-2"] as const)("%s không kèm đáp án, lời thoại hay giải thích", async (set) => {
+  const e = await view(await startExam(user, set));
   expect(items(e)).toHaveLength(200);
   expect(e.steps.map((s) => s.groups.at(-1)!.from + s.groups.at(-1)!.items.length - 1).at(-1)).toBe(200);
   const text = JSON.stringify(e);

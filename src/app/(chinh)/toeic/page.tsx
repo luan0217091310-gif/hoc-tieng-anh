@@ -34,6 +34,7 @@ export default async function Toeic() {
         <h1 className="text-3xl">TOEIC</h1>
         <div className="flex flex-wrap items-center gap-x-4">
           <Link className="noi inline-flex min-h-11 items-center" href="/vstep">Thi thử VSTEP</Link>
+          <Link className="noi inline-flex min-h-11 items-center" href="/ielts">Thi thử IELTS</Link>
           <a className="noi inline-flex min-h-11 items-center" href="#luyen-tung-phan">Luyện từng phần</a>
           <a className="noi inline-flex min-h-11 items-center" href="#phan-tich">Phân tích</a>
         </div>
