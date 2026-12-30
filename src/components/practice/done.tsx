@@ -41,9 +41,9 @@ export function Done({ set, mode, lines }: { set: PracticeSet; mode: Mode; lines
       <h2 className="mt-10 text-xl">Cả bộ câu</h2>
       <ul className="danh-sach mt-1">
         {set.lines.map(([en, vi], i) => (
-          <li key={i} className="grid gap-x-6 py-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+          <li key={i} className="grid gap-x-6 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div><p lang="en" className="text-lg leading-snug">{en}</p><p className="text-chu-phu">{vi}</p></div>
-            <p className={`tabular-nums sm:text-right ${lines[i]?.score === 1 ? "font-semibold text-dung" : "text-chu-phu"}`}>{state(lines[i] ?? null)}</p>
+            <p className={`whitespace-nowrap tabular-nums sm:text-right ${lines[i]?.score === 1 ? "font-semibold text-dung" : "text-chu-phu"}`}>{state(lines[i] ?? null)}</p>
           </li>
         ))}
       </ul>
