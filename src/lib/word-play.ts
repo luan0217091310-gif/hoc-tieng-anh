@@ -41,6 +41,17 @@ export const modesFor = (w: SetWord): Mode[] => [
   ...(tellsAnswer(w) ? [] : ["hinh"] as const), ...(clip(wordLines(w.word)) ? ["nghe", "chep"] as const : []), ...(w.example.split("*").length === 3 ? ["dien"] as const : []), ...(tellsAnswer(w) ? [] : ["go"] as const), "ghep",
 ];
 
+/** Lượt Trộn: mỗi từ lấy kiểu câu đang ít gặp nhất mà từ đó làm được, nên lượt nào cũng chia đều chứ không trông vào may rủi. */
+export function spreadModes(can: Mode[][], seed: string): Mode[] {
+  const all: Mode[] = ["hinh", "nghe", "chep", "dien", "go"];
+  const turn = mixed(all.length, seed).map((i) => all[i]), used = new Map<Mode, number>();
+  return can.map((list) => {
+    const pick = turn.filter((m) => list.includes(m)).reduce((a, b) => ((used.get(b) ?? 0) < (used.get(a) ?? 0) ? b : a));
+    used.set(pick, (used.get(pick) ?? 0) + 1);
+    return pick;
+  });
+}
+
 /** Từ gây nhiễu lấy trong cùng bộ (bổ sung từ bộ chung nếu là bộ tự tạo có quá ít từ), không dùng từ dễ lẫn. */
 function others(target: SetWord, pool: SetWord[], count: number, seed: string, fit: (w: SetWord) => boolean = () => true, allowFallback = false): SetWord[] {
   const at = pool.indexOf(target);
@@ -116,12 +127,10 @@ async function build(userId: string, row: RoundRow): Promise<Round> {
     if (entry) resolved.push({ id, entry });
   }
   const order = mixed(resolved.length, row.seed);
+  const modes = row.play === "tron" ? spreadModes(order.map((i) => modesFor(resolved[i].entry.word)), row.seed) : null;
   const questions = order.map((i, n) => {
     const { id, entry } = resolved[i];
-    const can = modesFor(entry.word).filter((m) => m !== "ghep");
-    // Đi vòng qua các kiểu, để một lượt mười từ nào cũng gặp đủ kiểu chứ không trông vào may rủi.
-    const mode = row.play === "tron" ? can[(n + mixed(can.length, row.seed)[0]) % can.length] : row.play;
-    return questionFrom(entry, id, mode, row.seed);
+    return questionFrom(entry, id, modes ? modes[n] : (row.play as Mode), row.seed);
   });
   const byId = new Map(resolved.map((r) => [r.id, r.entry.word.word]));
   const boards = row.play === "ghep"
