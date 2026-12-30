@@ -24,7 +24,7 @@ export const vstepNghe: Lesson[] = [
         "Nghe chi tiết giờ giấc",
         { ask: "What time will the central library close on Sunday?" },
         ["At 6:00 p.m.", "At 5:00 p.m.", "At 7:30 p.m.", "At 8:00 p.m."],
-        "Thông báo nói bình thường thư viện mở tới 8 giờ tối, nhưng Chủ nhật này bảo trì hệ thống điện nên đóng cửa sớm lúc 6 giờ chiều.",
+        "Thông báo nói bình thường thư viện mở tới 8 giờ tối, nhưng Chủ nhật này kiểm tra hệ thống đèn nên đóng cửa sớm lúc 6 giờ chiều.",
         {
           audio: [
             ["W", "Attention, library visitors. While our main reading room normally stays open until eight p.m., we will close early this Sunday at six p.m. so technicians can inspect the lighting system. Please return any borrowed laptops to the front desk before five thirty."],
@@ -33,9 +33,9 @@ export const vstepNghe: Lesson[] = [
       ),
       choice(
         "Nghe địa điểm mới",
-        { ask: "Where will the afternoon workshop be held?" },
+        { ask: "Where will the photography workshop be held?" },
         ["In Room 304 on the third floor", "In the main auditorium", "In the campus cafe", "In Room 202 on the second floor"],
-        "Do máy chiếu ở hội trường chính bị hỏng, buổi hội thảo chiều nay chuyển lên phòng 304 ở tầng ba.",
+        "Màn hình ở hội trường chính phải sửa gấp, nên buổi học chụp ảnh hôm nay chuyển lên phòng 304 ở tầng ba.",
         {
           audio: [
             ["M", "Good morning, everyone. Because the screen in the main auditorium needs urgent repair, today's photography workshop has been moved to Room 304 on the third floor. Refreshments will still be waiting outside the hallway at two o'clock."],

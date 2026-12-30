@@ -27,6 +27,27 @@ describe("bài học", () => {
       expect(lessons.filter((l) => l.skill === skill && l.level === level).length, `${skill} ${level}`).toBeGreaterThanOrEqual(3);
   });
 
+  it("câu trích trong lời giải thích có thật trong băng, trong bài hoặc trong câu hỏi", () => {
+    const flat = (text: string) => ` ${text.toLowerCase().replaceAll("’", "'").replace(/[^a-z0-9'$]+/g, " ").trim()} `;
+    // Mẫu ngữ pháp như “invite somebody to something” không phải lời trích. Part 6 trích cả chỗ đã điền nên bỏ qua.
+    const pattern = /\b(somebody|something|A|B)\b|[À-ỹ]/;
+    const wrong: string[] = [];
+    let checked = 0;
+    for (const lesson of lessons) for (const [i, item] of lesson.items.entries()) {
+      if (item.kind !== "choice" || lesson.part === "p6" || !(item.audio ?? lesson.audio ?? item.passage ?? lesson.passage)) continue;
+      const { explain, options, sentence } = item;
+      const near = JSON.stringify([lesson.audio, lesson.passage, item, sentence?.replace("___", options[0])]).replaceAll("\\n", " ");
+      const source = flat(near.replace(JSON.stringify(explain), ""));
+      for (const [, quote] of explain.matchAll(/“([^”]+)”/g)) for (const part of quote.split("…")) {
+        if (flat(part).trim().split(" ").length < 4 || pattern.test(part)) continue;
+        checked++;
+        if (!source.includes(flat(part))) wrong.push(`${lesson.id} câu ${i + 1}: “${part}”`);
+      }
+    }
+    expect(checked).toBeGreaterThan(200);
+    expect(wrong).toEqual([]);
+  });
+
   it("câu trên bảng có đúng một chỗ trống", () => {
     for (const l of lessons) if (!l.part) expect(l.hook.split("___").length, l.id).toBe(2);
   });

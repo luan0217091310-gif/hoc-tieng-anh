@@ -101,7 +101,7 @@ export const ieltsDoc: Lesson[] = [
       match(WHO, "A friendly talk can make people more honest about their mistakes later.", PEOPLE[3], PEOPLE, "Okoro, đoạn F: ai đã trò chuyện hôm thứ Hai thì thứ Năm dễ thừa nhận có chuyện sai.", { lead: LP }),
       match(WHO, "People keep quiet because they expect others to make the point.", PEOPLE[0], PEOPLE, "Abara, đoạn B: “People simply assume that someone else will say it.”", { lead: LP }),
       match(WHO, "One method helps staff who are not using their first language.", PEOPLE[2], PEOPLE, "Foster, đoạn E: người làm việc bằng ngôn ngữ thứ hai có cùng cơ hội chuẩn bị.", { lead: LP }),
-      match(WHO, "Good manners can lead a group to a poor decision.", PEOPLE[1], PEOPLE, "Lindgren, đoạn D: “They are being polite, and politeness is expensive.” Good manners là phép lịch sự.", { lead: LP }),
+      match(WHO, "Good manners can lead a group to a poor decision.", PEOPLE[1], PEOPLE, "Lindgren, đoạn D: “They are being polite,” rồi “politeness is expensive.” Good manners là phép lịch sự.", { lead: LP }),
       write("Tìm chi tiết trong bài", NOTE, "An insurance company changed the usual length of a meeting in its ___", ["calendars"], "Đoạn C: “One insurance company changed its calendars”. Số nhiều nên có s.", { lead: LG }),
       write("Tìm chi tiết trong bài", NOTE, "Before inviting people, an organiser should be able to complete a simple ___", ["sentence"], "Đoạn G: “the organiser should be able to finish a simple sentence”.", { lead: LG }),
     ],

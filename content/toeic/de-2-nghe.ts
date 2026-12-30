@@ -85,7 +85,7 @@ export const de2Nghe: Lesson[] = [
     ["W", "How lovely. These yellow roses came in this morning. Would you like a card, too? You can write it while I wrap these."], ["M", "Yes, please. Do you have a pen I could use?"],
   ] })),
   unit(S, "p3", 2, "A2", "suc-khoe", questions([
-    ["Nơi nói chuyện", "Where are the speakers?", ["At a fitness center", "At a swimwear store", "At a doctor's office", "At a language school"], "“Yoga class”, “locker”, “towels”: phòng tập thể dục."],
+    ["Nơi nói chuyện", "Where are the speakers?", ["At a fitness center", "At a swimwear store", "At a doctor's office", "At a language school"], "“Yoga class”, “mats and towels”: phòng tập thể dục."],
     ["Chi tiết", "When is the next beginner class?", ["Tonight", "Tomorrow", "On Saturday", "Next month"], "“The next class for beginners is tonight at seven.”"],
     ["Chi tiết", "What should the woman bring?", ["Some water", "A mat", "A towel", "A photograph"], "Thảm và khăn có sẵn, chỉ cần mang nước: “Just bring some water”."],
   ], { audio: [
@@ -138,7 +138,7 @@ export const de2Nghe: Lesson[] = [
     ["W", "That's all I need. Thank you so much."],
   ] })),
   unit(S, "p3", 8, "B1", "cong-viec", questions([
-    ["Nơi làm việc", "Where do the speakers most likely work?", ["At a newspaper", "At a restaurant", "At a law firm", "At a camera store"], "“The front page”, “the article”, “before we print”: tòa soạn báo."],
+    ["Nơi làm việc", "Where do the speakers most likely work?", ["At a newspaper", "At a restaurant", "At a law firm", "At a camera store"], "“The front page”, “the article”, “we print in an hour”: tòa soạn báo."],
     ["Vấn đề", "What is the problem?", ["A photograph is not clear enough", "An article is too long", "A reporter is ill", "A printer is out of paper"], "“It looks terrible when it's this large”: phóng to thì ảnh bị mờ."],
     ["Chi tiết", "How much time do the speakers have?", ["One hour", "Two hours", "Half an hour", "One day"], "“We print in an hour.”"],
   ], { audio: [
@@ -214,8 +214,8 @@ export const de2Nghe: Lesson[] = [
   ], { audio: [["M", "It's seven forty, and this is Jack Mills with your morning traffic. If you're heading into the city on Highway 9, I have bad news and some rather strange news. A truck dropped hundreds of oranges across two lanes near exit fourteen. Nobody was hurt, but cleaning up will take at least another hour. Cars are hardly moving, so take Forest Avenue instead. The bridge and the airport road are both clear. I'll be back with more in fifteen minutes."]] })),
   unit(S, "p4", 5, "B1", "cong-viec", questions([
     ["Mục đích", "What is the purpose of the talk?", ["To explain how to use a machine", "To introduce a new manager", "To sell some office furniture", "To announce a sale"], "Người nói chỉ cách dùng máy pha cà phê mới của văn phòng."],
-    ["Chi tiết", "What must be done every evening?", ["The machine must be cleaned", "The beans must be replaced", "The kitchen must be locked", "The cups must be counted"], "“The last person to leave should press the cleaning button.”"],
-    ["Hàm ý", "What does the speaker mean when she says, “I learned that the hard way”?", ["She made the mistake herself", "She attended a difficult course", "She read a long book of instructions", "She does not like the new machine"], "Cô từng quên đặt cốc và cà phê chảy tràn ra bàn. “Learn the hard way” là bị rồi mới nhớ."],
+    ["Chi tiết", "What must be done every evening?", ["The machine must be cleaned", "The beans must be replaced", "The kitchen must be locked", "The cups must be counted"], "“The last person to leave in the evening should press the cleaning button.”"],
+    ["Hàm ý", "What does the speaker mean when she says, “I learned that the hard way”?", ["She made the mistake herself", "She attended a difficult course", "She read a long book of instructions", "She does not like the new machine"], "Cô từng quên đặt cốc và cà phê chảy tràn ra bàn. “Learn something the hard way” là bị rồi mới nhớ."],
   ], { audio: [["W", "OK, everyone, this is our new coffee machine, and it's easier than it looks. First, put your cup under the tap. Don't forget the cup. I learned that the hard way, and we had coffee all over the counter. Next, choose your drink on the screen and press start. That's all. There's just one rule: the last person to leave in the evening should press the cleaning button. It takes two minutes, and if nobody does it, the machine won't work the next morning."]] })),
   unit(S, "p4", 6, "B1", "cong-nghe", questions([
     ["Ý chính", "What is being advertised?", ["A language application", "A pair of headphones", "A travel agency", "A radio station"], "“Learn Spanish in ten minutes a day” trên điện thoại: ứng dụng học ngoại ngữ."],
