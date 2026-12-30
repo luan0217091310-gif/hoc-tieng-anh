@@ -27,7 +27,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
 | Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
-| Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
+| Từ vựng | 51 bộ, hơn 2.200 từ từ A1 tới C1, từ nào cũng có tiếng đọc và câu ví dụ, 1.675 từ có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
 | Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
 | Video | 51 video VOA theo năm chủ đề, từ A1 tới B2: phụ đề Anh–Việt từng câu, tự dừng, lặp câu, cụm nên nhớ, câu hỏi; mở lại đúng chỗ đang xem |
 | Podcast | 12 tập tự viết, có lời thoại và câu hỏi |
