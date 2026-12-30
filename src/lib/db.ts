@@ -121,6 +121,13 @@ const MIGRATIONS = [
   );
   CREATE INDEX IF NOT EXISTS notes_by_user ON notes(user_id, updated_at DESC);
   `,
+  `
+  CREATE TABLE IF NOT EXISTS story_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, saved INTEGER NOT NULL DEFAULT 0, paragraph INTEGER, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (user_id, slug)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

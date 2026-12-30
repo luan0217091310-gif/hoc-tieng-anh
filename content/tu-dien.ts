@@ -2,6 +2,7 @@ import { A_D } from "./tu-dien-1.ts";
 import { E_O } from "./tu-dien-2.ts";
 import { P_Z } from "./tu-dien-3.ts";
 import { VSTEP_DICT } from "./tu-dien-vstep.ts";
+import { storyWords } from "./truyen/dictionary.ts";
 
 export const POS = {
   mt: "mạo từ", tt: "tính từ", gt: "giới từ", trt: "trạng từ", "đt": "động từ", dt: "danh từ", "đtừ": "đại từ", lt: "liên từ", "số": "số từ", tht: "thán từ",
@@ -9,7 +10,7 @@ export const POS = {
 export type Pos = keyof typeof POS;
 
 export const DICTIONARY = new Map<string, { pos: Pos; vi: string }>();
-for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}`.split("\n")) {
+for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}${storyWords}`.split("\n")) {
   const [word, pos, vi] = line.split("|");
   if (word && !DICTIONARY.has(word.toLowerCase())) DICTIONARY.set(word.toLowerCase(), { pos: pos as Pos, vi });
 }
