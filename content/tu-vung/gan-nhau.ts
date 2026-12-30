@@ -399,4 +399,146 @@ postcard, stamp, letter
 apron, chef
 vest, jacket
 earthquake, avalanche, volcano, tsunami
+applicant, candidate, trainee, intern, apprentice, prospective
+supervisor, trainer, mentor, recruiter, coordinator, administrator
+occupation, position, vacancy, full-time, part-time
+training, internship, probation, workshop, seminar
+qualification, certificate, expertise, proficiency, competent, knowledgeable, professional
+eligible, competent, dependable
+workplace, workforce, position
+bonus, paycheck, payroll, overtime, compensate, reimburse, reimbursement
+quit, resignation, layoff
+evaluation, appraisal, attendance
+delegate, assign, assignment, supervise
+personnel, workforce, coordinator, administrator
+commute, commuter, relocate
+teamwork, morale, productivity
+memo, handout, overview, agenda, proposal, summarize
+seminar, conference, workshop, auditorium, boardroom
+attendee, organizer, spokesperson, chairperson
+reschedule, upcoming, preliminary, adjourn
+clarify, summarize, brainstorm
+consensus, unanimous
+invoice, expense, estimate, voucher, overdue
+revenue, income, profitable, funding, dividend, interest, balance
+audit, auditor, calculate, calculation, estimate
+quarterly, fiscal, annual
+stockholder, shareholder, dividend, taxpayer
+transaction, withdrawal, deposit, deduct
+bankrupt, bankruptcy
+costly, economical, profitable, inexpensive, affordable, wholesale
+clause, policy, regulation, amendment, compliance, patent, copyright
+comply, compliance, mandatory, liable
+valid, expire, expiration, renew, renewal, terminate, applicable
+prohibit, violation, exempt, regulation
+mandatory, optional, applicable, exempt
+authorize, authorization, consent
+revise, revision, amendment, finalize, negotiation
+attorney, lawsuit
+shopper, loyal, subscriber, vendor, competitor
+brochure, flyer, coupon, publicity
+refundable, refund, exchange
+defect, faulty, malfunction
+complaint, apology, inconvenience, inquiry, inquire
+survey, questionnaire
+loyal, loyalty, satisfaction, courteous
+exclusive, complimentary
+subscribe, subscriber
+franchise, vendor, retailer
+shipment, cargo, freight, parcel, inventory, merchandise, surplus
+courier, supplier, vendor
+machinery, equipment, forklift, crane
+assemble, assembly
+inspect, inspection, inspector, verify, proofread, audit
+dispatch, transport, loading
+stack, container
+shortage, surplus, quota
+lease, rental, tenant, resident, residential
+renovate, renovation, remodel, maintenance, demolish, furnish
+contractor, realtor, tenant
+vacant, spacious, occupancy, adjacent
+hallway, walkway, downstairs, lobby, aisle
+premises, property, utility
+traveler, attendant, concierge, commuter
+baggage, overhead, compartment
+depart, departure, arrival
+fare, airfare, mileage
+excursion, stopover, transit, sightseeing
+suite, cabin, lobby, amenity, housekeeping
+confirmation, cancellation, identification
+midnight, overnight
+banquet, buffet, catering, caterer, cater, dine, cafeteria, refreshments
+beverage, appetizer, ingredient, flavor, refreshments
+donation, donate, fundraiser, charity
+exhibit, admission, spectator, venue
+announcement, bulletin, newsletter, notice, reminder, notify
+enclose, attach, attachment, submit, submission
+recipient, sender, caller
+correspondence, paperwork, memo
+instruction, manual, directory
+extension, hotline, caller
+publish, publisher, newsletter
+stationery, cartridge, cabinet
+layout, logo, spreadsheet
+approximately, nearly, approximate
+currently, recently, shortly, temporarily, eventually, gradually
+frequently, consistently
+promptly, immediately, shortly, urgent, efficiently, rapidly
+significantly, considerably, substantial, major, slightly, sharply
+thoroughly, accurately, efficiently, precise
+separately, directly, exclusively, solely
+sufficient, additional, substantial, entire, outstanding
+minor, major, entire, slightly
+lengthy, substantial
+researcher, scholar, participant, respondent
+theoretical, empirical, hypothesis, thesis, abstract
+method, methodology, analysis, analyze, investigate, observation
+finding, conclusion, observation
+cite, citation, bibliography
+reliability, valid, bias
+lecture, curriculum, campus
+replicate, interpret, analyze
+argument, debate, controversy, objection, criticism, claim, contradiction, contradict
+assume, assumption, presumably, plausible, imply, implication
+evidence, justify, convincing, valid point, plausible
+perspective, viewpoint
+persuade, convincing, emphasize
+nevertheless, whereas, furthermore, consequently, likewise
+objective, subjective, critical, explicit
+controversial, controversy
+percentage, proportion, ratio, statistic, average, figure, quantity
+increase, decrease, decline, fluctuate, exceed
+steady, steadily, gradually
+trend, peak, fluctuate
+maximum, minimum, threshold, peak
+horizontal, vertical, axis, diagram
+probability, prediction, correlation
+approximate, precise
+species, organism, habitat, ecology, insect
+mineral, crystal, sediment, nutrient, particle, electron
+velocity, acceleration, friction
+frequency, wavelength
+erosion, sediment, emission
+detect, diagnose, dissolve, absorb
+hormone, nutrient, immune
+diversity, diverse, ethnic
+identity, norm, ideology
+society, civilization, institution
+urban, rural, colonial
+migration, mobility
+inequality, welfare
+philosophy, philosopher, psychology, ideology, archaeology, ethical
+adolescent, infant
+bilingual, dialect, metaphor, manuscript
+peasant, rural, agriculture
+achieve, acquire, obtain
+affect, induce, enhance, modify, adapt, undergo, facilitate
+assist, contribute, facilitate, enhance
+demonstrate, illustrate, indicate, evaluate, identify, simulate
+distinguish, differentiate, identify, perceive, evaluate
+comprise, constitute, compile, establish
+occur, encounter, coincide, undergo, perceive
+derive, attribute
+assess, evaluate, evaluation, appraisal
+autonomy, mobility
 `.trim().split("\n").map((line) => line.split(",").map((w) => w.trim()));

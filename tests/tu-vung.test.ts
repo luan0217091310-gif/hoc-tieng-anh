@@ -1,8 +1,10 @@
 import { existsSync, readdirSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CLIPS } from "@content/am-thanh.ts";
 import { NEAR } from "@content/tu-vung/gan-nhau.ts";
 import { wordSets } from "@content/tu-vung/index.ts";
 import { WORD_GROUPS, WORD_LEVELS, type SetWord } from "@content/tu-vung/khuon.ts";
+import { audioId, exampleLines, wordLines } from "@/lib/audio-id.ts";
 import { one, run } from "@/lib/db.ts";
 import { KIND_NAME, PLAYS, type Play } from "@/lib/labels.ts";
 import { dayInVietnam, getOpen, inDays } from "@/lib/study.ts";
@@ -15,8 +17,8 @@ const words = wordSets.flatMap((s) => s.words);
 
 describe("nội dung bộ từ", () => {
   it("đủ chủ đề, đủ cột, không trùng từ trong một bộ", () => {
-    expect(wordSets.length).toBeGreaterThanOrEqual(33);
-    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(1650);
+    expect(wordSets.length).toBeGreaterThanOrEqual(51);
+    expect(new Set(words.map((w) => w.word.toLowerCase())).size).toBeGreaterThan(2150);
     expect(new Set(sets.map((s) => s.id)).size).toBe(sets.length);
     for (const s of wordSets) {
       expect(WORD_GROUPS, s.id).toContain(s.group);
@@ -147,4 +149,9 @@ describe("lượt chơi", () => {
     const bare = words.find((w) => !w.example);
     if (bare) expect(modesFor(bare)).not.toContain("dien");
   });
+});
+
+it("từ nào và câu ví dụ nào cũng có giọng đọc (thiếu thì chạy npm run am-thanh)", () => {
+  const silent = sets.flatMap((s) => s.words).filter((w) => !CLIPS.includes(audioId(wordLines(w.word))) || (w.example && !CLIPS.includes(audioId(exampleLines(w.example)))));
+  expect(silent.map((w) => w.word)).toEqual([]);
 });

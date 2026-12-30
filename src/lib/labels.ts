@@ -82,7 +82,7 @@ export const placeText = ({ position, fresh, total }: { position: number; fresh:
 
 export const GROUP_NAME: Record<WordGroup, string> = {
   "con-nguoi": "Con người", "doi-song": "Đời sống", "an-uong": "Ăn uống", "thien-nhien": "Thiên nhiên", "di-lai": "Đi lại", "cong-viec": "Công việc",
-  "hoc-tap": "Học tập", "giai-tri": "Giải trí", "khoa-hoc": "Khoa học", "xa-hoi": "Xã hội", "ngon-ngu": "Mô tả và hành động", "bai-hoc": "Từ đi cùng bài học",
+  "hoc-tap": "Học tập", "giai-tri": "Giải trí", "khoa-hoc": "Khoa học", "xa-hoi": "Xã hội", "ngon-ngu": "Mô tả và hành động", toeic: "Từ vựng TOEIC", "hoc-thuat": "Từ học thuật", "bai-hoc": "Từ đi cùng bài học",
 };
 export const KIND_NAME: Record<WordKind, string> = { dt: "danh từ", "đt": "động từ", tt: "tính từ", trt: "trạng từ" };
 

@@ -10,7 +10,11 @@ import { theThao, amNhac, phimAnh, soThich } from "./giai-tri.ts";
 import { congNghe, khoaHoc, moiTruong } from "./khoa-hoc.ts";
 import { xaHoi, vanHoa, truyenCo } from "./xa-hoi.ts";
 import { moTa, hanhDong } from "./ngon-ngu.ts";
+import { tuyenDung, phongNhanSu, hopHanh, taiChinh, hopDong, banHang, sanXuat, batDongSan, congTac, suKien, thongBao, tuChiMucDo } from "./toeic.ts";
+import { nghienCuu, lapLuan, soLieu, khoaHocTuNhien, conNguoiVaXaHoi, dongTuHocThuat } from "./hoc-thuat.ts";
 
 export const wordSets = [
   giaDinh, camXuc, coThe, sucKhoe, hangNgay, nhaCua, quanAo, monAn, rauQua, nauAn, vatNuoi, thuHoang, cayCo, thoiTiet, duLich, giaoThong, thanhPho, ngheNghiep, vanPhong, muaSam, truongHoc, theThao, amNhac, phimAnh, soThich, congNghe, khoaHoc, moiTruong, xaHoi, vanHoa, truyenCo, moTa, hanhDong,
+  tuyenDung, phongNhanSu, hopHanh, taiChinh, hopDong, banHang, sanXuat, batDongSan, congTac, suKien, thongBao, tuChiMucDo,
+  nghienCuu, lapLuan, soLieu, khoaHocTuNhien, conNguoiVaXaHoi, dongTuHocThuat,
 ];
