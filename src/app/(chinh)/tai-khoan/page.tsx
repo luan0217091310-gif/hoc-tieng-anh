@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeChoice } from "@/components/landing/theme.tsx";
 import { PasswordForm } from "@/components/password-form.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { signOutAction } from "@/lib/actions.ts";
@@ -22,6 +23,12 @@ export default async function Account() {
           {profile.topics.length > 0 && `Thích bài về ${profile.topics.map((t) => TOPIC_NAME[t].toLowerCase()).join(", ")}.`}
         </p>
         <Link href="/bat-dau" className="nut nut-vien mt-4">Đổi mục tiêu</Link>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl">Giao diện</h2>
+        <p className="mt-1 text-chu-phu">Mặc định đi theo máy. Lựa chọn của bạn được nhớ trên trình duyệt này.</p>
+        <ThemeChoice />
       </section>
 
       <section className="mt-10"><h2 className="text-xl">Đổi mật khẩu</h2><PasswordForm /></section>

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./landing/theme.tsx";
 import { Icon } from "./ui.tsx";
 
 const LINKS = [
@@ -17,7 +18,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
   return (
     <>
       <header className="tren-bang bg-bang text-white">
-        <div className="khung flex min-h-14 items-center gap-4 whitespace-nowrap lg:gap-6">
+        <div className="khung flex min-h-14 items-center gap-2 whitespace-nowrap sm:gap-4 lg:gap-6">
           <Link href="/hom-nay" className="mr-auto py-2 font-bold">CapyUp</Link>
           <nav aria-label="Các mục chính" className="hidden md:flex lg:gap-1">
             {LINKS.map((l) => (
@@ -28,6 +29,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
             ))}
           </nav>
           {admin && <Link href="/quan-ly" aria-current={at("/quan-ly")} className="hidden min-h-11 items-center underline decoration-white/40 underline-offset-4 hover:decoration-white aria-[current=page]:font-semibold lg:flex">Quản lý</Link>}
+          <ThemeToggle className="grid size-11 shrink-0 place-items-center rounded-o text-phan hover:bg-white/10" />
           <Link href="/tai-khoan" className="flex min-h-11 max-w-36 items-center underline decoration-white/40 underline-offset-4 hover:decoration-white">
             <span className="truncate">{name}</span>
           </Link>

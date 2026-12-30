@@ -13,20 +13,23 @@ Người học nghỉ vài ngày rồi quay lại thì câu vẫn nằm đó, kh
 
 ## Màu theo vai
 
-| Vai | Tên | Giá trị |
-|---|---|---|
-| Nền trang | `nen` | `#f4f7f5` |
-| Mặt nổi | `mat` | `#ffffff` |
-| Chữ | `chu` | `#16241f` |
-| Chữ phụ | `chu-phu` | `#52635c` |
-| Đường kẻ | `ke` | `#d5ded9` |
-| Viền ô nhập | `vien` | `#7c8d85` |
-| Màu nhấn, cũng là màu bảng | `bang` | `#17483a` |
-| Phấn vàng, chỉ dùng trên bảng và chỗ trống | `phan` | `#f5cf4d` |
-| Đúng | `dung` | `#1c6b45` cùng dấu tích và chữ "Đúng" |
-| Sai, bút đỏ | `sai` | `#b3261e` cùng dấu gạch và chữ "Chưa đúng" |
+Hai bộ màu chọn riêng cho nền sáng và nền tối (không đảo màu), giữ tương phản chữ ≥ 4,5:1, viền ô nhập và biểu tượng ≥ 3:1.
 
-Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của thầy cô. Mặt bảng là mảng phẳng; không vân gỗ, không bụi phấn, không phông viết tay.
+| Vai | Tên | Nền sáng | Nền tối |
+|---|---|---|---|
+| Nền trang | `nen` | `#f4f7f5` | `#0f1715` |
+| Mặt nổi | `mat` | `#ffffff` | `#172320` |
+| Chữ | `chu` | `#16241f` | `#edf4f1` |
+| Chữ phụ | `chu-phu` | `#52635c` | `#a8bbb3` |
+| Đường kẻ | `ke` | `#d5ded9` | `#2c4039` |
+| Viền ô nhập | `vien` | `#7c8d85` | `#738e84` |
+| Màu nhấn | `bang` | `#17483a` | `#62d4a6` (trên mặt `.tren-bang` giữ xanh bảng trầm `#153f33`) |
+| Nền nhấn nhẹ | `bang-nhat` | `#e3eee9` | `#1d362e` |
+| Phấn vàng, dùng trên bảng và chỗ trống | `phan` | `#f5cf4d` | `#f5cf4d` |
+| Đúng | `dung` | `#1c6b45` cùng dấu tích và chữ "Đúng" | `#5cd49b` (trên `dung-nhat` `#153326`) |
+| Sai, bút đỏ | `sai` | `#b3261e` cùng dấu gạch và chữ "Chưa đúng" | `#f48278` (trên `sai-nhat` `#3b1c1c`) |
+
+Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của thầy cô. Nền tối là lớp học buổi tối, dịu mắt. Mặt bảng là mảng phẳng; không vân gỗ, không bụi phấn, không phông viết tay.
 
 ## Chữ, bo góc, bóng
 
@@ -84,9 +87,9 @@ Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt r
 | H-04 | Làm hết các phần, câu hỏi nào chưa có trả lời thì vẫn làm phần khác | Người dùng | 29/12/2026 |
 | H-08 | Trang đầu là CapyUp: 3D dễ thương, cuộn từ sân trường vào lớp, tủ sách ba cuốn, la bàn, có nền tối | Người dùng gợi ý, Claude chọn chi tiết | 30/12/2026 |
 | H-09 | Tên trang là CapyUp | Người dùng | 30/12/2026 |
+| H-10 | Nền tối cho các trang học, dùng chung bộ lưu và nút chuyển với trang đầu CapyUp | Người dùng giao AI tự quyết | 30/12/2026 |
 
 ## Chưa chốt
 
 - Ý tưởng "câu viết dở trên bảng", màu và phông (người làm chọn, chờ người dùng xem).
 - Ai là người quản lý; tạm lấy tài khoản đăng ký đầu tiên trên máy.
-- Nền tối cho các màn học (trang đầu đã có), làm ở việc #46.
