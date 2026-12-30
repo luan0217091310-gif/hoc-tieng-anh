@@ -28,7 +28,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, 18 bộ từ, thẻ ôn có nhắc từ sắp quên |
-| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, đề Nói 11 câu, đề Viết 8 câu |
+| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
 Tất cả có 163 bài, 699 câu và 54 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.

@@ -37,7 +37,7 @@ export const PART_GUIDE: Record<Part, string> = {
   w1: "Viết một câu tả ảnh, dùng cả hai chữ đã cho.", w2: "Đọc email rồi viết thư trả lời.", w3: "Viết bài nêu ý kiến, có lý do và ví dụ.",
 };
 export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
-  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói", "viet-1": "Đề Viết",
+  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
 };
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
 

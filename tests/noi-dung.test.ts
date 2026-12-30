@@ -46,8 +46,8 @@ describe("bài học", () => {
     };
     expect(count("de-1")).toEqual({ p1: 6, p2: 25, p3: 39, p4: 30, p5: 30, p6: 16, p7: 54 });
     expect(count("de-ngan")).toEqual({ p1: 2, p2: 6, p3: 6, p4: 6, p5: 12, p6: 4, p7: 14 });
-    expect(count("noi-1")).toEqual({ s1: 2, s2: 2, s3: 3, s4: 3, s5: 1 });
-    expect(count("viet-1")).toEqual({ w1: 5, w2: 2, w3: 1 });
+    for (const set of ["noi-1", "noi-2"]) expect(count(set), set).toEqual({ s1: 2, s2: 2, s3: 3, s4: 3, s5: 1 });
+    for (const set of ["viet-1", "viet-2"]) expect(count(set), set).toEqual({ w1: 5, w2: 2, w3: 1 });
   });
 
   it("đáp án đúng của câu nghe rải đều, không dồn vào một chữ", () => {
@@ -56,12 +56,12 @@ describe("bài học", () => {
     expect(Math.max(...spots) - Math.min(...spots), spots.join()).toBeLessThanOrEqual(3);
   });
 
-  it("không có hai câu trùng nhau và mã 699 câu hiện có không đổi", () => {
+  it("không có hai câu trùng nhau và mã 718 câu hiện có không đổi", () => {
     const seen = new Map<string, string>();
     const allIds = items.map(([id]) => id);
     expect(new Set(allIds).size).toBe(allIds.length);
     const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
-    expect(lessonIds).toHaveLength(699);
+    expect(lessonIds).toHaveLength(718);
     expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);

@@ -21,12 +21,13 @@ export type AdminLesson = { id: string; skill: Skill; level: Level; topic: Topic
 
 export const listLessons = async (): Promise<AdminLesson[]> =>
   (await all<AdminLesson>(`SELECT l.id, l.skill, l.level, l.topic, l.title, l.status, l.source, l.part, l.test_set AS "set",
-    (SELECT COUNT(*) FROM items i WHERE i.lesson_id = l.id AND i.status = 'published') AS items FROM lessons l ORDER BY l.position DESC`))
+    (SELECT COUNT(*) FROM items i WHERE i.lesson_id = l.id AND i.status = 'published') AS items FROM lessons l WHERE l.id NOT LIKE 'np-%' ORDER BY l.position DESC`))
     .map(({ id, skill, level, topic, title, status, source, part, set, items }) => ({ id, skill, level, topic, title, status, source, part, set, items }));
 
 type Row = { id: string; skill: Skill; level: Level; topic: Topic; title: string; hook: string; data: string; status: Status; source: string; part: Part | null; test_set: TestSet | null };
 
 export async function getLesson(id: string): Promise<{ lesson: Lesson; status: Status; source: string } | null> {
+  if (id.startsWith("np-")) return null;
   const row = await one<Row>("SELECT * FROM lessons WHERE id = ?", [id]);
   if (!row) return null;
   const items = await all<{ id: string; data: string }>("SELECT id, data FROM items WHERE lesson_id = ? AND status = 'published' ORDER BY position", [id]);
@@ -43,6 +44,7 @@ export async function getLesson(id: string): Promise<{ lesson: Lesson; status: S
 
 /** Lưu bài. Câu cũ giữ nguyên mã dù đổi thứ tự; câu bị bỏ chỉ ẩn đi để giữ lịch sử và phần ôn lại của người học. */
 export async function saveLesson(id: string | null, input: LessonInput): Promise<string> {
+  if (id?.startsWith("np-")) throw new Error("Chủ điểm ngữ pháp có sơ đồ và gợi ý riêng, không sửa ở đây.");
   const isNew = id === null;
   const lessonId = id ?? `them-${randomUUID().slice(0, 8)}`;
   const data = JSON.stringify({ tip: input.tip, audio: input.audio?.length ? input.audio : undefined, passage: input.passage });
@@ -76,7 +78,7 @@ export async function saveLesson(id: string | null, input: LessonInput): Promise
   return lessonId;
 }
 
-export const setStatus = (id: string, status: Status) => run("UPDATE lessons SET status = ? WHERE id = ?", [status, id]);
+export const setStatus = (id: string, status: Status) => run("UPDATE lessons SET status = ? WHERE id = ? AND id NOT LIKE 'np-%'", [status, id]);
 
 /** Chỉ xóa hẳn được bài nháp do người quản lý thêm và chưa ai học. */
 export const deleteDraft = (id: string) =>
