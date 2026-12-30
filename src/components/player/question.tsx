@@ -8,6 +8,7 @@ import { Photo } from "./passage.tsx";
 import { ReviewView } from "./review.tsx";
 import { SpeechInput } from "./speech.tsx";
 import { TalkAnswer } from "./talk.tsx";
+import { GrammarHint } from "./grammar-hint.tsx";
 
 export type Draft = { index?: number; text: string; order: number[]; heard: string[]; work?: ClientWork };
 
@@ -33,6 +34,7 @@ export function Question({ flush, studyId, position, item, draft, setDraft, reve
             {item.sentence && <Sentence text={item.sentence} fill={item.sentence.includes("___") ? (reveal?.answers?.[0] ?? picked) : undefined} className={`block ${item.ask ? "mt-2 text-lg text-chu-phu" : BIG}`} />}
           </h2>
           <Options name={item.key} options={item.options!} index={draft.index} pick={(index) => setDraft({ ...draft, index })} right={reveal?.correctIndex} done={!!reveal} busy={busy} />
+          {!reveal && item.key.startsWith("np-") && <GrammarHint key={item.key} studyId={studyId} position={position} />}
         </>
       );
     }

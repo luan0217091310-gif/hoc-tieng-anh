@@ -295,7 +295,7 @@ it("tài khoản người học gọi mọi việc của quản lý đều bị 
 /* ---------- 4. Không lọt đáp án, lời thoại hay bài mẫu trước khi trả lời ---------- */
 
 it("đề thi Nói và Viết không làm lộ bài mẫu, giải thích hay chữ nhận biết trước khi nộp", async () => {
-  for (const set of ["de-ngan", "noi-1", "viet-1"] as const) {
+  for (const set of ["de-ngan", "noi-1", "noi-2", "viet-1", "viet-2"] as const) {
     const id = await startExam(user, set);
     const exam = await getExam(user, id);
     if (!exam || exam === "done") throw new Error(set);

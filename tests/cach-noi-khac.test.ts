@@ -28,6 +28,19 @@ const ANSWERS: [string, string][] = [
   ["viet-1-w2-1", "Hi Marion, I'd love to help. How many people are coming? Do we have a table for the food? I can bring some music and a ball for the children. See you soon, Lan"],
   ["viet-1-w2-2", "Dear Mr. Olsen, Please accept our apology. Our worker put the other pair in your box. We'll ship the brown shoes today, and we'll pay for the return of the black pair. Kind regards, Lan"],
   ["viet-1-w3-1", "I would rather watch an experienced worker. The main reason is that I can ask questions. Besides, books get old. When I joined a bakery, the baker showed me how to make bread, and I learned it in a week. All in all, watching is better for me."],
+  ["noi-2-s2-1", "Two chefs are busy in a restaurant. One man has very short hair and he is cutting something. I can see bottles and a pile of dishes."],
+  ["noi-2-s2-2", "It could be a big train station. Travelers are hurrying to their gates. There are shops on both sides and a clock on the right."],
+  ["noi-2-s3-1", "Almost every evening. I walk there alone because it is quiet."],
+  ["noi-2-s3-1", "Not very often, maybe once a month, and my kids come with me."],
+  ["noi-2-s3-2", "I was there two days ago. My son rode his bike and I sat under a tree."],
+  ["noi-2-s3-3", "A café, I think. After a long walk I always want a cold drink, so it would be great to have one there."],
+  ["noi-2-s4-1", "They start on June 7th. You should sign up before the end of May."],
+  ["noi-2-s4-2", "Unfortunately, the center doesn't have cameras for students, so please bring one from home."],
+  ["noi-2-s4-3", "Sure, there are two. On Tuesday you can learn Italian food, and on Saturday you can learn Vietnamese food. They cost 90 and 80 dollars."],
+  ["noi-2-s5-1", "I'd rather decide each day. One reason is the weather. When I went to Sapa, it rained for two days, so I changed everything and visited a museum."],
+  ["viet-2-w2-1", "Dear Nora, Thanks for writing. Saturday mornings are good for me. How about cooking a simple dish together? We could also play word games in small teams. Best wishes, Lan"],
+  ["viet-2-w2-2", "Dear Ms. Whitfield, Thank you for your reply. I can visit your office next Friday. Last summer I volunteered at a museum and took groups of students around it. How many people are there in each tour? Kind regards, Lan"],
+  ["viet-2-w3-1", "I do not agree. I think a manager must be fair first. One reason is that workers leave when the rules are different for each person. Besides, listening takes time. My first manager listened to everyone, but he never decided anything. To sum up, being fair is more important."],
 ];
 
 const find = (id: string) => {

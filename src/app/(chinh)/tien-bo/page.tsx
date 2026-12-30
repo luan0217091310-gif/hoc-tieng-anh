@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SKILLS } from "@content/types.ts";
+import { grammar, lessonId } from "@content/ngu-phap/index.ts";
 import { StartPlacement } from "@/components/start.tsx";
 import { SkillLines } from "@/components/ui.tsx";
 import { reached, targetAbility, toeicEstimate } from "@/lib/engine.ts";
@@ -10,6 +11,7 @@ import { requireLearner } from "@/lib/page.ts";
 import { getAbilities, getEstimateCounts, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
 
 export const metadata = { title: "Tiến bộ" };
+const grammarLevel = new Map(grammar.map(g => [lessonId(g.slug), g.level]));
 
 const date = (ms: number) => new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(ms);
 
@@ -93,7 +95,7 @@ export default async function Progress() {
             {finished.slice(0, 30).map((f) => (
               <li key={f.studyId}>
                 <Link href={`/hoc/${f.studyId}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:bg-bang-nhat">
-                  <span><strong>{f.title}</strong> <span className="text-chu-phu">{SKILL_NAME[f.skill]} {f.level}</span></span>
+                  <span><strong>{f.title}</strong> <span className="text-chu-phu">{SKILL_NAME[f.skill]} {grammarLevel.get(f.lessonId) ?? f.level}</span></span>
                   <span className="tabular-nums text-chu-phu">{f.graded ? `đúng ${Math.round(f.score * 100)}%` : "đã làm"}, ngày {date(f.at)}</span>
                 </Link>
               </li>

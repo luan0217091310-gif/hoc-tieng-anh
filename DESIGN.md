@@ -42,7 +42,7 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 - **Viết:** ô viết, rồi "Tự sửa trước đã" chỉ có gợi ý. Cách sửa và bài mẫu chỉ mở sau khi nộp.
 - **Đóng vai:** lời thoại xếp dọc theo tên vai, không dùng bong bóng chat. Lượt của bạn là một chỗ trống kèm ý cần nói.
 - **Thẻ từ:** câu ví dụ có chỗ trống và nghĩa tiếng Việt; tự nhớ rồi mới lật. Hai nút "Chưa nhớ", "Nhớ rồi".
-- **TOEIC:** bốn đề thi thử ở trên, luyện từng phần ở dưới.
+- **TOEIC:** các đề thi thử ở trên, luyện từng phần ở dưới.
 - **Phòng thi:** thanh trên có Tạm dừng, tên đề, giờ còn lại; thanh đáy có số câu đã làm và nút đi tiếp. Phần nghe tự chạy, phần đọc đi lại tự do. Kết quả nằm trên bảng, dưới là từng phần rồi lời giải.
 - **Luyện tập:** cửa vào mọi thứ để tự luyện: từ vựng, năm kỹ năng, TOEIC. Mỗi ô có một hình, một tên, một dòng nói bên trong có gì.
 - **Tự chọn:** vào từ Luyện tập; lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.

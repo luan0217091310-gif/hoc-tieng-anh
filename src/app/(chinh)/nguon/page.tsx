@@ -16,7 +16,7 @@ export default function Sources() {
       <h2 className="mt-8 text-xl">Hình của từ vựng</h2>
       <p>Hình do Sergio Palao vẽ cho <a href="https://arasaac.org" className="noi" rel="noreferrer" target="_blank">ARASAAC</a>, thuộc Chính quyền vùng Aragón, Tây Ban Nha, giấy phép CC BY-NC-SA 4.0: dùng tự do khi không kinh doanh. Trang đổi cỡ và định dạng tệp, không sửa nét vẽ.</p>
       <h2 className="mt-8 text-xl">Ảnh trong bài học</h2>
-      <p>Lấy từ StockSnap, giấy phép CC0, dùng tự do.</p>
+      <p>Lấy từ StockSnap và Wikimedia Commons, giấy phép CC0, dùng tự do.</p>
       <ul className="danh-sach mt-2">
         {Object.entries(PHOTOS).map(([name, [by, url, alt]]) => (
           <li key={name} className="py-2"><a href={url} className="noi inline-flex min-h-11 items-center" rel="noreferrer" target="_blank">{alt}</a><p className="text-chu-phu">Ảnh của {by}</p></li>

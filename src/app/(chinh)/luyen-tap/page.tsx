@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { grammarLessons } from "@content/ngu-phap/index.ts";
 import { SKILLS, type Skill } from "@content/types.ts";
 import { Pic } from "@/components/word/pic.tsx";
 import { SKILL_NAME } from "@/lib/labels.ts";
@@ -49,6 +50,7 @@ export default async function Practice() {
         <h2 className="text-xl">Kỹ năng</h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {SKILLS.map((s) => <Tile key={s} href={`/tu-chon?kynang=${s}`} pic={drawn(SKILL_LOOK[s][0])} name={SKILL_NAME[s]} what={SKILL_LOOK[s][1]} note={count(s)} />)}
+          <Tile href="/ngu-phap" pic={drawn("bricklayer")} name="Ngữ pháp" what="Sơ đồ câu, quy tắc, bài tập có gợi ý" note={`${grammarLessons.length} chủ điểm, A1 tới C1`} />
           <Tile href="/toeic" pic={drawn("medal")} name="TOEIC" what="Thi thử và luyện từng phần" note="Đủ bốn kỹ năng" />
         </ul>
       </section>

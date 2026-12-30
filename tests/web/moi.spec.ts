@@ -145,7 +145,7 @@ test("đề Nói: tự đếm giờ chuẩn bị, tự bật micro, lưu lời n
   await page.clock.install();
   await signUp(page);
   await page.goto("/toeic");
-  await page.getByRole("button", { name: "Thi Đề Nói" }).click();
+  await page.getByRole("button", { name: "Thi Đề Nói số 1" }).click();
   await page.getByRole("button", { name: "Bắt đầu" }).click();
   for (let i = 1; i <= 11; i++) {
     const done = page.getByRole("button", { name: "Nói xong rồi" });

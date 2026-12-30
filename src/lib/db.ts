@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createClient, type Client, type InStatement, type Row } from "@libsql/client";
 import { lessons, placement } from "@content/index.ts";
+import { grammarLessons } from "@content/ngu-phap/index.ts";
 import type { Lesson, PlacementItem } from "@content/types.ts";
 
 /*
@@ -199,7 +200,7 @@ export async function seedContent(db: Client, source: { lessons: readonly Lesson
 }
 
 async function seed(db: Client) {
-  await seedContent(db);
+  await seedContent(db, { lessons: [...lessons, ...grammarLessons], placement });
 }
 
 async function open(): Promise<Client> {

@@ -29,7 +29,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
 | Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
-| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, đề Nói 11 câu, đề Viết 8 câu |
+| TOEIC | Luyện từng phần; đề rút gọn 50 câu, đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
 Tất cả có 163 bài, 699 câu và 54 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.

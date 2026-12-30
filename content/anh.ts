@@ -1,4 +1,4 @@
-/** Ảnh lấy từ StockSnap, giấy phép CC0 (dùng tự do). [tên người chụp, trang gốc, mô tả cho người không thấy ảnh] */
+/** Ảnh lấy từ StockSnap và Wikimedia Commons, giấy phép CC0 (dùng tự do). [tên người chụp, trang gốc, mô tả cho người không thấy ảnh] */
 export const PHOTOS: Record<string, [by: string, url: string, alt: string]> = {
   "loi-di-bo": ["Negative Space", "https://stocksnap.io/photo/airport-travel-GLR3UURE7M", "Hai người đi trên băng chuyền trong hành lang dài có tường kính"],
   "san-bay": ["Skitter Photo", "https://stocksnap.io/photo/airport-terminal-6CF5A4506E", "Đông người đi lại dưới biển chỉ dẫn màu vàng ở sân bay"],
@@ -24,4 +24,9 @@ export const PHOTOS: Record<string, [by: string, url: string, alt: string]> = {
   "hai-may-tinh": ["Helloquence", "https://stocksnap.io/photo/writing-papers-Y01VDYAX63", "Hai người ngồi bên máy tính xách tay, một người đang viết lên giấy"],
   "ban-an": ["Skitter Photo", "https://stocksnap.io/photo/restaurant-tavern-IWUAHEIBSE", "Bàn gỗ trong nhà hàng đã bày đĩa, dao nĩa và ly úp ngược, chưa có khách"],
   "ke-sach": ["Aleksi Tappura", "https://stocksnap.io/photo/library-books-C4001BDB1C", "Kệ gỗ xếp đầy sách"],
+  "dat-cho": ["Matt Nelson", "https://commons.wikimedia.org/wiki/File:Walking_Dogs_(Unsplash).jpg", "Bốn con chó được giữ bằng dây dắt, ngồi trên nền gạch trong công viên"],
+  "ngoi-ghe": ["Olya Kuzovkina", "https://commons.wikimedia.org/wiki/File:Person_sitting_on_a_bench_(Unsplash).jpg", "Người đàn ông đeo ba lô ngồi quay lưng trên ghế dài màu xanh lá"],
+  "ve-mau": ["Nik MacMillan", "https://commons.wikimedia.org/wiki/File:Artist_painting_watercolor_(Unsplash).jpg", "Bàn tay cầm cọ vẽ màu xanh lên giấy"],
+  "ve-tuong": ["Maxime Bhm", "https://commons.wikimedia.org/wiki/File:Artist_spray_painting_flowers_(Unsplash).jpg", "Người đàn ông đeo mặt nạ phun sơn vẽ bông hoa lớn lên tường"],
+  "cau-ca": ["Luke Brugger", "https://commons.wikimedia.org/wiki/File:Children_fishing_in_pond_(Unsplash).jpg", "Một bé gái đứng câu cá bên hồ, một em nhỏ hơn chơi sát mép nước"],
 };
