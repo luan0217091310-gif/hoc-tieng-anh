@@ -29,11 +29,13 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
 | Từ vựng | 51 bộ, hơn 1.800 từ từ A1 tới C1, phần lớn có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
 | Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
+| Video | 51 video VOA theo năm chủ đề, từ A1 tới B2: phụ đề Anh–Việt từng câu, tự dừng, lặp câu, cụm nên nhớ, câu hỏi; mở lại đúng chỗ đang xem |
+| Podcast | 12 tập tự viết, có lời thoại và câu hỏi |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
 | TOEIC | Luyện từng phần; đề rút gọn 50 câu, hai đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
-Tất cả có 163 bài, 699 câu và 54 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.
+Tất cả có 333 bài, 1.550 câu và 72 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.
 
 ## Bật AI
 
@@ -94,6 +96,24 @@ npm run build                                      # rồi khởi động lại 
 ```
 
 Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo (giấy phép Apache 2.0). Hình của từ vựng theo giấy phép CC BY-NC-SA: trang mà chuyển sang kinh doanh thì phải thay hình hoặc xin phép ARASAAC.
+
+## Thêm video
+
+Video lấy từ VOA Learning English, phạm vi công cộng. Tệp video nằm ngoài repo, ở `$KHO_DIR/video/`; repo chỉ giữ phụ đề, cụm từ và câu hỏi trong `content/video/`. Máy chưa có tệp thì trang vẫn hiện đủ phụ đề và đọc từng câu bằng giọng trình duyệt.
+
+Chép video đang có trong bài học ra kho (cần gói VOA của Kiwix ở `$KHO_DIR/tho/voa/voa.zim`):
+
+```bash
+KHO_DIR=C:/duong-dan/kho node scripts/trich-voa-video.mjs
+```
+
+Thêm một video mới, cần thêm `ffmpeg` và [whisper.cpp](https://github.com/ggml-org/whisper.cpp):
+
+1. Lấy tệp: `node scripts/trich-voa-video.mjs ten-bai=MA_VIDEO`.
+2. Lấy tiếng: `ffmpeg -i ten-bai.webm -ac 1 -ar 16000 wav/ten-bai.wav`.
+3. Cho máy nghe để có giờ của từng từ: `whisper-cli -m ggml-large-v3-turbo-q5_0.bin -l en -mc 0 -ojf -nfa -dtw large.v3.turbo -f wav/ten-bai.wav`. Đừng bỏ `-mc 0`: thiếu nó máy hay chép lặp câu cũ.
+4. Soạn `soan/ten-bai.txt` theo mẫu ghi ở đầu `scripts/phu-de-video.mjs`: phụ đề hai thứ tiếng, cụm từ, ba câu hỏi.
+5. Chạy `node scripts/phu-de-video.mjs soan wav ten-bai`, dán kết quả vào `content/video/<nhóm>.ts`. Chỗ nào máy nghe khác bản soạn thì lệnh in ra; mở video nghe lại chỗ đó.
 
 ## Kiểm tra
 

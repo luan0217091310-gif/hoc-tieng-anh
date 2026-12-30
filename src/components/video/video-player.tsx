@@ -398,7 +398,7 @@ export function VideoPlayer({
         </div>
 
         <p className="mt-10 text-sm text-chu-phu">
-          Nguồn: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, đăng ngày {video.publishedAt.split("-").reverse().join("/")}. {VIDEO_LICENSE}. Phụ đề tiếng Việt do CapyUp dịch.
+          Nguồn: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, đăng ngày {video.publishedAt.split("-").reverse().join("/")}. {VIDEO_LICENSE}. Phụ đề do máy nghe chép lại, CapyUp soát và dịch.
         </p>
       </div>
     </Dictionary>

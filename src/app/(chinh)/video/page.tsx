@@ -68,7 +68,7 @@ export default async function VideoListPage({ searchParams }: PageProps<"/video"
       })}
 
       <p className="mt-10 text-sm text-chu-phu">
-        Nguồn video: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, phạm vi công cộng. Phụ đề tiếng Việt do CapyUp dịch.
+        Nguồn video: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, phạm vi công cộng. Phụ đề do máy nghe chép lại, CapyUp soát và dịch.
       </p>
     </div>
   );
