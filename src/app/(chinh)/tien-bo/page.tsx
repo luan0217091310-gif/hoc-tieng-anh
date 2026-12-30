@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { SKILLS } from "@content/types.ts";
 import { StartPlacement } from "@/components/start.tsx";
+import { Calendar90 } from "@/components/stats/calendar-90.tsx";
 import { SkillLines } from "@/components/ui.tsx";
 import { reached, targetAbility, toeicEstimate } from "@/lib/engine.ts";
 import { scoreText } from "@/lib/exam.ts";
 import { getExams } from "@/lib/exam-store.ts";
 import { levelText, PART_NAME, SET_NAME, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
+import { formatStudyTime, getStudyStats90 } from "@/lib/stats.ts";
 import { getAbilities, getEstimateCounts, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
 
 export const metadata = { title: "Tiến bộ" };
@@ -15,14 +17,16 @@ const date = (ms: number) => new Intl.DateTimeFormat("vi-VN", { day: "numeric", 
 
 export default async function Progress() {
   const { user, profile } = await requireLearner();
-  const [abilities, past, finished, weak, parts, exams, estimates] = await Promise.all([
+  const [abilities, past, finished, weak, parts, exams, estimates, stats90] = await Promise.all([
     getAbilities(user.id), getPastAbilities(user.id), getFinished(user.id), getWeakPoints(user.id), getPartScores(user.id), getExams(user.id),
-    getEstimateCounts(user.id),
+    getEstimateCounts(user.id), getStudyStats90(user.id),
   ]);
   const measured = SKILLS.filter((s) => abilities[s] !== undefined && !estimates[s]);
   const estimate = toeicEstimate(Object.fromEntries(measured.map((s) => [s, abilities[s]])));
   const target = targetAbility(profile.toeic, abilities);
   const unmeasured = SKILLS.filter((s) => !measured.includes(s));
+  const hasStats90 = stats90.totalQuestions > 0 || stats90.totalLessons > 0;
+  const accuracy90 = stats90.totalGraded > 0 ? Math.round((stats90.totalRight / stats90.totalGraded) * 100) : null;
 
   return (
     <div className="khung max-w-3xl! pt-8">
@@ -35,6 +39,55 @@ export default async function Progress() {
             {unmeasured.map((s) => <StartPlacement key={s} skill={s} className="nut nut-vien">Đo phần {SKILL_NAME[s]}</StartPlacement>)}
           </div>
         )}
+      </section>
+
+      <section className="mt-12">
+        <h2 className="text-xl">Lịch học 90 ngày</h2>
+        {hasStats90 ? (
+          <p className="mt-1 text-chu-phu tabular-nums">
+            90 ngày qua: {stats90.totalLessons} bài xong, {stats90.totalQuestions} câu đã làm
+            {accuracy90 !== null ? `, đúng ${accuracy90}%` : ""}
+            {`, khoảng ${formatStudyTime(stats90.totalSeconds)}`}.
+          </p>
+        ) : (
+          <p className="mt-1 text-chu-phu">
+            Chưa đủ dữ liệu trong 90 ngày qua. <Link href="/hom-nay" className="noi">Học bài đầu tiên</Link> để lịch bắt đầu ghi lại.
+          </p>
+        )}
+        <div className="mt-4">
+          <Calendar90 days={stats90.days} />
+        </div>
+
+        <h3 className="mt-6 text-base font-bold">Theo từng kỹ năng, 90 ngày qua</h3>
+        <ul className="danh-sach mt-1">
+          {stats90.bySkill.map((s) => {
+            const has = s.lessons > 0 || s.questions > 0;
+            const acc = s.graded > 0 ? Math.round((s.right / s.graded) * 100) : null;
+            return (
+              <li key={s.skill} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                <div className="min-w-0">
+                  <span className="font-semibold">{SKILL_NAME[s.skill]}</span>
+                  {has && (
+                    <span className="ml-2 text-sm text-chu-phu tabular-nums">
+                      {s.lessons} bài · {s.questions} câu
+                    </span>
+                  )}
+                </div>
+                <span className="text-sm text-chu-phu tabular-nums">
+                  {has
+                    ? `${acc !== null ? `đúng ${acc}%` : "chưa có câu chấm"} · ${formatStudyTime(s.seconds)}`
+                    : "Chưa đủ dữ liệu"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <details className="mt-2">
+          <summary className="noi inline-flex min-h-11 items-center">Thời gian học tính thế nào?</summary>
+          <p className="mt-1 text-sm text-chu-phu">
+            Tính bằng khoảng thời gian giữa các câu trả lời trong cùng một lượt học (mỗi câu tối đa 5 phút để không cộng lúc bạn để máy mở), còn đề thi thử tính từ lúc mở tới lúc nộp. Phần ôn thẻ từ vựng được theo dõi riêng, không cộng ở bảng này.
+          </p>
+        </details>
       </section>
 
       <section className="mt-12">
