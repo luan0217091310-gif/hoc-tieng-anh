@@ -12,6 +12,7 @@ async function startWritingExam(page: Page) {
   await page.goto("/toeic");
   await page.getByRole("button", { name: "Thi Đề Viết" }).click();
   await page.waitForURL("**/thi/**");
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000);
   await page.getByRole("button", { name: "Bắt đầu" }).click();
   await expect(page.getByRole("timer")).toBeVisible();
 }

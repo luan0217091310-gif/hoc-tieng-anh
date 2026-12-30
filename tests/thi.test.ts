@@ -1,7 +1,10 @@
 import { beforeAll, beforeEach, expect, it } from "vitest";
-import { sectionRange } from "@/lib/exam.ts";
+import { PARTS } from "@content/types.ts";
+import { sectionRange, scoreText } from "@/lib/exam.ts";
 import { advanceClock, HIDDEN_SLEEP_MS, remainingSeconds, VISIBLE_SLEEP_MS, type ClockState } from "@/lib/exam-clock.ts";
-import { getExam, getExamResult, getExams, saveExam, startExam, type ExamView, type RawAnswer } from "@/lib/exam-store.ts";
+import { PART_DETAILS } from "@/lib/exam-guide.ts";
+import { getExam, getExamHint, getExamResult, getExams, saveExam, startExam, type ExamView, type RawAnswer } from "@/lib/exam-store.ts";
+import { normalize } from "@/lib/grade.ts";
 import { getAbilities, getOpen, getPartScores, getReviewList } from "@/lib/study.ts";
 import { correct, itemOf, newUser, useTempDb } from "./may-thu.ts";
 
@@ -27,13 +30,13 @@ it("đề không kèm đáp án, lời thoại hay giải thích", async () => {
   for (const i of items(e)) { const it = itemOf(i.key); if (it.kind === "hear") expect(text).not.toContain(it.options[0]); }
 });
 
-it("dừng giữa chừng rồi vào lại còn nguyên chỗ, giờ và câu đã làm", async () => {
+it("dừng giữa chừng rồi vào lại còn nguyên chỗ, giờ, nhóm đọc, giai đoạn nghe và câu đã làm", async () => {
   const e = await view(await startExam(user, "de-ngan"));
   const key = items(e)[0].key;
-  await save(e, { [key]: 2, "cau-la": 1 });
+  await save(e, { [key]: 2, "cau-la": 1 }, { group: 4, phase: "pick" });
   expect(await startExam(user, "de-ngan")).toBe(e.id);
   const again = await view(e.id);
-  expect([again.step, again.left, again.answers]).toEqual([3, 100, { [key]: 2 }]);
+  expect([again.step, again.group, again.phase, again.left, again.answers]).toEqual([3, 4, "pick", 100, { [key]: 2 }]);
   expect((await getOpen(user))[0]).toMatchObject({ kind: "exam", position: 1, total: 50 });
   expect(await getExam("nguoi-khac", e.id)).toBeNull();
 });
@@ -142,4 +145,72 @@ it("đồng hồ thi không trừ giờ khi máy ngủ hoặc đổi giờ hệ 
   const zero = advanceClock(nearEnd, { mono: 31_000, wall: 130_000, hidden: false });
   expect(zero.state.remainingMs).toBe(0);
   expect(remainingSeconds(zero.state.remainingMs)).toBe(0);
+});
+
+it("chế độ Thi như thật chặn gợi ý; chế độ Luyện có gợi ý trả đúng gợi ý và không lộ đáp án hay bài mẫu", async () => {
+  for (const set of ["de-ngan", "noi-1", "viet-1"] as const) {
+    const strictId = await startExam(user, set, "that");
+    const strictExam = await view(strictId);
+    expect(strictExam.mode).toBe("that");
+    expect(JSON.stringify(strictExam)).not.toMatch(/"(hint|hints|explain|transcript|model|correct\w*)":/);
+    const firstKey = items(strictExam)[0].key;
+    expect(await getExamHint(user, strictId, firstKey)).toBe("forbidden");
+
+    const practiceId = await startExam(user, set, "luyen");
+    expect(practiceId).not.toBe(strictId);
+    const practiceExam = await view(practiceId);
+    expect(practiceExam.mode).toBe("luyen");
+    // Gợi ý không được gửi kèm đề.
+    expect(JSON.stringify(practiceExam)).not.toMatch(/"(hint|hints|explain|transcript|model|correct\w*)":/);
+
+    for (const item of items(practiceExam)) {
+      const hint = await getExamHint(user, practiceId, item.key);
+      if (!hint || hint === "forbidden") throw new Error(`Thiếu gợi ý cho ${item.key}`);
+      expect(hint.hint.length).toBeGreaterThan(10);
+      const joined = ` ${normalize(`${hint.point} ${hint.hint} ${hint.tips.join(" ")}`)} `;
+      const raw = itemOf(item.key);
+      if (raw.kind === "choice" || raw.kind === "hear") {
+        const ans = normalize(raw.options[0]);
+        if (ans.length >= 3) expect(joined, `${item.key} lộ đáp án "${ans}"`).not.toContain(` ${ans} `);
+      }
+      if (raw.kind === "hear" && raw.prompt) {
+        const promptNorm = normalize(raw.prompt[1]);
+        if (promptNorm.length >= 3) expect(joined, `${item.key} lộ lời thoại`).not.toContain(` ${promptNorm} `);
+      }
+      if (raw.kind === "speak" || raw.kind === "compose") {
+        const modelNorm = normalize(raw.model);
+        expect(joined, `${item.key} lộ bài mẫu`).not.toContain(` ${modelNorm.slice(0, 30)} `);
+      }
+    }
+    // Người khác không lấy được gợi ý của lượt này.
+    expect(await getExamHint("nguoi-khac", practiceId, firstKey)).toBeNull();
+  }
+});
+
+it("chế độ Luyện có gợi ý không quy ra điểm TOEIC và không cập nhật trình độ", async () => {
+  const practiceId = await startExam(user, "de-ngan", "luyen");
+  const e = await view(practiceId);
+  expect(await save(e, right(e), { finish: true })).toBe("done");
+  const r = (await getExamResult(user, practiceId))!;
+  expect(r.mode).toBe("luyen");
+  expect(r.result.practice).toBe(true);
+  expect(r.result.listening).toBeUndefined();
+  expect(r.result.reading).toBeUndefined();
+  expect(r.result.parts.reduce((n, p) => n + p.right, 0)).toBe(50);
+  expect(scoreText(r.result)).toContain("Luyện:");
+  expect(await getAbilities(user)).toEqual({});
+});
+
+it("hướng dẫn đủ cả 15 phần thi TOEIC với đủ 7 mục", () => {
+  for (const part of PARTS) {
+    const info = PART_DETAILS[part];
+    expect(info.what.length).toBeGreaterThan(15);
+    expect(info.standardCount.length).toBeGreaterThan(2);
+    expect(info.time.length).toBeGreaterThan(5);
+    expect(info.scoring.length).toBeGreaterThan(10);
+    expect(info.steps.length).toBeGreaterThanOrEqual(3);
+    expect(info.pitfalls.length).toBeGreaterThanOrEqual(2);
+    expect(info.sample.answer.length).toBeGreaterThan(5);
+    expect(info.sample.why.length).toBeGreaterThan(10);
+  }
 });

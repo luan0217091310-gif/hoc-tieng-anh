@@ -7,7 +7,7 @@ import { deleteDraft, draftWithAi, getLesson, giveTemporaryPassword, isStatus, r
 import { AiError } from "./ai.ts";
 import { changePassword, requireUser, signIn, signOut, signUp } from "./auth.ts";
 import { checkLesson, lessonSchema } from "./content-schema.ts";
-import { EXAM_SETS } from "./exam.ts";
+import { EXAM_MODES, EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { findSet, isMode, restart } from "./practice.ts";
@@ -114,7 +114,9 @@ export async function removeWordAction(form: FormData) {
 
 export async function startExamAction(form: FormData) {
   const user = await requireUser();
-  redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")))}`);
+  const rawMode = form.get("mode");
+  const mode = rawMode ? z.enum(EXAM_MODES).parse(rawMode) : "that";
+  redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")), mode)}`);
 }
 
 /* ---------- Quản lý ---------- */

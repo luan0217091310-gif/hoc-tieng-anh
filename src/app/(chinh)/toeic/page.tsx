@@ -26,30 +26,46 @@ export default async function Toeic() {
         <h1 className="text-3xl">TOEIC</h1>
         <a className="noi inline-flex min-h-11 items-center" href="#luyen-tung-phan">Luyện từng phần</a>
       </div>
-      <p className="mt-2 max-w-2xl">Thi thử cả đề để biết điểm đang ở khoảng nào, hoặc luyện riêng từng phần. {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}</p>
+      <p className="mt-2 max-w-2xl">Chọn <strong>Thi như thật</strong> để đo khoảng điểm đúng giờ, hoặc <strong>Luyện có gợi ý</strong> để xem hướng dẫn trước từng phần và gợi ý từng câu (không tính điểm). {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}</p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <section>
-          <h2 className="text-xl">Thi thử</h2>
+          <h2 className="text-xl">Phòng thi thử</h2>
           <ul className="danh-sach mt-1">
-            {cards.map(({ set, questions, open }) => (
-              <li key={set} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 sm:flex-nowrap">
+            {cards.map(({ set, questions, open, openPractice }) => (
+              <li key={set} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
                 <div className="min-w-0 flex-1 basis-60">
                   <p className="font-semibold">{SET_NAME[set]} <span className="font-normal text-chu-phu">{EXAMS[set].minutes}</span></p>
-                  <p className="text-chu-phu">{open ? `Đang dở, đã làm ${open.answered} trên ${questions} câu. Đồng hồ đang dừng.` : EXAMS[set].about}</p>
+                  <p className="text-chu-phu">
+                    {open
+                      ? `Đang thi dở (${open.answered}/${questions} câu, đồng hồ đang dừng).`
+                      : openPractice
+                        ? `Đang luyện dở (${openPractice.answered}/${questions} câu, có gợi ý).`
+                        : EXAMS[set].about}
+                  </p>
                 </div>
-                {open ? <Link href={`/thi/${open.id}`} className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} aria-label={`Làm tiếp ${SET_NAME[set]}`}>Làm tiếp</Link>
-                  : <StartExam set={set} className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} label={`Thi ${SET_NAME[set]}`}>Thi</StartExam>}
+                <div className="flex flex-wrap items-center gap-2">
+                  {open ? (
+                    <Link href={`/thi/${open.id}`} className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} aria-label={`Làm tiếp ${SET_NAME[set]}`}>Làm tiếp</Link>
+                  ) : (
+                    <StartExam set={set} mode="that" className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} label={`Thi ${SET_NAME[set]}`}>Thi</StartExam>
+                  )}
+                  {openPractice ? (
+                    <Link href={`/thi/${openPractice.id}`} className="nut nut-vien" aria-label={`Luyện tiếp ${SET_NAME[set]}`}>Luyện tiếp</Link>
+                  ) : (
+                    <StartExam set={set} mode="luyen" className="nut nut-vien" label={`Luyện có gợi ý ${SET_NAME[set]}`}>Luyện có gợi ý</StartExam>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         </section>
         <section>
-          <h2 className="text-xl">Các lần đã thi</h2>
+          <h2 className="text-xl">Các lần đã làm</h2>
           {past.length ? (
             <ul className="danh-sach mt-1">
               {past.slice(0, 10).map((p) => (
-                <li key={p.id}><Link href={`/thi/${p.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:bg-bang-nhat"><span className="font-semibold tabular-nums">{scoreText(p.result)}</span><span className="text-chu-phu">{SET_NAME[p.set]}, {date(p.at)}</span></Link></li>
+                <li key={p.id}><Link href={`/thi/${p.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:bg-bang-nhat"><span className="font-semibold tabular-nums">{scoreText(p.result)}</span><span className="text-chu-phu">{SET_NAME[p.set]}{p.mode === "luyen" ? " (luyện)" : ""}, {date(p.at)}</span></Link></li>
               ))}
             </ul>
           ) : <p className="mt-2 text-chu-phu">Chưa có lần nào. Đề rút gọn là chỗ bắt đầu tốt.</p>}
