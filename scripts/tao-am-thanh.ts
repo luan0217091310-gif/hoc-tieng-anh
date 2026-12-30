@@ -18,6 +18,7 @@ import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
 import { decks } from "../content/bo-tu.ts";
 import { practiceSets } from "../content/nghe-noi/index.ts";
+import { episodes } from "../content/podcast/index.ts";
 import { narration, stories } from "../content/truyen/index.ts";
 import { wordSets } from "../content/tu-vung/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
@@ -51,6 +52,7 @@ for (const lines of [
   ...[...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
   ...practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
   ...stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
+  ...episodes.map((e) => e.script),
 ]) if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
@@ -65,7 +67,10 @@ function sentences(text: string): string[] {
 
 if (process.argv[2] === "danh-sach") { writeList(); process.exit(0); }
 const [part, parts] = (process.argv[2] ?? "1/1").split("/").map(Number);
-const todo = [...clips].filter(([id], i) => i % parts === part - 1 && !existsSync(path.join(OUT, `${id}.mp3`)));
+const podcasts = new Set(episodes.map(e => audioId(e.script)));
+const marks = (id: string) => path.join(OUT, `${id}.json`);
+const todo = [...clips].filter(([id], i) => i % parts === part - 1 &&
+  (!existsSync(path.join(OUT, `${id}.mp3`)) || (podcasts.has(id) && !existsSync(marks(id)))));
 console.log(`${clips.size} đoạn, phần ${part}/${parts} còn thiếu ${todo.length}`);
 if (todo.length === 0) { writeList(); process.exit(0); }
 
@@ -79,6 +84,7 @@ mkdirSync(OUT, { recursive: true });
 
 for (const [id, lines] of todo) {
   const pieces: Float32Array[] = [];
+  const times = [0];
   let rate = 24000;
   for (const [voice, text] of lines) {
     for (const part of sentences(text)) {
@@ -87,11 +93,13 @@ for (const [id, lines] of todo) {
       pieces.push(audio.audio);
     }
     pieces.push(new Float32Array(Math.round(rate * PAUSE_SECONDS)));
+    if (podcasts.has(id)) times.push(Number((pieces.reduce((sum, p) => sum + p.length, 0) / rate).toFixed(3)));
   }
   const pcm = Buffer.concat(pieces.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)));
   const run = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "f32le", "-ar", String(rate), "-ac", "1", "-i", "pipe:0",
     "-af", "loudnorm=I=-18:TP=-2", "-ar", "24000", "-b:a", "48k", path.join(OUT, `${id}.mp3`)], { input: pcm });
   if (run.status !== 0) throw new Error(run.stderr.toString());
+  if (podcasts.has(id)) writeFileSync(marks(id), JSON.stringify(times) + "\n");
   console.log(id, lines[0][1].slice(0, 50));
 }
 writeList();
