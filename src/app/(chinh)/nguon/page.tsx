@@ -9,8 +9,8 @@ export default function Sources() {
       <p className="mt-4">Câu hỏi, bài đọc, hội thoại và lời giải được viết mới cho trang này, không lấy từ đề thi thật. TOEIC là nhãn hiệu của ETS; trang này không do ETS làm hay xác nhận.</p>
       <h2 className="mt-8 text-xl">Giọng đọc</h2>
       <p>Tạo bằng mô hình mã nguồn mở Kokoro 82M (giấy phép Apache 2.0), không phải giọng người thật.</p>
-      <h2 className="mt-8 text-xl">Phiên âm</h2>
-      <p>Theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ.</p>
+      <h2 className="mt-8 text-xl">Phiên âm và từ điển</h2>
+      <p>Phiên âm theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ. Nghĩa mở rộng, dạng từ và câu ví dụ lấy từ dữ liệu xuất <a href="https://kaikki.org" className="noi" rel="noreferrer" target="_blank">Kaikki / Wiktionary</a> (giấy phép CC BY-SA 4.0) khi có kho trên máy.</p>
       <h2 className="mt-8 text-xl">Trình độ của từ</h2>
       <p>Xếp theo danh sách <a href="http://www.cefr-j.org/download.html" className="noi" rel="noreferrer" target="_blank">CEFR-J Wordlist</a> của nhóm Yukio Tono, Đại học Ngoại ngữ Tokyo, và danh sách C1, C2 của Octanove Labs (giấy phép CC BY-SA 4.0). Từ nào hai danh sách không có thì người làm trang tự xếp.</p>
       <h2 className="mt-8 text-xl">Hình của từ vựng</h2>

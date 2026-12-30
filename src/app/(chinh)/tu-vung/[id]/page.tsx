@@ -1,23 +1,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Submit } from "@/components/submit.tsx";
+import { DeleteCustomSetButton } from "@/components/word/custom-set-form.tsx";
 import { Games } from "@/components/word/games.tsx";
 import { Pic } from "@/components/word/pic.tsx";
 import { StartPlay } from "@/components/word/start-play.tsx";
 import { WordTile } from "@/components/word/tile.tsx";
 import { addDeckAction } from "@/lib/actions.ts";
+import { isCustomSetId } from "@/lib/custom-sets.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { listWords, stateOf } from "@/lib/vocab.ts";
-import { openRound, wordCard } from "@/lib/word-play.ts";
+import { findSetFor, openRound, wordCard } from "@/lib/word-play.ts";
 import { findSet, partsOf } from "@/lib/word-sets.ts";
 
 export async function generateMetadata({ params }: PageProps<"/tu-vung/[id]">) {
-  return { title: `Từ vựng: ${findSet((await params).id)?.name ?? "không tìm thấy"}` };
+  const id = (await params).id;
+  return { title: isCustomSetId(id) ? "Bộ từ tự tạo" : `Từ vựng: ${findSet(id)?.name ?? "không tìm thấy"}` };
 }
 
 export default async function SetPage({ params }: PageProps<"/tu-vung/[id]">) {
   const { user } = await requireLearner();
-  const set = findSet((await params).id) ?? notFound();
+  const id = (await params).id;
+  const set = (await findSetFor(user.id, id)) ?? notFound();
+  const custom = isCustomSetId(id);
   const [saved, open] = await Promise.all([listWords(user.id), openRound(user.id)]);
   const mine = new Map(saved.map((w) => [w.word, w]));
   const parts = partsOf(set).map((p) => ({ ...p, met: p.words.filter((w) => mine.has(w.word)).length }));
@@ -39,9 +44,11 @@ export default async function SetPage({ params }: PageProps<"/tu-vung/[id]">) {
         {here
           ? <Link href="/choi-tu" className="nut nut-chinh">Học tiếp, còn {here.left} từ</Link>
           : <Link href={`/the-tu/${set.id}/${now.number}`} className="nut nut-chinh">{met === set.words.length ? "Xem lại từ phần 1" : `Học phần ${now.number}`}</Link>}
+        <Link href={`/tu-vung/nghe?bo=${set.id}`} className="nut nut-vien">Nghe nối tiếp</Link>
         {met < set.words.length && (
           <form action={addDeckAction}><input type="hidden" name="deck" value={set.id} /><Submit className="nut nut-vien" waiting="Đang thêm…">Đã biết rồi, đưa cả bộ vào lịch ôn</Submit></form>
         )}
+        {custom && <DeleteCustomSetButton id={set.id} name={set.name} count={set.words.length} />}
       </div>
 
       <section className="mt-10">

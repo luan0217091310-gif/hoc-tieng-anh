@@ -1,14 +1,15 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Line } from "@content/types.ts";
-import type { SetWord } from "@content/tu-vung/khuon.ts";
+import type { SetWord, WordSet } from "@content/tu-vung/khuon.ts";
 import { wordLines, exampleLines } from "./audio-id.ts";
+import { getCustomSet, isCustomSetId } from "./custom-sets.ts";
 import { batch, one, run } from "./db.ts";
 import { nextReview } from "./engine.ts";
 import { mixed, normalize } from "./grade.ts";
 import type { Play } from "./labels.ts";
 import { dayInVietnam, inDays, sound, type Sound } from "./study.ts";
-import { confusable, findSet, findWord, keyOfWord, partsOf, sameMeaning, wordKey } from "./word-sets.ts";
+import { confusable, findSet, findWord, keyOfWord, partsOf, sameMeaning, sets, wordKey } from "./word-sets.ts";
 import { countDay, listWords } from "./vocab.ts";
 import { ipa } from "./words.ts";
 
@@ -40,26 +41,49 @@ export const modesFor = (w: SetWord): Mode[] => [
   ...(tellsAnswer(w) ? [] : ["hinh"] as const), ...(clip(wordLines(w.word)) ? ["nghe", "chep"] as const : []), ...(w.example.split("*").length === 3 ? ["dien"] as const : []), ...(tellsAnswer(w) ? [] : ["go"] as const), "ghep",
 ];
 
-/** Từ gây nhiễu lấy trong cùng bộ, cùng loại từ nếu đủ, gần trình độ nhất, không dùng từ dễ lẫn. */
-function others(target: SetWord, pool: SetWord[], count: number, seed: string, fit: (w: SetWord) => boolean = () => true): SetWord[] {
+/** Từ gây nhiễu lấy trong cùng bộ (bổ sung từ bộ chung nếu là bộ tự tạo có quá ít từ), không dùng từ dễ lẫn. */
+function others(target: SetWord, pool: SetWord[], count: number, seed: string, fit: (w: SetWord) => boolean = () => true, allowFallback = false): SetWord[] {
   const at = pool.indexOf(target);
   const near = pool.map((w, i) => ({ w, far: Math.abs(i - at) + (w.kind === target.kind ? 0 : pool.length) })).filter(({ w }) => w !== target && fit(w) && !confusable(w, target))
     .sort((a, b) => a.far - b.far).map((x) => x.w);
   const picked: SetWord[] = [];
-  // Bốc trong nhóm gần nhất trước. Nhóm này lẫn nhau quá, không đủ từ, thì lấy tiếp ra xa hơn.
   const close = near.slice(0, count * 3);
   for (const w of [...mixed(close.length, seed).map((i) => close[i]), ...near.slice(count * 3)]) {
     if (picked.length === count) break;
     if (!picked.some((p) => confusable(p, w))) picked.push(w);
   }
+  if (allowFallback && picked.length < count) {
+    const fallback = sets[0]?.words ?? [];
+    for (const w of fallback) {
+      if (picked.length === count) break;
+      if (w !== target && fit(w) && !confusable(w, target) && !picked.some((p) => confusable(p, w))) picked.push(w);
+    }
+  }
   return picked;
 }
 
-function question(id: string, mode: Mode, seed: string): PlayQuestion {
-  const { set, word } = findWord(id)!;
+type WordEntry = { set: WordSet; word: SetWord };
+
+export async function findSetFor(userId: string, setId: string): Promise<WordSet | undefined> {
+  if (isCustomSetId(setId)) return (await getCustomSet(userId, setId)) ?? undefined;
+  return findSet(setId);
+}
+
+async function resolveWord(userId: string, setId: string, id: string, cachedSet?: WordSet): Promise<WordEntry | undefined> {
+  const builtIn = findWord(id);
+  if (builtIn) return builtIn;
+  const set = cachedSet ?? (isCustomSetId(setId) ? (await getCustomSet(userId, setId)) ?? undefined : undefined);
+  if (!set) return undefined;
+  const word = set.words.find((w) => wordKey(set.id, w.word) === id);
+  return word ? { set, word } : undefined;
+}
+
+function questionFrom(found: WordEntry, id: string, mode: Mode, seed: string): PlayQuestion {
+  const { set, word } = found;
+  const custom = isCustomSetId(set.id);
   const shuffle = <T,>(list: T[]) => mixed(list.length, `${seed}|${id}|thu-tu`).map((i) => list[i]);
   const letters = word.word.split(" ").map((p) => p.length);
-  const names = () => shuffle([word, ...others(word, set.words, 3, `${seed}|${id}`)]).map((w) => ({ value: w.word }));
+  const names = () => shuffle([word, ...others(word, set.words, 3, `${seed}|${id}`, undefined, custom)]).map((w) => ({ value: w.word }));
   switch (mode) {
     case "hinh": return { id, mode, pic: word.pic, meaning: word.meaning, options: names() };
     case "dien": {
@@ -68,9 +92,9 @@ function question(id: string, mode: Mode, seed: string): PlayQuestion {
     }
     case "nghe": {
       const audio = clip(wordLines(word.word));
-      const drawn = word.pic ? others(word, set.words, 3, `${seed}|${id}`, (w) => !!w.pic) : [];
+      const drawn = word.pic ? others(word, set.words, 3, `${seed}|${id}`, (w) => !!w.pic, false) : [];
       if (drawn.length === 3) return { id, mode, audio, options: shuffle([word, ...drawn]).map((w) => ({ value: String(w.pic), pic: w.pic })) };
-      return { id, mode, audio, options: shuffle([word, ...others(word, set.words, 3, `${seed}|${id}`)]).map((w) => ({ value: w.meaning })) };
+      return { id, mode, audio, options: shuffle([word, ...others(word, set.words, 3, `${seed}|${id}`, undefined, custom)]).map((w) => ({ value: w.meaning })) };
     }
     case "chep": return { id, mode, audio: clip(wordLines(word.word)), letters };
     case "go": case "ghep": return { id, mode, pic: word.pic, meaning: word.meaning, letters };
@@ -83,23 +107,29 @@ type Done = Record<string, 0 | 1 | 2>;
 export type Round = { setId: string; part: number; play: Play; title: string; questions: PlayQuestion[]; done: Done; /** Các bàn ghép cặp, mỗi bàn năm từ. */ boards?: string[][] };
 export const BOARD = 5;
 
-function build(row: RoundRow): Round {
-  const all = (JSON.parse(row.ids) as string[]).filter((id) => findWord(id));
-  const order = mixed(all.length, row.seed);
+async function build(userId: string, row: RoundRow): Promise<Round> {
+  const custom = isCustomSetId(row.set_id) ? (await getCustomSet(userId, row.set_id)) ?? undefined : undefined;
+  const rawIds = JSON.parse(row.ids) as string[];
+  const resolved: { id: string; entry: WordEntry }[] = [];
+  for (const id of rawIds) {
+    const entry = await resolveWord(userId, row.set_id, id, custom);
+    if (entry) resolved.push({ id, entry });
+  }
+  const order = mixed(resolved.length, row.seed);
   const questions = order.map((i, n) => {
-    const { word } = findWord(all[i])!;
-    const can = modesFor(word).filter((m) => m !== "ghep");
-    const mode = row.play === "tron" ? can[(n + mixed(can.length, `${row.seed}|${all[i]}`)[0]) % can.length] : row.play;
-    return question(all[i], mode, row.seed);
+    const { id, entry } = resolved[i];
+    const can = modesFor(entry.word).filter((m) => m !== "ghep");
+    const mode = row.play === "tron" ? can[(n + mixed(can.length, `${row.seed}|${id}`)[0]) % can.length] : row.play;
+    return questionFrom(entry, id, mode, row.seed);
   });
-  // Chơi ghép cặp thì các từ nằm sẵn trên bàn, xếp theo chữ cái nên không lộ từ nào đi với hình nào.
+  const byId = new Map(resolved.map((r) => [r.id, r.entry.word.word]));
   const boards = row.play === "ghep"
-    ? Array.from({ length: Math.ceil(questions.length / BOARD) }, (_, i) => questions.slice(i * BOARD, (i + 1) * BOARD).map((q) => findWord(q.id)!.word.word).sort()) : undefined;
-  return { setId: row.set_id, part: row.part, play: row.play, title: roundTitle(row.set_id, row.part), questions, done: JSON.parse(row.done) as Done, boards };
+    ? Array.from({ length: Math.ceil(questions.length / BOARD) }, (_, i) => questions.slice(i * BOARD, (i + 1) * BOARD).map((q) => byId.get(q.id)!).sort()) : undefined;
+  return { setId: row.set_id, part: row.part, play: row.play, title: roundTitle(row.set_id, row.part, custom?.name), questions, done: JSON.parse(row.done) as Done, boards };
 }
 
-export const roundTitle = (setId: string, part: number) =>
-  setId === MINE ? "Từ của tôi" : `${findSet(setId)?.name ?? "Từ vựng"}${part ? `, phần ${part}` : ""}`;
+export const roundTitle = (setId: string, part: number, customName?: string) =>
+  setId === MINE ? "Từ của tôi" : `${customName ?? findSet(setId)?.name ?? "Từ vựng"}${part ? `, phần ${part}` : ""}`;
 
 const openRow = (userId: string) => one<RoundRow>("SELECT * FROM word_rounds WHERE user_id = ?", [userId]);
 const finished = (ids: string[], done: Done) => ids.every((id) => done[id]);
@@ -108,9 +138,12 @@ const finished = (ids: string[], done: Done) => ids.every((id) => done[id]);
 export async function openRound(userId: string): Promise<{ setId: string; part: number; play: Play; title: string; left: number } | null> {
   const row = await openRow(userId);
   if (!row) return null;
-  const ids = (JSON.parse(row.ids) as string[]).filter((id) => findWord(id));
+  const custom = isCustomSetId(row.set_id) ? (await getCustomSet(userId, row.set_id)) ?? undefined : undefined;
+  const rawIds = JSON.parse(row.ids) as string[];
+  const ids: string[] = [];
+  for (const id of rawIds) if (await resolveWord(userId, row.set_id, id, custom)) ids.push(id);
   const done = JSON.parse(row.done) as Done;
-  return finished(ids, done) ? null : { setId: row.set_id, part: row.part, play: row.play, title: roundTitle(row.set_id, row.part), left: ids.filter((id) => !done[id]).length };
+  return !ids.length || finished(ids, done) ? null : { setId: row.set_id, part: row.part, play: row.play, title: roundTitle(row.set_id, row.part, custom?.name), left: ids.filter((id) => !done[id]).length };
 }
 
 /** Từ của một lượt mới. Phần 0 là cả bộ: lấy từ chưa học trước, rồi tới từ hay quên. */
@@ -121,7 +154,7 @@ async function pick(userId: string, setId: string, part: number, play: Play, see
     words = mine.filter((w) => w.dueOn !== null).sort((a, b) => a.box - b.box || (a.dueOn! < b.dueOn! ? -1 : 1))
       .flatMap((w) => { const key = keyOfWord(w.word); const found = key && findWord(key); return found ? [{ key: key!, word: found.word }] : []; }).slice(0, ROUND);
   } else {
-    const set = findSet(setId);
+    const set = await findSetFor(userId, setId);
     if (!set) return [];
     const parts = partsOf(set);
     const all = (part ? parts[part - 1]?.words ?? [] : set.words).map((word) => ({ key: wordKey(set.id, word.word), word }));
@@ -130,7 +163,6 @@ async function pick(userId: string, setId: string, part: number, play: Play, see
   }
   const fits = play === "tron" ? words : words.filter(({ word }) => modesFor(word).includes(play));
   if (play !== "ghep") return fits.slice(0, ROUND).map((w) => w.key);
-  // Trên một bàn ghép cặp, hai từ dễ lẫn nhau thì chỉ giữ một.
   const table: typeof fits = [];
   for (const w of fits) if (table.length < 10 && !table.some((t) => confusable(t.word, w.word))) table.push(w);
   return table.map((w) => w.key);
@@ -139,20 +171,25 @@ async function pick(userId: string, setId: string, part: number, play: Play, see
 /** Mở lượt chơi: đang dở đúng phần này thì về chỗ cũ, không thì xếp lượt mới. */
 export async function openPlay(userId: string, setId: string, part: number, play: Play): Promise<Round | null> {
   const row = await openRow(userId);
-  if (row && row.set_id === setId && row.part === part && row.play === play && !finished(JSON.parse(row.ids) as string[], JSON.parse(row.done) as Done)) return build(row);
+  if (row && row.set_id === setId && row.part === part && row.play === play && !finished(JSON.parse(row.ids) as string[], JSON.parse(row.done) as Done)) {
+    const existing = await build(userId, row);
+    if (existing.questions.length) return existing;
+  }
   const seed = randomUUID();
   const ids = await pick(userId, setId, part, play, seed);
   if (!ids.length) return null;
   const fresh = { set_id: setId, part, play, seed, ids: JSON.stringify(ids), done: "{}" };
   await run("INSERT OR REPLACE INTO word_rounds (user_id, set_id, part, play, seed, ids, done, updated_at) VALUES (?, ?, ?, ?, ?, ?, '{}', ?)",
     [userId, setId, part, play, seed, fresh.ids, Date.now()]);
-  return build(fresh);
+  return build(userId, fresh);
 }
 
 /** Lượt đang mở, dựng lại y như lúc bắt đầu. */
 export async function currentRound(userId: string): Promise<Round | null> {
   const row = await openRow(userId);
-  return row && !finished(JSON.parse(row.ids) as string[], JSON.parse(row.done) as Done) ? build(row) : null;
+  if (!row || finished(JSON.parse(row.ids) as string[], JSON.parse(row.done) as Done)) return null;
+  const round = await build(userId, row);
+  return round.questions.length ? round : null;
 }
 
 const rightAnswer = (w: SetWord, mode: Mode, given: string) =>
@@ -161,9 +198,10 @@ const rightAnswer = (w: SetWord, mode: Mode, given: string) =>
 /** Chấm một câu. Lần đầu mới ghi vào thống kê và lịch ôn; hỏi lại chỉ để nhớ thêm. */
 export async function answerPlay(userId: string, id: string, given: string): Promise<{ right: boolean; card: WordCard } | null> {
   const row = await openRow(userId);
-  const found = findWord(id);
-  const asked = row && build(row).questions.find((q) => q.id === id);
-  if (!row || !found || !asked) return null;
+  if (!row) return null;
+  const found = await resolveWord(userId, row.set_id, id);
+  const asked = found ? (await build(userId, row)).questions.find((q) => q.id === id) : undefined;
+  if (!found || !asked) return null;
   const done = JSON.parse(row.done) as Done;
   const right = rightAnswer(found.word, asked.mode, given);
   if (done[id] === undefined) {
@@ -177,8 +215,9 @@ export async function answerPlay(userId: string, id: string, given: string): Pro
 /** Gợi ý chữ đầu cho câu phải gõ, chỉ gửi khi người học bấm xin. */
 export async function playHint(userId: string, id: string): Promise<string | null> {
   const row = await openRow(userId);
-  const found = findWord(id);
-  return row && found && (JSON.parse(row.ids) as string[]).includes(id) ? found.word.word.split(" ").map((p) => p[0] + "·".repeat(p.length - 1)).join(" ") : null;
+  if (!row || !(JSON.parse(row.ids) as string[]).includes(id)) return null;
+  const found = await resolveWord(userId, row.set_id, id);
+  return found ? found.word.word.split(" ").map((p) => p[0] + "·".repeat(p.length - 1)).join(" ") : null;
 }
 
 /** Từ mới gặp thì hẹn ngày mai. Đúng khi tới hẹn mới giãn lịch; sai thì mai gặp lại. */
