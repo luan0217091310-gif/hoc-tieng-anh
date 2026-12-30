@@ -124,9 +124,9 @@ html[data-nen="toi"] .tren-bang {
 /* Nút chính và nút đang chọn dùng bg-bang / bg-sai ngoài bảng xanh: đặt ngoài @layer để thắng text-white, giữ tương phản >= 6,7:1 ở nền tối. */
 html[data-nen="toi"] .nut-chinh:not(:disabled),
 html[data-nen="toi"] .bg-bang.text-white:not(.tren-bang),
-html[data-nen="toi"] [class*="bg-bang"][aria-current="page"]:not(.tren-bang),
-html[data-nen="toi"] [class*="bg-bang"][aria-current="true"]:not(.tren-bang),
-html[data-nen="toi"] [class*="bg-bang"][aria-pressed="true"]:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][class*="text-white"][aria-current="page"]:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][class*="text-white"][aria-current="true"]:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][class*="text-white"][aria-pressed="true"]:not(.tren-bang),
 html[data-nen="toi"] .bg-sai.text-white {
   color: #092017;
 }

@@ -235,7 +235,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                             }`}
                           >
                             <span>{s.title}</span>
-                            <span className={`text-sm tabular-nums ${active ? "text-white/85" : "text-chu-phu"}`}>
+                            <span className={`text-sm tabular-nums ${active ? "" : "text-chu-phu"}`}>
                               {s.phrases.length}
                             </span>
                           </button>

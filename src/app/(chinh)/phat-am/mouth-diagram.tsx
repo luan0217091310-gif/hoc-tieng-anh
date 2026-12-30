@@ -89,10 +89,10 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
       >
         <defs>
           <marker id="mui-ten-hoi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 1 2 L 8 5 L 1 8 z" fill="#17483a" />
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="var(--color-bang)" />
           </marker>
           <marker id="mui-ten-luot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M 1 2 L 8 5 L 1 8 z" fill="#b3261e" />
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="var(--color-sai)" />
           </marker>
         </defs>
 
@@ -100,21 +100,21 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
         <path
           d="M 68 42 Q 140 24 236 48 Q 254 58 254 195"
           fill="none"
-          stroke="#7c8d85"
+          stroke="var(--color-vien)"
           strokeWidth="2"
         />
         <path
           d="M 78 62 Q 130 56 176 70"
           fill="none"
-          stroke="#7c8d85"
+          stroke="var(--color-vien)"
           strokeWidth="2"
         />
 
         {/* Đường mũi và môi trên */}
         <path
           d={`M 68 42 L 48 80 Q 44 88 ${lipX} 92 Q 56 100 66 96`}
-          fill="#ffffff"
-          stroke="#16241f"
+          fill="var(--color-mat)"
+          stroke="var(--color-chu)"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
@@ -123,18 +123,18 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
         <path
           d="M 74 90 Q 86 78 104 75 Q 140 66 176 70"
           fill="none"
-          stroke="#16241f"
+          stroke="var(--color-chu)"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
         {/* Ngạc mềm (nâng đóng khi thoát hơi qua miệng, hạ mở khi qua mũi) */}
-        <path d={velumPath} fill="none" stroke="#16241f" strokeWidth="2.5" strokeLinecap="round" />
+        <path d={velumPath} fill="none" stroke="var(--color-chu)" strokeWidth="2.5" strokeLinecap="round" />
 
         {/* Răng cửa trên */}
         <path
           d="M 65 92 L 74 90 L 74 108 Q 69 111 65 107 Z"
-          fill="#ffffff"
-          stroke="#16241f"
+          fill="var(--color-mat)"
+          stroke="var(--color-chu)"
           strokeWidth="1.8"
         />
 
@@ -142,29 +142,29 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
         <path
           d={`M 66 ${lowerLipY + 6} Q ${lowerLipX} ${lowerLipY} ${lowerLipX + 12} ${lowerLipY - 2} L 68 ${lowerToothY + 18} Q 90 ${floorY + 12} 145 ${floorY + 18} L 185 ${floorY + 26}`}
           fill="none"
-          stroke="#16241f"
+          stroke="var(--color-chu)"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <path
           d={`M 68 ${lowerToothY} L 76 ${lowerToothY} L 76 ${lowerToothY + 14} L 68 ${lowerToothY + 14} Z`}
-          fill="#ffffff"
-          stroke="#16241f"
+          fill="var(--color-mat)"
+          stroke="var(--color-chu)"
           strokeWidth="1.8"
         />
 
         {/* Lưỡi (vẽ động theo vị trí đầu lưỡi và độ cao thân lưỡi) */}
         <path
           d={`M 82 ${floorY} Q ${tx - 6} ${ty + 18} ${tx} ${ty} Q ${(tx + bx) / 2} ${Math.min(ty, by) - 6} ${bx} ${by} Q 226 ${by + 16} 230 192 L 188 192 Q 130 ${floorY + 4} 82 ${floorY} Z`}
-          fill="#e3eee9"
-          stroke="#17483a"
+          fill="var(--color-bang-nhat)"
+          stroke="var(--color-bang)"
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
 
         {/* Điểm chạm hoặc khe hẹp */}
         {contact && (
-          <circle cx={contact[0]} cy={contact[1]} r="4.5" fill="#b3261e" />
+          <circle cx={contact[0]} cy={contact[1]} r="4.5" fill="var(--color-sai)" />
         )}
 
         {/* Mũi tên lướt lưỡi cho nguyên âm đôi */}
@@ -172,7 +172,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
           <path
             d={`M ${bx} ${by - 4} Q ${(bx + glide.x) / 2} ${Math.min(by, glide.y) - 16} ${glide.x} ${glide.y - 4}`}
             fill="none"
-            stroke="#b3261e"
+            stroke="var(--color-sai)"
             strokeWidth="2.2"
             strokeDasharray="4 3"
             markerEnd="url(#mui-ten-luot)"
@@ -184,7 +184,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
           <path
             d="M 234 150 Q 232 95 210 66 Q 150 42 52 58"
             fill="none"
-            stroke="#17483a"
+            stroke="var(--color-bang)"
             strokeWidth="2"
             strokeDasharray="5 3"
             markerEnd="url(#mui-ten-hoi)"
@@ -193,7 +193,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
           <path
             d="M 46 108 L 16 108"
             fill="none"
-            stroke="#17483a"
+            stroke="var(--color-bang)"
             strokeWidth="2.4"
             markerEnd="url(#mui-ten-hoi)"
           />
@@ -201,7 +201,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
           <path
             d="M 110 102 Q 72 104 20 110"
             fill="none"
-            stroke="#17483a"
+            stroke="var(--color-bang)"
             strokeWidth="2"
             strokeDasharray="4 3"
             markerEnd="url(#mui-ten-hoi)"
@@ -210,7 +210,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
           <path
             d="M 190 124 Q 120 104 24 110"
             fill="none"
-            stroke="#17483a"
+            stroke="var(--color-bang)"
             strokeWidth="2"
             markerEnd="url(#mui-ten-hoi)"
           />
@@ -220,23 +220,23 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
         <g transform="translate(226, 174)">
           {mouth.voiced ? (
             <>
-              <path d="M -8 4 Q -3 -2 2 4 T 12 4" fill="none" stroke="#17483a" strokeWidth="2.4" />
-              <path d="M -8 11 Q -3 5 2 11 T 12 11" fill="none" stroke="#17483a" strokeWidth="2.4" />
-              <text x="16" y="11" fontSize="13" fontWeight="600" fill="#17483a">Rung</text>
+              <path d="M -8 4 Q -3 -2 2 4 T 12 4" fill="none" stroke="var(--color-bang)" strokeWidth="2.4" />
+              <path d="M -8 11 Q -3 5 2 11 T 12 11" fill="none" stroke="var(--color-bang)" strokeWidth="2.4" />
+              <text x="16" y="11" fontSize="13" fontWeight="600" fill="var(--color-bang)">Rung</text>
             </>
           ) : (
             <>
-              <line x1="-6" y1="8" x2="10" y2="8" stroke="#52635c" strokeWidth="2.2" />
-              <text x="15" y="12" fontSize="13" fill="#52635c">Không rung</text>
+              <line x1="-6" y1="8" x2="10" y2="8" stroke="var(--color-chu-phu)" strokeWidth="2.2" />
+              <text x="15" y="12" fontSize="13" fill="var(--color-chu-phu)">Không rung</text>
             </>
           )}
         </g>
 
         {/* Chú thích giải phẫu gọn gàng */}
-        <text x="122" y="59" fontSize="13" fill="#52635c">Vòm miệng</text>
-        <text x="8" y="84" fontSize="13" fill="#52635c">Môi</text>
-        <text x="76" y="73" fontSize="13" fill="#52635c">Lợi</text>
-        <text x="146" y="160" fontSize="13" fontWeight="600" fill="#17483a">Lưỡi</text>
+        <text x="122" y="59" fontSize="13" fill="var(--color-chu-phu)">Vòm miệng</text>
+        <text x="8" y="84" fontSize="13" fill="var(--color-chu-phu)">Môi</text>
+        <text x="76" y="73" fontSize="13" fill="var(--color-chu-phu)">Lợi</text>
+        <text x="146" y="160" fontSize="13" fontWeight="600" fill="var(--color-bang)">Lưỡi</text>
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-chu-phu">
         <span><strong className="font-semibold text-chu">Môi:</strong> {LIP_LABEL[mouth.lips]}</span>

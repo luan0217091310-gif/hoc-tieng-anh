@@ -361,10 +361,10 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
                             <span className="flex w-full items-baseline justify-between gap-1">
                               <span lang="en" className="text-xl font-bold leading-tight">{p.symbol}</span>
                               {group === "phu-am" && p.voiced && (
-                                <span className={`text-sm ${active ? "text-white/85" : "text-chu-phu"}`}>rung</span>
+                                <span className={`text-sm ${active ? "" : "text-chu-phu"}`}>rung</span>
                               )}
                             </span>
-                            <span lang="en" className={`text-sm ${active ? "text-white/85" : "text-chu-phu"}`}>
+                            <span lang="en" className={`text-sm ${active ? "" : "text-chu-phu"}`}>
                               {p.examples[0].word}
                             </span>
                           </button>

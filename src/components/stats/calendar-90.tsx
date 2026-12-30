@@ -81,7 +81,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
   return (
     <div className="rounded-khoi border border-ke bg-mat">
       <div className="p-4 sm:p-5">
-        <div ref={scrollerRef} className="overflow-x-auto pb-1">
+        <div ref={scrollerRef} className="overflow-x-auto px-1 pb-1">
           <div className="inline-block min-w-full">
             <div className="mb-1.5 flex items-center gap-1 pl-7 text-xs text-chu-phu tabular-nums" aria-hidden>
               {weeks.map((_, i) => (
