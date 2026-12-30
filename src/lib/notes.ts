@@ -49,7 +49,7 @@ const toItem = (r: NoteRow): NoteItem => ({
 
 export async function listNotes(userId: string): Promise<NoteItem[]> {
   const rows = await all<NoteRow>(
-    "SELECT id, target_kind, target_id, title, body, created_at, updated_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC",
+    "SELECT id, target_kind, target_id, title, body, created_at, updated_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC",
     [userId],
   );
   return rows.map(toItem);
