@@ -1,6 +1,6 @@
 import { compose, point, read, speak, type Lesson, type Passage } from "../types.ts";
 
-const base = { level: "B1", topic: "cong-viec", hook: "", tip: { text: "", examples: [] } } satisfies Partial<Lesson>;
+export const base = { level: "B1", topic: "cong-viec", hook: "", tip: { text: "", examples: [] } } satisfies Partial<Lesson>;
 
 const schedule: Passage = {
   form: "lich", title: "City Business Fair, Friday, 9 October", meta: [["Place", "Grand Hall, 2 River Street"]], body: ["Tickets: $15 at the door, $10 online. Lunch is not included."],
@@ -32,7 +32,7 @@ export const noi1: Lesson[] = [
   ] },
 ];
 
-const photo = (image: string, words: [string, string], model: string, explain: string) =>
+export const photo = (image: string, words: [string, string], model: string, explain: string) =>
   compose("Viết câu theo ảnh", "Viết một câu tả ảnh, dùng cả hai chữ đã cho. Được đổi dạng của chữ.", 5, [], model, explain, { image, words });
 
 /** Đề Viết: 8 câu theo đúng cấu trúc ETS công bố. */

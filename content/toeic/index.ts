@@ -3,5 +3,6 @@ import { de1Nghe } from "./de-1-nghe.ts";
 import { deNgan } from "./de-ngan.ts";
 import { toeicLuyen } from "./luyen.ts";
 import { noi1, viet1 } from "./noi-viet.ts";
+import { noi2De, viet2De } from "./noi-viet-2.ts";
 
-export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...noi1, ...viet1];
+export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...noi1, ...viet1, ...noi2De, ...viet2De];
