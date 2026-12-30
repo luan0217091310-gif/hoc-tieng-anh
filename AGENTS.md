@@ -1,6 +1,6 @@
 # Luật chung cho ba AI: Claude, Codex, Antigravity
 
-Trang học tiếng Anh cho người Việt, A2 đến C1, có TOEIC và VSTEP. Next.js, TypeScript, SQLite. Cách chạy ở `README.md`, thiết kế ở `DESIGN.md`. Trả lời chủ repo bằng tiếng Việt, ngắn, dễ hiểu.
+Trang học tiếng Anh cho người Việt, A2 đến C1, có TOEIC, VSTEP và IELTS Academic. Next.js, TypeScript, SQLite. Cách chạy ở `README.md`, thiết kế ở `DESIGN.md`. Trả lời chủ repo bằng tiếng Việt, ngắn, dễ hiểu.
 
 ## Chỗ làm việc
 
