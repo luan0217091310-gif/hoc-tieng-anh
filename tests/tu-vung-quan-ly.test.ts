@@ -4,7 +4,7 @@ import { deleteDraft, getLesson, giveTemporaryPassword, listLessons, listUsers, 
 import { checkLesson, lessonSchema } from "@/lib/content-schema.ts";
 import { all, getDb, lessonItemIds, one, placementItemIds, run, seedContent } from "@/lib/db.ts";
 import { countDueWords, getLessons, getOpen, getPlan, getProfile, getStudy, getSummary, inDays, startLesson, startReview, submitAnswer } from "@/lib/study.ts";
-import { addDeck, answerCard, dueCards, getDecks, listWords, removeWord, saveWord } from "@/lib/vocab.ts";
+import { addDeck, answerCard, dueCards, getSets, listWords, removeWord, saveWord } from "@/lib/vocab.ts";
 import { correct, newUser, useTempDb } from "./may-thu.ts";
 
 useTempDb();
@@ -29,7 +29,7 @@ it("bộ từ vào lượt ôn ngay, nhớ thì giãn ra tới khi thuộc, quê
   let times = 0;
   while (next !== null) { next = (await answerCard(user, card.word, true))!.next; times++; }
   expect(times).toBe(5);
-  expect((await getDecks(user)).find((d) => d.id === "du-lich-a2")).toMatchObject({ saved: 10, learned: 1 });
+  expect((await getSets(user)).find((d) => d.id === "du-lich-a2")).toMatchObject({ saved: 10, learned: 1 });
   await removeWord(user, card.word);
   expect(await listWords(user)).toHaveLength(9);
   expect(await answerCard("nguoi-khac", card.word, true)).toBeNull();

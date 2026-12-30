@@ -32,7 +32,7 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 
 - Thân 16 px, cao dòng 1,6. Câu tiếng Anh trên bảng 28–44 px.
 - Bo góc hai bậc: 6 px cho ô, nút; 12 px cho khối nổi. Không bóng, trừ thanh dính đáy và tấm nghĩa của từ.
-- Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng.
+- Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng. Riêng thứ có hình minh họa thì xếp ô (`o-hinh`).
 
 ## Bố cục từng màn
 
@@ -44,7 +44,10 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 - **Thẻ từ:** câu ví dụ có chỗ trống và nghĩa tiếng Việt; tự nhớ rồi mới lật. Hai nút "Chưa nhớ", "Nhớ rồi".
 - **TOEIC:** bốn đề thi thử ở trên, luyện từng phần ở dưới.
 - **Phòng thi:** thanh trên có Tạm dừng, tên đề, giờ còn lại; thanh đáy có số câu đã làm và nút đi tiếp. Phần nghe tự chạy, phần đọc đi lại tự do. Kết quả nằm trên bảng, dưới là từng phần rồi lời giải.
-- **Tự chọn:** lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
+- **Luyện tập:** cửa vào mọi thứ để tự luyện: từ vựng, năm kỹ năng, TOEIC. Mỗi ô có một hình, một tên, một dòng nói bên trong có gì.
+- **Tự chọn:** vào từ Luyện tập; lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
+- **Từ vựng:** một thanh ba đoạn (đang học, đang ôn, đã thuộc) khi đã có từ, rồi các chủ đề xếp theo nhóm, mỗi chủ đề một ô hình. Trong chủ đề: một nút học tiếp, sáu trò chơi, rồi từng phần khoảng mười từ. Hình là thứ to nhất trong ô.
+- **Chơi với từ:** cùng khung với Làm bài: một câu mỗi lúc, nút và lời giải ở thanh đáy. Câu sai hỏi lại ở cuối lượt.
 - **Ôn lại, Tiến bộ, Tài khoản:** một cột. Danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
 - **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
 - Điện thoại: năm mục điều hướng ở đáy, vào Quản lý từ Tài khoản. Máy tính: cùng năm mục trên đầu trang. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
@@ -70,6 +73,9 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 | H-02 | Trang chính thấy ngay "Học tiếp" | Người dùng | 29/12/2026 |
 | H-03 | Làm từng phần, xem thử rồi mới sang phần kế. **Đã thay bằng H-04** | Người dùng | 29/12/2026 |
 | H-04 | Làm hết các phần, câu hỏi nào chưa có trả lời thì vẫn làm phần khác | Người dùng | 29/12/2026 |
+| H-05 | Từ vựng chia chủ đề có hình, thẻ, trò chơi và thống kê. Thống kê nằm trong mục của nó, không dồn lên đầu trang Hôm nay | Người dùng | 30/12/2026 |
+| H-06 | Học tới C1, không dừng ở B2 | Người dùng | 30/12/2026 |
+| H-07 | Học tính năng của trang khác, không chép giao diện hay nội dung | Người dùng | 30/12/2026 |
 
 ## Chưa chốt
 

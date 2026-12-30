@@ -1,17 +1,19 @@
 import "server-only";
-import { decks, type Deck } from "@content/bo-tu.ts";
 import { all, batch, one, run } from "./db.ts";
 import { nextReview } from "./engine.ts";
 import { dayInVietnam, inDays } from "./study.ts";
+import { findSet, picOf, sets } from "./word-sets.ts";
 import { ipa, lookup } from "./words.ts";
+import type { WordSet } from "@content/tu-vung/khuon.ts";
 
-export type Card = { word: string; meaning: string; example: string; translation: string; ipa: string | null };
-export type SavedWord = Card & { box: number; dueOn: string | null };
-type Row = { word: string; meaning: string; example: string; translation: string; box: number; due_on: string | null };
+export type Card = { word: string; meaning: string; example: string; translation: string; ipa: string | null; pic?: number };
+export type SavedWord = Card & { box: number; dueOn: string | null; seen: number; hits: number };
+type Row = { word: string; meaning: string; example: string; translation: string; box: number; due_on: string | null; seen: number; hits: number };
 
 const SESSION = 15;
 const card = (r: Row): SavedWord => ({
-  word: r.word, meaning: r.meaning, example: r.example, translation: r.translation, box: r.box, dueOn: r.due_on, ipa: r.word.includes(" ") ? null : ipa(r.word),
+  word: r.word, meaning: r.meaning, example: r.example, translation: r.translation, box: r.box, dueOn: r.due_on, seen: r.seen, hits: r.hits, ipa: r.word.includes(" ") ? null : ipa(r.word),
+  pic: picOf(r.word, r.meaning),
 });
 
 export const listWords = async (userId: string): Promise<SavedWord[]> =>
@@ -37,23 +39,48 @@ export async function saveWord(userId: string, raw: string, sentence: string): P
 
 export const removeWord = (userId: string, word: string) => run("DELETE FROM words WHERE user_id = ? AND word = ?", [userId, word]);
 
+/** Lấy cả bộ vào lượt ôn hôm nay, dành cho người đã biết sơ và chỉ muốn ôn. */
 export async function addDeck(userId: string, id: string): Promise<boolean> {
-  const deck = decks.find((d) => d.id === id);
-  if (!deck) return false;
+  const set = findSet(id);
+  if (!set) return false;
   const now = Date.now();
-  await batch(deck.words.map((w, i) => ({ sql: INSERT, args: [userId, w.word, w.meaning, w.example, w.translation, dayInVietnam(), now + i] })));
+  await batch(set.words.map((w, i) => ({ sql: INSERT, args: [userId, w.word, w.meaning, w.example, w.translation, dayInVietnam(), now + i] })));
   return true;
 }
 
-export type DeckView = Deck & { learned: number; saved: number };
+/** Đang học: mới gặp hoặc vừa quên. Đang ôn: đã nhớ từ hai lần. Đã thuộc: qua hết các mốc. */
+export type WordState = "dang-hoc" | "dang-on" | "da-thuoc";
+export const stateOf = (w: Pick<SavedWord, "box" | "dueOn">): WordState => (w.dueOn === null ? "da-thuoc" : w.box >= 2 ? "dang-on" : "dang-hoc");
 
-export async function getDecks(userId: string): Promise<DeckView[]> {
+export type SetView = WordSet & { saved: number; learned: number };
+
+export async function getSets(userId: string): Promise<SetView[]> {
   const mine = new Map((await listWords(userId)).map((w) => [w.word, w]));
-  return decks.map((d) => {
-    const saved = d.words.flatMap((w) => mine.get(w.word) ?? []);
-    return { ...d, saved: saved.length, learned: saved.filter((w) => w.dueOn === null).length };
+  return sets.map((s) => {
+    const saved = s.words.flatMap((w) => mine.get(w.word) ?? []);
+    return { ...s, saved: saved.length, learned: saved.filter((w) => w.dueOn === null).length };
   });
 }
+
+export type WordStats = Record<WordState, number> & { total: number; due: number; seen: number; hits: number };
+
+export async function getWordStats(userId: string): Promise<WordStats> {
+  const [words, days] = await Promise.all([
+    listWords(userId), one<{ seen: number | null; hits: number | null }>("SELECT SUM(seen) AS seen, SUM(hits) AS hits FROM word_days WHERE user_id = ?", [userId]),
+  ]);
+  const today = dayInVietnam();
+  const count = (s: WordState) => words.filter((w) => stateOf(w) === s).length;
+  return {
+    "dang-hoc": count("dang-hoc"), "dang-on": count("dang-on"), "da-thuoc": count("da-thuoc"), total: words.length,
+    due: words.filter((w) => w.dueOn && w.dueOn <= today).length, seen: days?.seen ?? 0, hits: days?.hits ?? 0,
+  };
+}
+
+/** Ghi một lần trả lời vào thống kê của từ và của ngày. */
+export const countDay = (userId: string, word: string, right: boolean) => [
+  { sql: "UPDATE words SET seen = seen + 1, hits = hits + ? WHERE user_id = ? AND word = ?", args: [Number(right), userId, word] },
+  { sql: "INSERT INTO word_days (user_id, day, seen, hits) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, day) DO UPDATE SET seen = seen + 1, hits = hits + excluded.hits", args: [userId, dayInVietnam(), Number(right)] },
+];
 
 /** Trả lời một thẻ. Nhớ đủ các mốc thì từ đó coi như đã thuộc. */
 export async function answerCard(userId: string, word: string, remembered: boolean): Promise<{ next: string | null } | null> {
@@ -61,6 +88,9 @@ export async function answerCard(userId: string, word: string, remembered: boole
   if (!row) return null;
   const plan = nextReview(row.box, remembered);
   const next = plan ? inDays(plan.days) : null;
-  await run("UPDATE words SET box = ?, due_on = ? WHERE user_id = ? AND word = ?", [plan?.box ?? row.box, next, userId, word]);
+  await batch([
+    { sql: "UPDATE words SET box = ?, due_on = ? WHERE user_id = ? AND word = ?", args: [plan?.box ?? row.box, next, userId, word] },
+    ...countDay(userId, word, remembered),
+  ]);
   return { next };
 }

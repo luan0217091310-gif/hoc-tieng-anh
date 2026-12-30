@@ -77,6 +77,18 @@ const MIGRATIONS = [
   CREATE INDEX ai_calls_by_day ON ai_calls(day, created_at);
   CREATE INDEX ai_calls_by_user_day ON ai_calls(user_id, day);
   `,
+  `
+  ALTER TABLE words ADD COLUMN seen INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE words ADD COLUMN hits INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE word_days (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,
+    seen INTEGER NOT NULL DEFAULT 0, hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day)
+  );
+  CREATE TABLE word_rounds (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, set_id TEXT NOT NULL, part INTEGER NOT NULL, play TEXT NOT NULL,
+    seed TEXT NOT NULL, ids TEXT NOT NULL, done TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });
