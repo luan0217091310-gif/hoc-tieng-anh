@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, expect, it } from "vitest";
+import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createNote, deleteNote, listNotes, updateNote } from "@/lib/notes.ts";
 import { getOpen } from "@/lib/study.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
@@ -23,4 +23,12 @@ it("tạo, sửa, xóa ghi chú và tách riêng theo từng người học", as
 
   expect(await deleteNote(user, n2.id)).toBe(true);
   expect((await listNotes(user)).map((n) => n.id)).toEqual([n1.id]);
+});
+
+it("nhiều ghi chú tạo cùng một thời điểm vẫn xếp mục mới lên đầu", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
+  const ids: string[] = [];
+  for (let i = 0; i < 6; i++) ids.push((await createNote(user, { targetKind: "chung", targetId: "", title: `Ghi chú ${i}`, body: "cùng lúc" })).id);
+  clock.mockRestore();
+  expect((await listNotes(user)).map((n) => n.id)).toEqual(ids.reverse());
 });

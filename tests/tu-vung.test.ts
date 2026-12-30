@@ -7,7 +7,7 @@ import { one, run } from "@/lib/db.ts";
 import { KIND_NAME, PLAYS, type Play } from "@/lib/labels.ts";
 import { dayInVietnam, getOpen, inDays } from "@/lib/study.ts";
 import { answerCard, getSets, getWordStats, listWords } from "@/lib/vocab.ts";
-import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, playHint, type Round } from "@/lib/word-play.ts";
+import { answerPlay, currentRound, MINE, modesFor, openPlay, openRound, playHint, spreadModes, type Round } from "@/lib/word-play.ts";
 import { confusable, findSet, findWord, partsOf, sets, wordKey } from "@/lib/word-sets.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
@@ -90,6 +90,19 @@ describe("lượt chơi", () => {
     expect((await ask(false))!.right).toBe(false);
     expect(await row()).toMatchObject({ box: 0, dueOn: inDays(1), seen: 4, hits: 3 });
     expect(await getWordStats(user)).toMatchObject({ total: 1, "dang-hoc": 1, seen: 4, hits: 3, due: 0 });
+  });
+
+  it("lượt Trộn luôn chia đều kiểu câu, kể cả khi xen từ có tiếng với từ chưa có tiếng", () => {
+    const full = ["hinh", "nghe", "chep", "dien", "go", "ghep"] as const, silent = ["hinh", "dien", "go", "ghep"] as const;
+    for (let n = 0; n < 300; n++) {
+      const can = Array.from({ length: 10 }, (_, i) => [...((i * 7 + n) % 3 ? full : silent)]);
+      const modes = spreadModes(can, `hat-${n}`);
+      modes.forEach((m, i) => expect(can[i]).toContain(m));
+      expect(modes).not.toContain("ghep");
+      const counts = [...Map.groupBy(modes, (m) => m).values()].map((l) => l.length);
+      expect(counts.length).toBeGreaterThanOrEqual(4);
+      expect(Math.max(...counts)).toBeLessThanOrEqual(4);
+    }
   });
 
   it("thoát ra vào lại còn đúng chỗ; hỏi lại câu sai không tính thêm; xong thì đóng lượt", async () => {

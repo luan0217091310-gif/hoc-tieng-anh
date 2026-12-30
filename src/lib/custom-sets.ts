@@ -111,7 +111,7 @@ export function customToWordSet(row: CustomSetSummary): WordSet {
 }
 
 export async function listCustomSets(userId: string): Promise<CustomSetSummary[]> {
-  const rows = await all<Row>("SELECT id, name, words, created_at, updated_at FROM custom_sets WHERE user_id = ? ORDER BY updated_at DESC", [userId]);
+  const rows = await all<Row>("SELECT id, name, words, created_at, updated_at FROM custom_sets WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC", [userId]);
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
