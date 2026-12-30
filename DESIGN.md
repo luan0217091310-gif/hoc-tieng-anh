@@ -49,6 +49,18 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 - **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
 - Điện thoại: năm mục điều hướng ở đáy, vào Quản lý từ Tài khoản. Máy tính: cùng năm mục trên đầu trang. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
 
+## Trang đầu CapyUp
+
+Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt riêng: **một buổi tới trường cùng chú capybara đọc sách**. Từ màn đăng nhập trở đi vẫn là bảng xanh ở trên.
+
+- **Nét nhận diện:** capybara lông nâu đeo tai nghe cam; mọi khối đều có bề dày, bấm thì lún đúng bề dày đó.
+- **Màu:** nền kem `#fdf0d5`, cam `#f0914a`, nâu đất `#3a2618`, xanh lá nhạt `#9bcbab`. Nền tối là trường học ban đêm: `#23274a`, cửa sổ sáng đèn. Hai nền chọn màu riêng ở đầu `landing.module.css`.
+- **Phông:** tiêu đề và tên sách dùng Baloo 2; chữ thường vẫn Be Vietnam Pro, tiếng Anh vẫn Literata.
+- **Một mạch cuộn:** sân trường, qua cửa, ba chặng trong lớp (mỗi chặng một thẻ, máy quay đứng yên cho kịp đọc), tới tủ sách. Chữ trong lớp nằm trên thẻ đặc, không nằm trên hình đang động.
+- **Tủ sách:** ba cuốn là ba khóa thật; số bài, tên bài lấy từ `content/`. "750+" là mục tiêu người học đặt, không phải lời hứa.
+- **Cảnh 3D** (`src/components/landing/scene.ts`) tải sau khi chữ đã hiện. Máy không chạy được 3D hoặc đặt giảm chuyển động thì hiện ảnh tĩnh và ba thẻ xếp hàng. Mỗi khung hình phải vẽ xong trong 16 ms ở 1440 px; máy chậm thì tự giảm độ nét. Đổi dáng capybara, cây, mây ở `scripts/tao-hinh-3d.ts` rồi chạy lại tệp đó.
+- Điều cấm bên dưới vẫn áp dụng. Riêng trang này được dùng bóng và chuyển sắc, chỉ để tả độ dày của khối.
+
 ## Khi có AI
 
 - Góp ý nào cũng ghi ai xem: "AI" hoặc "Máy dò theo quy tắc, không phải AI". Hai loại dùng cùng một khung.
@@ -70,10 +82,11 @@ Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của t
 | H-02 | Trang chính thấy ngay "Học tiếp" | Người dùng | 29/12/2026 |
 | H-03 | Làm từng phần, xem thử rồi mới sang phần kế. **Đã thay bằng H-04** | Người dùng | 29/12/2026 |
 | H-04 | Làm hết các phần, câu hỏi nào chưa có trả lời thì vẫn làm phần khác | Người dùng | 29/12/2026 |
+| H-08 | Trang đầu là CapyUp: 3D dễ thương, cuộn từ sân trường vào lớp, tủ sách ba cuốn, la bàn, có nền tối | Người dùng gợi ý, Claude chọn chi tiết | 30/12/2026 |
+| H-09 | Tên trang là CapyUp | Người dùng | 30/12/2026 |
 
 ## Chưa chốt
 
 - Ý tưởng "câu viết dở trên bảng", màu và phông (người làm chọn, chờ người dùng xem).
 - Ai là người quản lý; tạm lấy tài khoản đăng ký đầu tiên trên máy.
-- Nền tối cho người học đêm.
-- Tên gọi của trang; tạm dùng "Học tiếng Anh".
+- Nền tối cho các màn học (trang đầu đã có), làm ở việc #46.
