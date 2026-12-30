@@ -335,9 +335,10 @@ export async function openStage(canvas: HTMLCanvasElement, night: boolean): Prom
   };
   setNight(night);
 
-  let first = true, goal = 0, now = 0, px = 0, py = 0, tx = 0, ty = 0, frame = 0, tallView = false, level = 0, slow = 0, last = 0, width = 1, height = 1;
+  let first = true, goal = 0, now = 0, px = 0, py = 0, tx = 0, ty = 0, frame = 0, tallView = false, level = 0, slow = 0, last = 0, width = 1, height = 1, stale = true;
   const resize = () => {
     const box = canvas.parentElement!.getBoundingClientRect();
+    stale = true; // đổi cỡ thì khung vẽ bị xóa trắng, phải vẽ lại dù đang nghỉ
     width = Math.max(1, box.width); height = Math.max(1, box.height);
     tallView = width / height < 0.85;
     skyBubble.visible = !tallView; // khổ dọc: chữ nằm trên trời, không để bong bóng đè lên
@@ -366,6 +367,8 @@ export async function openStage(canvas: HTMLCanvasElement, night: boolean): Prom
   };
   const draw = (time: number) => {
     frame = requestAnimationFrame(draw);
+    // Đang mở hộp sách thì cảnh phía sau đứng yên, để dành sức máy cho hộp và lúc chuyển trang.
+    if (!stale && document.querySelector("dialog[open]")) { last = time; return; }
     const gap = Math.min(100, time - last); last = time;
     // Máy yếu: khung hình chậm liên tục thì giảm độ nét, không giảm chuyển động.
     slow = Math.max(0, slow + (gap > 21 ? 1 : -1));
@@ -379,6 +382,7 @@ export async function openStage(canvas: HTMLCanvasElement, night: boolean): Prom
     } else { teacher.scale.y = 0.8 * (1 + Math.sin(s * 1.5) * 0.011); pupil.scale.y = 0.52 * (1 + Math.sin(s * 1.7 + 1) * 0.012); }
     aim(now);
     renderer.render(scene, camera);
+    stale = false;
   };
   resize();
   await renderer.compileAsync(scene, camera);
