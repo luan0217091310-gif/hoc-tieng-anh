@@ -13,6 +13,8 @@ export default function Sources() {
       <p>Dùng mô hình mở wav2vec2-base-en-phoneme-ctc-41h (giấy phép Apache 2.0) và ONNX Runtime Web (giấy phép MIT), chạy ngay trong trình duyệt của bạn. Giọng thu không gửi đi đâu.</p>
       <h2 className="mt-8 text-xl">Phiên âm và từ điển</h2>
       <p>Phiên âm theo từ điển CMU Pronouncing Dictionary của Đại học Carnegie Mellon, giọng Mỹ. Nghĩa mở rộng, dạng từ và câu ví dụ lấy từ dữ liệu xuất <a href="https://kaikki.org" className="noi" rel="noreferrer" target="_blank">Kaikki / Wiktionary</a> (giấy phép CC BY-SA 4.0) khi có kho trên máy.</p>
+      <h2 className="mt-8 text-xl">Video học tiếng Anh</h2>
+      <p>Các video ngắn ở mục Học qua video lấy từ <a href="https://learningenglish.voanews.com" className="noi" rel="noreferrer" target="_blank">VOA Learning English (Voice of America)</a>, tác phẩm của Chính phủ Hoa Kỳ thuộc phạm vi công cộng (Public Domain, 17 U.S.C. § 105).</p>
       <h2 className="mt-8 text-xl">Trình độ của từ</h2>
       <p>Xếp theo danh sách <a href="http://www.cefr-j.org/download.html" className="noi" rel="noreferrer" target="_blank">CEFR-J Wordlist</a> của nhóm Yukio Tono, Đại học Ngoại ngữ Tokyo, và danh sách C1, C2 của Octanove Labs (giấy phép CC BY-SA 4.0). Từ nào hai danh sách không có thì người làm trang tự xếp.</p>
       <h2 className="mt-8 text-xl">Hình của từ vựng</h2>
