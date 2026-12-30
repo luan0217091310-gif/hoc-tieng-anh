@@ -14,6 +14,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
+import { episodes } from "../content/podcast/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
 import { audioId, itemClips } from "../src/lib/audio-id.ts";
 
@@ -42,6 +43,7 @@ for (const lines of [
   ...await addedLessons(),
   ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
   ...placement.flatMap(itemClips),
+  ...episodes.map(e => e.script),
 ]) if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
@@ -55,17 +57,21 @@ function sentences(text: string): string[] {
 }
 
 const [part, parts] = (process.argv[2] ?? "1/1").split("/").map(Number);
-const todo = [...clips].filter(([id], i) => i % parts === part - 1 && !existsSync(path.join(OUT, `${id}.mp3`)));
+const podcasts = new Set(episodes.map(e => audioId(e.script)));
+const marks = (id: string) => path.join(OUT, `${id}.json`);
+const todo = [...clips].filter(([id], i) => i % parts === part - 1 &&
+  (!existsSync(path.join(OUT, `${id}.mp3`)) || (podcasts.has(id) && !existsSync(marks(id)))));
 console.log(`${clips.size} đoạn, phần ${part}/${parts} còn thiếu ${todo.length}`);
 if (todo.length === 0) { writeList(); process.exit(0); }
 
 const entry = createRequire(path.join(process.env.KOKORO_DIR ?? process.cwd(), "x.js")).resolve("kokoro-js");
 const { KokoroTTS } = await import(pathToFileURL(entry).href);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, lines] of todo) {
   const pieces: Float32Array[] = [];
+  const times = [0];
   let rate = 24000;
   for (const [voice, text] of lines) {
     for (const part of sentences(text)) {
@@ -74,11 +80,13 @@ for (const [id, lines] of todo) {
       pieces.push(audio.audio);
     }
     pieces.push(new Float32Array(Math.round(rate * PAUSE_SECONDS)));
+    if (podcasts.has(id)) times.push(Number((pieces.reduce((sum, p) => sum + p.length, 0) / rate).toFixed(3)));
   }
   const pcm = Buffer.concat(pieces.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)));
   const run = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "f32le", "-ar", String(rate), "-ac", "1", "-i", "pipe:0",
     "-af", "loudnorm=I=-18:TP=-2", "-ar", "24000", "-b:a", "48k", path.join(OUT, `${id}.mp3`)], { input: pcm });
   if (run.status !== 0) throw new Error(run.stderr.toString());
+  if (podcasts.has(id)) writeFileSync(marks(id), JSON.stringify(times) + "\n");
   console.log(id, lines[0][1].slice(0, 50));
 }
 writeList();

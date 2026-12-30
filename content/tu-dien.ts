@@ -1,3 +1,4 @@
+import { podcastWords } from "./podcast/dictionary.ts";
 import { A_D } from "./tu-dien-1.ts";
 import { E_O } from "./tu-dien-2.ts";
 import { P_Z } from "./tu-dien-3.ts";
@@ -8,7 +9,7 @@ export const POS = {
 export type Pos = keyof typeof POS;
 
 export const DICTIONARY = new Map<string, { pos: Pos; vi: string }>();
-for (const line of `${A_D}${E_O}${P_Z}`.split("\n")) {
+for (const line of `${A_D}${E_O}${P_Z}${podcastWords}`.split("\n")) {
   const [word, pos, vi] = line.split("|");
   if (word && !DICTIONARY.has(word.toLowerCase())) DICTIONARY.set(word.toLowerCase(), { pos: pos as Pos, vi });
 }
