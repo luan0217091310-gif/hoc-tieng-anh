@@ -17,6 +17,7 @@ import { pathToFileURL } from "node:url";
 import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
 import { decks } from "../content/bo-tu.ts";
+import { practiceSets } from "../content/nghe-noi/index.ts";
 import { wordSets } from "../content/tu-vung/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
 import { audioId, exampleLines, itemClips, wordLines } from "../src/lib/audio-id.ts";
@@ -47,6 +48,7 @@ for (const lines of [
   ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
   ...placement.flatMap(itemClips),
   ...[...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
+  ...practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
 ]) if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */

@@ -10,6 +10,7 @@ import { checkLesson, lessonSchema } from "./content-schema.ts";
 import { EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
+import { findSet, isMode, restart } from "./practice.ts";
 import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
@@ -177,4 +178,13 @@ export async function setRoleAction(form: FormData) {
 export async function temporaryPasswordAction(_: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   return { done: await giveTemporaryPassword(text(form, "user")) };
+}
+
+export async function restartPracticeAction(form: FormData) {
+  const user = await requireUser();
+  const set = findSet(text(form, "set"));
+  const mode = text(form, "mode");
+  if (!set || !isMode(mode)) redirect("/nghe-noi");
+  await restart(user.id, set.id, mode);
+  redirect(`/nghe-noi/${set.id}/${mode}`);
 }
