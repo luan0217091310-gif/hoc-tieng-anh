@@ -10,7 +10,7 @@ const parseClock = (text: string) => {
 async function startWritingExam(page: Page) {
   await signUp(page);
   await page.goto("/toeic");
-  await page.getByRole("button", { name: "Thi Đề Viết" }).click();
+  await page.getByRole("button", { name: "Thi Đề Viết số 1" }).click();
   await page.waitForURL("**/thi/**");
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000);
   await page.getByRole("button", { name: "Bắt đầu" }).click();

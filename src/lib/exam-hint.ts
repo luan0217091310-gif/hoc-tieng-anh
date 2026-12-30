@@ -59,8 +59,8 @@ function askHint(ask: string, part: Part): string | null {
   if (/^why\b|purpose|reason/.test(q)) return "Câu hỏi mục đích / lý do: câu trả lời thường nằm ngay phần mở đầu hoặc sau các từ như “because”, “so that”, “since”.";
   if (/next\b|will .* do|ask .* to do|suggest/.test(q)) return "Câu hỏi việc tiếp theo / lời đề nghị: tập trung vào một hai câu cuối của đoạn hội thoại hoặc bài đọc.";
   if (/impli|infer|suggest|most likely|probably/.test(q)) return "Câu hỏi suy luận: không lặp nguyên văn một từ, hãy ghép hai manh mối gần nhau để rút ra ý hợp lý nhất.";
-  if (part === "p3" || part === "p4") return "Đọc kỹ câu hỏi để giữ sẵn từ khóa trong đầu rồi bấm nghe lại đoạn liên quan.";
-  if (part === "p7") return "Dùng từ khóa trong câu hỏi (tên riêng, số liệu, tiêu đề mục) để tìm đúng đoạn văn trước khi so từng đáp án.";
+  if (part === "p3" || part === "p4" || part === "vl1" || part === "vl2" || part === "vl3") return "Đọc kỹ câu hỏi để giữ sẵn từ khóa trong đầu rồi bấm nghe lại đoạn liên quan.";
+  if (part === "p7" || part === "vr1" || part === "vr2" || part === "vr3" || part === "vr4") return "Dùng từ khóa trong câu hỏi (tên riêng, số liệu, tiêu đề mục) để tìm đúng đoạn văn trước khi so từng đáp án.";
   return null;
 }
 
@@ -119,8 +119,8 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
     if (byPoint && byPoint !== hint) tips.push(byPoint);
     if (bySlot && bySlot !== hint) tips.push(bySlot);
     if (part === "p5" || part === "p6") tips.push("Đọc lại cả câu sau khi chọn nhẩm phương án để kiểm tra độ tự nhiên.");
-    if (part === "p3" || part === "p4") tips.push("Chú ý các chữ báo đổi ý như “actually”, “instead”, “however” trong đoạn nghe.");
-    if (part === "p7") tips.push("Đối chiếu bằng chứng trong bài đọc thay vì chọn theo trí nhớ.");
+    if (part === "p3" || part === "p4" || part === "vl1" || part === "vl2" || part === "vl3") tips.push("Chú ý các chữ báo đổi ý như “actually”, “instead”, “however” trong đoạn nghe.");
+    if (part === "p7" || part === "vr1" || part === "vr2" || part === "vr3" || part === "vr4") tips.push("Đối chiếu bằng chứng trong bài đọc thay vì chọn theo trí nhớ.");
   } else if (item.kind === "read") {
     hint = "Đọc nhẩm trước một lượt để xác định chỗ ngắt hơi theo dấu phẩy, dấu chấm và từ khóa cần nhấn giọng.";
     tips.push("Giữ nhịp vừa phải, đọc rõ âm cuối của danh từ số nhiều và động từ quá khứ.");
@@ -132,7 +132,13 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
         ? "Đọc kỹ dòng tương ứng trong bảng lịch, ghép thành câu đủ chủ ngữ – động từ thay vì chỉ đọc từ khóa."
         : part === "s5"
           ? "Nêu rõ lập trường ngay câu đầu, sau đó trình bày hai lý do và ít nhất một ví dụ cụ thể."
-          : "Trả lời thẳng vào từng vế của câu hỏi bằng câu ngắn, rõ ràng; thêm lý do ngắn nếu còn giờ.";
+          : part === "vs1"
+            ? "Trả lời đủ cả hai chủ đề quen thuộc, mỗi câu hỏi mở rộng thêm một câu lý do hoặc ví dụ ngắn."
+            : part === "vs2"
+              ? "Chốt ngay 1 giải pháp trong 3 lựa chọn, nêu hai lý do chọn và chỉ ra hạn chế của hai phương án còn lại."
+              : part === "vs3"
+                ? "Giới thiệu chủ đề, phát triển lần lượt 2–3 ý gợi ý kèm ví dụ cụ thể rồi trả lời ngắn các câu hỏi mở rộng."
+                : "Trả lời thẳng vào từng vế của câu hỏi bằng câu ngắn, rõ ràng; thêm lý do ngắn nếu còn giờ.";
     for (const p of item.points) tips.push(`Nên có ý: ${p.text}.`);
   } else if (item.kind === "compose") {
     if (item.words?.length) {
@@ -140,8 +146,8 @@ export function buildExamHint(item: Item, part: Part): ExamHint {
       tips.push(`Kiểm tra đủ hai chữ bắt buộc: ${item.words.join(", ")}.`);
       tips.push("Kiểm tra mạo từ (a/an/the), chia động từ theo chủ ngữ, viết hoa đầu câu và dấu chấm cuối câu.");
     } else {
-      hint = part === "w2"
-        ? "Chia email thành ba phần gọn: lời chào → thân thư trả lời đủ từng yêu cầu của đề → lời kết và tên."
+      hint = part === "w2" || part === "vw1"
+        ? "Chia thư thành ba phần gọn: lời chào đúng mức lịch sự → thân thư trả lời đủ từng yêu cầu của đề → lời kết và ký tên."
         : "Chia bài làm bốn đoạn rõ ràng: mở bài nêu lập trường → hai thân đoạn (mỗi đoạn một lý do kèm ví dụ) → kết bài.";
       for (const p of item.points) tips.push(`Ý cần đủ: ${p.text}.`);
       if (item.min > 5) tips.push(`Nên viết từ ${item.min} chữ trở lên và dành chút thời gian rà lại lỗi cơ bản.`);

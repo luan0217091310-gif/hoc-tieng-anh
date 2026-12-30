@@ -9,6 +9,7 @@ import { tu } from "./tu.ts";
 import { tu2 } from "./tu-2.ts";
 import { viet } from "./viet.ts";
 import { viet2 } from "./viet-2.ts";
+import { vstep } from "./vstep/index.ts";
 
 export { placement } from "./xep-trinh-do.ts";
-export const lessons = [...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic];
+export const lessons = [...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep];

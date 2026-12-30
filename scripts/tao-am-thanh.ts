@@ -61,7 +61,7 @@ if (todo.length === 0) { writeList(); process.exit(0); }
 
 const entry = createRequire(path.join(process.env.KOKORO_DIR ?? process.cwd(), "x.js")).resolve("kokoro-js");
 const { KokoroTTS } = await import(pathToFileURL(entry).href);
-const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, lines] of todo) {

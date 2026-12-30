@@ -362,6 +362,260 @@ export const PART_DETAILS: Record<Part, PartGuideInfo> = {
       why: "Mở bài nói thẳng lập trường ngay câu thứ hai; kết bài nhắc nhẹ phía đối lập rồi chốt lại quan điểm của mình.",
     },
   },
+  vl1: {
+    what: "Nghe 8 thông báo, hướng dẫn hoặc tin nhắn ngắn độc lập, mỗi đoạn chỉ phát một lần và trả lời 1 câu hỏi bốn lựa chọn.",
+    standardCount: "8 câu (Nghe Phần 1)",
+    time: "Nằm trong tổng 40 phút phần Nghe. Có vài giây đọc câu hỏi trước mỗi đoạn và khoảng 10 giây chọn đáp án.",
+    scoring: "Tính vào điểm Nghe VSTEP (35 câu quy ra thang 0–10, làm tròn 0,5). Không trừ điểm câu sai.",
+    steps: [
+      "Đọc thật nhanh câu hỏi và gạch nhẩm từ khóa chính (thời gian, địa điểm, hành động cần làm) trước khi băng chạy.",
+      "Nghe trọn cả thông báo, chú ý các câu sửa lại kế hoạch hoặc điều kiện ngoại lệ ở cuối đoạn.",
+      "Chọn ngay phương án hợp nhất rồi chuyển mắt sang câu kế tiếp, không dừng tiếc câu cũ.",
+    ],
+    pitfalls: [
+      "Chọn ngay con số hoặc giờ xuất hiện đầu tiên mà không nghe câu đính chính phía sau.",
+      "Mải đọc bốn phương án dài trong lúc băng đang chạy nên lỡ ý chính.",
+    ],
+    sample: {
+      prompt: "Nghe thông báo thư viện về việc đổi giờ mở cửa cuối tuần:",
+      english: "What time will the main library close on Sunday?",
+      options: ["A. At 5:00 p.m.", "B. At 6:00 p.m.", "C. At 7:00 p.m.", "D. At 8:00 p.m."],
+      answer: "B. At 6:00 p.m.",
+      why: "Nếu thông báo nói bình thường đóng lúc 8 giờ nhưng Chủ nhật này bảo trì hệ thống nên đóng sớm hai tiếng, đáp án là 6 giờ.",
+    },
+  },
+  vl2: {
+    what: "Nghe 3 đoạn hội thoại hằng ngày hoặc nơi làm việc, mỗi hội thoại gồm 4 câu hỏi về bối cảnh, chi tiết và thái độ người nói.",
+    standardCount: "12 câu (3 hội thoại × 4 câu)",
+    time: "Nằm trong tổng 40 phút phần Nghe; có khoảng 15 giây đọc trước bốn câu hỏi của từng đoạn.",
+    scoring: "Tính vào điểm Nghe VSTEP (thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Tranh thủ 15 giây đọc câu hỏi để biết mình sắp nghe về ai, ở đâu và có vấn đề gì.",
+      "Bám theo thứ tự câu hỏi: thông thường 4 câu hỏi đi theo đúng mạch thời gian của đoạn hội thoại.",
+      "Chú ý giọng điệu đồng tình, ngạc nhiên hay từ chối khéo để trả lời câu hỏi thái độ.",
+    ],
+    pitfalls: [
+      "Chỉ tập trung vào một người nói mà bỏ sót câu chốt quyết định của người kia.",
+      "Bỏ lỡ câu hỏi cuối về bước tiếp theo do nghe chưa hết đoạn.",
+    ],
+    sample: {
+      prompt: "Hai đồng nghiệp bàn chuyện dời lịch họp dự án sang chiều thứ Năm:",
+      english: "Why does the woman suggest moving the meeting?",
+      options: ["A. The projector is broken.", "B. The client arrives later than planned.", "C. She has a dentist appointment.", "D. The report is still incomplete."],
+      answer: "B. The client arrives later than planned.",
+      why: "Lắng nghe mệnh đề sau “because” hoặc “since” khi người phụ nữ nêu lý do đổi lịch.",
+    },
+  },
+  vl3: {
+    what: "Nghe 3 bài nói chuyện, bài giảng ngắn hoặc phỏng vấn chuyên sâu hơn, mỗi bài 5 câu hỏi kiểm tra ý chính, chi tiết và suy luận (mức B2–C1).",
+    standardCount: "15 câu (3 bài nói × 5 câu)",
+    time: "Nằm trong tổng 40 phút phần Nghe; có khoảng 20 giây đọc trước 5 câu hỏi của mỗi bài.",
+    scoring: "Tính vào điểm Nghe VSTEP (thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Đọc trước 5 câu hỏi để chia bài nói thành các chặng thông tin (mở đầu → nguyên nhân/ví dụ → kết luận).",
+      "Nghe các cụm chuyển ý như “first”, “however”, “as a result”, “the main drawback” để biết câu trả lời sắp xuất hiện.",
+      "Với câu suy luận, kết hợp quan điểm chung của diễn giả thay vì tìm từ trùng nguyên văn.",
+    ],
+    pitfalls: [
+      "Bị rối khi gặp một từ chuyên ngành lạ rồi bỏ lỡ cả phần sau dù câu hỏi không hỏi từ đó.",
+      "Nhầm ví dụ minh họa nhỏ với ý chính của cả bài giảng.",
+    ],
+    sample: {
+      prompt: "Bài nói ngắn về lợi ích của công viên nhỏ trong khu đô thị đông dân:",
+      english: "What is the main topic of the talk?",
+      options: ["A. Building wider highways", "B. Small green spaces in crowded cities", "C. Traditional rural farming", "D. Indoor office plants"],
+      answer: "B. Small green spaces in crowded cities",
+      why: "Câu mở đầu và phần tóm kết của bài giảng luôn nhắc lại chủ đề bao quát nhất.",
+    },
+  },
+  vr1: {
+    what: "Bài đọc thứ nhất trong 4 bài đọc VSTEP, chủ đề đời sống quen thuộc (khoảng bậc 3 / B1), gồm 10 câu hỏi.",
+    standardCount: "10 câu (Bài đọc 1/4)",
+    time: "Nằm trong 60 phút chung của phần Đọc (nên dành khoảng 12–13 phút cho bài này để dư giờ cho bài 3 và 4).",
+    scoring: "Tính vào điểm Đọc VSTEP (40 câu quy ra thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Đọc tiêu đề và câu đầu mỗi đoạn trong 1 phút để nắm bản đồ bài viết.",
+      "Trả lời nhóm câu hỏi chi tiết và từ đồng nghĩa theo đúng thứ tự đoạn văn, giữ câu hỏi ý chính lại cuối cùng.",
+      "Đối chiếu lại đúng dòng chứa bằng chứng trước khi chốt đáp án.",
+    ],
+    pitfalls: [
+      "Mất quá nhiều thời gian cho bài đầu khiến thiếu giờ ở bài học thuật cuối cùng.",
+      "Suy diễn bằng kiến thức ngoài đời thay vì căn cứ vào nội dung bài viết.",
+    ],
+    sample: {
+      prompt: "Bài giới thiệu một nhóm chạy bộ cộng đồng cuối tuần ở thành phố:",
+      english: "According to paragraph 2, how can beginners join the group?",
+      options: ["A. Pay an annual fee online", "B. Show up at the park gate on Saturday morning", "C. Submit a medical report first", "D. Run at least ten kilometers alone"],
+      answer: "B. Show up at the park gate on Saturday morning",
+      why: "Tìm từ khóa “beginners” trong đoạn 2 sẽ thấy hướng dẫn đăng ký trực tiếp tại cổng công viên.",
+    },
+  },
+  vr2: {
+    what: "Bài đọc thứ hai ở mức B1–B2 (khoảng 450–500 từ), gồm 10 câu hỏi kiểm tra thông tin chi tiết, đại từ thay thế và mục đích đoạn văn.",
+    standardCount: "10 câu (Bài đọc 2/4)",
+    time: "Nằm trong 60 phút phần Đọc (nên dành khoảng 14–15 phút).",
+    scoring: "Tính vào điểm Đọc VSTEP (thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Với câu hỏi đại từ (“they”, “it”, “this”), đọc kỹ câu ngay trước nó và kiểm tra số ít / số nhiều.",
+      "Với câu hỏi “NOT true”, gạch từng ý đã tìm thấy trong bài để loại trừ chắc chắn.",
+      "Chú ý cách diễn đạt lại bằng từ đồng nghĩa giữa bài đọc và phương án đúng.",
+    ],
+    pitfalls: [
+      "Chọn phương án lặp nguyên văn một từ trong bài nhưng bị đảo ngược nghĩa khẳng định / phủ định.",
+      "Đọc quá lướt các từ hạn định như “only”, “rarely”, “most”.",
+    ],
+    sample: {
+      prompt: "Câu hỏi tìm từ thay thế trong bài đọc về thư viện số:",
+      english: "The word “they” in paragraph 3 refers to ____.",
+      options: ["A. printed books", "B. local schools", "C. library members", "D. older computers"],
+      answer: "C. library members",
+      why: "Thay lần lượt từng phương án vào vị trí của “they” xem câu có khớp nghĩa và đúng chủ thể hành động hay không.",
+    },
+  },
+  vr3: {
+    what: "Bài đọc thứ ba ở mức B2, nội dung xã hội hoặc khoa học thường thức, gồm 10 câu hỏi có thêm câu đoán nghĩa từ theo ngữ cảnh và suy luận.",
+    standardCount: "10 câu (Bài đọc 3/4)",
+    time: "Nằm trong 60 phút phần Đọc (nên dành khoảng 15–16 phút).",
+    scoring: "Tính vào điểm Đọc VSTEP (thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Với câu hỏi từ vựng, đọc trọn câu chứa từ đó và câu liền kề để bắt manh mối giải thích hoặc tương phản.",
+      "Phân biệt rõ ý của tác giả với quan điểm của người khác được trích dẫn trong bài.",
+      "Nếu bí một câu quá 90 giây, chọn phương án khả dĩ nhất rồi đi tiếp để kịp làm Bài 4.",
+    ],
+    pitfalls: [
+      "Chọn nghĩa phổ biến nhất của từ thay vì nghĩa đúng trong ngữ cảnh bài đọc.",
+      "Bỏ trống câu hỏi khi hết giờ (thi VSTEP không trừ điểm câu sai).",
+    ],
+    sample: {
+      prompt: "Câu hỏi đoán nghĩa từ trong ngữ cảnh bài viết về làm việc từ xa:",
+      english: "The word “flexible” in paragraph 2 is closest in meaning to ____.",
+      options: ["A. adaptable", "B. expensive", "C. permanent", "D. strict"],
+      answer: "A. adaptable",
+      why: "Đoạn văn nói nhân viên được đổi khung giờ theo lịch gia đình, nên “flexible” đồng nghĩa với “adaptable” (linh hoạt).",
+    },
+  },
+  vr4: {
+    what: "Bài đọc thứ tư ở mức B2–C1, mang tính phân tích hoặc học thuật sâu hơn, gồm 10 câu hỏi về lập luận, giọng điệu tác giả và câu chèn ý.",
+    standardCount: "10 câu (Bài đọc 4/4)",
+    time: "Nằm trong 60 phút phần Đọc (nên dành khoảng 16–18 phút).",
+    scoring: "Tính vào điểm Đọc VSTEP (thang 0–10, làm tròn 0,5).",
+    steps: [
+      "Theo dõi mạch lập luận từng đoạn: tác giả đang nêu hiện tượng, so sánh hai giả thuyết hay phản biện?",
+      "Với câu hỏi giọng điệu (tone/attitude), để ý các tính từ và trạng từ đánh giá như “promising”, “cautious”, “overstated”.",
+      "Chừa 2 phút cuối kiểm tra phiếu trả lời để bảo đảm cả 40 câu Đọc đều đã chọn.",
+    ],
+    pitfalls: [
+      "Chọn đáp án mang thái độ cực đoan (“completely useless”, “always”) khi bài viết thực tế phân tích cân bằng.",
+      "Hết giờ ngay ở bài 4 vì tốn quá nhiều phút cho các bài trước.",
+    ],
+    sample: {
+      prompt: "Câu hỏi thái độ tác giả trong bài phân tích trí tuệ nhân tạo hỗ trợ y tế:",
+      english: "What is the author's attitude toward diagnostic software?",
+      options: ["A. Cautiously optimistic", "B. Completely hostile", "C. Indifferent", "D. Purely humorous"],
+      answer: "A. Cautiously optimistic",
+      why: "Bài viết ghi nhận lợi ích phát hiện sớm nhưng nhắc vẫn cần bác sĩ kiểm chứng — tức là lạc quan có thận trọng.",
+    },
+  },
+  vw1: {
+    what: "Viết một bức thư hoặc email dài tối thiểu 120 từ phản hồi một tình huống thực tế (thư thân mật cho bạn hoặc thư trang trọng cho cơ quan/đối tác).",
+    standardCount: "1 bài (chiếm 1/3 điểm Viết)",
+    time: "20 phút (nằm trong 60 phút kỹ năng Viết).",
+    scoring: "Thang 0–10 (chiếm 1/3 tổng điểm Viết): đánh giá mức hoàn thành mọi ý đề hỏi, tổ chức thư, vốn từ và độ chính xác ngữ pháp.",
+    steps: [
+      "Xác định ngay văn phong (thân mật hay trang trọng) và gạch ra đủ 3–4 ý đề bài yêu cầu trả lời.",
+      "Viết theo bố cục chuẩn: Lời chào → Lý do viết thư → Thân thư trả lời đủ từng câu hỏi của đề → Lời kết và ký tên.",
+      "Đếm số chữ đạt trên 120 từ và dành 3 phút cuối soát lỗi thì, giới từ, chính tả.",
+    ],
+    pitfalls: [
+      "Bỏ sót một ý phụ trong đề bài (ví dụ đề hỏi 3 câu nhưng chỉ trả lời 2).",
+      "Lẫn lộn giọng thân mật và trang trọng trong cùng một bức thư.",
+    ],
+    sample: {
+      prompt: "Đề mẫu: Viết email khoảng 120 từ phản hồi bạn cùng lớp hỏi kinh nghiệm học buổi tối và rủ cùng lập nhóm ôn tập.",
+      answer: "Hi Minh,\n\nThanks for your message. I am happy to share how I organize my evening study...\n\nBest,\nAn",
+      why: "Mở đầu thân mật đúng đối tượng, trả lời lần lượt mọi ý đề hỏi và kết thư tự nhiên.",
+    },
+  },
+  vw2: {
+    what: "Viết một bài luận dài tối thiểu 250 từ trình bày quan điểm, phân tích ưu nhược điểm hoặc nêu nguyên nhân – giải pháp cho một vấn đề xã hội.",
+    standardCount: "1 bài (chiếm 2/3 điểm Viết)",
+    time: "40 phút (nằm trong 60 phút kỹ năng Viết).",
+    scoring: "Thang 0–10 (chiếm 2/3 tổng điểm Viết): chấm tính thuyết phục, mạch lạc giữa các đoạn, sự đa dạng từ vựng B2–C1 và ngữ pháp.",
+    steps: [
+      "Dành 5 phút lập dàn ý 4 đoạn: Mở bài (dẫn đề + nêu rõ lập trường) → Thân bài 1 (luận điểm + giải thích + ví dụ) → Thân bài 2 (luận điểm 2 hoặc phản biện cân bằng) → Kết bài.",
+      "Mỗi thân đoạn bắt đầu bằng câu chủ đề rõ ràng và dùng từ nối tự nhiên (However, Furthermore, As a result).",
+      "Bảo đảm độ dài từ 250 chữ trở lên, dành 5 phút cuối soát lỗi ngữ pháp và lặp từ.",
+    ],
+    pitfalls: [
+      "Viết dưới 250 từ hoặc chỉ liệt kê ý mà không giải thích và không có ví dụ.",
+      "Đưa quá nhiều ý rời rạc trong một đoạn khiến bài thiếu chiều sâu.",
+    ],
+    sample: {
+      prompt: "Khung mở bài mẫu cho đề bàn về lợi ích và mặt trái của học trực tuyến:",
+      answer: "Online learning has transformed how adults and university students access education. While studying through a screen offers unmatched convenience, I believe a blended model works best because learners still need direct human interaction.",
+      why: "Giới thiệu ngắn bối cảnh rồi nêu thẳng quan điểm cân bằng, mở đường rõ cho hai thân đoạn phía sau.",
+    },
+  },
+  vs1: {
+    what: "Phần 1 Nói (Tương tác xã hội): trả lời các câu hỏi ngắn về 2 chủ đề đời sống quen thuộc (sở thích, công việc, đi lại, thói quen...).",
+    standardCount: "1 phần (2 chủ đề, 6 câu hỏi ngắn)",
+    time: "Khoảng 3 phút, không có thời gian chuẩn bị dài (có 15 giây đọc qua các câu hỏi).",
+    scoring: "Tính vào điểm Nói VSTEP (thang 0–10): chấm phát âm, độ trôi chảy, từ vựng và ngữ pháp tự nhiên.",
+    steps: [
+      "Trả lời trực tiếp từng câu hỏi rồi mở rộng thêm 1–2 câu nêu lý do hoặc ví dụ ngắn thay vì chỉ nói Yes/No.",
+      "Giữ tốc độ vừa phải, nói rõ âm cuối và chuyển tự nhiên từ chủ đề 1 sang chủ đề 2.",
+      "Dùng các cụm mở lời quen thuộc như “Actually…”, “In my free time…”, “The main reason is…”.",
+    ],
+    pitfalls: [
+      "Trả lời quá cộc lốc 3–4 từ khiến giám khảo không đủ dữ liệu đánh giá trình độ.",
+      "Nói lan man quá lâu ở câu đầu tiên rồi hết giờ cho các câu sau.",
+    ],
+    sample: {
+      prompt: "Chủ đề mẫu: Thói quen đọc sách và buổi cuối tuần.",
+      answer: "I usually read for twenty minutes before bed because it helps me unwind after looking at screens all day. Most of the time, I choose short biographies or practical books about health.",
+      why: "Trả lời thẳng tần suất, thêm lý do và loại sách cụ thể trong hai câu gọn gàng.",
+    },
+  },
+  vs2: {
+    what: "Phần 2 Nói (Thảo luận giải pháp): nhận một tình huống cùng 3 phương án gợi ý; chọn 1 phương án tốt nhất và giải thích vì sao không chọn 2 phương án còn lại.",
+    standardCount: "1 phần (1 tình huống, 3 lựa chọn)",
+    time: "1 phút chuẩn bị và tối đa 3 phút trình bày.",
+    scoring: "Tính vào điểm Nói VSTEP (thang 0–10): chấm khả năng lập luận so sánh, liên kết ý và sử dụng từ vựng phù hợp ngữ cảnh.",
+    steps: [
+      "Trong 1 phút chuẩn bị: chốt ngay 1 lựa chọn dễ nói nhất, ghi 2 lý do ủng hộ và 1 hạn chế cho mỗi phương án bị loại.",
+      "Nói theo khung 4 bước: Nhắc lại tình huống + chốt lựa chọn → 2 lý do chọn → Lý do loại 2 phương án kia → Kết luận ngắn.",
+      "Dùng từ nối so sánh rõ ràng: “Compared to…”, “On the other hand…”, “Although it sounds appealing…”.",
+    ],
+    pitfalls: [
+      "Chỉ nói về phương án mình chọn mà quên giải thích vì sao không chọn hai phương án còn lại.",
+      "Lưỡng lự không chốt rõ phương án nào là lựa chọn cuối cùng.",
+    ],
+    sample: {
+      prompt: "Tình huống mẫu: Chọn quà chia tay đồng nghiệp giữa sách, cây để bàn và bữa tối chung.",
+      answer: "If I had to choose a farewell gift, I would go with a team dinner because shared memories last longer than objects. A book can be hard to pick if we do not know their exact taste, and a desk plant might be inconvenient to carry home.",
+      why: "Chốt ngay lựa chọn, nêu lý do thuyết phục và loại hợp lý hai phương án còn lại.",
+    },
+  },
+  vs3: {
+    what: "Phần 3 Nói (Phát triển chủ đề): trình bày một bài nói có tổ chức về chủ đề lớn (dựa theo 3 ý gợi ý trên sơ đồ hoặc ý riêng) và trả lời ngắn các câu hỏi mở rộng.",
+    standardCount: "1 phần (1 chủ đề + 3 câu hỏi mở rộng)",
+    time: "1 phút chuẩn bị và tối đa 3 phút nói + trả lời mở rộng.",
+    scoring: "Tính vào điểm Nói VSTEP (thang 0–10): phần phân loại rõ nhất mức B2 và C1 qua chiều sâu lập luận và cấu trúc câu.",
+    steps: [
+      "Trong 1 phút chuẩn bị: chọn 2–3 ý gợi ý trên màn hình, gắn cho mỗi ý một ví dụ đời thực ngắn gọn.",
+      "Mở bài giới thiệu chủ đề → Lần lượt phát triển từng ý có từ nối (First of all, Second, Finally) → Chốt lại bằng một câu tóm tắt → Trả lời thêm các câu hỏi mở rộng cuối đề.",
+      "Giữ bình tĩnh nếu vấp từ: diễn đạt bằng cụm từ đơn giản hơn thay vì im lặng quá lâu.",
+    ],
+    pitfalls: [
+      "Đọc nguyên văn 3 cụm từ gợi ý trên đề mà không giải thích hay thêm ví dụ.",
+      "Quên trả lời phần câu hỏi mở rộng phía dưới đề.",
+    ],
+    sample: {
+      prompt: "Chủ đề mẫu: Lợi ích của việc học ngoại ngữ đối với người đi làm (cơ hội nghề nghiệp, mở rộng hiểu biết, tự tin du lịch).",
+      answer: "Learning a foreign language brings major benefits to working adults. First, it opens up better career opportunities because many companies collaborate with international partners. Second, reading news or books in another language broadens our perspective...",
+      why: "Có câu mở chủ đề, triển khai từng ý bằng lý do và ví dụ rõ ràng.",
+    },
+  },
 };
 
 /** Đếm số câu theo từng phần có mặt trong danh sách steps của một đề thi. */
@@ -389,7 +643,12 @@ export const EXAM_MODE_INFO = {
 } as const;
 
 export function modeSummary(set: ExamSet, mode: "that" | "luyen"): string {
+  if (set === "vstep-1") {
+    return mode === "luyen"
+      ? "Chế độ luyện đề VSTEP: có hướng dẫn trước từng phần và nút gợi ý không lộ đáp án, không giới hạn giờ, nghe lại tự do. Không quy ra điểm chính thức."
+      : "Đúng nhịp thi VSTEP bậc 3–5: Nghe 35 câu phát một lần, Đọc 40 câu (60 phút), Viết 2 bài (60 phút) và Nói 3 phần. Nộp xong có khoảng điểm ước tính thang 10.";
+  }
   if (mode === "luyen") return EXAM_MODE_INFO.luyen.summary;
-  if (set === "noi-1" || set === "viet-1") return "Đúng giờ chuẩn bị và làm bài từng câu, không có gợi ý. Nộp xong so với bài mẫu hoặc nhờ AI chấm.";
+  if (set === "noi-1" || set === "noi-2" || set === "viet-1" || set === "viet-2") return "Đúng giờ chuẩn bị và làm bài từng câu, không có gợi ý. Nộp xong so với bài mẫu hoặc nhờ AI chấm.";
   return EXAM_MODE_INFO.that.summary;
 }

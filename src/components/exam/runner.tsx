@@ -7,7 +7,7 @@ import { advanceClock, CLOCK_TICK_MS, clockSample, remainingSeconds, type ClockS
 import { EXAM_MODE_INFO, examPartList, modeSummary } from "@/lib/exam-guide.ts";
 import type { ExamHint } from "@/lib/exam-hint.ts";
 import type { ExamView, ListenPhase, RawAnswer, SaveInput } from "@/lib/exam-store.ts";
-import { EXAMS } from "@/lib/exam.ts";
+import { EXAMS, isVstep } from "@/lib/exam.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { primeAudio } from "../player/audio.tsx";
 import { useSpeechSupport } from "../player/speech.tsx";
@@ -207,8 +207,12 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const pause = () => { if (timed && !over) syncClock(); setSheetOpen(false); setRunning(false); void save(); };
 
   const kind = EXAMS[exam.set].kind;
+  const vstep = isVstep(exam.set);
   const speaking = kind === "noi";
-  const hasAudio = kind === "nghe-doc" || speaking;
+  const hasAudio = kind === "nghe-doc" || speaking || vstep;
+  const hasMic = speaking || vstep;
+  const backHref = vstep ? "/vstep" : "/toeic";
+  const backLabel = vstep ? "Về VSTEP" : "Về TOEIC";
   const total = exam.total;
   const place = step.mode === "doc" ? PART_NAME[activePart] : PART_NAME[step.part];
   const currentPartCount = parts.find((p) => p.part === (introPart ?? activePart))?.count ?? 0;
@@ -217,7 +221,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b border-ke bg-mat">
         <div className="khung flex min-h-16 items-center gap-3 sm:gap-4">
-          {running ? <button type="button" className="noi min-h-11 shrink-0" onClick={pause}>Tạm dừng</button> : <Link href="/toeic" className="noi inline-flex min-h-11 shrink-0 items-center">Về TOEIC</Link>}
+          {running ? <button type="button" className="noi min-h-11 shrink-0" onClick={pause}>Tạm dừng</button> : <Link href={backHref} className="noi inline-flex min-h-11 shrink-0 items-center">{backLabel}</Link>}
           <h1 className="min-w-0 flex-1 truncate text-center text-base">
             {SET_NAME[exam.set]}
             {practice && <span className="ml-2 hidden rounded-o bg-bang-nhat px-2 py-0.5 text-xs font-semibold text-bang sm:inline">Luyện có gợi ý</span>}
@@ -247,6 +251,12 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
               </>}
               {speaking && <><li>{practice ? "Xem gợi ý, chuẩn bị xong rồi bấm Bắt đầu nói." : "Máy đếm giờ chuẩn bị rồi tự bật micro. Nói cho tới khi hết giờ hoặc bấm “Nói xong rồi”."}</li><li>Trình duyệt chuyển lời bạn nói thành chữ; trang chỉ lưu phần chữ.</li></>}
               {kind === "viet" && <><li>Năm câu tả ảnh, hai email và một bài nêu ý kiến.{!practice && " Hết giờ mỗi phần sẽ nhắc, sang phần kế không quay lại."}</li></>}
+              {vstep && <>
+                <li>Nghe (35 câu, 40 phút): {practice ? "nghe lại tự do, có gợi ý từng câu không lộ đáp án." : "mỗi đoạn phát một lần rồi tự sang câu."}</li>
+                <li>Đọc (40 câu, 60 phút): 4 bài đọc từ B1 đến C1, đi lại tự do qua phiếu trả lời.</li>
+                <li>Viết (2 bài, 60 phút): thư/email tối thiểu 120 từ (20 phút) và bài luận tối thiểu 250 từ (40 phút).</li>
+                <li>Nói (3 phần, 12 phút): tương tác xã hội, thảo luận giải pháp và phát triển chủ đề.</li>
+              </>}
               <li>Có việc thì bấm Tạm dừng, lúc nào quay lại cũng tiếp đúng chỗ đang dở.</li>
             </ul>
           ) : (
@@ -266,7 +276,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
             {!fresh && <button type="button" className="nut nut-vien" onClick={() => setAsking(true)}>Nộp bài luôn</button>}
           </div>
 
-          {fresh && <RoomCheck hasAudio={hasAudio} hasMic={speaking} micSupport={support} />}
+          {fresh && <RoomCheck hasAudio={hasAudio} hasMic={hasMic} micSupport={support} />}
           <PartGuideTabs parts={parts} />
         </main>
       ) : introPart ? (
@@ -325,7 +335,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
         <p className="mt-2">
           {total - count > 0 ? `Còn ${total - count} câu chưa làm${practice ? "" : ", sẽ tính là sai"}.` : `Bạn đã làm đủ ${total} câu.`}
           {" "}
-          {over ? "Bạn có thể làm nốt, kết quả sẽ ghi là làm quá giờ." : practice ? "Bài luyện không quy ra điểm TOEIC, nộp xong sẽ mở toàn bộ đáp án và lời giải." : "Nộp rồi thì không sửa được nữa."}
+          {over ? "Bạn có thể làm nốt, kết quả sẽ ghi là làm quá giờ." : practice ? `Bài luyện không quy ra điểm ${vstep ? "VSTEP" : "TOEIC"}, nộp xong sẽ mở toàn bộ đáp án và lời giải.` : "Nộp rồi thì không sửa được nữa."}
         </p>
         {problem && <p role="alert" className="mt-3 font-semibold text-sai">{problem}</p>}
         <div className="mt-6 flex flex-wrap justify-end gap-3">

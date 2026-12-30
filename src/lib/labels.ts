@@ -27,6 +27,10 @@ export const PART_NAME: Record<Part, string> = {
   p5: "Part 5: điền câu", p6: "Part 6: điền đoạn", p7: "Part 7: đọc hiểu",
   s1: "Câu 1–2: đọc to", s2: "Câu 3–4: tả ảnh", s3: "Câu 5–7: trả lời câu hỏi", s4: "Câu 8–10: trả lời theo thông tin", s5: "Câu 11: nêu ý kiến",
   w1: "Câu 1–5: viết câu theo ảnh", w2: "Câu 6–7: trả lời email", w3: "Câu 8: bài nêu ý kiến",
+  vl1: "Nghe Phần 1: thông báo ngắn", vl2: "Nghe Phần 2: hội thoại", vl3: "Nghe Phần 3: bài nói chuyện",
+  vr1: "Đọc Bài 1 (B1)", vr2: "Đọc Bài 2 (B1–B2)", vr3: "Đọc Bài 3 (B2)", vr4: "Đọc Bài 4 (B2–C1)",
+  vw1: "Viết Bài 1: viết thư / email", vw2: "Viết Bài 2: bài luận",
+  vs1: "Nói Phần 1: tương tác xã hội", vs2: "Nói Phần 2: thảo luận giải pháp", vs3: "Nói Phần 3: phát triển chủ đề",
 };
 export const PART_GUIDE: Record<Part, string> = {
   p1: "Nghe bốn câu, chọn câu tả đúng bức ảnh.", p2: "Nghe một câu nói và ba lời đáp, chọn lời đáp hợp nhất.",
@@ -35,9 +39,22 @@ export const PART_GUIDE: Record<Part, string> = {
   s1: "Chuẩn bị rồi đọc to đoạn văn.", s2: "Nhìn ảnh rồi tả bằng tiếng Anh.", s3: "Trả lời câu hỏi phỏng vấn.",
   s4: "Xem thông tin rồi trả lời người gọi điện.", s5: "Nêu ý kiến, có lý do và ví dụ.",
   w1: "Viết một câu tả ảnh, dùng cả hai chữ đã cho.", w2: "Đọc email rồi viết thư trả lời.", w3: "Viết bài nêu ý kiến, có lý do và ví dụ.",
+  vl1: "Nghe từng thông báo hoặc chỉ dẫn ngắn một lần rồi chọn đáp án đúng.",
+  vl2: "Đọc trước bốn câu hỏi, nghe hội thoại rồi trả lời.",
+  vl3: "Đọc trước năm câu hỏi, nghe bài nói hoặc bài giảng rồi trả lời.",
+  vr1: "Đọc bài văn thứ nhất rồi trả lời mười câu hỏi.",
+  vr2: "Đọc bài văn thứ hai rồi trả lời mười câu hỏi.",
+  vr3: "Đọc bài văn thứ ba rồi trả lời mười câu hỏi.",
+  vr4: "Đọc bài văn học thuật rồi trả lời mười câu hỏi.",
+  vw1: "Viết thư hoặc email dài tối thiểu 120 từ theo đúng yêu cầu đề (chiếm 1/3 điểm Viết).",
+  vw2: "Viết bài luận dài tối thiểu 250 từ nêu quan điểm có lý do và ví dụ (chiếm 2/3 điểm Viết).",
+  vs1: "Trả lời tự nhiên các câu hỏi về hai chủ đề quen thuộc hằng ngày.",
+  vs2: "Chọn một giải pháp tốt nhất trong ba gợi ý, giải thích lý do chọn và lý do không chọn hai phương án còn lại.",
+  vs3: "Phát triển chủ đề theo dàn ý gợi ý rồi trả lời các câu hỏi mở rộng.",
 };
 export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
   "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
+  "vstep-1": "Đề VSTEP số 1 (B1–C1)",
 };
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
 
