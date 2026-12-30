@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+import { stories } from "../../content/truyen/index.ts";
+import { signUp } from "./chung.ts";
+
+test("tìm truyện không dấu, lưu, tra từ, nghe, dịch và làm bài", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/truyen");
+  await page.getByLabel("Tên truyện").fill("ngum nuoc");
+  await page.getByRole("combobox", { name: "Trình độ" }).selectOption("A1");
+  await page.getByLabel("Bộ truyện").selectOption("Aesop");
+  await page.getByRole("button", { name: "Tìm truyện" }).click();
+  await expect(page.locator("main li")).toHaveCount(1);
+  await page.getByRole("button", { name: /^Lưu truyện/ }).click();
+  await expect(page.getByRole("button", { name: /^Bỏ lưu/ })).toBeVisible();
+  await page.getByRole("link", { name: "Đã lưu" }).click();
+  await page.getByRole("link", { name: /Ngụm nước/ }).click();
+  const first = stories[0];
+  const block = page.locator("article ol li");
+  await expect(block).toHaveCount(first.paras.length);
+  const html = await page.content();
+  expect(html).not.toContain(first.paras[0][1]);
+  expect(html).not.toContain(first.questions[0][4]);
+  await block.first().getByText("crow", { exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("con quạ")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await block.first().getByRole("button", { name: "Xem bản dịch" }).click();
+  await expect(page.getByText(first.paras[0][1])).toBeVisible();
+  await page.getByRole("button", { name: "Nghe cả truyện" }).click();
+  const audio = page.locator("audio");
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime), { timeout: 10000 }).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await page.getByRole("button", { name: "Nghe tiếp" }).click();
+  await expect(page.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = el.duration - 0.2; });
+  await expect(block.nth(1)).toHaveAttribute("aria-current", "step");
+  await block.nth(2).getByRole("button", { name: "Nghe đoạn 3" }).click();
+  await expect(block.nth(2).getByText("Dừng đoạn 3")).toBeVisible();
+  await block.nth(2).getByText("Dừng đoạn 3").click();
+  await page.getByRole("link", { name: "Kệ truyện" }).click();
+  await expect(page.getByText("Đọc tiếp đoạn 3").first()).toBeVisible();
+  await page.goto("/truyen/qua");
+  await expect(block.nth(2)).toHaveAttribute("aria-current", "step");
+  for (const [i, [, answer, , , why]] of first.questions.entries()) {
+    await page.getByRole("radio", { name: answer, exact: true }).check();
+    await page.getByRole("button", { name: "Kiểm tra" }).click();
+    await expect(page.getByText(why)).toBeVisible();
+    await page.getByRole("button", { name: i === 4 ? "Xem kết quả" : "Câu tiếp theo" }).click();
+  }
+  await expect(page.getByText("Bạn trả lời đúng 5 trên 5 câu.")).toBeVisible();
+});

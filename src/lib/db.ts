@@ -77,6 +77,13 @@ const MIGRATIONS = [
   CREATE INDEX ai_calls_by_day ON ai_calls(day, created_at);
   CREATE INDEX ai_calls_by_user_day ON ai_calls(user_id, day);
   `,
+  `
+  CREATE TABLE story_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, saved INTEGER NOT NULL DEFAULT 0, paragraph INTEGER, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (user_id, slug)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });
