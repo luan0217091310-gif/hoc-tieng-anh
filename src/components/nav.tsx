@@ -18,7 +18,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
     <>
       <header className="tren-bang bg-bang text-white">
         <div className="khung flex min-h-14 items-center gap-4 whitespace-nowrap lg:gap-6">
-          <Link href="/hom-nay" className="mr-auto py-2 font-bold">Học tiếng Anh</Link>
+          <Link href="/hom-nay" className="mr-auto py-2 font-bold">CapyUp</Link>
           <nav aria-label="Các mục chính" className="hidden md:flex lg:gap-1">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={at(l.href)}
