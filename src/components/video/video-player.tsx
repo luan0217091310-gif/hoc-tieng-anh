@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { findCueAt, VIDEO_LICENSE, VIDEO_SOURCE, VIDEO_SOURCE_URL, type VideoLesson } from "@content/video/kieu.ts";
 import { Dictionary, LookupButton, Tap } from "@/components/reader.tsx";
 import { Icon } from "@/components/ui.tsx";
@@ -101,7 +101,7 @@ export function VideoPlayer({
         stopSpeechRef.current = speakLines([["W", cue.en]], rate, () => {
           setPlaying(false);
           if (autoPause || stopAtEnd) {
-            setStatusNote("Đã dừng sau câu này — bấm Lặp lại câu này hoặc Câu sau.");
+            setStatusNote("Đã đọc xong câu này. Bấm Câu sau để nghe tiếp.");
           }
         });
       } else {
@@ -152,23 +152,32 @@ export function VideoPlayer({
       return;
     }
 
+    // Xét câu đang phát trước khi chuyển câu. Quá nửa giây là người học tự tua đi, không phải phát lố.
+    if (autoPause && !el.paused && autoPausedCueRef.current !== cueIndex && t >= activeCue.end - 0.06 && t < activeCue.end + 0.5) {
+      autoPausedCueRef.current = cueIndex;
+      el.pause();
+      setPlaying(false);
+      setStatusNote("Đã dừng cuối câu. Bấm Phát để sang câu sau.");
+      return;
+    }
+
     const found = findCueAt(video.cues, t);
     if (found >= 0 && found !== cueIndex) {
       setCueIndex(found);
       autoPausedCueRef.current = -1;
     }
-
-    if (autoPause && !el.paused) {
-      const targetIdx = found >= 0 ? found : cueIndex;
-      const cue = video.cues[targetIdx];
-      if (cue && t >= cue.end - 0.06 && autoPausedCueRef.current !== targetIdx) {
-        autoPausedCueRef.current = targetIdx;
-        el.pause();
-        setPlaying(false);
-        setStatusNote("Đã tự dừng sau câu này — bấm Lặp lại câu này hoặc Phát tiếp.");
-      }
-    }
   };
+
+  // Trình duyệt chỉ báo giờ khoảng bốn lần mỗi giây, không đủ để dừng đúng cuối câu: lúc đang phát thì tự xem giờ ở mỗi khung hình.
+  const watchTime = useEffectEvent(handleTimeUpdate);
+  useEffect(() => {
+    if (!playing) return;
+    let id = requestAnimationFrame(function tick() {
+      watchTime();
+      id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [playing]);
 
   // Khi người học chạm vào một từ tiếng Anh để tra nghĩa, tự tạm dừng video để đọc thoải mái.
   const handleWordAreaClick = (e: React.MouseEvent) => {
@@ -259,7 +268,7 @@ export function VideoPlayer({
 
             {/* Thanh điều khiển học từng câu */}
             <div className="space-y-4 rounded-khoi border border-ke bg-mat p-4 sm:p-5">
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:px-4!">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:px-2! sm:[&>button]:px-4! lg:[&>button]:px-3!">
                 <button type="button" onClick={() => jumpToCue(cueIndex - 1, playing)} disabled={cueIndex === 0} className="nut nut-vien">
                   Câu trước
                 </button>
