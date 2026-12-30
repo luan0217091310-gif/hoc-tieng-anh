@@ -4,6 +4,8 @@
  *
  * Dùng:
  *   KHO_DIR=C:/Users/Edit/kho-tieng-anh node scripts/trich-voa-video.mjs
+ *   … node scripts/trich-voa-video.mjs ten-bai=MA_VIDEO   # thêm một video chưa có trong bài học
+ *   … node scripts/trich-voa-video.mjs --mo-ta            # in thêm lời giới thiệu của VOA
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,11 +15,14 @@ const KHO = process.env.KHO_DIR?.trim() || "C:/Users/Edit/kho-tieng-anh";
 const ZIM = path.join(KHO, "tho", "voa", "voa.zim");
 const OUT = path.join(KHO, "video");
 
+/** Lấy đúng những video đang có trong bài học, cộng video mới muốn xem thử: `ten-bai=MA_VIDEO`. */
+const { VIDEOS } = await import("../content/video.ts");
 const TARGETS = [
-  { slug: "huong-dan-chi-duong", voaId: "QI_aKxyAhmo" },
-  { slug: "poison-the-well", voaId: "TEfLTDq9Td8" },
-  { slug: "ngu-phap-tap-the-duc-1", voaId: "ZvlUcroUMPo" },
-  { slug: "ngu-phap-tap-the-duc-2", voaId: "DnI-3MBt_sE" },
+  ...VIDEOS.map((v) => ({ slug: v.slug, voaId: v.voaId })),
+  ...process.argv.slice(2).filter((a) => a.includes("=")).map((a) => {
+    const cut = a.indexOf("=");
+    return { slug: a.slice(0, cut), voaId: a.slice(cut + 1) };
+  }),
 ];
 
 if (!fs.existsSync(ZIM)) {

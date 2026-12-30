@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { episodes } from "@content/podcast/index.ts";
 import { levels, shows, showIndex } from "@content/podcast/types.ts";
+import { clock } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { Icon } from "@/components/ui.tsx";
-import { clock, Radio } from "./radio.tsx";
+import { Radio } from "./radio.tsx";
 import { progress, timing } from "./store.ts";
 
 export const metadata = { title: "Podcast tiếng Anh" };

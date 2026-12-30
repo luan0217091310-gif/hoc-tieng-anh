@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { shows, showIndex } from "@content/podcast/types.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { audioUrl } from "@/lib/audio-id.ts";
+import { Quiz } from "@/components/quiz.tsx";
+import { answer, redo } from "../actions.ts";
 import { episode, progress, questions, results, timing } from "../store.ts";
 import { Player } from "../player.tsx";
-import { Quiz } from "../quiz.tsx";
 import { Radio } from "../radio.tsx";
 
 export default async function Listen({ params }: PageProps<"/podcast/[slug]">) {
@@ -31,7 +32,7 @@ export default async function Listen({ params }: PageProps<"/podcast/[slug]">) {
     </header>
     <div className="khung max-w-4xl!">
       <Player slug={slug} start={row?.seconds ?? 0} src={audioUrl(e.script)} duration={timing(e).at(-1)!}/>
-      <Quiz slug={slug} questions={questions(e)} initial={results(e, row?.answers)}/>
+      <Quiz slug={slug} questions={questions(e)} initial={results(e, row?.answers)} answer={answer} redo={redo}/>
       <section className="mt-8">
         <h2 className="text-2xl">Từ nên nhớ</h2>
         <dl className="danh-sach mt-3">{e.vocab.map(([word, vi]) =>

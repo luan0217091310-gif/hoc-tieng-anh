@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui.tsx";
-import { answer, redo } from "./actions.ts";
-import type { questions, results } from "./store.ts";
+import type { QuizQuestion, QuizResult } from "@/lib/media-progress.ts";
 
-export function Quiz({ slug, questions: list, initial }: {
-  slug: string; questions: ReturnType<typeof questions>; initial: ReturnType<typeof results>;
+/** Vài câu hỏi sau khi nghe podcast hoặc xem video. `answer` chấm ở máy chủ rồi mới trả lời giải thích về. */
+export function Quiz({ slug, questions: list, initial, answer, redo }: {
+  slug: string; questions: QuizQuestion[]; initial: QuizResult[];
+  answer: (slug: string, index: number, picked: number) => Promise<QuizResult[]>; redo: (slug: string) => Promise<void>;
 }) {
   const [answers, setAnswers] = useState(initial);
   const [busy, setBusy] = useState(false);

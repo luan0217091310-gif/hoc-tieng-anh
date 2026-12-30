@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Dictionary, LookupButton, Tap } from "@/components/reader.tsx";
 import { Icon } from "@/components/ui.tsx";
+import { clock } from "@/lib/labels.ts";
+import { useRememberPosition } from "@/lib/remember-position.ts";
 import { transcript } from "./actions.ts";
-import { clock } from "./radio.tsx";
 
 export function Player({ slug, src, duration, start }: { slug: string; src: string; duration: number; start: number }) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -13,43 +14,12 @@ export function Player({ slug, src, duration, start }: { slug: string; src: stri
   const [rate, setRate] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [unsaved, setUnsaved] = useState(false);
+  const unsaved = useRememberPosition(audio, `/podcast/${slug}/vi-tri`, start);
   const [lines, setLines] = useState<Awaited<ReturnType<typeof transcript>>>([]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const active = lines.findLastIndex(line => line.at <= time);
-
-  useEffect(() => {
-    const el = audio.current!;
-    el.currentTime = start;
-    let last = start;
-    function save() {
-      const pos = el.ended ? 0 : el.currentTime;
-      if (Math.abs(pos - last) < 0.05) return;
-      last = pos;
-      void fetch(`/podcast/${slug}/vi-tri`, {
-        method: "POST", body: JSON.stringify(pos), headers: { "Content-Type": "application/json" }, keepalive: true,
-      }).then(r => {
-        if (r.status !== 204) throw new Error();
-        setUnsaved(false);
-      }).catch(() => { last = -1; setUnsaved(true); });
-    }
-    const tick = setInterval(() => { if (!el.paused) save(); }, 5000);
-    const hide = () => { if (document.hidden) save(); };
-    document.addEventListener("visibilitychange", hide);
-    el.addEventListener("pause", save);
-    el.addEventListener("seeked", save);
-    el.addEventListener("ended", save);
-    return () => {
-      clearInterval(tick);
-      document.removeEventListener("visibilitychange", hide);
-      el.removeEventListener("pause", save);
-      el.removeEventListener("seeked", save);
-      el.removeEventListener("ended", save);
-      save();
-    };
-  }, [slug, start]);
 
   useEffect(() => {
     const list = panel.current;

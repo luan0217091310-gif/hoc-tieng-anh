@@ -1,36 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { findCueAt, type VideoLesson } from "@content/video.ts";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { findCueAt, VIDEO_LICENSE, VIDEO_SOURCE, VIDEO_SOURCE_URL, type VideoLesson } from "@content/video/kieu.ts";
 import { Dictionary, LookupButton, Tap } from "@/components/reader.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { speakLines } from "@/components/voice.ts";
+import { clock } from "@/lib/labels.ts";
+import { savePosition, useRememberPosition } from "@/lib/remember-position.ts";
 
 const SPEEDS = [0.75, 1, 1.25] as const;
 
-function fmtTime(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${m}:${String(r).padStart(2, "0")}`;
-}
-
 export function VideoPlayer({
   video,
+  start,
   hasFile,
   hasPoster,
+  children,
 }: {
-  video: VideoLesson;
+  video: Omit<VideoLesson, "questions">;
+  /** Giây đang xem dở lần trước. */
+  start: number;
   hasFile: boolean;
   hasPoster: boolean;
+  children: ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const stopSpeechRef = useRef<(() => void) | null>(null);
   const stopAtRef = useRef<number | null>(null);
   const autoPausedCueRef = useRef<number>(-1);
 
-  const [cueIndex, setCueIndex] = useState(0);
+  const [cueIndex, setCueIndex] = useState(() => Math.max(0, video.cues.findLastIndex((c) => c.start <= start)));
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState<number>(1);
   const [showEn, setShowEn] = useState(true);
@@ -47,9 +48,18 @@ export function VideoPlayer({
 
   useEffect(() => () => stopSpeech(), [stopSpeech]);
 
+  const url = `/video/${video.slug}/vi-tri`;
+  const unsaved = useRememberPosition(videoRef, url, start);
+
   useEffect(() => {
     if (videoRef.current) videoRef.current.playbackRate = rate;
   }, [rate]);
+
+  // Danh sách lời thoại tự cuộn theo câu đang phát, không kéo cả trang.
+  useEffect(() => {
+    const row = listRef.current?.children[cueIndex] as HTMLElement | undefined;
+    if (row) listRef.current!.scrollTop = row.offsetTop - 8;
+  }, [cueIndex]);
 
   const pauseMedia = useCallback(() => {
     stopSpeech();
@@ -85,19 +95,20 @@ export function VideoPlayer({
       }
 
       // Dự phòng khi máy chưa gắn tệp video VOA: đọc câu hiện tại bằng giọng trình duyệt.
+      void savePosition(url, cue.start).catch(() => {});
       if (shouldPlay) {
         setPlaying(true);
         stopSpeechRef.current = speakLines([["W", cue.en]], rate, () => {
           setPlaying(false);
           if (autoPause || stopAtEnd) {
-            setStatusNote("Đã dừng sau câu này — bấm Lặp lại câu này hoặc Câu sau.");
+            setStatusNote("Đã đọc xong câu này. Bấm Câu sau để nghe tiếp.");
           }
         });
       } else {
         setPlaying(false);
       }
     },
-    [video.cues, hasFile, rate, autoPause, stopSpeech],
+    [video.cues, url, hasFile, rate, autoPause, stopSpeech],
   );
 
   const togglePlay = () => {
@@ -141,23 +152,32 @@ export function VideoPlayer({
       return;
     }
 
+    // Xét câu đang phát trước khi chuyển câu. Quá nửa giây là người học tự tua đi, không phải phát lố.
+    if (autoPause && !el.paused && autoPausedCueRef.current !== cueIndex && t >= activeCue.end - 0.06 && t < activeCue.end + 0.5) {
+      autoPausedCueRef.current = cueIndex;
+      el.pause();
+      setPlaying(false);
+      setStatusNote("Đã dừng cuối câu. Bấm Phát để sang câu sau.");
+      return;
+    }
+
     const found = findCueAt(video.cues, t);
     if (found >= 0 && found !== cueIndex) {
       setCueIndex(found);
       autoPausedCueRef.current = -1;
     }
-
-    if (autoPause && !el.paused) {
-      const targetIdx = found >= 0 ? found : cueIndex;
-      const cue = video.cues[targetIdx];
-      if (cue && t >= cue.end - 0.06 && autoPausedCueRef.current !== targetIdx) {
-        autoPausedCueRef.current = targetIdx;
-        el.pause();
-        setPlaying(false);
-        setStatusNote("Đã tự dừng sau câu này — bấm Lặp lại câu này hoặc Phát tiếp.");
-      }
-    }
   };
+
+  // Trình duyệt chỉ báo giờ khoảng bốn lần mỗi giây, không đủ để dừng đúng cuối câu: lúc đang phát thì tự xem giờ ở mỗi khung hình.
+  const watchTime = useEffectEvent(handleTimeUpdate);
+  useEffect(() => {
+    if (!playing) return;
+    let id = requestAnimationFrame(function tick() {
+      watchTime();
+      id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [playing]);
 
   // Khi người học chạm vào một từ tiếng Anh để tra nghĩa, tự tạm dừng video để đọc thoải mái.
   const handleWordAreaClick = (e: React.MouseEvent) => {
@@ -177,7 +197,7 @@ export function VideoPlayer({
 
         <div className="mt-2">
           <p className="text-sm font-semibold text-bang">
-            {video.level} · {video.series} · {fmtTime(video.durationSec)}
+            {video.level} · {video.series} · {clock(video.durationSec)}
           </p>
           <h1 className="mt-1 text-3xl">{video.title}</h1>
           <p lang="en" className="mt-1 text-chu-phu">{video.englishTitle}</p>
@@ -217,9 +237,9 @@ export function VideoPlayer({
               >
                 <div className="flex items-center justify-between gap-2 text-sm text-chu-phu">
                   <span className="tabular-nums">
-                    Câu {cueIndex + 1}/{video.cues.length} ({fmtTime(activeCue.start)}–{fmtTime(activeCue.end)})
+                    Câu {cueIndex + 1}/{video.cues.length} ({clock(activeCue.start)}–{clock(activeCue.end)})
                   </span>
-                  <span>Chạm vào từ tiếng Anh để tra nghĩa</span>
+                  <span className="max-sm:hidden">Chạm vào từ tiếng Anh để tra nghĩa</span>
                 </div>
 
                 {!showEn && !showVi ? (
@@ -237,6 +257,7 @@ export function VideoPlayer({
                   </div>
                 )}
 
+                {unsaved && <p role="alert" className="mt-3 text-sm">Chưa lưu được chỗ đang xem.</p>}
                 {statusNote && (
                   <p role="status" className="mt-3 text-sm font-semibold text-bang">
                     {statusNote}
@@ -247,11 +268,11 @@ export function VideoPlayer({
 
             {/* Thanh điều khiển học từng câu */}
             <div className="space-y-4 rounded-khoi border border-ke bg-mat p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:px-2! sm:[&>button]:px-4! lg:[&>button]:px-3!">
                 <button type="button" onClick={() => jumpToCue(cueIndex - 1, playing)} disabled={cueIndex === 0} className="nut nut-vien">
                   Câu trước
                 </button>
-                <button type="button" onClick={togglePlay} className="nut nut-chinh min-w-32">
+                <button type="button" onClick={togglePlay} className="nut nut-chinh sm:min-w-32">
                   <Icon name={playing ? "pause" : "play"} />
                   {playing ? "Tạm dừng" : "Phát"}
                 </button>
@@ -321,19 +342,6 @@ export function VideoPlayer({
                 ))}
               </div>
             </div>
-
-            <footer className="rounded-o border border-ke bg-mat p-4 text-sm text-chu-phu">
-              <p>
-                <strong className="text-chu">Nguồn:</strong>{" "}
-                <a href={video.sourceUrl} target="_blank" rel="noreferrer" className="noi">
-                  {video.source}
-                </a>{" "}
-                ({video.publishedAt})
-              </p>
-              <p className="mt-1">
-                <strong className="text-chu">Giấy phép:</strong> {video.license}
-              </p>
-            </footer>
           </div>
 
           {/* Cột phụ: danh sách toàn bộ câu phụ đề để nhảy nhanh và chạm tra từ */}
@@ -344,7 +352,7 @@ export function VideoPlayer({
           >
             <h2 className="text-xl">Lời thoại ({video.cues.length} câu)</h2>
             <p className="mt-1 text-sm text-chu-phu">Bấm mốc giờ để nhảy tới đúng câu; chạm chữ tiếng Anh để tra nghĩa.</p>
-            <ol className="danh-sach mt-3 max-h-[38rem] overflow-y-auto pr-1">
+            <ol ref={listRef} className="danh-sach relative mt-3 max-h-[24rem] overflow-y-auto pr-1 lg:max-h-[38rem]">
               {video.cues.map((cue, i) => {
                 const active = i === cueIndex;
                 return (
@@ -357,12 +365,12 @@ export function VideoPlayer({
                       <button
                         type="button"
                         onClick={() => jumpToCue(i, true)}
-                        aria-label={`Phát từ câu ${i + 1} lúc ${fmtTime(cue.start)}`}
+                        aria-label={`Phát từ câu ${i + 1} lúc ${clock(cue.start)}`}
                         className={`min-h-11 shrink-0 rounded-o border px-2.5 text-sm font-semibold tabular-nums ${
                           active ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
                         }`}
                       >
-                        {fmtTime(cue.start)}
+                        {clock(cue.start)}
                       </button>
                       <div className="min-w-0 flex-1 space-y-1">
                         {showEn && (
@@ -382,6 +390,25 @@ export function VideoPlayer({
             </ol>
           </section>
         </div>
+
+        <div className="mt-8 grid gap-x-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+          <section className="mt-8">
+            <h2 className="text-2xl">Cụm nên nhớ</h2>
+            <dl className="danh-sach mt-3">
+              {video.phrases.map(([en, vi]) => (
+                <div key={en} className="py-3">
+                  <dt lang="en" className="text-lg font-semibold"><Tap text={en} /></dt>
+                  <dd>{vi}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <div>{children}</div>
+        </div>
+
+        <p className="mt-10 text-sm text-chu-phu">
+          Nguồn: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, đăng ngày {video.publishedAt.split("-").reverse().join("/")}. {VIDEO_LICENSE}. Phụ đề do máy nghe chép lại, CapyUp soát và dịch.
+        </p>
       </div>
     </Dictionary>
   );

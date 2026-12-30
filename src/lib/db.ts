@@ -135,6 +135,13 @@ const MIGRATIONS = [
     PRIMARY KEY(user_id, slug)
   );
   `,
+  `
+  CREATE TABLE IF NOT EXISTS video_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, seconds REAL NOT NULL DEFAULT 0, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY(user_id, slug)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

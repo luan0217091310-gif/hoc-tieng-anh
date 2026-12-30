@@ -99,3 +99,6 @@ export const PLAYS = {
 export type Play = keyof typeof PLAYS;
 
 export const STATE_NAME = { "dang-hoc": "Đang học", "dang-on": "Đang ôn", "da-thuoc": "Đã thuộc" } as const;
+
+/** 75 giây thành "1:15". */
+export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
