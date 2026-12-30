@@ -3,6 +3,7 @@
  *
  *   npm i --no-save --ignore-scripts kokoro-js
  *   npm run am-thanh                 (thêm "1/4", "2/4"… để chạy bốn tiến trình song song)
+ *   npm run am-thanh 1/1 nghe-noi    (chỉ ghi một nguồn: bai, nghe-noi, truyen, podcast, phat-am, tu-vung)
  *   npm run am-thanh danh-sach       (chỉ ghi lại danh sách tệp đang có, dùng khi gộp nhánh bị xung đột)
  *
  * Bài do người quản lý thêm được đọc từ cơ sở dữ liệu. Xong thì build lại trang để dùng tệp mới.
@@ -45,17 +46,21 @@ function writeList() {
   writeFileSync("content/am-thanh.ts", `// Tệp này do npm run am-thanh ghi ra. Đừng sửa tay.\nexport const CLIPS: string[] = [\n${ids.map((i) => `  "${i}",\n`).join("")}];\n`);
 }
 
+/** Nguồn câu cần tiếng, theo thứ tự ghi: phần học trước, từ vựng sau cùng vì nhiều nhất. */
+const SOURCES: Record<string, () => (Line[] | undefined)[]> = {
+  bai: () => [...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]), ...placement.flatMap(itemClips)],
+  "nghe-noi": () => practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
+  truyen: () => stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
+  podcast: () => episodes.map((e) => e.script),
+  "phat-am": () => pronunciationClips(),
+  "tu-vung": () => [...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
+};
+const only = process.argv[3];
+if (only && !SOURCES[only]) throw new Error(`Không có nguồn "${only}". Chọn một trong: ${Object.keys(SOURCES).join(", ")}`);
+
 const clips = new Map<string, Line[]>();
-for (const lines of [
-  ...await addedLessons(),
-  ...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]),
-  ...placement.flatMap(itemClips),
-  ...[...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
-  ...practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
-  ...stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
-  ...episodes.map((e) => e.script),
-  ...pronunciationClips(),
-]) if (lines) clips.set(audioId(lines), lines);
+for (const lines of [...(only ? [] : await addedLessons()), ...Object.entries(SOURCES).filter(([name]) => !only || name === only).flatMap(([, list]) => list())])
+  if (lines) clips.set(audioId(lines), lines);
 
 /** Mô hình chỉ đọc được đoạn ngắn, nên bài dài phải cắt theo câu. */
 function sentences(text: string): string[] {

@@ -119,7 +119,8 @@ async function build(userId: string, row: RoundRow): Promise<Round> {
   const questions = order.map((i, n) => {
     const { id, entry } = resolved[i];
     const can = modesFor(entry.word).filter((m) => m !== "ghep");
-    const mode = row.play === "tron" ? can[(n + mixed(can.length, `${row.seed}|${id}`)[0]) % can.length] : row.play;
+    // Đi vòng qua các kiểu, để một lượt mười từ nào cũng gặp đủ kiểu chứ không trông vào may rủi.
+    const mode = row.play === "tron" ? can[(n + mixed(can.length, row.seed)[0]) % can.length] : row.play;
     return questionFrom(entry, id, mode, row.seed);
   });
   const byId = new Map(resolved.map((r) => [r.id, r.entry.word.word]));

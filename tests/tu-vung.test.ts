@@ -65,8 +65,9 @@ describe("lượt chơi", () => {
         const name = `${set.id} ${play} ${w.word}`;
         if (q.options) {
           expect(q.options.length, name).toBe(4);
-          expect(q.options.filter((o) => o.value === rightFor(round, q.id)).length, name).toBe(1);
-          const near = q.options.map((o) => set.words.find((x) => x.word === o.value || String(x.pic) === o.value || x.meaning === o.value)!).filter((x: SetWord) => x !== w && confusable(x, w));
+          const right = rightFor(round, q.id);
+          expect(q.options.filter((o) => o.value === right).length, name).toBe(1);
+          const near = q.options.filter((o) => o.value !== right).flatMap((o) => set.words.filter((x) => x.word === o.value || String(x.pic) === o.value || x.meaning === o.value)).filter((x: SetWord) => confusable(x, w));
           expect(near.map((x) => x.word), name).toEqual([]);
         } else if (q.mode !== "ghep") expect(JSON.stringify({ ...q, mode: "" }).toLowerCase(), name).not.toContain(`"${w.word.toLowerCase()}"`);
         if (q.mode === "dien") expect(q.sentence, name).toContain("___");
