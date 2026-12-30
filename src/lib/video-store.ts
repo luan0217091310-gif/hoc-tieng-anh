@@ -2,6 +2,12 @@ import "server-only";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { findVideo } from "@content/video.ts";
+import { mediaProgress } from "@/lib/media-progress.ts";
+
+export const videoProgress = mediaProgress("video_progress", "video/", (slug) => {
+  const v = findVideo(slug);
+  return v && { questions: v.questions, seconds: v.durationSec };
+});
 
 function videoDir(): string | null {
   const dir = process.env.KHO_DIR?.trim();

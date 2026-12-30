@@ -1,92 +1,74 @@
 import Link from "next/link";
-import { VIDEOS, type VideoLevel } from "@content/video.ts";
+import { VIDEOS } from "@content/video.ts";
+import { VIDEO_GROUPS, VIDEO_LEVELS, VIDEO_SOURCE, VIDEO_SOURCE_URL } from "@content/video/kieu.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
+import { clock } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { hasPosterFile, hasVideoFile } from "@/lib/video-store.ts";
+import { hasPosterFile, videoProgress } from "@/lib/video-store.ts";
 
 export const metadata = { title: "Học qua video phụ đề Anh–Việt" };
 
-const LEVELS: VideoLevel[] = ["A2", "B1", "B2"];
-
-function fmtDur(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
-export default async function VideoListPage({ searchParams }: { searchParams: Promise<{ muc?: string }> }) {
-  await requireLearner();
-  const { muc } = await searchParams;
-  const level = LEVELS.find((l) => l === muc);
-  const shown = level ? VIDEOS.filter((v) => v.level === level) : VIDEOS;
+export default async function VideoListPage({ searchParams }: PageProps<"/video">) {
+  const { user } = await requireLearner();
+  const query = await searchParams;
+  const level = VIDEO_LEVELS.find((l) => l === query.muc);
+  const group = VIDEO_GROUPS.find((g) => g.id === query.nhom);
+  const rows = new Map((await videoProgress.progress(user.id)).map((r) => [r.slug, r]));
+  const shown = VIDEOS.filter((v) => (!level || v.level === level) && (!group || v.group === group.id));
+  const href = (muc?: string, nhom?: string) => `/video?${new URLSearchParams({ ...(nhom && { nhom }), ...(muc && { muc }) })}`.replace(/\?$/, "");
+  const levels = VIDEO_LEVELS.filter((l) => VIDEOS.some((v) => v.level === l));
 
   return (
     <div className="khung pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h1 className="text-3xl">Học qua video phụ đề Anh–Việt</h1>
-        <Link href="/tu-chon" className="noi inline-flex min-h-11 items-center">Tự chọn bài</Link>
-      </div>
-      <p className="mt-2 max-w-2xl text-chu-phu">
-        Video ngắn từ VOA Learning English thuộc phạm vi công cộng. Bạn có thể bật tắt riêng phụ đề Anh và Việt, tự dừng sau mỗi câu, lặp lại từng câu và chạm từ để tra nghĩa ngay khi xem.
+      <h1 className="text-3xl">Học qua video phụ đề Anh–Việt</h1>
+      <p className="mt-2 max-w-2xl">
+        {VIDEOS.length} video ngắn của VOA Learning English. Tự dừng sau mỗi câu, lặp lại câu khó, chạm vào từ để tra nghĩa, xem xong có vài câu hỏi.
       </p>
 
-      <div className="mt-6">
-        <Filter
-          label="Trình độ"
-          options={[
-            ["Tất cả", "/video", !level],
-            ...LEVELS.map((l): FilterChoice => [l, `/video?muc=${l}`, level === l]),
-          ]}
-        />
+      <div className="mt-6 space-y-3">
+        <Filter label="Chủ đề" options={[["Tất cả", href(level), !group], ...VIDEO_GROUPS.map((g): FilterChoice => [g.name, href(level, g.id), g === group])]} />
+        <Filter label="Trình độ" options={[["Tất cả", href(undefined, group?.id), !level], ...levels.map((l): FilterChoice => [l, href(l, group?.id), l === level])]} />
       </div>
 
-      <ul className="mt-8 grid gap-6 md:grid-cols-2">
-        {shown.map((v) => {
-          const ready = hasVideoFile(v.slug);
-          const poster = hasPosterFile(v.slug);
-          return (
-            <li key={v.slug} className="flex flex-col overflow-hidden rounded-khoi border border-ke bg-mat">
-              <Link href={`/video/${v.slug}`} className="block bg-bang-nhat">
-                {poster ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/api/video/${v.slug}/poster`}
-                    alt={`Ảnh bìa video: ${v.title}`}
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex aspect-video items-end justify-between p-5">
-                    <span className="rounded-o bg-mat px-2.5 py-1 text-sm font-semibold">{v.series}</span>
-                    <span className="rounded-o bg-bang px-2.5 py-1 text-sm font-semibold text-white tabular-nums">
-                      {fmtDur(v.durationSec)}
-                    </span>
-                  </div>
-                )}
-              </Link>
-              <div className="flex flex-1 flex-col p-5">
-                <p className="text-sm font-semibold text-bang tabular-nums">
-                  {v.level} · {v.series} · {fmtDur(v.durationSec)} · {v.cues.length} câu
-                </p>
-                <h2 className="mt-1 text-xl">
-                  <Link href={`/video/${v.slug}`} className="hover:underline">{v.title}</Link>
-                </h2>
-                <p className="mt-2 flex-1 text-chu-phu">{v.summary}</p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ke pt-3">
-                  <span className="text-xs text-chu-phu">
-                    {v.source} · {ready ? "Có hình" : "Chỉ có phụ đề và giọng đọc"}
-                  </span>
-                  <Link href={`/video/${v.slug}`} className="nut nut-chinh">
-                    Xem và học
-                  </Link>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {!shown.length && <p className="mt-8">Chưa có video {level} trong nhóm này. <Link className="noi" href="/video">Xem tất cả video</Link></p>}
+
+      {VIDEO_GROUPS.map((g) => {
+        const list = shown.filter((v) => v.group === g.id);
+        if (!list.length) return null;
+        return (
+          <section key={g.id} aria-labelledby={g.id} className="mt-10">
+            <h2 id={g.id} className="text-2xl">{g.name}</h2>
+            <p className="mt-1 max-w-2xl text-chu-phu">{g.what}</p>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((v) => {
+                const row = rows.get(v.slug);
+                return (
+                  <li key={v.slug}>
+                    <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden rounded-khoi border border-ke bg-mat hover:border-bang hover:bg-bang-nhat">
+                      <span className="relative block bg-bang-nhat">
+                        {hasPosterFile(v.slug)
+                          // eslint-disable-next-line @next/next/no-img-element
+                          ? <img src={`/api/video/${v.slug}/poster`} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                          : <span lang="en" className="flex aspect-video items-center justify-center p-5 text-center text-xl">{v.englishTitle}</span>}
+                        <span className="absolute right-2 bottom-2 rounded-o bg-[#0f1715] px-2 text-sm font-semibold text-white tabular-nums">{clock(v.durationSec)}</span>
+                      </span>
+                      <span className="flex flex-1 flex-col p-4">
+                        <span className="text-sm text-chu-phu"><strong className="text-bang">{v.level}</strong> · {v.cues.length} câu</span>
+                        <h3 className="mt-1 text-lg leading-snug group-hover:underline">{v.title}</h3>
+                        <span className="mt-1 leading-snug text-chu-phu">{v.summary}</span>
+                        {!!row?.seconds && <span className="mt-2 font-semibold text-bang tabular-nums">Xem tiếp từ {clock(row.seconds)}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
 
       <p className="mt-10 text-sm text-chu-phu">
-        Nguồn video: <a href="https://learningenglish.voanews.com" target="_blank" rel="noreferrer" className="noi">VOA Learning English (Voice of America)</a> — phạm vi công cộng (Public Domain, 17 U.S.C. § 105).
+        Nguồn video: <a href={VIDEO_SOURCE_URL} target="_blank" rel="noreferrer" className="noi">{VIDEO_SOURCE}</a>, phạm vi công cộng. Phụ đề tiếng Việt do CapyUp dịch.
       </p>
     </div>
   );

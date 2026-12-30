@@ -1,8 +1,7 @@
 "use server";
 
 import { requireLearner } from "@/lib/page.ts";
-import { run } from "@/lib/db.ts";
-import { episode, grade, timing } from "./store.ts";
+import { episode, grade, redo as clear, timing } from "./store.ts";
 
 export async function transcript(slug: string) {
   await requireLearner();
@@ -21,5 +20,5 @@ export async function answer(slug: string, index: number, picked: number) {
 
 export async function redo(slug: string) {
   const { user } = await requireLearner();
-  await run("UPDATE podcast_progress SET answers='[]' WHERE user_id=? AND slug=?", [user.id, slug]);
+  await clear(user.id, slug);
 }

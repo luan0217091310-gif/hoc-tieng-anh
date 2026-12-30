@@ -30,4 +30,3 @@ export function Radio({ level }: { level: Level }) {
   </svg>;
 }
 
-export const clock = (time: number) => Math.floor(time / 60) + ":" + String(Math.floor(time % 60)).padStart(2,"0");
