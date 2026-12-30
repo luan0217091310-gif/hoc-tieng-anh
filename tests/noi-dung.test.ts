@@ -57,12 +57,12 @@ describe("bài học", () => {
     expect(Math.max(...spots) - Math.min(...spots), spots.join()).toBeLessThanOrEqual(3);
   });
 
-  it("không có hai câu trùng nhau và mã 798 câu hiện có không đổi", () => {
+  it("không có hai câu trùng nhau và mã câu theo đúng thứ tự trong từng bài", () => {
     const seen = new Map<string, string>();
     const allIds = items.map(([id]) => id);
     expect(new Set(allIds).size).toBe(allIds.length);
     const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
-    expect(lessonIds).toHaveLength(798);
+    expect(lessonIds).toHaveLength(798 + 45);
     expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);
@@ -71,7 +71,7 @@ describe("bài học", () => {
     }
   });
 
-  it("phần xếp trình độ có số câu bằng nhau ở ba mức", () => {
+  it("phần xếp trình độ có số câu bằng nhau ở mọi mức", () => {
     for (const skill of SKILLS) {
       const sizes = LEVELS.map((level) => placement.filter((p) => p.skill === skill && p.level === level).length);
       expect(new Set(sizes).size, `${skill}: ${sizes}`).toBe(1);

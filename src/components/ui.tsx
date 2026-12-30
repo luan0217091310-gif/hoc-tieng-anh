@@ -1,4 +1,4 @@
-import type { Skill } from "@content/types.ts";
+import { LEVELS, type Skill } from "@content/types.ts";
 import { reached } from "@/lib/engine.ts";
 import { levelText, SKILL_NAME } from "@/lib/labels.ts";
 
@@ -44,7 +44,7 @@ export function Sentence({ text, fill, className }: { text: string; fill?: strin
   );
 }
 
-const percent = (value: number) => `${Math.min(100, value / 4)}%`;
+const percent = (value: number) => `${Math.min(100, value / (LEVELS.length + 1))}%`;
 
 /** Thước trình độ: phần đã có là nét liền, từ đó tới mục tiêu là chỗ trống còn phải điền. */
 type SkillStatus = { skill: Skill; value: number | undefined; past?: number; samples?: number };
@@ -65,7 +65,7 @@ export function SkillLine({ skill, value, target, past, samples }: SkillStatus &
             {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
-        {[25, 50, 75].map((p) => <div key={p} className="absolute top-0 h-5 w-px bg-vien" style={{ left: `${p}%` }} />)}
+        {LEVELS.map((level, i) => <div key={level} className="absolute top-0 h-5 w-px bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
       </div>
       {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
         <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
@@ -79,7 +79,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 text-sm text-chu-phu @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]" aria-hidden>
         <span />
         <div className="relative h-6">
-          {(["A2", "B1", "B2"] as const).map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: `${(i + 1) * 25}%` }}>{l}</span>)}
+          {LEVELS.map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: percent(100 * (i + 1)) }}>{l}</span>)}
         </div>
       </div>
       {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}

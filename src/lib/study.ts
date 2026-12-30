@@ -571,7 +571,7 @@ async function judgeOpen(userId: string, row: StudyRow, { id, item, level }: Loa
 async function nextPlacement(studyId: string, skill: Skill, queue: string[], itemId: string, correct: boolean) {
   const items = await placementItems(skill);
   const past = await all<{ item_id: string; correct: number | null }>("SELECT item_id, correct FROM answers WHERE study_id = ? ORDER BY position", [studyId]);
-  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [] };
+  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [], C1: [] };
   for (const a of [...past, { item_id: itemId, correct: Number(correct) }])
     results[items.find((i) => i.id === a.item_id)!.level].push(a.correct === 1);
   const step = placementStep(results, items.filter((i) => i.level === "B1").length);

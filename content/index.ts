@@ -11,5 +11,14 @@ import { viet } from "./viet.ts";
 import { viet2 } from "./viet-2.ts";
 import { vstep } from "./vstep/index.ts";
 
-export { placement } from "./xep-trinh-do.ts";
-export const lessons = [...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep];
+import { placement as initialPlacement } from "./xep-trinh-do.ts";
+import { advancedPlacement } from "./c1-placement.ts";
+import { advancedCases } from "./c1-cases.ts";
+import { spoken } from "./c1-spoken.ts";
+import { written } from "./c1-written.ts";
+
+export const placement = [...initialPlacement, ...advancedPlacement];
+export const lessons = [
+  ...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep,
+  ...advancedCases, ...spoken, ...written,
+];

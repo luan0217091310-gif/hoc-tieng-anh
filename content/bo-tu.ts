@@ -1,7 +1,7 @@
 import type { Level, Topic } from "./types.ts";
 
 /** Mỗi dòng: từ|nghĩa|câu ví dụ, từ cần nhớ đặt trong dấu sao|dịch câu. */
-const RAW: Record<Level, Record<Topic, string>> = {
+const RAW: Record<Exclude<Level, "C1">, Record<Topic, string>> = {
   A2: {
     "cong-viec": `
 colleague|đồng nghiệp|My *colleague* sits next to me.|Đồng nghiệp ngồi cạnh tôi.

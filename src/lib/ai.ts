@@ -140,7 +140,7 @@ const reviewShape = z.object({
   score: z.number().describe("0 to 1. 1 = fully answers the task for the target level; 0.6 = acceptable; 0 = off-topic or empty"),
 });
 
-const TEACHER = `You are an experienced English teacher helping Vietnamese learners (CEFR A2 to B2).
+const TEACHER = `You are an experienced English teacher helping Vietnamese learners (CEFR A2 to C1).
 Write every explanation in simple, everyday Vietnamese that a beginner understands; keep English words only where you quote English.
 Never use technical grammar terms without a short plain explanation. Be warm and honest; do not exaggerate.
 Only note things that are wrong or clearly unnatural. Do not note matters of taste, and never invent an error.
@@ -203,7 +203,7 @@ Write your next line.`);
 /* ---------- Soạn nháp bài mới cho người quản lý ---------- */
 
 export const aiDraft = <T extends z.ZodType>(userId: string, schema: T, request: string, sample: string) =>
-  ask(userId, "draft", schema, `You write English lessons for Vietnamese learners (A2 to B2, everyday life, work, travel, TOEIC).
+  ask(userId, "draft", schema, `You write English lessons for Vietnamese learners (A2 to C1, everyday life, work, travel, TOEIC).
 All content must be original: never copy real exam questions, books or articles. Use invented names and companies.
 Instructions, tips and explanations are in short, plain, everyday Vietnamese; the English must be natural and correct for the level.
 In "choice" items the correct option is ALWAYS first and exactly one option is correct; wrong options must be clearly wrong but believable.
