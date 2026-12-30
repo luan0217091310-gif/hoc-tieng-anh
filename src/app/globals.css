@@ -30,8 +30,35 @@
   --ease-ra: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Nền tối chọn riêng theo vai (không đảo màu), giữ tương phản chữ >= 4,5:1, viền và biểu tượng >= 3:1. */
+html[data-nen="toi"] {
+  --color-nen: #0f1715;
+  --color-mat: #172320;
+  --color-chu: #edf4f1;
+  --color-chu-phu: #a8bbb3;
+  --color-ke: #2c4039;
+  --color-vien: #738e84;
+  --color-bang: #62d4a6;
+  --color-bang-dam: #49be90;
+  --color-bang-nhat: #1d362e;
+  --color-phan: #f5cf4d;
+  --color-dung: #5cd49b;
+  --color-dung-nhat: #153326;
+  --color-sai: #f48278;
+  --color-sai-nhat: #3b1c1c;
+  --shadow-day: 0 -8px 24px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* Bề mặt bảng xanh ở nền tối giữ xanh trầm để chữ trắng và phấn vàng nổi rõ. */
+html[data-nen="toi"] .tren-bang {
+  --color-bang: #153f33;
+  --color-bang-dam: #0e2c23;
+  --color-bang-nhat: #cfe5dc;
+}
+
 @layer base {
-  html { background: var(--color-nen); color: var(--color-chu); -webkit-text-size-adjust: 100%; }
+  html { background: var(--color-nen); color: var(--color-chu); color-scheme: light; -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100dvh; }
   /* Tiếng Anh luôn một phông riêng, nhìn là biết cần đọc bằng tiếng nào. */
   [lang="en"] { font-family: var(--font-en); }
@@ -43,8 +70,10 @@
   .tren-bang :focus-visible { outline-color: var(--color-phan); }
   input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select {
     width: 100%; min-height: 48px; padding: 10px 14px; font-size: 1rem;
-    background: var(--color-mat); border: 1px solid var(--color-vien); border-radius: var(--radius-o);
+    background: var(--color-mat); color: var(--color-chu); border: 1px solid var(--color-vien); border-radius: var(--radius-o);
   }
+  ::placeholder { color: var(--color-chu-phu); opacity: 1; }
+  html[data-nen="toi"] dialog::backdrop { background: rgb(4 10 8 / 0.72); }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 }
 
@@ -59,7 +88,7 @@
   .nut-chinh { background: var(--color-bang); color: #fff; }
   .nut-chinh:hover:not(:disabled) { background: var(--color-bang-dam); }
   .nut-chinh:disabled { background: var(--color-ke); color: var(--color-chu-phu); }
-  .nut-phan { background: var(--color-phan); color: var(--color-bang-dam); }
+  .nut-phan { background: var(--color-phan); color: #0f3429; }
   .nut-phan:hover { background: #ffdf6b; }
   .nut-vien { background: var(--color-mat); border-color: var(--color-vien); color: var(--color-chu); }
   .nut-vien:hover:not(:disabled) { background: var(--color-bang-nhat); }
@@ -71,14 +100,30 @@
     display: inline-block; min-width: 3.2em; padding-inline: 0.2em; text-align: center; line-height: 1.15;
     border-bottom: 0.09em solid var(--color-bang); background: color-mix(in srgb, var(--color-phan) 38%, transparent);
   }
-  .tren-bang .cho-trong { border-bottom: 0.1em solid var(--color-phan); background: none; }
+  html[data-nen="toi"] .cho-trong {
+    border-bottom-color: var(--color-phan);
+    background: color-mix(in srgb, var(--color-phan) 20%, transparent);
+  }
+  .tren-bang .cho-trong,
+  html[data-nen="toi"] .tren-bang .cho-trong { border-bottom: 0.1em solid var(--color-phan); background: none; }
 
   .tra-tu { cursor: pointer; border-radius: 3px; }
   .tra-tu:hover { background: color-mix(in srgb, var(--color-phan) 45%, transparent); }
+  html[data-nen="toi"] .tra-tu:hover { background: color-mix(in srgb, var(--color-phan) 24%, transparent); }
 
   .khung { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 16px; }
   @media (min-width: 640px) { .khung { padding-inline: 32px; } }
   .danh-sach > * + * { border-top: 1px solid var(--color-ke); }
+}
+
+/* Nút chính và nút đang chọn dùng bg-bang / bg-sai ngoài bảng xanh: đặt ngoài @layer để thắng text-white, giữ tương phản >= 6,7:1 ở nền tối. */
+html[data-nen="toi"] .nut-chinh:not(:disabled),
+html[data-nen="toi"] .bg-bang.text-white:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][aria-current="page"]:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][aria-current="true"]:not(.tren-bang),
+html[data-nen="toi"] [class*="bg-bang"][aria-pressed="true"]:not(.tren-bang),
+html[data-nen="toi"] .bg-sai.text-white {
+  color: #092017;
 }
 
 @keyframes hien { from { opacity: 0; transform: translateY(8px); } }
