@@ -91,7 +91,7 @@ export function pickMix(items: Candidate[], last: Last, own: (skill: Skill) => L
 export type TypeRecord = { type: ErrorType; wrong: number; total: number; /** Tối đa tám lần gần nhất, cũ trước mới sau. */ recent: boolean[]; fixed: boolean };
 
 /** Đúng liền năm câu cùng loại thì coi như đã gỡ. */
-const FIXED_AFTER = 5;
+export const FIXED_AFTER = 5;
 
 export function records(answers: { skill: Skill; point: string; correct: boolean }[]): TypeRecord[] {
   const by = Map.groupBy(answers, (a) => typeOf(a.skill, a.point).id);
