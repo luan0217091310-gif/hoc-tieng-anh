@@ -7,8 +7,9 @@ import { GiaoTiepClient } from "./giao-tiep-client.tsx";
 
 export const metadata = { title: "Giao tiếp, cụm từ và thành ngữ" };
 
-export default async function GiaoTiepPage() {
+export default async function GiaoTiepPage({ searchParams }: PageProps<"/giao-tiep">) {
   await requireLearner();
+  const { tinhhuong } = await searchParams;
 
   const clipSet = new Set(CLIPS);
   const audioMap: Record<string, string> = {};
@@ -20,5 +21,5 @@ export default async function GiaoTiepPage() {
     }
   }
 
-  return <GiaoTiepClient audioMap={audioMap} />;
+  return <GiaoTiepClient audioMap={audioMap} first={typeof tinhhuong === "string" ? tinhhuong : undefined} />;
 }

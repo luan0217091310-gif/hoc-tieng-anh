@@ -3,6 +3,7 @@ import { DictionaryView } from "@/components/dict/dictionary-view.tsx";
 import { hasExternalDict, lookupFull, searchDictionary } from "@/lib/dict-store.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { hasWord } from "@/lib/vocab.ts";
+import { PageHead } from "@/components/tranh.tsx";
 
 export const metadata = { title: "Từ điển Anh–Việt" };
 
@@ -16,14 +17,8 @@ export default async function DictionaryPage({ searchParams }: { searchParams: P
   const saved = entry ? await hasWord(user.id, entry.word) : false;
 
   return (
-    <div className="khung max-w-3xl! pt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="text-3xl">Từ điển Anh–Việt</h1>
-        <Link href="/tu-vung/cua-toi" className="noi inline-flex min-h-11 items-center">Từ của tôi</Link>
-      </div>
-      <p className="mt-2 text-chu-phu">
-        Tra nghĩa, phiên âm, các dạng của từ và câu ví dụ; bấm một lần để lưu thẳng vào lịch ôn.
-      </p>
+    <div className="khung max-w-5xl!">
+      <PageHead title="Từ điển Anh–Việt" art="c-tim" wall="troi" actions={<Link href="/tu-vung/cua-toi" className="noi inline-flex min-h-11 items-center">Từ của tôi</Link>}>Tra nghĩa, phiên âm, các dạng của từ và câu ví dụ; bấm một lần để lưu thẳng vào lịch ôn.</PageHead>
       <DictionaryView
         initialQuery={query}
         initialEntry={entry ? { ...entry, saved } : null}

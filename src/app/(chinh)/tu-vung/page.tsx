@@ -7,6 +7,8 @@ import { GROUP_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getSets, getWordStats, type SetView } from "@/lib/vocab.ts";
 import { openRound } from "@/lib/word-play.ts";
+import { Art, Empty, PageHead, Paper } from "@/components/tranh.tsx";
+import { plantOf } from "@/lib/vuon.ts";
 
 export const metadata = { title: "Từ vựng" };
 
@@ -27,46 +29,38 @@ export default async function Vocabulary({ searchParams }: PageProps<"/tu-vung">
   const words = new Set(sets.flatMap((s) => s.words.map((w) => w.word.toLowerCase()))).size;
 
   return (
-    <div className="khung pt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="text-3xl">Từ vựng</h1>
-        <div className="flex flex-wrap gap-x-4">
+    <div className="khung">
+      <PageHead title="Từ vựng" art="c-the" wall="hong"
+        actions={<>
+          {open ? <Link href="/choi-tu" className="nut nut-chinh">Học tiếp: {open.title}, còn {open.left} từ</Link> : null}
+          {stats.due > 0 && <Link href="/on-tu" className={`nut ${open ? "nut-vien" : "nut-chinh"}`}>Ôn {Math.min(15, stats.due)} từ đến hẹn</Link>}
+          <Link href="/tu-vung/vuon" className="nut nut-vien">Vườn từ vựng</Link>
           <Link href="/tu-dien" className="noi inline-flex min-h-11 items-center">Từ điển Anh–Việt</Link>
           <Link href="/tu-vung/cua-toi#tao-bo" className="noi inline-flex min-h-11 items-center">Tự tạo bộ từ</Link>
-        </div>
-      </div>
-      <p className="mt-2">{words.toLocaleString("vi-VN")} từ chia theo {sets.length} bộ, có hình và giọng đọc. Chọn một chủ đề, xem thẻ rồi chơi để nhớ.</p>
+        </>}>
+        {words.toLocaleString("vi-VN")} từ chia theo {sets.length} bộ, có hình và giọng đọc. Chọn một chủ đề, xem thẻ rồi chơi để nhớ.
+      </PageHead>
 
-      {(open || stats.total > 0) && (
-        <section className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center" aria-label="Từ của bạn">
-          {stats.total > 0 && <StatsBar stats={stats} />}
-          <div className="flex flex-col gap-3 md:min-w-64">
-            {open && <Link href="/choi-tu" className="nut nut-chinh">Học tiếp: {open.title}, còn {open.left} từ</Link>}
-            {stats.due > 0 && <Link href="/on-tu" className={`nut ${open ? "nut-vien" : "nut-chinh"}`}>Ôn {Math.min(15, stats.due)} từ đến hẹn</Link>}
-          </div>
-        </section>
-      )}
+      {stats.total > 0 && <Paper title="Từ của bạn" art="o-hop-the" className="mt-8"><div className="mt-4"><StatsBar stats={stats} /></div></Paper>}
 
-      <div className="mt-8 space-y-4">
+      <div className="mt-9 space-y-3">
         <Filter label="Trình độ" options={[["Tất cả", link({ muc: undefined }), !level], ...WORD_LEVELS.map((l): FilterChoice => [l, link({ muc: l }), level === l])]} />
-        <details open={!!group}>
-          <summary className="noi inline-flex min-h-11 items-center">{group ? `Nhóm: ${GROUP_NAME[group]}` : "Chọn theo nhóm chủ đề"}</summary>
-          <Filter label="Nhóm" options={[["Tất cả", link({ nhom: undefined }), !group], ...WORD_GROUPS.map((g): FilterChoice => [GROUP_NAME[g], link({ nhom: g }), group === g])]} />
-        </details>
+        <Filter label="Nhóm" options={[["Tất cả", link({ nhom: undefined }), !group], ...WORD_GROUPS.map((g): FilterChoice => [GROUP_NAME[g], link({ nhom: g }), group === g])]} />
       </div>
 
-      {shown.length === 0 && <p className="mt-8">Nhóm này chưa có từ {level}. <Link href="/tu-vung" className="noi">Bỏ bộ lọc</Link></p>}
+      {shown.length === 0 && <div className="mt-8"><Empty title={`Nhóm này chưa có từ ${level}`} action={<Link href="/tu-vung" className="nut nut-chinh">Bỏ bộ lọc</Link>}>Bạn thử một trình độ khác hoặc xem lại tất cả bộ từ.</Empty></div>}
       {WORD_GROUPS.filter((g) => shown.some((s) => s.group === g)).map((g) => (
         <section key={g} className="mt-10">
-          <h2 className="text-xl">{GROUP_NAME[g]}</h2>
-          <ul className="luoi-hinh mt-3">
+          <h2 className="text-2xl">{GROUP_NAME[g]}</h2>
+          <ul className="chia-the luoi-hinh mt-4">
             {shown.filter((s) => s.group === g).map((s) => (
               <li key={s.id}>
-                <Link href={`/tu-vung/${s.id}`} className="o-hinh h-full">
-                  <span className="grid h-24 place-items-center">{s.cover && <Pic id={s.cover} />}</span>
-                  <span className="mt-2 font-semibold leading-snug">{s.name}</span>
+                <Link href={`/tu-vung/${s.id}`} className="o-hinh relative h-full">
+                  <span className="grid h-28 place-items-center">{s.cover && <Pic id={s.cover} className="size-28" />}</span>
+                  {s.saved > 0 && <Art name={plantOf({ ...s, total: s.words.length }).art} className="absolute right-2 top-2 h-11 w-auto" />}
+                  <span className="mt-2 font-to text-lg font-bold leading-tight">{s.name}</span>
                   <span className="text-sm text-chu-phu">{count(s)} từ{level && ` ${level}`}{s.saved > 0 && (s.learned === s.words.length ? ", đã thuộc hết" : `, đã học ${s.saved}`)}</span>
-                  {s.saved > 0 && <span className="mt-2 block h-1.5 bg-ke" aria-hidden><span className="block h-full bg-bang" style={{ width: `${(s.saved / s.words.length) * 100}%` }} /></span>}
+                  {s.saved > 0 && <span className="mt-2 block h-2 overflow-hidden rounded-full bg-ke" aria-hidden><span className="block h-full rounded-full bg-cam" style={{ width: `${(s.saved / s.words.length) * 100}%` }} /></span>}
                 </Link>
               </li>
             ))}

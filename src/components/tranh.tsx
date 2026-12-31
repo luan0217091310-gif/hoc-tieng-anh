@@ -24,7 +24,7 @@ export function PageHead({ title, art, wall = "vang", back, children, actions, p
     <div className="pt-4 sm:pt-6">
       {back && <Link href={back.href} className="noi mb-1 inline-flex min-h-11 items-center gap-1.5"><Icon name="back" />{back.name}</Link>}
       <header className={`relative mt-6 rounded-[30px] ${WALL[wall]} ${art || picture ? "sm:mt-10" : ""}`}>
-        <div className={`px-5 pb-5 pt-5 sm:px-9 sm:pb-9 sm:pt-8 ${art || picture ? "pr-32 sm:pr-72 lg:pr-96" : ""}`}>
+        <div className={`px-5 pb-5 pt-5 sm:px-9 sm:pb-9 sm:pt-8 ${art || picture ? "min-h-32 content-center pr-32 sm:min-h-52 sm:pr-72 lg:min-h-60 lg:pr-96" : ""}`}>
           <h1 className="text-[2rem] leading-[1.15] sm:text-[2.75rem]">{title}</h1>
           {children && <div className="mt-2 max-w-2xl sm:text-lg">{children}</div>}
           {actions && <div className={`mt-5 flex flex-wrap items-center gap-3 ${art || picture ? "max-sm:-mr-28" : ""}`}>{actions}</div>}
@@ -48,5 +48,17 @@ export function Empty({ art = "c-ngu", title, children, action }: { art?: Tranh;
       <Art name={art} className="h-40 w-auto sm:h-48" />
       <div><h2 className="text-2xl">{title}</h2>{children && <div className="mt-1 max-w-lg text-chu-phu">{children}</div>}{action && <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">{action}</div>}</div>
     </div>
+  );
+}
+
+/** Một tờ giấy trên bàn: khối nội dung chính của mọi trang trong. Món đồ ở góc nhô ra khỏi mép giấy cho biết khối nói về gì. */
+export function Paper({ id, title, art, note, action, className = "", children }: { id?: string; title: React.ReactNode; art?: Tranh; note?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode }) {
+  return (
+    <section id={id} tabIndex={id ? -1 : undefined} className={`giay to-giay relative scroll-mt-28 outline-none! ${className}`}>
+      {art && <Art name={art} className="pointer-events-none absolute -top-8 right-4 h-20 w-auto sm:-top-10 sm:right-7 sm:h-24" />}
+      <div className={`flex flex-wrap items-baseline justify-between gap-x-4 ${art ? "pr-24 sm:pr-32" : ""}`}><h2 className="text-2xl">{title}</h2>{action}</div>
+      {note && <p className={`mt-0.5 max-w-2xl text-chu-phu ${art ? "pr-20 sm:pr-28" : ""}`}>{note}</p>}
+      {children}
+    </section>
   );
 }
