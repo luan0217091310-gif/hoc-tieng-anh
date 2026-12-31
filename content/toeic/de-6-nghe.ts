@@ -1,0 +1,255 @@
+import type { Lesson } from "../types.ts";
+import { p1, p2, questions, unit } from "./khuon.ts";
+
+const S = "de-6";
+
+export const de6Nghe: Lesson[] = [
+  unit(S, "p1", 1, "A2", "cong-viec", [
+    p1("tho-han", "M", ["The worker's face is covered.", "The worker is putting on some shoes.", "Some tools are being put into a box.", "A fence is being painted."],
+      "Người thợ cầm tấm che trước mặt, tia lửa bắn ra: “face is covered”. Không thấy ai cất đồ hay sơn."),
+    p1("moc-cau", "W", ["A large hook is hanging from above.", "A worker is climbing a ladder.", "Some boxes are stacked by a door.", "The roof is being replaced."],
+      "Cái móc cẩu to treo dưới mái xưởng: “hanging from above”. Trong ảnh không có người và không có thùng."),
+    p1("may-khoan", "BM", ["Someone is holding a piece of metal.", "Someone is turning off a light.", "A drill has been placed in a drawer.", "Some gloves are lying on the floor."],
+      "Hai bàn tay giữ miếng kim loại dưới mũi khoan: “holding a piece of metal”. Máy khoan đang đứng trên bàn, không ở trong ngăn kéo."),
+    p1("may-bay-nho", "BW", ["A small aircraft is flying near a tree.", "A bird is building a nest.", "Someone is climbing a tree.", "A camera is lying on the grass."],
+      "Máy bay nhỏ bốn cánh bay cạnh thân cây: “flying near a tree”. Máy ảnh gắn dưới bụng máy bay chứ không nằm trên cỏ."),
+    p1("cau-thang-vang", "M", ["There are some white cabinets next to a staircase.", "A man is painting the stairs.", "Some workers are eating lunch.", "A hard hat is hanging on a hook."],
+      "Dãy tủ trắng nằm cạnh cầu thang vàng: “next to a staircase”. Cầu thang đã vàng sẵn, người đội mũ cam ở phía trên không sơn gì."),
+    p1("cay-canh-cua-so", "W", ["A plant has been left near a window.", "A plant is being watered.", "The room is full of furniture.", "Curtains are being hung."],
+      "Chậu cây khô đặt cạnh cửa sổ trong căn phòng trống: “near a window”. Không có người nên không ai đang tưới."),
+  ]),
+
+  unit(S, "p2", 1, "A2", "cong-viec", [
+    p2("câu hỏi Where", ["W", "Where do you keep the safety glasses?"], "BM", ["In the cabinet by the door.", "Two glasses of water.", "Every morning."],
+      "“Safety glasses” là kính bảo hộ, để trong tủ cạnh cửa. “Glasses of water” là ly nước."),
+    p2("câu hỏi When", ["M", "When will the machine be fixed?"], "BW", ["This afternoon, I hope.", "In the main hall.", "By a man named Carl."],
+      "“When” hỏi lúc nào: chiều nay. Hai câu kia nói nơi chốn và người sửa."),
+    p2("câu hỏi Who", ["BW", "Who has the key to room twelve?"], "M", ["The guest checked out an hour ago.", "It's a quiet room.", "For twelve nights."],
+      "Khách đã trả phòng, tức là không ai giữ chìa khóa nữa. Câu trả lời không nêu tên nhưng vẫn đáp đúng ý."),
+    p2("câu hỏi How long", ["BM", "How long is the night shift?"], "W", ["Eight hours, with a break.", "It's very dark outside.", "About ten meters."],
+      "“How long” ở đây hỏi thời gian: tám tiếng. “Ten meters” là độ dài đo bằng thước."),
+    p2("câu hỏi What", ["M", "What floor is the restaurant on?"], "BW", ["The top floor.", "It's made of wood.", "The fish is excellent."],
+      "Hỏi tầng mấy: tầng trên cùng. “Made of wood” hiểu “floor” là sàn nhà."),
+    p2("câu hỏi có không", ["W", "Are these boxes ready to go?"], "BM", ["They still need labels.", "I'm going home.", "He's a boxer."],
+      "Còn thiếu nhãn, tức là chưa xong. “Boxer” là võ sĩ, chỉ gần âm."),
+    p2("lời đề nghị", ["BW", "Can you help me carry this?"], "M", ["Sure. Where does it go?", "Yes, he's very helpful.", "I don't care for it."],
+      "Người nam nhận lời và hỏi mang đi đâu. “Care for” gần âm với “carry”."),
+    p2("câu hỏi How many", ["M", "How many towels are in each room?"], "W", ["Four large ones.", "On the bathroom shelf.", "They're quite soft."],
+      "“How many” hỏi số lượng: bốn khăn lớn."),
+    p2("câu hỏi Why", ["W", "Why is it so cold in here?"], "BM", ["The heating is broken.", "A cold drink, please.", "Since last winter, I think."],
+      "Hỏi lý do lạnh: lò sưởi hỏng. “Since last winter” trả lời cho “từ bao giờ”."),
+  ]),
+  unit(S, "p2", 2, "B1", "cong-viec", [
+    p2("câu kể", ["BM", "The elevator is making a strange noise again."], "W", ["I'll report it right away.", "It's a famous song.", "He's a stranger to me."],
+      "Nghe báo thang máy kêu lạ, người nữ nhận báo kỹ thuật. “Stranger” là người lạ."),
+    p2("câu hỏi lựa chọn", ["W", "Would you prefer a room facing the garden or the street?"], "M", ["Which one is quieter?", "I live on that street.", "Yes, thank you."],
+      "Người nam hỏi lại phòng nào yên hơn rồi mới chọn. Câu hỏi chọn một trong hai không đáp “Yes” được."),
+    p2("câu hỏi đuôi", ["BW", "You know how to use this kind of robot, don't you?"], "BM", ["Only with an older model.", "It's a kind offer.", "I used to live here."],
+      "Biết dùng, nhưng mới dùng đời cũ hơn. Trong “a kind offer”, “kind” là tử tế."),
+    p2("câu hỏi phủ định", ["M", "Didn't the new shelves arrive last week?"], "BW", ["They were too short, so we sent them back.", "I'll see you next week.", "He lives by himself."],
+      "Có tới nhưng ngắn quá nên trả lại. “Himself” gần âm với “shelves”."),
+    p2("lời gợi ý", ["W", "Maybe we should test the software with real customers."], "M", ["I know a few who'd like to try it.", "Something soft to sit on.", "The test was easy."],
+      "Người nam đồng ý và nói biết vài khách muốn thử. “Soft” chỉ gần âm với “software”."),
+    p2("trả lời gián tiếp", ["BM", "How far behind schedule are we?"], "BW", ["We'll have to work on Saturday.", "Ten miles from the factory.", "It's behind the counter."],
+      "Phải làm cả thứ Bảy, tức là trễ khá nhiều. “How far behind” hỏi trễ bao nhiêu, không hỏi đường xa."),
+    p2("câu hỏi Which", ["BW", "Which button stops the machine?"], "M", ["The big red one.", "It stops at every station.", "Your top button is open."],
+      "Nút dừng máy là nút đỏ to. “Your top button” là nút áo."),
+    p2("câu hỏi có không", ["M", "Has the guest in room nine asked for a wake-up call?"], "W", ["Yes, for a quarter to five.", "He called his wife.", "It's room service."],
+      "Có, gọi dậy lúc năm giờ kém mười lăm. “He called his wife” là gọi điện, chuyện khác."),
+    p2("lời đề nghị", ["W", "Would you mind showing me how to restart it?"], "BM", ["Not at all. Watch this.", "I started in May.", "The show was sold out."],
+      "“Would you mind…?” đáp “Not at all” là sẵn lòng."),
+  ]),
+  unit(S, "p2", 3, "B2", "cong-viec", [
+    p2("câu kể", ["W", "We've run out of the small screws."], "BM", ["There's another box in my van.", "She runs every morning.", "It's too small for me."],
+      "Hết ốc nhỏ, người nam còn một hộp trong xe. “Run out of” là hết, không phải chạy."),
+    p2("trả lời gián tiếp", ["BM", "Is the conference room free at two?"], "BW", ["The cleaners will be in there.", "It's free of charge.", "Two people called."],
+      "Người lau dọn sẽ ở trong đó, tức là phòng bận. “Free of charge” là miễn phí."),
+    p2("câu hỏi How", ["BW", "How did the inspector get in without a badge?"], "M", ["Someone held the door open.", "He's very strict.", "By next Tuesday."],
+      "Có người giữ cửa cho vào. Câu hỏi “how” ở đây hỏi bằng cách nào."),
+    p2("câu hỏi đuôi", ["M", "We can't launch the app with this many errors, can we?"], "W", ["I'd give it another month.", "It was a delicious lunch.", "There are many apples."],
+      "Cô đề nghị thêm một tháng, tức là chưa ra mắt được. “Lunch” và “apples” chỉ gần âm."),
+    p2("câu hỏi Why", ["W", "Why don't the numbers in the two reports match?"], "BM", ["One of them leaves out returned goods.", "I watched the match last night.", "The second report is on your desk."],
+      "Một bản không tính hàng trả lại nên số khác nhau. Trong “I watched the match”, “match” là trận đấu."),
+    p2("lời mời", ["BM", "Shall I have your luggage sent up to your room?"], "BW", ["I'd rather hold on to it.", "There's room for one more.", "It was sent by mail."],
+      "“Hold on to” là giữ bên mình: bà từ chối. Trong “room for one more”, “room” là chỗ trống."),
+    p2("câu hỏi có không", ["M", "Did you figure out why the lights keep going off?"], "W", ["A mouse had been chewing on the wires.", "Turn left at the light.", "It's a high figure."],
+      "Tìm ra rồi: chuột gặm dây điện. Trong “a high figure”, “figure” là con số."),
+  ]),
+
+  unit(S, "p3", 1, "A2", "du-lich", questions([
+    ["Nơi nói chuyện", "Where does the conversation take place?", ["At a hotel", "At a factory", "At a train station", "At a restaurant"], "“Checking out”, “the key”: quầy khách sạn."],
+    ["Vấn đề", "What was the problem with the room?", ["The shower was cold", "The bed was too hard", "The window was broken", "The room was noisy"], "“There was no hot water in the shower.”"],
+    ["Chi tiết", "What does the woman give the man?", ["Some money back", "A free breakfast", "A new key", "A taxi number"], "“I'll take thirty dollars off your bill”: bớt ba mươi đô trên hóa đơn."],
+  ], { audio: [
+    ["BW", "Good morning. Checking out? How was your stay?"], ["M", "The bed was wonderful. But there was no hot water in the shower."],
+    ["BW", "Oh, I'm so sorry. Why didn't you call us?"], ["M", "It was five in the morning. I didn't want to wake anyone."],
+    ["BW", "That's very kind, but someone is always here. I'll take thirty dollars off your bill."], ["M", "Thank you. Here's the key."],
+  ] })),
+  unit(S, "p3", 2, "A2", "cong-nghe", questions([
+    ["Vấn đề", "What is the woman's problem?", ["She cannot print", "She cannot find her phone", "She forgot her password", "She lost a file"], "“The printer isn't doing anything.”"],
+    ["Chi tiết", "What was the cause of the problem?", ["A cable was not connected", "There was no paper", "The ink was empty", "The computer was old"], "“This cable isn't connected to anything.”"],
+    ["Suy luận", "Who most likely moved the desk?", ["The cleaners", "The woman", "The man", "A new worker"], "“They cleaned under the desks last night”: người lau dọn đêm qua."],
+  ], { audio: [
+    ["W", "Sam, can you help me? The printer isn't doing anything. I've pushed the button ten times."], ["BM", "Is there paper in it?"],
+    ["W", "Yes, and I put in new ink on Monday."], ["BM", "Let me look behind it. Ah. This cable isn't connected to anything."],
+    ["W", "Oh! They cleaned under the desks last night."], ["BM", "That's it, then. There. Now it's printing. All ten copies."],
+  ] })),
+  unit(S, "p3", 3, "B1", "cong-viec", questions([
+    ["Nơi làm việc", "Where do the speakers most likely work?", ["In a warehouse", "In a hospital", "In a bank", "In a school"], "Họ nói về kệ hàng, xe nâng, đơn hàng: nhà kho."],
+    ["Vấn đề", "What are the speakers worried about?", ["An accident almost happened", "An order was canceled", "A shelf is empty", "A worker is late"], "“Someone nearly got hurt this morning”: suýt có tai nạn."],
+    ["Chi tiết", "What will the man do today?", ["Paint a yellow line", "Order a new truck", "Buy bigger shelves", "Close the gate"], "“I'll paint a yellow line on the floor before I go home today.”"],
+  ], { audio: [
+    ["M", "Did you hear? Someone nearly got hurt this morning. Tina came around the corner with a box, and Ali was driving the lift."], ["BW", "That corner behind shelf nine? I've been saying it for months. You can't see a thing there."],
+    ["M", "They both stopped in time. But next time, we might not be so lucky."], ["BW", "We need a mirror up there. And people should have their own path."],
+    ["M", "You're right. I'll paint a yellow line on the floor before I go home today."], ["BW", "Great. I'll order the mirror."],
+  ] })),
+  unit(S, "p3", 4, "B1", "cong-nghe", questions([
+    ["Ý chính", "What are the speakers mainly discussing?", ["A new app for hotel guests", "A broken elevator", "A change of menu", "A lost suitcase"], "Ứng dụng cho khách mở cửa phòng và đặt món bằng điện thoại."],
+    ["Chi tiết", "What do older guests dislike about the app?", ["The letters are too small", "It costs too much", "It uses too much battery", "It is only in English"], "“They can't read the letters. They're tiny.”"],
+    ["Chi tiết", "What will the woman tell the front desk?", ["To keep giving out real keys", "To stop using the app", "To call every guest", "To buy new phones"], "“I'll tell the front desk to offer everyone a real key as well.”"],
+  ], { audio: [
+    ["W", "How do our guests like the new app?"], ["BM", "The business travelers love it. They open the door with their phone, and they order breakfast from bed."],
+    ["W", "And the others?"], ["BM", "The older guests don't. They can't read the letters. They're tiny. Last night, a gentleman stood in front of his room for twenty minutes with his glasses in his suitcase."],
+    ["W", "And the suitcase was inside the room. Oh dear."], ["BM", "Exactly."],
+    ["W", "I'll tell the front desk to offer everyone a real key as well. And I'll ask the developers for bigger letters."],
+  ] })),
+  unit(S, "p3", 5, "B1", "cong-viec", questions([
+    ["Mục đích gọi", "Why does the man call?", ["To ask about a late delivery", "To order more wood", "To complain about quality", "To apply for a job"], "“We were expecting two thousand bottles this morning”: hàng chưa tới."],
+    ["Vấn đề", "Why was the truck delayed?", ["It had a flat tire", "The driver got lost", "The bridge was closed", "There was heavy snow"], "“He had a flat tire near Dover.”"],
+    ["Chi tiết", "What will the man do while he waits?", ["Clean the machines", "Send everyone home", "Call another company", "Have lunch"], "“We'll use the time to clean the machines.”"],
+  ], { audio: [
+    ["M", "Hi, this is Greg at Sunny Hill Juices. We were expecting two thousand bottles this morning, and I have twelve people standing around with nothing to fill."], ["W", "I'm sorry, Greg. I've just spoken to the driver. He had a flat tire near Dover. He's on the road again now."],
+    ["M", "When will he get here?"], ["W", "Around one, if traffic is good."],
+    ["M", "All right. We'll use the time to clean the machines. We were going to do it on Friday anyway."], ["W", "Thanks for being so understanding. I'll text you when he's ten minutes away."],
+  ] })),
+  unit(S, "p3", 6, "B1", "cong-viec", questions([
+    ["Ý chính", "What is the woman doing?", ["Visiting a factory", "Buying a bicycle", "Teaching a class", "Repairing a machine"], "Bà được dẫn đi xem xưởng làm giày."],
+    ["Chi tiết", "What surprises the woman?", ["How quiet it is", "How hot it is", "How many robots there are", "How small the building is"], "“It's so quiet! I expected a lot of noise.”"],
+    ["Hàm ý", "What does the man mean when he says, “I've been here for thirty years”?", ["The woman can trust what he says", "He would like to retire", "He is tired of his job", "The factory is old"], "Bà hỏi có chắc máy không bao giờ làm thay khâu này. Ông nhắc ba mươi năm trong nghề để nói lời mình đáng tin."],
+  ], { audio: [
+    ["BM", "And this is where we sew the shoes. Please stay behind the yellow line."], ["BW", "It's so quiet! I expected a lot of noise."],
+    ["BM", "The noisy machines are in the next building. In here, people listen to the radio. This woman sews forty pairs a day by hand."], ["BW", "Couldn't a robot do that?"],
+    ["BM", "We tried. Leather is like skin. Every piece is a little different, and a robot can't feel that."], ["BW", "Are you sure that it'll stay that way?"],
+    ["BM", "I've been here for thirty years. Come, I'll show you the finished ones."],
+  ] })),
+  unit(S, "p3", 7, "B1", "du-lich", questions([
+    ["Vai người nói", "Who most likely is the woman?", ["A hotel manager", "A bride", "A police officer", "A taxi driver"], "Bà điều hành nhân viên lễ tân và lo phòng cho khách: quản lý khách sạn."],
+    ["Vấn đề", "What problem does the man report?", ["Too many rooms were booked", "The kitchen is closed", "The lights went out", "A guest is angry about the price"], "“We've sold a hundred and four rooms, and we only have a hundred.”"],
+    ["Chi tiết", "What will be offered to four guests?", ["A better hotel nearby", "A free car", "A smaller room", "Dinner with the manager"], "“Ask the Grand across the street for four suites”: cho sang khách sạn xịn hơn ở đối diện."],
+  ], { audio: [
+    ["M", "I'm afraid we have a problem for tonight. We've sold a hundred and four rooms, and we only have a hundred."], ["W", "How did that happen?"],
+    ["M", "The two booking sites weren't talking to each other for an hour on Sunday."], ["W", "All right. Nobody sleeps in the lobby. Ask the Grand across the street for four suites. We'll pay the difference."],
+    ["M", "That'll be expensive."], ["W", "Four angry reviews would be more expensive. And choose guests who are here for only one night, so that they don't have to move twice."],
+  ] })),
+  unit(S, "p3", 8, "B1", "cong-viec", questions([
+    ["Ý chính", "What are the speakers talking about?", ["Making a product lighter", "Hiring a designer", "Opening a new factory", "Changing a logo"], "“People like the chair, but it's too heavy to move”: làm ghế nhẹ hơn."],
+    ["Chi tiết", "What does the woman suggest using?", ["Bamboo", "Plastic", "Steel", "Glass"], "“What about bamboo? It's half the weight.”"],
+    ["Chi tiết", "What do the speakers need to find out?", ["Whether it is strong enough", "Whether it comes in blue", "Whether customers have a garden", "Whether the shop is open"], "“Can it hold a heavy person, though?” rồi hẹn thử với hai trăm ký: xem có đủ chắc không."],
+  ], { audio: [
+    ["BM", "I read all the customer comments last night. People like the chair, but it's too heavy to move."], ["W", "I'm not surprised. It took two of us to bring this one up here."],
+    ["BM", "We could use thinner wood."], ["W", "Then it would break. What about bamboo? It's half the weight."],
+    ["BM", "Can it hold a heavy person, though?"], ["W", "Only one way to find out. I'll build one this week, and on Friday, we'll put two hundred kilos on it."],
+    ["BM", "I'll bring my brother-in-law."],
+  ] })),
+  unit(S, "p3", 9, "B2", "cong-viec", questions([
+    ["Ý chính", "What are the speakers trying to decide?", ["Whether to move production", "Whether to change suppliers", "Whether to raise wages", "Whether to buy a hotel"], "Ba người bàn có nên dời xưởng ra nước ngoài."],
+    ["Chi tiết", "What advantage does the man mention?", ["Lower costs", "Better weather", "Faster machines", "More vacation"], "“We'd save almost a third of our costs.”"],
+    ["Chi tiết", "According to the second woman, what happened to another company?", ["It moved back after two years", "It became very rich", "It was sold", "It lost its name"], "“Two years later, they were back.”"],
+  ], { audio: [
+    ["M", "I've worked out the numbers. If we moved the sewing abroad, we'd save almost a third of our costs."], ["W", "On paper. But who would go there when something goes wrong?"],
+    ["BW", "Remember Holm and Sons? They moved everything. Two years later, they were back. The clothes were cheaper, but they arrived six weeks late, and half of the zippers didn't close."], ["M", "We'd choose a better partner."],
+    ["W", "Our customers pay more because it says “made here” on the label. What happens to the price when that's gone?"], ["M", "Hmm. I hadn't put that into the numbers."],
+    ["BW", "Then put it in, and let's talk again on Monday."],
+  ] })),
+  unit(S, "p3", 10, "B2", "cong-nghe", questions([
+    ["Vai người nói", "What most likely is the man's job?", ["Farmer", "Pilot", "Photographer", "Doctor"], "Ông có táo, có cây, dùng máy bay nhỏ kiểm tra vườn: nông dân."],
+    ["Chi tiết", "What does the woman's product do?", ["It finds sick trees", "It picks apples", "It waters fields", "It frightens birds"], "“It takes pictures of every tree and shows you which ones are sick.”"],
+    ["Chi tiết", "What does the man ask for?", ["A free test", "A lower price", "A bigger model", "A driving course"], "“Fly it over my trees for one week, for free.”"],
+  ], { audio: [
+    ["BM", "So, this little thing would fly over my land? My dog will go crazy."], ["W", "He'll get used to it. It takes pictures of every tree and shows you which ones are sick, usually two weeks before you'd see it yourself."],
+    ["BM", "I've been walking through these trees since I was six. I know when an apple tree isn't happy."], ["W", "I believe you. But you have nine thousand of them. How long does it take you to see them all?"],
+    ["BM", "Well, about ten days, if my knee behaves."], ["W", "This takes forty minutes."],
+    ["BM", "Hmm. Fly it over my trees for one week, for free. If it finds something that I haven't seen, we'll talk about money."], ["W", "That's a deal."],
+  ] })),
+  unit(S, "p3", 11, "B2", "cong-viec", questions([
+    ["Vấn đề", "What problem does the woman describe?", ["Paint comes off a product", "A color is not available", "A machine is too loud", "A customer has not paid"], "“The paint is coming off after a few weeks.”"],
+    ["Chi tiết", "What changed in March?", ["The company bought cheaper paint", "A new manager arrived", "The factory was painted", "The drying time was made longer"], "“In March, we switched to a cheaper paint.”"],
+    ["Chi tiết", "What will the man probably do first?", ["Stop the shipments", "Call a lawyer", "Fire a worker", "Write an article"], "“Nothing leaves the building until we know more”: ngừng xuất hàng."],
+  ], { audio: [
+    ["BW", "Have you got a minute? We've had thirty complaints about the garden tables. The paint is coming off after a few weeks."], ["M", "Thirty? Out of how many?"],
+    ["BW", "Two thousand. But they were all made after the first of March. Nothing before that."], ["M", "In March, we switched to a cheaper paint."],
+    ["BW", "That's what I thought. We're saving forty cents per table, and every angry customer costs us sixty dollars."], ["M", "How many are still in the warehouse?"],
+    ["BW", "About five hundred. A truck is being loaded right now."], ["M", "Stop it. Nothing leaves the building until we know more. And get me the old supplier on the phone."],
+  ] })),
+  unit(S, "p3", 12, "B2", "du-lich", questions([
+    ["Mục đích", "Why is the man speaking to the woman?", ["To ask for an unusual favor", "To extend his stay", "To complain about noise", "To find a restaurant"], "Ông nhờ giấu nhẫn cầu hôn trong khách sạn: một việc nhờ hơi lạ."],
+    ["Chi tiết", "What does the man give the woman?", ["A ring", "A cake", "A letter", "A camera"], "“This is the ring. Could you keep it in your safe?”"],
+    ["Chi tiết", "What does the woman suggest?", ["Using the roof garden", "Waiting until summer", "Hiring a singer", "Changing the hotel"], "“We have a roof garden that nobody knows about.”"],
+  ], { audio: [
+    ["M", "Excuse me. Can I ask you something strange? My girlfriend thinks that we're here for the museums."], ["W", "And you're not?"],
+    ["M", "This is the ring. Could you keep it in your safe? She helps me pack, and she finds everything."], ["W", "Oh, how lovely! Of course. When is the big moment?"],
+    ["M", "Tomorrow evening, at the restaurant. But it's always so full, and I'm terribly nervous."], ["W", "May I make a suggestion? We have a roof garden that nobody knows about. I could put two chairs up there and a bottle of something cold."],
+    ["M", "You'd do that for us?"], ["W", "I've worked at this desk for eleven years. So far, everyone up there has said yes."],
+  ] })),
+  unit(S, "p3", 13, "B2", "cong-nghe", questions([
+    ["Vấn đề", "What happened last night?", ["A computer system stopped working", "A warehouse was robbed", "A road was flooded", "A meeting was canceled"], "“The whole system went down at two in the morning.”"],
+    ["Chi tiết", "How did the workers continue their job?", ["With paper and pencils", "With their own phones", "By calling customers", "By using an old computer"], "“They found some paper and pencils and wrote everything down.”"],
+    ["Chi tiết", "What does the woman want to do in the future?", ["Practice working without computers", "Buy a second building", "Stop working at night", "Teach customers to wait"], "“Once every three months, let's turn it off on purpose”: tập làm khi không có máy tính."],
+  ], { audio: [
+    ["W", "I came as soon as I saw your message. What happened?"], ["BM", "The whole system went down at two in the morning. No scanners, no screens, nothing. And forty trucks were waiting."],
+    ["W", "So nothing went out?"], ["BM", "That's the amazing thing. Almost everything did. Old Walter remembered how they used to do it. They found some paper and pencils and wrote everything down."],
+    ["W", "Good old Walter. And he retires in June."], ["BM", "I know. After that, nobody here will have done it that way."],
+    ["W", "Then let's learn it while he's still here. Once every three months, let's turn it off on purpose, for one hour."], ["BM", "The drivers will hate us. But I think you're right."],
+  ] })),
+
+  unit(S, "p4", 1, "A2", "du-lich", questions([
+    ["Nơi thông báo", "Where are the listeners?", ["In a hotel", "On a plane", "In a store", "In a theater"], "“Our guests”, “leave your room”: khách sạn."],
+    ["Mục đích", "What is the purpose of the announcement?", ["To say that there is no danger", "To invite guests to dinner", "To announce a power cut", "To ask guests to pay"], "“There is no fire”: báo động nhầm, không nguy hiểm."],
+    ["Chi tiết", "What caused the alarm?", ["Burned toast", "A cigarette", "A child", "A storm"], "“Someone in the kitchen burned some toast.”"],
+  ], { audio: [["BW", "Good morning. This is a message for all our guests. A few minutes ago, you heard a loud bell. There is no fire, and you do not need to leave your room. Someone in the kitchen burned some toast. We're very sorry that we woke you up. Breakfast will start half an hour early today, at six thirty, and the coffee is on us. Thank you, and have a good day. We promise that the toast will be better."]] })),
+  unit(S, "p4", 2, "A2", "cong-viec", questions([
+    ["Mục đích gọi", "Why is the speaker calling?", ["A product is ready", "A shop has moved", "A payment is late", "A price has changed"], "“Your computer is ready”: báo máy đã sửa xong."],
+    ["Chi tiết", "What was wrong with the computer?", ["It was full of dust", "It was wet", "It was stolen", "It had no screen"], "“There was so much dust inside that it couldn't breathe.”"],
+    ["Chi tiết", "How much does the customer have to pay?", ["Twenty-five dollars", "Fifteen dollars", "Fifty dollars", "Nothing"], "“It's twenty-five dollars.”"],
+  ], { audio: [["BM", "Hello, Mrs. Park. This is Dino from the computer shop on Hill Street. Your computer is ready, and I have good news. You don't need a new one. There was so much dust inside that it couldn't breathe. I cleaned it, and now it's as fast as on the first day. It's twenty-five dollars. We're open until seven tonight, but we're closed tomorrow. Oh, and I also found a small earring in there. I've put it in a bag for you."]] })),
+  unit(S, "p4", 3, "B1", "cong-viec", questions([
+    ["Người nghe", "Who most likely are the listeners?", ["Factory visitors", "New drivers", "Hotel guests", "School teachers"], "“Welcome to our chocolate factory”: khách tham quan nhà máy."],
+    ["Chi tiết", "What must the listeners do before they go in?", ["Wash their hands", "Sign a form", "Turn off their phones", "Eat something"], "“Please wash your hands and put on a white coat and a paper hat.”"],
+    ["Chi tiết", "What will happen at the end of the tour?", ["The listeners will make something", "The listeners will watch a film", "A photo will be taken", "Lunch will be served"], "“You'll make your own chocolate bar.”"],
+  ], { audio: [["W", "Welcome to our chocolate factory! My name is Bea, and I'll be with you for the next hour. Before we go in, please wash your hands and put on a white coat and a paper hat. Yes, everybody looks silly in it, even the president. Inside, please don't touch anything, no matter how good it smells. It's also quite warm, so tell me if you don't feel well. And if you've been good, there's a surprise at the end. You'll make your own chocolate bar, with whatever you like inside. Last week, a boy chose potato chips. It was excellent. This way, please."]] })),
+  unit(S, "p4", 4, "B1", "cong-viec", questions([
+    ["Ý chính", "What is the main topic of the talk?", ["Preventing accidents", "Saving electricity", "Welcoming a customer", "Planning a trip"], "Người nói nói về an toàn: một trăm ngày không tai nạn và cách giữ sàn khô."],
+    ["Chi tiết", "What are workers asked to do when they see water on the floor?", ["Stay there and call someone", "Walk around it", "Write a report", "Open a window"], "“Don't walk away. Stand next to it and call for help.”"],
+    ["Chi tiết", "What will the workers get today?", ["Ice cream", "New shoes", "A day off", "A certificate"], "“There's an ice cream truck in the yard.”"],
+  ], { audio: [["M", "Good morning, everyone. I'll be quick. Today is a special day. It's been one hundred days since the last accident in this building. That's a record, and it's yours. Now let's make it two hundred. Most of our accidents weren't caused by machines. They were caused by water on the floor. If you see some, don't walk away. Stand next to it and call for help. Yes, even if your break has just started. Somebody's back is worth more than your coffee. By the way, there's an ice cream truck in the yard until ten. It's all paid for. Thank you."]] })),
+  unit(S, "p4", 5, "B1", "cong-nghe", questions([
+    ["Ý chính", "What is being advertised?", ["A lamp", "A telephone", "A mattress", "An alarm system"], "Quảng cáo chiếc đèn sáng dần như mặt trời mọc."],
+    ["Chi tiết", "What does the product do in the morning?", ["It slowly gets brighter", "It plays the news", "It makes coffee", "It opens the curtains"], "“It gets brighter, very slowly, for thirty minutes.”"],
+    ["Chi tiết", "How long can customers try the product?", ["One month", "One week", "One night", "One year"], "“Try it for a month.”"],
+  ], { audio: [["BW", "Beep, beep, beep. Is that how your day begins? No wonder you're in a bad mood. Morning Glow is different. It's a lamp, and it stands next to your bed. Half an hour before you have to get up, it turns on, so softly that you don't notice. Then it gets brighter, very slowly, for thirty minutes, just like the sun. By the time you open your eyes, your body already knows that it's morning. Try it for a month. If you're still angry at breakfast, send it back, and we'll return your money. Morning Glow. Even in November."]] })),
+  unit(S, "p4", 6, "B1", "cong-viec", questions([
+    ["Chủ đề", "What is the news report about?", ["A factory that makes bread for its town", "A robot that cooks", "A hotel with no staff", "A new type of truck"], "Bài kể nhà máy dùng hơi nóng thừa để nướng bánh mì cho thị trấn."],
+    ["Chi tiết", "What was wasted before?", ["Heat", "Water", "Paper", "Glass"], "“All that heat used to go straight up into the sky.”"],
+    ["Chi tiết", "Who had the idea?", ["A night guard", "The factory owner", "A baker", "A schoolgirl"], "“The idea came from Emil Roth, who guards the building at night.”"],
+  ], { audio: [["M", "In the town of Velden, the best bread comes from a glass factory. It sounds strange, but it makes sense. To make glass, you need ovens that never cool down. All that heat used to go straight up into the sky. The idea came from Emil Roth, who guards the building at night. He was always cold and always hungry, and one night, he put some dough on a warm pipe. Today, there's a real bakery next to the glass ovens. It uses no gas and no extra power, and it feeds half the town. Mr. Roth still works at night. He's just not hungry anymore."]] })),
+  unit(S, "p4", 7, "B2", "cong-nghe", questions([
+    ["Mục đích", "What is the purpose of the talk?", ["To introduce a machine to workers", "To sell a machine to a client", "To explain an accident", "To say goodbye to a colleague"], "Người nói giới thiệu con robot mới cho công nhân và trấn an họ."],
+    ["Chi tiết", "What will the robot do?", ["Lift heavy boxes", "Answer the phone", "Count the workers", "Clean the windows"], "“Rosie lifts heavy boxes. That's all she does.”"],
+    ["Chi tiết", "What does the speaker promise?", ["Nobody will lose their job", "Wages will rise", "The robot will leave in a year", "Everyone will get training abroad"], "“Nobody will be sent home because of her. I've put it in writing.”"],
+  ], { audio: [["BM", "All right, come closer. She doesn't bite. This is Rosie. She came last night in four boxes, and I know that some of you didn't sleep well because of her. So let me tell you what she can and can't do. Rosie lifts heavy boxes. That's all she does. She can't see that a box is broken. She can't tell a customer a joke. And she can't make tea the way Frank does. Last year, eleven of you were at home with a bad back. I don't want to see that again. Nobody will be sent home because of her. I've put it in writing, and it's on the wall over there. Now, who wants to push the green button?"]] })),
+  unit(S, "p4", 8, "B2", "du-lich", questions([
+    ["Người nghe", "Who is the talk intended for?", ["Hotel staff", "Tour guides", "Hotel guests", "Architects"], "Người nói dạy nhân viên khách sạn đáp lại khi khách phàn nàn."],
+    ["Chi tiết", "According to the speaker, what do unhappy guests want first?", ["Someone who listens", "Their money back", "A bigger room", "The manager's name"], "“They want somebody to listen.”"],
+    ["Hàm ý", "What does the speaker imply about saying “but”?", ["It makes an apology worthless", "It is difficult to pronounce", "It should be written down", "It makes guests laugh"], "“Everything before the word “but” disappears”: xin lỗi rồi thêm “nhưng” thì coi như chưa xin lỗi."],
+  ], { audio: [["W", "A man comes to your desk. He's red in the face. His room smells of fish. What do you do? Most of us start to explain. The kitchen is right below, the window was open, it's never happened before. Stop. He doesn't want a lesson. People who are upset don't want a solution first. They want somebody to listen. So let him finish. Then say, “That's not how it should be. I'm sorry.” And then close your mouth. Don't say “but.” Everything before the word “but” disappears. Only after that do you talk about a new room. You'll be surprised how often they say, “Oh, it's not that bad.”"]] })),
+  unit(S, "p4", 9, "B2", "cong-viec", questions([
+    ["Mục đích", "What is the main purpose of the message?", ["To recall a product", "To announce a new color", "To invite people to a store", "To ask for reviews"], "Hãng kêu gọi khách ngừng dùng ấm đun và gửi trả: thu hồi sản phẩm."],
+    ["Chi tiết", "What is wrong with the product?", ["The handle can come off", "It is too slow", "The light does not work", "It uses too much power"], "“The handle can come off when the water is hot.”"],
+    ["Chi tiết", "How can people recognize the products?", ["By a number on the bottom", "By a red lid", "By the shape of the box", "By the smell"], "“Turn it over. If the number on the bottom starts with 7…”"],
+  ], { audio: [["BM", "This is an important message from Brewster Home. If you bought one of our blue electric kettles between May and August, please stop using it today. We've found out that the handle can come off when the water is hot. Two people have burned their hands, and we don't want there to be a third. Turn it over. If the number on the bottom starts with 7, bring it to any store that sells our products, or call us, and we'll pick it up. You'll get your money back, and you don't need a receipt. We made a mistake. We'd like to fix it before your next cup of tea."]] })),
+  unit(S, "p4", 10, "B2", "cong-viec", questions([
+    ["Nơi nói chuyện", "Where most likely is the talk being given?", ["At a warehouse", "At a concert", "At a bank", "At a restaurant"], "“Trucks”, “shelves”, “boxes”: nhà kho."],
+    ["Chi tiết", "What did the speaker find out by walking around with a camera?", ["Workers spent a lot of time looking for things", "Some boxes were stolen", "The lights were left on", "Nobody took a break"], "“For almost two hours of the day, you were looking for something.”"],
+    ["Việc sắp làm", "What will the listeners do this afternoon?", ["Decide where things belong", "Go home early", "Watch the whole film", "Load the trucks"], "“This afternoon, the trucks can wait. You decide where things live.”"],
+  ], { audio: [["BW", "Thanks for stopping your work for a minute. As you know, I followed some of you with a camera last week. I'm sorry about that, Jorge, and yes, I cut out the singing. When I watched the film at home, I noticed something. You weren't slow. You were fast. But for almost two hours of the day, you were looking for something. A knife, a pen, the good tape. Everything we have is somewhere, and nobody knows where. I could draw a plan in my office, but you would hate it, and you would be right. So this afternoon, the trucks can wait. You decide where things live, and I'll get the paint and the hooks. Pizza is on its way."]] })),
+];

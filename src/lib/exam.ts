@@ -13,6 +13,7 @@ export const EXAMS: Record<ExamSet, { kind: ExamKind; about: string; minutes: st
   "de-3": { kind: "nghe-doc", about: "200 câu mới. Chủ đề: văn phòng, công tác, nhà hàng, bảo trì.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
   "de-4": { kind: "nghe-doc", about: "200 câu mới. Chủ đề: nhân sự, tuyển dụng, giao hàng, du lịch.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
   "de-5": { kind: "nghe-doc", about: "200 câu mới. Chủ đề: tài chính, ngân hàng, bán lẻ, sự kiện.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
+  "de-6": { kind: "nghe-doc", about: "200 câu mới. Chủ đề: sản xuất, kho vận, công nghệ, khách sạn.", minutes: "khoảng 2 giờ", readingSeconds: 75 * 60 },
   "noi-1": { kind: "noi", about: "11 câu, cần micro và chỗ yên tĩnh.", minutes: "khoảng 20 phút" },
   "noi-2": { kind: "noi", about: "11 câu mới, cùng cách thi với đề số 1.", minutes: "khoảng 20 phút" },
   "viet-1": { kind: "viet", about: "8 câu: 5 câu tả ảnh, 2 email, 1 bài nêu ý kiến.", minutes: "khoảng 60 phút" },
