@@ -37,6 +37,17 @@ test("Bảng 44 âm, cặp âm dễ lẫn, nối âm, trọng âm và ngữ đi�
   await expect(page.getByRole("button", { name: /Cặp tiếp theo/ })).toBeVisible();
 
   // Tab 3: Nối âm, nuốt âm (xem mẫu + nghe và chép lại)
+  // Bảo đảm HTML tải xuống không làm lộ câu chép chính tả trước khi người học nộp
+  const rawHtml = await page.content();
+  for (const leaked of [
+    "Could you pick it up from the floor?",
+    "The package arrived the next day.",
+    "I want to leave early today.",
+    "We are almost out of time.",
+  ]) {
+    expect(rawHtml, `HTML lộ câu chép: ${leaked}`).not.toContain(leaked);
+  }
+
   await page.getByRole("tab", { name: "Nối âm, nuốt âm" }).click();
   await expect(page.getByRole("button", { name: "Nghe chậm rồi tự nhiên" })).toBeVisible();
   await page.getByRole("button", { name: /next day/ }).click();
@@ -68,9 +79,9 @@ test("Bảng 44 âm, cặp âm dễ lẫn, nối âm, trọng âm và ngữ đi�
 
   // Tab 5: Trọng âm câu & ngữ điệu
   await page.getByRole("tab", { name: "Trọng âm câu & ngữ điệu" }).click();
-  await page.getByRole("group", { name: "Chọn từ được nhấn trọng tâm" }).getByRole("button", { name: "ready?" }).click();
+  await page.getByRole("group", { name: "Chọn từ được nhấn trọng tâm" }).getByRole("button", { name: "repeat" }).click();
   await page.getByRole("radio", { name: /Giọng đi lên/ }).check();
-  await page.getByRole("radio", { name: /Câu hỏi Có\/Không nên giọng đi lên/ }).check();
+  await page.getByRole("radio", { name: /Câu nhờ lặp lại lịch sự dạng hỏi Có\/Không/ }).check();
   await page.getByRole("button", { name: "Kiểm tra" }).click();
   await expect(page.getByText("Đúng cả ba phần: từ nhấn, hướng giọng và lý do.")).toBeVisible();
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CLIPS } from "@content/am-thanh.ts";
 import { CONFUSION_GROUPS, PHONEMES, pronunciationClips } from "@content/phat-am.ts";
 import {
+  advancedPronunciationClips,
   LINKING_ITEMS,
   SENTENCE_STRESS_ITEMS,
   WORD_STRESS_ITEMS,
@@ -64,9 +65,16 @@ describe("bảng 44 âm và cặp âm dễ lẫn", () => {
   });
 
   it("mọi từ mẫu, cặp âm và bài phát âm nâng cao đều có tệp âm thanh (thiếu thì chạy npm run am-thanh)", () => {
-    const needed = pronunciationClips().map(audioId);
+    const needed = [...pronunciationClips(), ...advancedPronunciationClips()].map(audioId);
     expect(needed.filter((id) => !CLIPS.includes(id))).toEqual([]);
     expect(CLIPS.filter((id) => !existsSync(`public/audio/${id}.mp3`))).toEqual([]);
+  });
+
+  it("pronunciationClips chỉ chứa từ mẫu và cặp âm, không kéo câu chép chính tả vào bản đồ âm thanh trang", () => {
+    const baseTexts = new Set(pronunciationClips().map((lines) => lines.map(([, text]) => text).join(" ")));
+    for (const item of LINKING_ITEMS) {
+      expect(baseTexts.has(item.dictation), item.id).toBe(false);
+    }
   });
 });
 
@@ -106,9 +114,11 @@ describe("phát âm nâng cao: nối âm, trọng âm từ, trọng âm câu và
     }
   });
 
-  it("trọng âm câu và ngữ điệu có đủ 24 câu, hợp lệ từ nhấn và lý do", () => {
-    expect(SENTENCE_STRESS_ITEMS).toHaveLength(24);
-    expect(new Set(SENTENCE_STRESS_ITEMS.map((i) => i.id)).size).toBe(24);
+  it("trọng âm câu và ngữ điệu có đủ 18 câu (6 lên giọng, 12 xuống giọng), hợp lệ từ nhấn và lý do", () => {
+    expect(SENTENCE_STRESS_ITEMS).toHaveLength(18);
+    expect(new Set(SENTENCE_STRESS_ITEMS.map((i) => i.id)).size).toBe(18);
+    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "len")).toHaveLength(6);
+    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "xuong")).toHaveLength(12);
     for (const item of SENTENCE_STRESS_ITEMS) {
       expect(item.tokens.join(" "), item.id).toBe(item.sentence);
       expect(item.focusIndices.length, item.id).toBeGreaterThanOrEqual(1);

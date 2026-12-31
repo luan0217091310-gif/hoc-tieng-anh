@@ -10,7 +10,7 @@ import {
   type LinkingGroupId,
   type SentenceStressGroup,
   type StressRuleId,
-} from "@content/phat-am-nang-cao.ts";
+} from "@content/phat-am-nhom.ts";
 import { playSound } from "@/components/player/audio.tsx";
 import { Art } from "@/components/tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
@@ -27,7 +27,7 @@ import type { Sound } from "@/lib/study.ts";
 import { chime } from "@/lib/tieng.ts";
 
 const LINKING_GROUPS: ("tat-ca" | LinkingGroupId)[] = ["tat-ca", "noi-phu-nguyen", "nuot-am", "dong-hoa", "rut-gon"];
-const SENTENCE_GROUPS: ("tat-ca" | SentenceStressGroup)[] = ["tat-ca", "hoi-co-khong", "hoi-thong-tin", "tuong-phan", "xac-nhan"];
+const SENTENCE_GROUPS: ("tat-ca" | SentenceStressGroup)[] = ["tat-ca", "len-giong", "hoi-thong-tin", "tuong-phan"];
 
 function shuffle<T>(list: T[]): T[] {
   const arr = [...list];
@@ -881,7 +881,7 @@ export function WordStressTab({ items, speed }: { items: ClientWordStress[]; spe
 }
 
 /* ==========================================================================
- * TAB 5: TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (24 câu: bấm từ nhấn + chọn lên/xuống + vì sao)
+ * TAB 5: TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (18 câu: bấm từ nhấn + chọn lên/xuống + vì sao)
  * ========================================================================== */
 
 type SentenceQueueEntry = { item: ClientSentenceStress; retried?: boolean };
@@ -1199,20 +1199,20 @@ export function SentenceStressTab({ items, speed }: { items: ClientSentenceStres
                 </p>
 
                 <div className="hop space-y-2 p-4">
-                  <p lang="en" className="text-xl leading-relaxed">
+                  <p lang="en" className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xl leading-relaxed">
                     {current.item.tokens.map((tok, idx) => (
                       <span
                         key={idx}
                         className={
                           result.focusIndices.includes(idx)
-                            ? "mx-0.5 rounded bg-cam-nhat px-1.5 py-0.5 font-bold text-cam-chu"
-                            : "mx-0.5"
+                            ? "rounded bg-cam-nhat px-1.5 py-0.5 font-bold text-cam-chu"
+                            : undefined
                         }
                       >
                         {tok}
                       </span>
-                    ))}{" "}
-                    <span className="ml-1 inline-block font-sans font-extrabold text-bang">
+                    ))}
+                    <span className="ml-0.5 inline-block font-sans font-extrabold text-bang">
                       {result.intonation === "len" ? "↗" : "↘"}
                     </span>
                   </p>

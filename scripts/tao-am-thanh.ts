@@ -20,6 +20,7 @@ import { lessons, placement } from "../content/index.ts";
 import { decks } from "../content/bo-tu.ts";
 import { practiceSets } from "../content/nghe-noi/index.ts";
 import { pronunciationClips } from "../content/phat-am.ts";
+import { advancedPronunciationClips } from "../content/phat-am-nang-cao.ts";
 import { episodes } from "../content/podcast/index.ts";
 import { narration, stories } from "../content/truyen/index.ts";
 import { wordSets } from "../content/tu-vung/index.ts";
@@ -52,7 +53,7 @@ const SOURCES: Record<string, () => (Line[] | undefined)[]> = {
   "nghe-noi": () => practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
   truyen: () => stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
   podcast: () => episodes.map((e) => e.script),
-  "phat-am": () => pronunciationClips(),
+  "phat-am": () => [...pronunciationClips(), ...advancedPronunciationClips()],
   "tu-vung": () => [...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
 };
 const only = process.argv[3];

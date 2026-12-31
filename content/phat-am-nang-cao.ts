@@ -1,24 +1,31 @@
+import {
+  LINKING_GROUP_GUIDE,
+  LINKING_GROUP_LABELS,
+  SENTENCE_GROUP_LABELS,
+  WORD_STRESS_RULES,
+  type Intonation,
+  type LinkingGroupId,
+  type SentenceStressGroup,
+  type StressRule,
+  type StressRuleId,
+} from "./phat-am-nhom.ts";
 import type { Line, Voice } from "./types.ts";
+
+export {
+  LINKING_GROUP_GUIDE,
+  LINKING_GROUP_LABELS,
+  SENTENCE_GROUP_LABELS,
+  WORD_STRESS_RULES,
+  type Intonation,
+  type LinkingGroupId,
+  type SentenceStressGroup,
+  type StressRule,
+  type StressRuleId,
+};
 
 /* ==========================================================================
  * 1. NỐI ÂM, NUỐT ÂM VÀ ĐỌC LƯỚT (30 cụm, chia 4 nhóm)
  * ========================================================================== */
-
-export type LinkingGroupId = "noi-phu-nguyen" | "nuot-am" | "dong-hoa" | "rut-gon";
-
-export const LINKING_GROUP_LABELS: Record<LinkingGroupId, string> = {
-  "noi-phu-nguyen": "Nối phụ âm + nguyên âm",
-  "nuot-am": "Nuốt âm cuối",
-  "dong-hoa": "Đồng hóa và âm nối",
-  "rut-gon": "Đọc lướt và rút gọn",
-};
-
-export const LINKING_GROUP_GUIDE: Record<LinkingGroupId, string> = {
-  "noi-phu-nguyen": "Phụ âm cuối của từ trước trượt sang nối với nguyên âm đầu của từ sau, nghe như hai từ dính thành một nhịp.",
-  "nuot-am": "Khi /t/ hoặc /d/ đứng cuối một từ và theo sau là một phụ âm khác, người bản xứ thường giữ hơi lại chứ không bật rõ ra.",
-  "dong-hoa": "Hai âm chạm nhau biến đổi thành âm dễ đọc hơn (như /d/ + /j/ thành /dʒ/), hoặc thêm âm lướt /w/, /j/ giữa hai nguyên âm.",
-  "rut-gon": "Các từ chức năng như to, of, you thường đọc ngắn và yếu đi khi nói ở tốc độ bình thường.",
-};
 
 export type LinkingItem = {
   id: string;
@@ -504,67 +511,6 @@ export const LINKING_ITEMS: LinkingItem[] = [
  * 2. TRỌNG ÂM TỪ (6 quy tắc ngắn, 60 từ đã đối chiếu CMU Pronouncing Dictionary)
  * ========================================================================== */
 
-export type StressRuleId =
-  | "danh-tinh-2"
-  | "dong-tu-2"
-  | "duoi-tion-ic"
-  | "duoi-ty-gy-al"
-  | "duoi-ee-eer"
-  | "ghep-tien-to";
-
-export type StressRule = {
-  id: StressRuleId;
-  title: string;
-  ruleVi: string;
-  examples: string[];
-  noteVi: string;
-};
-
-export const WORD_STRESS_RULES: StressRule[] = [
-  {
-    id: "danh-tinh-2",
-    title: "Danh từ & tính từ 2 âm tiết",
-    ruleVi: "Phần lớn danh từ và tính từ có 2 âm tiết nhấn mạnh vào âm tiết đầu tiên.",
-    examples: ["MAR-ket", "OF-fice", "HAP-py"],
-    noteVi: "Một số ngoại lệ hay gặp: hotel, machine, police nhấn âm 2.",
-  },
-  {
-    id: "dong-tu-2",
-    title: "Động từ 2 âm tiết",
-    ruleVi: "Nhiều động từ 2 âm tiết (nhất là từ có tiền tố be-, de-, re-, ex-, pre-) nhấn vào âm tiết thứ hai.",
-    examples: ["be-GIN", "de-CIDE", "ex-PLAIN"],
-    noteVi: "Động từ kết bằng -en, -er, -ow không nhấn như open, answer, follow thường nhấn âm 1.",
-  },
-  {
-    id: "duoi-tion-ic",
-    title: "Đuôi -tion, -sion, -ic",
-    ruleVi: "Từ kết thúc bằng -tion, -sion hoặc -ic luôn nhấn vào âm tiết đứng ngay trước đuôi đó.",
-    examples: ["de-CI-sion", "in-for-MA-tion", "e-LEC-tric"],
-    noteVi: "Đây là một trong những quy tắc chắc chắn nhất, ít ngoại lệ nhất trong tiếng Anh.",
-  },
-  {
-    id: "duoi-ty-gy-al",
-    title: "Đuôi -ty, -phy, -gy, -al",
-    ruleVi: "Từ có đuôi -ty, -phy, -gy, -al thường nhấn vào âm tiết thứ 3 tính từ cuối lên.",
-    examples: ["QUAL-i-ty", "pho-TOG-ra-phy", "tech-NOL-o-gy"],
-    noteVi: "Đếm ngược 1–2–3 từ âm cuối cùng là tìm ra ngay âm tiết được nhấn.",
-  },
-  {
-    id: "duoi-ee-eer",
-    title: "Đuôi -ee, -eer, -ese, -oo",
-    ruleVi: "Từ kết thúc bằng -ee, -eer, -ese, -oo thường nhấn chính vào đuôi ở cuối từ.",
-    examples: ["vol-un-TEER", "Vi-et-na-MESE", "bam-BOO"],
-    noteVi: "Riêng 'employee' trong giọng Mỹ hay nhấn âm 2 (em-PLOY-ee) nên bài này không đưa vào nhóm đuôi -ee.",
-  },
-  {
-    id: "ghep-tien-to",
-    title: "Từ ghép danh từ & tiền tố",
-    ruleVi: "Danh từ ghép (hai từ gộp lại) thường nhấn phần đầu; còn tiền tố un-, im-, dis-, inter- ít khi nhận trọng âm chính.",
-    examples: ["AIR-port", "NOTE-book", "un-HAP-py"],
-    noteVi: "Khi thêm tiền tố phủ định như un- hay im-, trọng âm chính vẫn nằm ở từ gốc.",
-  },
-];
-
 export type WordStressItem = {
   id: string;
   word: string;
@@ -653,19 +599,10 @@ export const WORD_STRESS_ITEMS: WordStressItem[] = [
 ];
 
 /* ==========================================================================
- * 3. TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (24 câu, chia 4 nhóm)
+ * 3. TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (18 câu, chia 3 nhóm — 100% khớp đo cao độ Praat)
  *    Đáp án đúng của whyOptions LUÔN viết ở vị trí đầu tiên (index 0).
+ *    Chạy `node scripts/do-ngu-dieu.mjs` sau khi thêm/sửa câu để kiểm hướng giọng thật.
  * ========================================================================== */
-
-export type Intonation = "len" | "xuong";
-export type SentenceStressGroup = "hoi-co-khong" | "hoi-thong-tin" | "tuong-phan" | "xac-nhan";
-
-export const SENTENCE_GROUP_LABELS: Record<SentenceStressGroup, string> = {
-  "hoi-co-khong": "Hỏi Có / Không",
-  "hoi-thong-tin": "Hỏi thông tin & câu kể",
-  "tuong-phan": "Nhấn đối chiếu ý",
-  "xac-nhan": "Xác nhận, liệt kê & cảm thán",
-};
 
 export type SentenceStressItem = {
   id: string;
@@ -684,102 +621,102 @@ export type SentenceStressItem = {
 };
 
 export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
-  // ---------- Nhóm 1: Câu hỏi Có/Không → Giọng đi lên (6 câu) ----------
+  // ---------- Nhóm 1: Lên giọng — hỏi lại lịch sự & xác nhận bất ngờ (6 câu, đã đo Praat + nghe tay) ----------
   {
-    id: "ss-ready",
-    group: "hoi-co-khong",
-    sentence: "Are you ready?",
-    tokens: ["Are", "you", "ready?"],
-    focusIndices: [2],
+    id: "ss-repeat-that",
+    group: "len-giong",
+    sentence: "Excuse me, could you repeat that?",
+    tokens: ["Excuse", "me,", "could", "you", "repeat", "that?"],
+    focusIndices: [4],
     intonation: "len",
     whyOptions: [
-      "Câu hỏi Có/Không nên giọng đi lên ở từ chính cuối câu.",
+      "Câu nhờ lặp lại lịch sự dạng hỏi Có/Không nên giọng đi lên ở cuối.",
       "Câu hỏi bắt đầu bằng từ để hỏi (Wh-) nên giọng đi xuống.",
       "Câu mệnh lệnh ngắn nên giọng hạ dứt khoát ở cuối.",
     ],
-    contextVi: "Hỏi bạn mình đã sẵn sàng xuất phát chưa",
-    vi: "Bạn đã sẵn sàng chưa?",
-    explainVi: "'Are you' đọc nhanh và nhẹ; trọng âm rơi vào 'ready' rồi nâng giọng lên vì đây là câu hỏi Có/Không.",
+    contextVi: "Chưa nghe rõ câu vừa rồi và nhờ nói lại",
+    vi: "Xin lỗi, bạn có thể nhắc lại câu đó được không?",
+    explainVi: "Động từ chính 'repeat' được nhấn rõ, sau đó giọng nâng lên ở cuối câu nhờ vả lịch sự.",
   },
   {
-    id: "ss-call-him",
-    group: "hoi-co-khong",
-    sentence: "Did you call him?",
-    tokens: ["Did", "you", "call", "him?"],
-    focusIndices: [2],
+    id: "ss-can-repeat",
+    group: "len-giong",
+    sentence: "Excuse me, can you repeat that?",
+    tokens: ["Excuse", "me,", "can", "you", "repeat", "that?"],
+    focusIndices: [4],
     intonation: "len",
     whyOptions: [
-      "Câu hỏi Có/Không cần người nghe xác nhận, giọng nâng lên ở cuối.",
+      "Câu hỏi Có/Không nhờ nhắc lại thông tin nên giọng nâng lên ở cuối.",
       "Câu trần thuật kể lại sự việc đã xảy ra nên giọng hạ xuống.",
-      "Câu đang liệt kê món cuối cùng nên giọng hạ xuống.",
+      "Câu hỏi thông tin cần trả lời chi tiết nên giọng hạ xuống.",
     ],
-    contextVi: "Hỏi đồng nghiệp đã gọi điện cho khách chưa",
-    vi: "Bạn đã gọi cho anh ấy chưa?",
-    explainVi: "Đại từ 'him' đọc nhẹ, hành động chính 'call' được nhấn mạnh nhất và câu đi lên vì hỏi Có/Không.",
+    contextVi: "Nhờ người đối diện nhắc lại thông tin vừa nói hơi nhanh",
+    vi: "Xin lỗi, bạn nhắc lại giúp mình được không?",
+    explainVi: "'can you' đọc nhanh và nhẹ; động từ chính 'repeat' nhận trọng âm rồi giọng nâng lên ở cuối câu.",
   },
   {
-    id: "ss-office-open",
-    group: "hoi-co-khong",
-    sentence: "Is the office open?",
-    tokens: ["Is", "the", "office", "open?"],
+    id: "ss-sorry-repeat",
+    group: "len-giong",
+    sentence: "Sorry, could you repeat that?",
+    tokens: ["Sorry,", "could", "you", "repeat", "that?"],
     focusIndices: [3],
     intonation: "len",
     whyOptions: [
-      "Câu hỏi Có/Không nên cuối câu vút nhẹ lên.",
-      "Câu cảm thán thể hiện sự dứt khoát nên hạ giọng.",
-      "Câu hỏi thông tin cần câu trả lời chi tiết nên hạ giọng.",
+      "Lời nhờ lặp lại lịch sự dạng hỏi Có/Không nên giọng vút nhẹ lên cuối câu.",
+      "Câu khẳng định chắc chắn nên hạ giọng xuống ở cuối.",
+      "Câu hỏi địa điểm (Where) nên hạ giọng ở cuối.",
     ],
-    contextVi: "Hỏi bác bảo vệ xem văn phòng đã mở cửa chưa",
-    vi: "Văn phòng đã mở cửa chưa?",
-    explainVi: "Từ mang thông tin cần hỏi là 'open', được nhấn rõ và đi lên ở cuối câu hỏi Có/Không.",
+    contextVi: "Chỗ đứng hơi ồn nên xin lỗi và nhờ lặp lại",
+    vi: "Xin lỗi, bạn có thể nhắc lại điều đó không?",
+    explainVi: "Sau lời mào đầu 'Sorry', hành động cần nhấn là 'repeat' và cuối câu đi lên để giữ vẻ lịch sự.",
   },
   {
-    id: "ss-help-me",
-    group: "hoi-co-khong",
-    sentence: "Can you help me?",
-    tokens: ["Can", "you", "help", "me?"],
-    focusIndices: [2],
+    id: "ss-move-that",
+    group: "len-giong",
+    sentence: "Excuse me, could you move that?",
+    tokens: ["Excuse", "me,", "could", "you", "move", "that?"],
+    focusIndices: [4],
     intonation: "len",
     whyOptions: [
-      "Câu nhờ vả dạng hỏi Có/Không nên nâng giọng lên cho lịch sự.",
-      "Câu hỏi thời gian (When/What time) nên hạ giọng.",
-      "Câu trả lời khẳng định chắc chắn nên hạ giọng.",
+      "Câu nhờ vả dạng hỏi Có/Không nên nâng giọng lên ở cuối để nghe mềm mại.",
+      "Câu hỏi thời gian (What time) nên hạ giọng xuống ở cuối.",
+      "Câu mệnh lệnh trực tiếp nên hạ giọng dứt khoát ở cuối.",
     ],
-    contextVi: "Nhờ người đứng cạnh đỡ giúp thùng đồ",
-    vi: "Bạn giúp mình một tay được không?",
-    explainVi: "'Can you' và 'me' là từ chức năng nên đọc nhẹ; động từ chính 'help' nổi bật nhất và cuối câu lên giọng.",
+    contextVi: "Nhờ người ngồi cạnh dịch chiếc túi sang một bên để lấy lối đi",
+    vi: "Xin lỗi, bạn có thể dịch món đó sang một chút được không?",
+    explainVi: "Động từ chính 'move' được nhấn mạnh nhất, còn phần cuối câu nâng giọng lên vì là câu hỏi nhờ vả.",
   },
   {
-    id: "ss-finished",
-    group: "hoi-co-khong",
-    sentence: "Have you finished?",
-    tokens: ["Have", "you", "finished?"],
-    focusIndices: [2],
+    id: "ss-leaving-already",
+    group: "len-giong",
+    sentence: "Wait, are you leaving already?",
+    tokens: ["Wait,", "are", "you", "leaving", "already?"],
+    focusIndices: [4],
     intonation: "len",
     whyOptions: [
-      "Câu hỏi Có/Không về tiến độ nên giọng đi lên ở cuối.",
-      "Câu trần thuật báo tin xong việc nên giọng đi xuống.",
-      "Câu yêu cầu đóng cửa nên giọng đi xuống.",
+      "Câu hỏi Có/Không xác nhận lại điều bất ngờ nên giọng đi lên ở cuối.",
+      "Câu kể lịch trình đã biết trước nên giọng hạ xuống.",
+      "Câu cảm thán chốt ý nên giọng hạ dứt khoát xuống.",
     ],
-    contextVi: "Hỏi bạn cùng bàn đã làm xong bài chưa",
-    vi: "Bạn làm xong chưa?",
-    explainVi: "'Have you' lướt nhanh, từ mang nghĩa chính 'finished' được nhấn và nâng giọng ở cuối.",
+    contextVi: "Ngạc nhiên khi thấy đồng nghiệp dọn đồ định về sớm",
+    vi: "Khoan đã, bạn đã định về rồi sao?",
+    explainVi: "Từ 'already' thể hiện sự bất ngờ nên được nhấn rõ và nâng giọng lên cao ở cuối câu hỏi xác nhận.",
   },
   {
-    id: "ss-like-coffee",
-    group: "hoi-co-khong",
-    sentence: "Do you like coffee?",
-    tokens: ["Do", "you", "like", "coffee?"],
-    focusIndices: [3],
+    id: "ss-heading-already",
+    group: "len-giong",
+    sentence: "Wait, are you heading home already?",
+    tokens: ["Wait,", "are", "you", "heading", "home", "already?"],
+    focusIndices: [5],
     intonation: "len",
     whyOptions: [
-      "Câu hỏi Có/Không nên giọng đi lên ở từ khóa cuối câu.",
-      "Câu hỏi có chữ 'or' để chọn một trong hai nên hạ giọng.",
-      "Câu khẳng định thói quen hằng ngày nên hạ giọng.",
+      "Câu hỏi Có/Không bày tỏ sự ngạc nhiên cần xác nhận nên giọng nâng lên.",
+      "Câu hỏi Wh- xin thông tin cụ thể nên giọng đi xuống.",
+      "Câu trần thuật kết thúc cuộc trò chuyện nên giọng hạ xuống.",
     ],
-    contextVi: "Hỏi sở thích đồ uống của người mới quen",
-    vi: "Bạn có thích cà phê không?",
-    explainVi: "Danh từ chính ở cuối câu là 'coffee' nhận trọng âm câu và đi lên vì đây là câu hỏi Có/Không.",
+    contextVi: "Bất ngờ khi thấy bạn mình định ra về lúc buổi họp mặt chưa tan",
+    vi: "Khoan đã, bạn đã về nhà rồi sao?",
+    explainVi: "Trọng tâm sự ngạc nhiên nằm ở 'already' cuối câu, kéo cao giọng lên để người nghe xác nhận lại.",
   },
 
   // ---------- Nhóm 2: Câu hỏi Wh- & câu trần thuật → Giọng đi xuống (6 câu) ----------
@@ -880,7 +817,7 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     explainVi: "Câu đề nghị ngắn kết thúc chắc chắn bằng cách nhấn vào 'door' và hạ giọng xuống.",
   },
 
-  // ---------- Nhóm 3: Nhấn đối chiếu / sửa thông tin (6 câu) ----------
+  // ---------- Nhóm 3: Nhấn đối chiếu & cảm thán → Giọng đi xuống (6 câu) ----------
   {
     id: "ss-blue-not-red",
     group: "tuong-phan",
@@ -946,22 +883,6 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     explainVi: "Trọng tâm nằm ở cặp địa điểm 'London' và 'Paris'; vì là câu đính chính dứt khoát nên cuối câu hạ giọng.",
   },
   {
-    id: "ss-my-not-yours",
-    group: "tuong-phan",
-    sentence: "It is my bag, not yours.",
-    tokens: ["It", "is", "my", "bag,", "not", "yours."],
-    focusIndices: [2, 5],
-    intonation: "xuong",
-    whyOptions: [
-      "Bình thường 'my' đọc nhẹ, nhưng khi đối chiếu chủ sở hữu thì nhấn mạnh và kết câu đi xuống.",
-      "Câu hỏi Có/Không nên giọng đi lên ở cuối.",
-      "Câu cảm thán ngạc nhiên nên giọng đi lên.",
-    ],
-    contextVi: "Nhắc bạn cầm nhầm túi xách giống hệt nhau",
-    vi: "Đó là túi của mình, không phải của bạn.",
-    explainVi: "Đại từ sở hữu 'my' và 'yours' bình thường không nhấn, nhưng ở đây mang nghĩa đối lập nên được nhấn mạnh nhất.",
-  },
-  {
     id: "ss-before-not-after",
     group: "tuong-phan",
     sentence: "Call me before lunch, not after.",
@@ -977,59 +898,9 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     vi: "Gọi cho mình trước bữa trưa, đừng gọi sau nhé.",
     explainVi: "'lunch' là thông tin nền; cặp thời điểm trái ngược 'before' và 'after' nhận trọng tâm, cuối câu đi xuống.",
   },
-
-  // ---------- Nhóm 4: Xác nhận, liệt kê & cảm thán (6 câu) ----------
-  {
-    id: "ss-sure-about-that",
-    group: "xac-nhan",
-    sentence: "Are you sure about that?",
-    tokens: ["Are", "you", "sure", "about", "that?"],
-    focusIndices: [2],
-    intonation: "len",
-    whyOptions: [
-      "Câu hỏi xác nhận lại thông tin khiến mình ngạc nhiên nên giọng nâng lên.",
-      "Câu kể bình thường không có thắc mắc nên hạ giọng.",
-      "Câu mệnh lệnh ngắn nên hạ giọng dứt khoát.",
-    ],
-    contextVi: "Hỏi xác nhận khi nghe một tin bất ngờ",
-    vi: "Bạn có chắc về chuyện đó không?",
-    explainVi: "Tính từ chính 'sure' được nhấn rõ và giọng vút nhẹ lên cuối câu để xác nhận lại điều vừa nghe.",
-  },
-  {
-    id: "ss-repeat-that",
-    group: "xac-nhan",
-    sentence: "Excuse me, could you repeat that?",
-    tokens: ["Excuse", "me,", "could", "you", "repeat", "that?"],
-    focusIndices: [4],
-    intonation: "len",
-    whyOptions: [
-      "Câu nhờ lặp lại lịch sự dạng hỏi Có/Không nên giọng đi lên.",
-      "Câu trả lời kết thúc vấn đề nên giọng hạ mạnh xuống.",
-      "Câu hỏi Wh- về lý do nên giọng đi xuống.",
-    ],
-    contextVi: "Chưa nghe rõ câu vừa rồi và nhờ nói lại",
-    vi: "Xin lỗi, bạn có thể nhắc lại câu đó được không?",
-    explainVi: "Động từ chính 'repeat' được nhấn rõ, sau đó giọng nâng lên nhẹ ở cuối để giữ sắc thái lịch sự.",
-  },
-  {
-    id: "ss-list-apples",
-    group: "xac-nhan",
-    sentence: "I bought apples, bananas, and pears.",
-    tokens: ["I", "bought", "apples,", "bananas,", "and", "pears."],
-    focusIndices: [5],
-    intonation: "xuong",
-    whyOptions: [
-      "Trong câu liệt kê, các món trước hơi lên nhẹ còn món cuối cùng hạ giọng để báo hết danh sách.",
-      "Câu hỏi Có/Không nên phải nâng giọng vút lên ở cuối.",
-      "Câu còn đang bỏ lửng chưa kể hết nên kéo cao giọng ở từ cuối.",
-    ],
-    contextVi: "Kể đủ ba loại trái cây vừa mua ở chợ",
-    vi: "Mình đã mua táo, chuối và lê.",
-    explainVi: "Giọng hơi lên ở 'apples' và 'bananas' rồi hạ rõ xuống ở món cuối 'pears' để người nghe biết danh sách đã hết.",
-  },
   {
     id: "ss-great-idea",
-    group: "xac-nhan",
+    group: "tuong-phan",
     sentence: "What a great idea!",
     tokens: ["What", "a", "great", "idea!"],
     focusIndices: [2],
@@ -1042,38 +913,6 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     contextVi: "Tán thành nồng nhiệt ý kiến của đồng nghiệp",
     vi: "Thật là một ý tưởng tuyệt vời!",
     explainVi: "Từ 'great' mang sắc thái khen ngợi nên được nhấn nổi bật, rồi giọng hạ xuống dứt khoát ở 'idea'.",
-  },
-  {
-    id: "ss-that-amazing",
-    group: "xac-nhan",
-    sentence: "That was amazing!",
-    tokens: ["That", "was", "amazing!"],
-    focusIndices: [2],
-    intonation: "xuong",
-    whyOptions: [
-      "Câu cảm thán khen ngợi nhấn mạnh tính từ chính rồi hạ giọng rõ rệt.",
-      "Câu hỏi xác nhận thông tin chưa chắc chắn nên lên giọng.",
-      "Câu hỏi Có/Không nên giọng vút lên ở cuối.",
-    ],
-    contextVi: "Khen ngợi sau khi xem xong buổi biểu diễn",
-    vi: "Thật tuyệt vời!",
-    explainVi: "Âm nhấn '-MA-' trong 'amazing' lên cao rõ rệt rồi hạ giọng dứt khoát xuống để thể hiện cảm xúc mạnh.",
-  },
-  {
-    id: "ss-say-again",
-    group: "xac-nhan",
-    sentence: "Could you say that again?",
-    tokens: ["Could", "you", "say", "that", "again?"],
-    focusIndices: [4],
-    intonation: "len",
-    whyOptions: [
-      "Câu nhờ nhắc lại lịch sự nên giọng nâng lên nhẹ ở cuối câu.",
-      "Câu kể lịch trình đã biết trước nên hạ giọng ở cuối.",
-      "Câu cảm thán chốt ý nên hạ giọng ở cuối.",
-    ],
-    contextVi: "Nhờ người nói nhắc lại vì chỗ đó hơi ồn",
-    vi: "Bạn có thể nói lại câu đó được không?",
-    explainVi: "Nhấn ở 'again' và nâng giọng đi lên giúp lời đề nghị nhắc lại nghe mềm mại và lịch sự.",
   },
 ];
 

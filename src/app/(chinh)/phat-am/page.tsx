@@ -16,7 +16,6 @@ export default async function PhatAmPage({ searchParams }: { searchParams: Promi
   const clipSet = new Set(CLIPS);
   const audioMap: Record<string, string> = {};
   for (const lines of pronunciationClips()) {
-    if (lines.length !== 1) continue;
     const id = audioId(lines);
     if (clipSet.has(id)) {
       const [voice, word] = lines[0];

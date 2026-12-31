@@ -1,4 +1,3 @@
-import { advancedPronunciationClips } from "./phat-am-nang-cao.ts";
 import type { Line, Voice } from "./types.ts";
 
 export type PhonemeGroup = "nguyen-am-don" | "nguyen-am-doi" | "phu-am";
@@ -904,7 +903,7 @@ export const CONFUSION_GROUPS: ConfusionGroup[] = [
   },
 ];
 
-/** Danh sách đoạn âm thanh cần ghi sẵn bằng Kokoro cho trang Phát âm. */
+/** Danh sách từ mẫu 44 âm và cặp âm dễ lẫn (không kèm câu chép nâng cao để tránh lộ đáp án xuống trình duyệt). */
 export function pronunciationClips(): Line[][] {
   const seen = new Map<string, Line[]>();
   const add = (word: string, voice: Voice = "W") => {
@@ -919,10 +918,6 @@ export function pronunciationClips(): Line[][] {
       add(item.wordA, "W");
       add(item.wordB, "W");
     }
-  }
-  for (const lines of advancedPronunciationClips()) {
-    const key = JSON.stringify(lines);
-    if (!seen.has(key)) seen.set(key, lines);
   }
   return [...seen.values()];
 }
