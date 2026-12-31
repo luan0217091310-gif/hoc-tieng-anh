@@ -29,7 +29,7 @@ export function Before({ takes, mine, model }: { takes: Take[]; mine: Clip; mode
       <h2 className="pr-20 text-2xl">Bạn của lần trước</h2>
       <p className="text-chu-phu">Bản thu chỉ nằm trên máy này, xóa được ở Tài khoản.</p>
       {takes.length > 1 && <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Chọn bản thu cũ">{names.map((n, i) => <button key={takes[i].id} type="button" className="chip px-3! text-sm" aria-pressed={pick === i} onClick={() => setPick(i)}>{n}</button>)}</div>}
-      <Pair old={clip} mine={mine} model={model} names={[takes.length > 1 ? "Bản cũ" : names[0], "Bản vừa thu"]} />
+      <Pair key={take.id} old={clip} mine={mine} model={model} names={[takes.length > 1 ? "Bản cũ" : names[0], "Bản vừa thu"]} />
       {take.score !== null && <p className="text-chu-phu">Bản cũ máy chấm khoảng {take.score} trên 100 điểm.</p>}
     </section>
   );
