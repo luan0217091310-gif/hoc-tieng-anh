@@ -61,7 +61,7 @@ export const abilityUpsert = (userId: string, skill: Skill, value: number) => ({
 
 export const getLessons = async (): Promise<LessonInfo[]> =>
   (await all<LessonInfo>(`SELECT id, skill, level, topic, title, hook, part FROM lessons
-    WHERE status = 'published' AND id NOT LIKE 'np-%' AND (test_set IS NULL OR test_set = 'luyen') ORDER BY position`))
+    WHERE status = 'published' AND id NOT LIKE 'np-%' AND id NOT LIKE 'sl-%' AND (test_set IS NULL OR test_set = 'luyen') ORDER BY position`))
     .map(({ id, skill, level, topic, title, hook, part }) => ({ id, skill, level, topic, title, hook, part }));
 
 /** Phút ước lượng cho một câu mỗi dạng, dùng để xếp buổi học. Chưa đo trên người học thật, nên màn hình luôn ghi "chừng". */

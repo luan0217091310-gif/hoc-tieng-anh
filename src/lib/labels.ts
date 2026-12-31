@@ -1,3 +1,4 @@
+import { CLINIC_GROUP_LABELS, type ClinicGroupId } from "@content/sua-loi.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
@@ -102,3 +103,5 @@ export const STATE_NAME = { "dang-hoc": "Đang học", "dang-on": "Đang ôn", "
 
 /** 75 giây thành "1:15". */
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+export const CLINIC_GROUP_NAME: Record<ClinicGroupId, string> = CLINIC_GROUP_LABELS;
