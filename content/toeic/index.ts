@@ -20,9 +20,11 @@ import { de10Doc } from "./de-10-doc.ts";
 import { de10Nghe } from "./de-10-nghe.ts";
 import { de11Doc } from "./de-11-doc.ts";
 import { de11Nghe } from "./de-11-nghe.ts";
+import { de12Doc } from "./de-12-doc.ts";
+import { de12Nghe } from "./de-12-nghe.ts";
 import { deNgan } from "./de-ngan.ts";
 import { toeicLuyen } from "./luyen.ts";
 import { noi1, viet1 } from "./noi-viet.ts";
 import { noi2De, viet2De } from "./noi-viet-2.ts";
 
-export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...de2Nghe, ...de2Doc, ...de3Nghe, ...de3Doc, ...de4Nghe, ...de4Doc, ...de5Nghe, ...de5Doc, ...de6Nghe, ...de6Doc, ...de7Nghe, ...de7Doc, ...de8Nghe, ...de8Doc, ...de9Nghe, ...de9Doc, ...de10Nghe, ...de10Doc, ...de11Nghe, ...de11Doc, ...noi1, ...viet1, ...noi2De, ...viet2De];
+export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...de2Nghe, ...de2Doc, ...de3Nghe, ...de3Doc, ...de4Nghe, ...de4Doc, ...de5Nghe, ...de5Doc, ...de6Nghe, ...de6Doc, ...de7Nghe, ...de7Doc, ...de8Nghe, ...de8Doc, ...de9Nghe, ...de9Doc, ...de10Nghe, ...de10Doc, ...de11Nghe, ...de11Doc, ...de12Nghe, ...de12Doc, ...noi1, ...viet1, ...noi2De, ...viet2De];

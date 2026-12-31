@@ -25,20 +25,20 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Lộ trình | Đo riêng năm kỹ năng, xếp bài theo chỗ yếu và nói lý do, học tiếp đúng câu đang dở |
 | Nghe | Hội thoại, thông báo, chép chính tả, đổi tốc độ; lời thoại chỉ hiện sau khi trả lời |
 | Nói | Đọc to, tả ảnh, đóng vai; nói bằng micro hoặc gõ |
-| Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển 1.695 từ) |
+| Đọc | Email, thông báo, bài báo; chạm vào từ để xem nghĩa và lưu (từ điển hơn 3.700 từ) |
 | Viết | Câu, email, đoạn văn; tự sửa theo gợi ý rồi mới xem bài mẫu |
 | Từ vựng | 51 bộ, hơn 2.200 từ từ A1 tới C1, từ nào cũng có tiếng đọc và câu ví dụ, 1.675 từ có hình; thẻ từ, sáu trò chơi, thống kê đã học và đến hẹn ôn |
 | Chép và nói theo | 18 bộ, mỗi bộ sáu câu: chép chính tả tô đúng chỗ nghe sai; nói theo, nghe hai bản cạnh nhau, chấm phát âm ngay trên máy |
 | Video | 51 video VOA theo năm chủ đề, từ A1 tới B2: phụ đề Anh–Việt từng câu, tự dừng, lặp câu, cụm nên nhớ, câu hỏi; mở lại đúng chỗ đang xem |
 | Podcast | 12 tập tự viết, có lời thoại và câu hỏi |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
-| TOEIC | Luyện từng phần; đề rút gọn 50 câu, hai đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
+| TOEIC | Luyện từng phần; đề rút gọn 50 câu, mười hai đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
 | Quanh lớp học | Tìm nhanh (Ctrl K), buổi học 5, 10 hoặc 20 phút, chế độ tập trung, bảng phím tắt (?), tiếng nền, cỡ chữ và màu giấy khi đọc, podcast phát tiếp khi sang trang khác |
 | Của bạn | Vườn từ vựng, kệ sách đã đọc, giấy khen tải về được, tủ đồ cho capybara; so bản thu cũ với bản mới, bản thu chỉ nằm trên máy |
 | Khi mất mạng | Ở trang Ôn lại bấm mang thẻ theo: ôn được 7 ngày, có mạng lại thì tự cập nhật lịch ôn. Cần mở trang bằng `https` hoặc ngay trên máy đang chạy trang |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
-Tất cả có 333 bài, 1.550 câu và 72 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.
+Tất cả có 853 bài, 3.558 câu và 90 câu đo trình độ. TOEIC có mười hai đề đầy đủ; IELTS và VSTEP mới có một đề, thi lại sẽ gặp câu cũ.
 
 ## Bật AI
 
