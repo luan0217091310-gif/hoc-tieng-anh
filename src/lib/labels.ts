@@ -131,5 +131,16 @@ export const TRAP_NAME: Record<TrapId, { name: string; tip: string }> = {
 };
 export const CLINIC_GROUP_NAME: Record<ClinicGroupId, string> = CLINIC_GROUP_LABELS;
 
+/** Bốn thứ riêng tư, người học tự bật từng thứ cho giáo viên xem. */
+export const SHARE_NAME = {
+  noi: { name: "Bài nói", hint: "Phần chữ máy nghe được từ các câu nói trong bài học. Trang không giữ giọng của bạn." },
+  viet: { name: "Bài viết", hint: "Câu trả lời tự viết trong bài học. Nhật ký thì không bao giờ cho xem." },
+  "ghi-chu": { name: "Ghi chú", hint: "Mọi ghi chú bạn đã lưu, kể cả trước khi vào lớp." },
+  tu: { name: "Sổ từ", hint: "Các từ bạn đã lưu để ôn, kể cả trước khi vào lớp." },
+} as const;
+export type Share = keyof typeof SHARE_NAME;
+/** Những gì giáo viên luôn thấy khi người học còn ở trong lớp. */
+export const CLASS_SEES = ["Tên của bạn và những bài bạn đã làm xong từ lúc vào lớp", "Tỉ lệ trả lời đúng của bạn", "Loại câu bạn hay sai, và những câu cả lớp cùng sai"] as const;
+
 /** "2027-01-05" thành "5/1". */
 export const shortDay = (day: string) => { const [, m, d] = day.split("-").map(Number); return `${d}/${m}`; };

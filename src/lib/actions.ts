@@ -16,6 +16,7 @@ import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
 import { removeSentence } from "./dat-cau.ts";
 import { removeDiary } from "./nhat-ky.ts";
+import { assign, closeClass, createClass, joinClass, leaveClass, removeMember, setShare, SHARES, unassign } from "./lop.ts";
 import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
@@ -144,6 +145,66 @@ export async function startExamAction(form: FormData) {
   const rawMode = form.get("mode");
   const mode = rawMode ? z.enum(EXAM_MODES).parse(rawMode) : "that";
   redirect(`/thi/${await startExam(user.id, z.enum(EXAM_SETS).parse(form.get("set")), mode)}`);
+}
+
+/* ---------- Lớp học, phía người học ---------- */
+
+const shareOf = (form: FormData) => SHARES.filter((s) => form.getAll("share").includes(s));
+
+export async function joinClassAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const joined = await joinClass(user.id, text(form, "code"), shareOf(form));
+  if ("error" in joined) return { error: joined.error };
+  redirect("/lop");
+}
+
+export async function leaveClassAction(form: FormData) {
+  const user = await requireUser();
+  await leaveClass(user.id, text(form, "class"));
+  revalidatePath("/lop");
+}
+
+export async function setShareAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const share = shareOf(form);
+  await setShare(user.id, text(form, "class"), share);
+  revalidatePath("/lop");
+  return { done: share.length ? "Đã lưu. Giáo viên thấy thêm những thứ bạn vừa bật." : "Đã lưu. Giáo viên không xem được thứ nào trong bốn thứ này." };
+}
+
+/* ---------- Lớp học, phía người dạy ---------- */
+
+export async function createClassAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireAdmin();
+  const name = z.string().trim().min(1, "Bạn đặt tên cho lớp nhé.").max(60, "Tên lớp dài quá 60 ký tự.").safeParse(text(form, "name"));
+  if (!name.success) return { name: text(form, "name"), error: name.error.issues[0].message };
+  redirect(`/quan-ly/lop/${await createClass(user.id, name.data)}`);
+}
+
+export async function closeClassAction(form: FormData) {
+  const user = await requireAdmin();
+  await closeClass(user.id, text(form, "class"));
+  redirect("/quan-ly/lop");
+}
+
+export async function removeMemberAction(form: FormData) {
+  const user = await requireAdmin();
+  await removeMember(user.id, text(form, "class"), text(form, "user"));
+  redirect(`/quan-ly/lop/${encodeURIComponent(text(form, "class"))}`);
+}
+
+/** Cả danh sách bài là một biểu mẫu, nút nào bấm thì gửi mã bài của nút đó. */
+export async function assignAction(form: FormData) {
+  const user = await requireAdmin();
+  const due = z.iso.date().safeParse(form.get("due"));
+  await assign(user.id, text(form, "class"), text(form, "lesson"), due.success ? due.data : null, text(form, "note").trim().slice(0, 200));
+  revalidatePath(`/quan-ly/lop/${text(form, "class")}`, "layout");
+}
+
+export async function unassignAction(form: FormData) {
+  const user = await requireAdmin();
+  await unassign(user.id, text(form, "class"), text(form, "assignment"));
+  revalidatePath(`/quan-ly/lop/${text(form, "class")}`, "layout");
 }
 
 /* ---------- Quản lý ---------- */

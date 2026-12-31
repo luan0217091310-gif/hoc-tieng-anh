@@ -52,6 +52,8 @@ export default async function Account() {
           <Link href="/nguon" className="noi mt-2 inline-flex min-h-11 items-center">Nguồn ảnh, giọng đọc và từ điển</Link>
         </Paper>
 
+        <Paper title="Lớp học" action={<Link href="/lop" className="noi inline-flex min-h-11 items-center">Mở lớp của tôi</Link>}><p className="mt-1">Vào lớp bằng mã của giáo viên, chọn thứ giáo viên được xem, rời lớp lúc nào cũng được.</p></Paper>
+
         {user.role === "admin" && <Paper title="Quản lý" action={<Link href="/quan-ly" className="noi inline-flex min-h-11 items-center">Mở trang quản lý</Link>}><p className="mt-1">Thêm, sửa, duyệt bài học và xem danh sách người học.</p></Paper>}
       </div>
     </div>

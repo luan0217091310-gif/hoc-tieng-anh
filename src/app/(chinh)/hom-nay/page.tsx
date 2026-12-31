@@ -6,12 +6,13 @@ import { MyCapy } from "@/components/goc/capy-toi.tsx";
 import { ClassWindow } from "@/components/goc/cua-so.tsx";
 import { Tour } from "@/components/goc/lam-quen.tsx";
 import { Dictionary, LookupButton } from "@/components/reader.tsx";
-import { StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";
+import { StartLesson, StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";
 import { Sentence, SkillLines } from "@/components/ui.tsx";
 import { roadTo } from "@/lib/ban-do.ts";
 import { targetAbility, type PlanStep } from "@/lib/engine.ts";
 import { dayPart, GREETING, hourInVietnam } from "@/lib/gio.ts";
-import { placeText, SKILL_NAME } from "@/lib/labels.ts";
+import { placeText, shortDay, SKILL_NAME } from "@/lib/labels.ts";
+import { myHomework } from "@/lib/lop.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getAbilities, getEstimateCounts, getOpen, getPlan, lessonMinutes, PLACEMENT_ORDER, type OpenStudy } from "@/lib/study.ts";
 
@@ -31,7 +32,8 @@ const stepMinutes = (step: PlanStep, lessons: Map<string, number>) =>
 
 export default async function Today() {
   const { user, profile } = await requireLearner();
-  const [abilities, open, estimates] = await Promise.all([getAbilities(user.id), getOpen(user.id), getEstimateCounts(user.id)]);
+  const [abilities, open, estimates, homework] = await Promise.all([getAbilities(user.id), getOpen(user.id), getEstimateCounts(user.id), myHomework(user.id)]);
+  const given = homework.filter((h) => !h.done);
   const plan = await getPlan(user.id, profile, 8, { abilities, open, estimates });
 
   const unmeasured = PLACEMENT_ORDER.filter((s) => abilities[s] === undefined && !profile.skipped.includes(s));
@@ -104,6 +106,20 @@ export default async function Today() {
 
       <Dictionary>
         <div className="khung grid gap-8 pt-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid content-start gap-8">
+          {given.length > 0 && (
+            <section className="giay to-giay">
+              <div className="flex flex-wrap items-center justify-between gap-x-4"><h2 className="text-2xl">Giáo viên giao</h2><Link href="/lop" className="noi inline-flex min-h-11 items-center">Mở lớp của tôi</Link></div>
+              <ul className="danh-sach">
+                {given.slice(0, 3).map((h) => (
+                  <li key={h.id}><Row title={h.title} tag={`${SKILL_NAME[h.skill]} ${h.level}. ${h.room}`} why={[h.dueOn && `Nên xong trước ngày ${shortDay(h.dueOn)}, làm muộn vẫn được.`, h.note && `Lời dặn: ${h.note}`].filter(Boolean).join(" ") || "Làm lúc nào tiện cũng được."}>
+                    {h.openId ? <Link href={`/hoc/${h.openId}`} className="nut nut-vien shrink-0" aria-label={`Làm tiếp: ${h.title}`}>Làm tiếp</Link> : <StartLesson id={h.lessonId} className="nut nut-vien shrink-0" label={`Làm bài: ${h.title}`}>Làm bài</StartLesson>}
+                  </Row></li>
+                ))}
+              </ul>
+              {given.length > 3 && <p className="border-t-2 border-ke pt-3 text-chu-phu">Còn {given.length - 3} bài nữa ở trang Lớp của tôi.</p>}
+            </section>
+          )}
           <section className="giay to-giay">
             <div className="flex flex-wrap items-center justify-between gap-x-4">
               <h2 className="text-2xl">Sau đó</h2>
@@ -121,6 +137,7 @@ export default async function Today() {
             <Session steps={steps} />
             <p className="mt-2 border-t-2 border-ke pt-3"><Link href="/tu-chon" className="noi inline-flex min-h-11 items-center">Tự chọn bài khác</Link></p>
           </section>
+          </div>
           <section className="giay to-giay self-start">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="text-2xl">Bạn đang ở đâu</h2>

@@ -26,6 +26,7 @@ export default async function EditLesson({ params }: PageProps<"/quan-ly/bai/[id
       {found && (
         <div className="mt-4 flex flex-wrap gap-3">
           <form action={previewLessonAction}>{field}<Submit className="nut nut-vien">Làm thử bài này</Submit></form>
+          <Link href={`/in/${encodeURIComponent(id)}`} className="nut nut-vien">In ra giấy</Link>
           {found.status !== "published" && <form action={setStatusAction}>{field}<input type="hidden" name="status" value="published" /><Submit className="nut nut-vien" waiting="Đang lưu…">{found.status === "draft" ? "Duyệt bài" : "Dùng lại"}</Submit></form>}
           {found.status === "draft" && found.source === "added" && <form action={deleteDraftAction}>{field}<Submit className="nut nut-vien text-sai!" waiting="Đang xóa…">Xóa bài nháp</Submit></form>}
         </div>

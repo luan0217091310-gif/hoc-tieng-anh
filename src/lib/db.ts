@@ -166,6 +166,24 @@ const MIGRATIONS = [
   );
   CREATE INDEX IF NOT EXISTS diary_by_user ON diary(user_id, created_at DESC);
   `,
+  `
+  CREATE TABLE IF NOT EXISTS classes (
+    id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS class_members (
+    class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at INTEGER NOT NULL, share TEXT NOT NULL DEFAULT '[]', PRIMARY KEY (class_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS class_members_by_user ON class_members(user_id);
+  CREATE TABLE IF NOT EXISTS assignments (
+    id TEXT PRIMARY KEY, class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+    note TEXT NOT NULL DEFAULT '', due_on TEXT, created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS assignments_by_class ON assignments(class_id, created_at DESC);
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

@@ -32,14 +32,14 @@ async function clientKey(): Promise<string | null> {
   return null;
 }
 
-const bumpStatement = (key: string, windowMs: number, now: number) => ({
+export const bumpStatement = (key: string, windowMs: number, now: number) => ({
   sql: `INSERT INTO login_attempts VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET
     count = CASE WHEN reset_at > ? THEN count + 1 ELSE 1 END,
     reset_at = CASE WHEN reset_at > ? THEN reset_at ELSE excluded.reset_at END`,
   args: [key, now + windowMs, now, now],
 });
 
-async function waitMinutes(key: string, max: number, now: number): Promise<number> {
+export async function waitMinutes(key: string, max: number, now: number): Promise<number> {
   const row = await one<{ count: number; reset_at: number }>("SELECT count, reset_at FROM login_attempts WHERE key = ?", [key]);
   return row && row.reset_at > now && row.count >= max ? Math.ceil((row.reset_at - now) / 60000) : 0;
 }
