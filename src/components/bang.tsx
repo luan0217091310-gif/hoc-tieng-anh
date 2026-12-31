@@ -1,8 +1,9 @@
 import type { Tranh } from "@/lib/tranh.ts";
 import { Art } from "./tranh.tsx";
 
-/** Đầu trang kết quả: bảng đen treo trong lớp, capybara đứng cạnh, kệ gỗ ở dưới. `dots` là số câu đúng trên tổng, vẽ bằng vạch phấn. */
-export function Board({ title, dots, children, actions, art = "c-mung" }: { title: React.ReactNode; dots?: [right: number, total: number]; children?: React.ReactNode; actions?: React.ReactNode; art?: Tranh }) {
+/** Đầu trang kết quả: bảng đen treo trong lớp, capybara đứng cạnh, kệ gỗ ở dưới. `dots` là số câu đúng trên tổng, vẽ bằng vạch phấn.
+ *  Đúng chưa tới một nửa thì capybara ngồi xếp gạch cùng bạn, không đánh trống mừng. */
+export function Board({ title, dots, children, actions, art = dots && dots[0] * 2 < dots[1] ? "c-ngu-phap" : "c-mung" }: { title: React.ReactNode; dots?: [right: number, total: number]; children?: React.ReactNode; actions?: React.ReactNode; art?: Tranh }) {
   return (
     <div className="lop-hoc pb-2" data-buoi="trua">
       <div className="khung max-w-5xl! pt-6 sm:pt-10">

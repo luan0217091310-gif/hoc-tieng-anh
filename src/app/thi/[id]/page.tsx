@@ -60,7 +60,7 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
   return (
     <Dictionary>
       <main className="pb-20">
-        <Board art="c-mung" title={<span className="text-xl font-semibold sm:text-2xl">{SET_NAME[data.set]}{practice ? " · Luyện có gợi ý" : result.over ? ", làm quá giờ" : ""}</span>}>
+        <Board art={total > 0 && right * 2 < total ? "c-ngu-phap" : "c-mung"} title={<span className="text-xl font-semibold sm:text-2xl">{SET_NAME[data.set]}{practice ? " · Luyện có gợi ý" : result.over ? ", làm quá giờ" : ""}</span>}>
             {practice ? (
               <>
                 <p className="mt-2 text-3xl font-bold tabular-nums sm:text-4xl">{total > 0 ? `Đúng ${right} trên ${total} câu` : "Đã xong bài luyện"}</p>

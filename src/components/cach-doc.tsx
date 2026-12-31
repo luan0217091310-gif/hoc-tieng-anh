@@ -19,7 +19,7 @@ function Row<T extends string>({ name, store, options }: { name: string; store: 
   return (
     <div role="group" aria-label={name} className="py-2">
       <p className="mb-1.5 font-semibold">{name}</p>
-      <div className="flex flex-wrap gap-2">{options.map(([v, label, spoken]) => <button key={v} type="button" className="chip flex-1 px-3!" aria-pressed={now === v} aria-label={spoken} onClick={() => store.set(v)}>{label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{options.map(([v, label, spoken]) => <button key={v} type="button" className="chip flex-1 whitespace-nowrap px-3!" aria-pressed={now === v} aria-label={spoken} onClick={() => store.set(v)}>{label}</button>)}</div>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export function ReadSettings({ dual }: { /** Bài có bản dịch thì cho ch�
         setOpen(!open);
       }}><Icon name="text" />Cách đọc</button>
       {open && (
-        <div style={place} className="hien giay fixed z-50 px-5 py-3 text-base text-chu max-sm:inset-x-3 max-sm:bottom-[calc(96px+env(safe-area-inset-bottom))] sm:w-80">
+        <div style={place} className="hien giay fixed z-50 outline-2 outline-mep px-5 py-3 text-base text-chu max-sm:inset-x-3 max-sm:bottom-[calc(96px+env(safe-area-inset-bottom))] sm:w-80">
           <Row name="Cỡ chữ" store={size} options={[["nho", <span key="a" className="text-sm">A</span>, "Chữ nhỏ"], ["vua", <span key="b" className="text-base">A</span>, "Chữ vừa"], ["lon", <span key="c" className="text-xl">A</span>, "Chữ lớn"], ["rat-lon", <span key="d" className="text-2xl">A</span>, "Chữ rất lớn"]]} />
           <Row name="Giãn dòng" store={line} options={[["sat", "Sát"], ["vua", "Vừa"], ["thua", "Thưa"]]} />
           <Row name="Màu giấy" store={paper} options={[["theo", "Theo trang"], ["trang", "Trắng"], ["nau", "Nâu ấm"], ["dem", "Đêm"]]} />

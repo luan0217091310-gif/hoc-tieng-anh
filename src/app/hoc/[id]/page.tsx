@@ -32,7 +32,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
     <Dictionary>
     <main className="pb-20">
       <Celebrate id={study.id} score={study.kind === "placement" || !summary.total ? undefined : summary.right / summary.total} />
-      <Board title={headline(study, summary)} dots={study.kind === "placement" ? undefined : [summary.right, summary.total]} art={summary.total > 0 && summary.right === 0 ? "c-ngu-phap" : "c-mung"}
+      <Board title={headline(study, summary)} dots={study.kind === "placement" ? undefined : [summary.right, summary.total]}
         actions={<>
           {study.kind === "placement" ? (
             nextSkill
