@@ -89,6 +89,7 @@ function isBlankExamRow(row: Pick<AnswerRow, "kind" | "given">): boolean {
 function sessionTitle(kind: StudyKind, lessonTitle: string | null, skill: Skill | null, studyData: string | null): string {
   if (kind === "lesson") return lessonTitle ?? "Bài học";
   if (kind === "review") return "Ôn câu từng sai";
+  if (kind === "drill") return "Luyện từ sổ lỗi";
   if (kind === "placement") return `Đo trình độ: ${skill ? SKILL_NAME[skill] : ""}`.trim();
   if (kind === "exam") {
     try {

@@ -23,10 +23,10 @@ const openPlace = (s: OpenStudy) =>
   s.kind === "exam" ? `đã làm ${s.position} trên ${s.total} câu` : s.kind === "placement" ? `câu ${s.position + 1}` : placeText(s);
 
 const openTitle = (s: OpenStudy) =>
-  s.kind === "lesson" ? s.title! : s.kind === "exam" ? `Thi thử TOEIC: ${s.title!.toLowerCase()}` : s.kind === "review" ? "Ôn câu từng sai" : `Đo trình độ phần ${SKILL_NAME[s.skill!]}`;
+  s.kind === "lesson" || s.kind === "drill" ? s.title! : s.kind === "exam" ? `Thi thử TOEIC: ${s.title!.toLowerCase()}` : s.kind === "review" ? "Ôn câu từng sai" : `Đo trình độ phần ${SKILL_NAME[s.skill!]}`;
 
 const stepMinutes = (step: PlanStep, lessons: Map<string, number>) =>
-  step.kind === "lesson" ? (lessons.get(step.lesson.id) ?? 5) : step.kind === "exam" ? 35 : step.kind === "words" ? Math.max(2, Math.ceil(Math.min(15, step.count) / 5)) : Math.max(2, Math.ceil(Math.min(10, step.count) * 0.6));
+  step.kind === "lesson" ? (lessons.get(step.lesson.id) ?? 5) : step.kind === "mix" ? 6 : step.kind === "exam" ? 35 : step.kind === "words" ? Math.max(2, Math.ceil(Math.min(15, step.count) / 5)) : Math.max(2, Math.ceil(Math.min(10, step.count) * 0.6));
 
 export default async function Today() {
   const { user, profile } = await requireLearner();
@@ -44,7 +44,7 @@ export default async function Today() {
   // Trên bảng luôn có đúng một câu dở, một lý do và một nút.
   const board = current
     ? {
-        sentence: current.hook ?? (current.kind === "review" ? "You have seen this sentence ___." : current.kind === "exam" ? "My TOEIC score is about ___." : "My English level is ___."),
+        sentence: current.hook ?? (current.kind === "review" || current.kind === "drill" ? "You have seen this sentence ___." : current.kind === "exam" ? "My TOEIC score is about ___." : "My English level is ___."),
         title: openTitle(current),
         why: current.kind === "placement" ? "Bạn đang làm dở phần này. Đo xong mới xếp được bài vừa sức." : current.kind === "exam" ? `Bạn ${openPlace(current)}. Đồng hồ dừng từ lúc bạn rời đi.` : `Bạn đang dở ở ${openPlace(current)}. Vào là làm tiếp đúng câu đó.`,
         button: <Link href={openHref(current)} className={BIG}>Học tiếp</Link>,

@@ -40,6 +40,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
               : <Link href="/xep-trinh-do" className={main}>Xem kết quả cả năm phần</Link>
           ) : study.kind === "preview" ? <Link href="/quan-ly" className={main}>Về trang quản lý</Link>
             : next && <StartStep step={next} className={main}>Học tiếp: {next.kind === "lesson" ? next.lesson.title : stepTitle(next).toLowerCase()}</StartStep>}
+          {study.kind === "drill" && <Link href="/so-loi" className="noi inline-flex min-h-11 items-center text-white!">Về sổ lỗi</Link>}
           <Link href="/hom-nay" className="noi inline-flex min-h-11 items-center text-white!">Dừng ở đây</Link>
         </>}>
         {study.kind === "placement"

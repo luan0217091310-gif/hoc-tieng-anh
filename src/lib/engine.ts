@@ -20,7 +20,7 @@ const STEP = 8;
 export const reached = (value: number): Reached => [...LEVELS].reverse().find((l) => value >= FLOOR[l]) ?? null;
 
 /** Mức đang cần học: mức kế tiếp chưa đạt. */
-const learning = (value: number): Level => LEVELS.find((l) => value < FLOOR[l]) ?? "C1";
+export const learning = (value: number): Level => LEVELS.find((l) => value < FLOOR[l]) ?? "C1";
 
 /** Xác suất làm đúng một câu của mức `level`, có trừ phần đoán bừa. */
 function chance(value: number, level: Level, guess: number) {
@@ -137,11 +137,14 @@ export type PlanInput = {
   dueWords?: number;
   /** Số bài đã học từ lần thi thử gần nhất, và đã từng thi thử chưa. */
   sinceExam?: { lessons: number; before: boolean };
+  /** Số bài đã học từ lần ôn trộn gần nhất. Bỏ trống khi chưa đủ điểm ngữ pháp để trộn. */
+  sinceMix?: { lessons: number; before: boolean };
 };
 
 export type PlanStep =
   | { kind: "review" | "words"; count: number; reason: string }
   | { kind: "exam"; reason: string }
+  | { kind: "mix"; reason: string }
   | { kind: "lesson"; lesson: LessonInfo; reason: string };
 
 const GOAL_WEIGHT: Record<Goal, Record<Skill, number>> = {
@@ -156,6 +159,8 @@ export const REVIEW_FIRST = 5;
 const RECENT = 12;
 /** Học bao nhiêu bài thì nên thi thử lại một lần. */
 export const EXAM_EVERY = 12;
+/** Học bao nhiêu bài thì nên ôn trộn lại một lượt. */
+export const MIX_EVERY = 6;
 
 /** Kỹ năng chưa đo thì tạm coi ngang kỹ năng yếu nhất đã đo. */
 export const assumed = (a: Abilities, skill: Skill) => a[skill] ?? Math.min(100, ...SKILLS.flatMap((s) => a[s] ?? []));
@@ -182,7 +187,7 @@ export function studyLevel(value: number, skill: Skill, finished: Finished[]): {
 }
 
 export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number): PlanStep[] {
-  const { abilities, goal, toeic, topics, finished, dueReviews, dueWords = 0, sinceExam } = input;
+  const { abilities, goal, toeic, topics, finished, dueReviews, dueWords = 0, sinceExam, sinceMix } = input;
   // Bài luyện theo từng phần TOEIC chỉ dành cho người có mục tiêu TOEIC.
   const forToeic = goal === "toeic" || toeic !== null;
   if (!forToeic) lessons = lessons.filter((l) => !l.part);
@@ -210,6 +215,9 @@ export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number
     steps.push({ kind: "words", count: dueWords, reason: `${dueWords} từ đã lưu đến lúc gặp lại, mất khoảng ${Math.ceil(dueWords / 8)} phút.` });
   if (forToeic && sinceExam && sinceExam.lessons >= EXAM_EVERY && steps.length < count - 1)
     steps.push({ kind: "exam", reason: sinceExam.before ? `Bạn đã học ${sinceExam.lessons} bài từ lần thi thử trước. Thi lại để thấy điểm nhích tới đâu.` : `Bạn đã học ${sinceExam.lessons} bài. Thi thử một đề rút gọn để biết điểm đang ở khoảng nào.` });
+
+  if (sinceMix && sinceMix.lessons >= MIX_EVERY && steps.length < count - 1)
+    steps.push({ kind: "mix", reason: `${sinceMix.before ? `Đã ${sinceMix.lessons} bài từ lần ôn trộn trước.` : `Bạn đã học ${sinceMix.lessons} bài.`} Làm lẫn nhiều điểm ngữ pháp để tập tự nhận ra lúc nào dùng cái nào.` });
 
   const used = new Set<string>();
   while (steps.length < count) {

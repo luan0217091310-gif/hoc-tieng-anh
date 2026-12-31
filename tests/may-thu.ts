@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { lessons } from "@content/index.ts";
+import { grammarLessons } from "@content/ngu-phap/index.ts";
 import type { Item } from "@content/types.ts";
 import { hearOrder } from "@/lib/audio-id.ts";
 import { lessonItemIds, run } from "@/lib/db.ts";
@@ -19,7 +20,7 @@ export async function newUser(toeic: number | null = 650) {
   return user;
 }
 
-const bank = new Map(lessons.flatMap((l) => {
+const bank = new Map([...lessons, ...grammarLessons].flatMap((l) => {
   const ids = lessonItemIds(l.id, l.items);
   return l.items.map((item, i): [string, Item] => [ids[i], item]);
 }));

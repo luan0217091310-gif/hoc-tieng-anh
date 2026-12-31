@@ -66,6 +66,7 @@ export default async function Practice() {
       <Shelf title="Kỹ năng và ngữ pháp">
         {SKILLS.map((s) => <Item key={s} href={`/tu-chon?kynang=${s}`} art={SKILL_LOOK[s][0]} wall={SKILL_LOOK[s][1]} name={SKILL_NAME[s]} what={SKILL_LOOK[s][2]} note={count(s)} />)}
         <Item href="/ngu-phap" art="o-ngu-phap" wall="vang" name="Ngữ pháp" what="Sơ đồ câu, quy tắc, bài tập có gợi ý" note={`${grammarLessons.length} chủ điểm, A1 tới C1`} />
+        <Item href="/so-loi" art="o-kinh-lup" wall="xanh" name="Sổ lỗi" what="Câu sai gom theo loại, bấm là luyện đúng loại đó" note="Có bài ôn trộn ngữ pháp" />
         <Item href="/chu-de" art="o-chu-de" wall="hong" name="Học theo chủ đề" what="Gom đủ năm kỹ năng và từ vựng cùng chủ đề" note={`${TOPICS.length} chủ đề`} />
         <Item href="/ghi-chu" art="o-ghi-chu" wall="cam" name="Ghi chú của tôi" what="Lưu câu hay, lỗi hay sai và từ cần nhớ" note="Tìm lại nhanh" />
       </Shelf>

@@ -8,12 +8,14 @@ import { audioId, audioUrl, hearOrder, itemLines, LETTERS } from "./audio-id.ts"
 import { AiError, aiReady, aiReply, aiReview, type TalkLine } from "./ai.ts";
 import { all, batch, one, run } from "./db.ts";
 import {
-  assumed, buildPlan, FROM_ZERO, nextReview, placementStep, reached, updateAbility,
+  assumed, buildPlan, FROM_ZERO, learning, nextReview, placementStep, reached, updateAbility,
   type Abilities, type Finished, type LessonInfo, type PlanStep,
 } from "./engine.ts";
+import { learnedTypes, MIX_TYPES, pickDrill, pickMix, type Candidate, type Last } from "./chon-cau.ts";
 import { grade, mixed, shuffled, type Given, type Graded } from "./grade.ts";
 import type { ExamSet } from "./exam.ts";
 import { SET_NAME, type Goal, type Reached } from "./labels.ts";
+import { errorType, focusTitle, MIX } from "./loai-loi.ts";
 import { reviewByRules, turnDone, type Note, type Review } from "./rules.ts";
 
 const REVIEW_SIZE = 10;
@@ -108,7 +110,7 @@ export async function getEstimateCounts(userId: string): Promise<Partial<Record<
   const rows = await all<{ skill: Skill; n: number }>(`SELECT i.skill, COUNT(*) AS n
     FROM answers a JOIN studies s ON s.id = a.study_id JOIN items i ON i.id = a.item_id
     WHERE a.user_id = ? AND a.first = 1 AND a.correct IS NOT NULL
-      AND s.kind IN ('lesson', 'review', 'exam')
+      AND s.kind IN ('lesson', 'review', 'drill', 'exam')
       AND (s.kind <> 'exam' OR (json_extract(a.given, '$.kind') <> 'unknown' AND COALESCE(json_extract(s.data, '$.mode'), 'that') <> 'luyen'))
       AND NOT EXISTS (SELECT 1 FROM studies p WHERE p.user_id = a.user_id
         AND p.kind = 'placement' AND p.status = 'done' AND p.skill = i.skill)
@@ -119,29 +121,32 @@ export async function getEstimateCounts(userId: string): Promise<Partial<Record<
 export async function getPlan(userId: string, profile: Profile, count: number, today?: {
   open: OpenStudy[]; estimates: Partial<Record<Skill, number>>; abilities: Abilities;
 }): Promise<PlanStep[]> {
-  const [abilities, finished, dueReviews, dueWords, lessons, exam, open, estimates] = await Promise.all([
+  const [abilities, finished, dueReviews, dueWords, lessons, exam, mix, types, open, estimates] = await Promise.all([
     today?.abilities ?? getAbilities(userId), getFinished(userId), countDue(userId), countDueWords(userId), getLessons(),
     one<{ at: number | null }>("SELECT MAX(started_at) AS at FROM studies WHERE user_id = ? AND kind = 'exam'", [userId]),
+    one<{ at: number | null }>("SELECT MAX(started_at) AS at FROM studies WHERE user_id = ? AND kind = 'drill' AND focus = ?", [userId, MIX]),
+    countLearnedTypes(userId),
     today?.open ?? getOpen(userId), today?.estimates ?? getEstimateCounts(userId),
   ]);
-  const lastExam = exam?.at ?? 0;
-  const sinceExam = { lessons: finished.filter((f) => f.at > lastExam).length, before: lastExam > 0 };
+  const since = (at: number) => ({ lessons: finished.filter((f) => f.at > at).length, before: at > 0 });
+  const sinceExam = since(exam?.at ?? 0);
   // Lọc trước khi chọn để mỗi ô gợi ý vẫn có một bài khác.
   const busy = new Set(open.filter((s) => s.kind === "lesson").map((s) => s.lessonId));
   return buildPlan({
     ...profile, abilities, estimates, finished, dueWords,
     dueReviews: open.some((s) => s.kind === "review") ? 0 : dueReviews,
     sinceExam: open.some((s) => s.kind === "exam") ? undefined : sinceExam,
+    sinceMix: types < MIX_TYPES || open.some((s) => s.kind === "drill") ? undefined : since(mix?.at ?? 0),
   }, lessons.filter((l) => !busy.has(l.id)), count);
 }
 
 /* ---------- Lượt học ---------- */
 
 /** "preview": người quản lý xem thử, không tính vào kết quả của ai. */
-export type StudyKind = "lesson" | "review" | "placement" | "exam" | "preview";
+export type StudyKind = "lesson" | "review" | "drill" | "placement" | "exam" | "preview";
 export type StudyRow = {
   id: string; user_id: string; kind: StudyKind; skill: Skill | null; lesson_id: string | null; queue: string;
-  position: number; status: "open" | "done"; before: number | null; score: number | null; updated_at: number; data: string | null;
+  position: number; status: "open" | "done"; before: number | null; score: number | null; updated_at: number; data: string | null; focus: string | null;
 };
 
 export type OpenStudy = { id: string; lessonId: string | null; kind: StudyKind; skill: Skill | null; title: string | null; hook: string | null; position: number; fresh: number; total: number };
@@ -152,17 +157,17 @@ export const getOpen = async (userId: string): Promise<OpenStudy[]> =>
     WHERE s.user_id = ? AND s.status = 'open' AND s.kind <> 'preview' ORDER BY s.updated_at DESC`, [userId]))
     .map((s) => ({
       id: s.id, lessonId: s.lesson_id, kind: s.kind, skill: s.skill, hook: s.hook, position: s.position, ...sizes(JSON.parse(s.queue)),
-      title: s.kind === "exam" ? SET_NAME[(JSON.parse(s.data!) as { set: ExamSet }).set] : s.title,
+      title: s.kind === "exam" ? SET_NAME[(JSON.parse(s.data!) as { set: ExamSet }).set] : s.kind === "drill" ? focusTitle(s.focus) : s.title,
     }));
 
 /** `fresh` là số câu của bài; phần dôi ra trong `total` là câu sai được hỏi lại. */
 const sizes = (queue: string[]) => ({ fresh: new Set(queue).size, total: queue.length });
 
-export async function createStudy(userId: string, kind: StudyKind, skill: Skill | null, lessonId: string | null, queue: string[], data: string | null = null) {
+export async function createStudy(userId: string, kind: StudyKind, skill: Skill | null, lessonId: string | null, queue: string[], data: string | null = null, focus: string | null = null) {
   const id = randomUUID();
   const before = skill ? (await getAbilities(userId))[skill] ?? null : null;
-  await run("INSERT INTO studies (id, user_id, kind, skill, lesson_id, queue, before, started_at, updated_at, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    [id, userId, kind, skill, lessonId, JSON.stringify(queue), before, Date.now(), Date.now(), data]);
+  await run("INSERT INTO studies (id, user_id, kind, skill, lesson_id, queue, before, started_at, updated_at, data, focus) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [id, userId, kind, skill, lessonId, JSON.stringify(queue), before, Date.now(), Date.now(), data, focus]);
   return id;
 }
 
@@ -182,6 +187,36 @@ export async function startReview(userId: string): Promise<string | null> {
     WHERE r.user_id = ? AND r.due_on <= ? ORDER BY r.due_on, r.box LIMIT ?`, [userId, dayInVietnam(), REVIEW_SIZE]);
   return due.length ? createStudy(userId, "review", null, null, due.map((d) => d.item_id)) : null;
 }
+
+/** Câu máy chấm được, lấy từ bài học, chủ điểm ngữ pháp và bài luyện từng phần. Không lấy câu trong đề thi thử để đề còn nguyên. */
+const drillItems = async (): Promise<Candidate[]> =>
+  (await all<{ id: string; lesson_id: string; skill: Skill; level: Level; point: string }>(`SELECT i.id, i.lesson_id, i.skill, i.level, json_extract(i.data, '$.point') AS point
+    FROM items i JOIN lessons l ON l.id = i.lesson_id
+    WHERE i.status = 'published' AND l.status = 'published' AND (l.test_set IS NULL OR l.test_set = 'luyen')
+      AND json_extract(i.data, '$.kind') NOT IN (${OPEN_KINDS.map((k) => `'${k}'`).join(",")})
+    ORDER BY l.position, i.position`)).map((r) => ({ id: r.id, lessonId: r.lesson_id, skill: r.skill, level: r.level, point: r.point }));
+
+/** Lần trả lời gần nhất của mỗi câu, không tính lần hỏi lại trong cùng một lượt. */
+async function lastAnswers(userId: string): Promise<Last> {
+  const rows = await all<{ item_id: string; correct: number; created_at: number }>(`SELECT a.item_id, a.correct, a.created_at FROM answers a JOIN studies s ON s.id = a.study_id
+    WHERE a.user_id = ? AND a.first = 1 AND a.correct IS NOT NULL AND s.kind <> 'preview' ORDER BY a.created_at`, [userId]);
+  return new Map(rows.map((r) => [r.item_id, { correct: r.correct === 1, at: r.created_at }]));
+}
+
+/** Mở lượt luyện một loại lỗi, hoặc ôn trộn. Lượt cùng loại còn dở thì mở lại đúng lượt đó. */
+export async function startDrill(userId: string, focus: string): Promise<string | null> {
+  const type = errorType(focus);
+  if (!type && focus !== MIX) return null;
+  const open = await one<{ id: string }>("SELECT id FROM studies WHERE user_id = ? AND kind = 'drill' AND focus = ? AND status = 'open'", [userId, focus]);
+  if (open) return open.id;
+  const [items, last, abilities] = await Promise.all([drillItems(), lastAnswers(userId), getAbilities(userId)]);
+  const own = (skill: Skill) => learning(assumed(abilities, skill));
+  const queue = type ? pickDrill(type, items, last, own) : pickMix(items, last, own);
+  return queue.length ? createStudy(userId, "drill", null, null, queue, null, focus) : null;
+}
+
+/** Số loại ngữ pháp đã gặp, để biết đã trộn được chưa. */
+export const countLearnedTypes = async (userId: string) => learnedTypes(...(await Promise.all([drillItems(), lastAnswers(userId)]))).length;
 
 const placementItems = async (skill: Skill) =>
   all<{ id: string; level: Level }>("SELECT id, level FROM items WHERE lesson_id IS NULL AND skill = ? AND status = 'published' ORDER BY position", [skill]);
@@ -215,6 +250,8 @@ export type ClientItem = Sound & {
 };
 
 export type StudyView = {
+  /** Loại lỗi đang luyện, chỉ có ở lượt luyện từ sổ lỗi. */
+  focus: string | null;
   id: string; kind: StudyKind; status: "open" | "done"; skill: Skill | null; title: string | null; tip: Lesson["tip"] | null;
   position: number; fresh: number; total: number; item: ClientItem | null; ai: boolean;
 };
@@ -301,7 +338,7 @@ export async function getStudy(userId: string, id: string): Promise<StudyView | 
   const itemId = row.status === "open" ? queue[row.position] : undefined;
   const loaded = itemId ? (await loadItems([itemId])).get(itemId) : undefined;
   return {
-    id: row.id, kind: row.kind, status: row.status, skill: row.skill, title: lesson?.title ?? null,
+    id: row.id, kind: row.kind, status: row.status, skill: row.skill, title: row.kind === "drill" ? focusTitle(row.focus) : lesson?.title ?? null, focus: row.focus,
     tip: lesson ? (JSON.parse(lesson.data) as LessonData).tip : null, position: row.position, ...sizes(queue),
     item: loaded ? toClient(loaded, id, queue.indexOf(itemId!) < row.position, readWorks(row)[itemId!]) : null, ai: aiReady(),
   };

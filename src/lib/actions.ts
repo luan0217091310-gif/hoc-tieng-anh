@@ -11,7 +11,7 @@ import { EXAM_MODES, EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { findSet, isMode, restart } from "./practice.ts";
-import { getProfile, postponePlacement, saveGoal, startFromZero, startLesson, startPlacement, startReview } from "./study.ts";
+import { getProfile, postponePlacement, saveGoal, startDrill, startFromZero, startLesson, startPlacement, startReview } from "./study.ts";
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
 import { MINE, openPlay } from "./word-play.ts";
@@ -73,6 +73,12 @@ export async function startReviewAction() {
   const user = await requireUser();
   const id = await startReview(user.id);
   redirect(id ? `/hoc/${id}` : "/on-lai");
+}
+
+export async function startDrillAction(form: FormData) {
+  const user = await requireUser();
+  const id = await startDrill(user.id, text(form, "focus"));
+  redirect(id ? `/hoc/${id}` : "/so-loi");
 }
 
 const skillOf = (form: FormData) => z.enum(SKILLS).parse(form.get("skill"));

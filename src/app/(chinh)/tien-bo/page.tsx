@@ -130,7 +130,7 @@ export default async function Progress() {
       )}
 
       <section className="giay to-giay">
-        <h2 className="text-2xl">Hay sai ở đâu</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-4"><h2 className="text-2xl">Hay sai ở đâu</h2><Link href="/so-loi" className="noi inline-flex min-h-11 items-center">Mở sổ lỗi để luyện</Link></div>
         {weak.length ? (
           <ul className="danh-sach mt-1">
             {weak.map((w) => (

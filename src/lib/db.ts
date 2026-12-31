@@ -142,6 +142,9 @@ const MIGRATIONS = [
     PRIMARY KEY(user_id, slug)
   );
   `,
+  `
+  ALTER TABLE studies ADD COLUMN focus TEXT;
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });
