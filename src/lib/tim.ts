@@ -4,7 +4,7 @@ import { grammar } from "@content/ngu-phap/index.ts";
 import { episodes } from "@content/podcast/index.ts";
 import { stories } from "@content/truyen/index.ts";
 import { VIDEOS } from "@content/video.ts";
-import { SKILL_NAME } from "./labels.ts";
+import { FLUENCY, SKILL_NAME } from "./labels.ts";
 import type { LessonInfo } from "./engine.ts";
 import type { Tranh } from "./tranh.ts";
 import { sets } from "./word-sets.ts";
@@ -17,6 +17,7 @@ export const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\
 const row = (h: Hit, more = ""): Row => ({ ...h, keys: plain(`${h.name} ${h.note} ${more}`) });
 
 const PAGES: Row[] = ([
+  [FLUENCY.title, "Luyện phản xạ, nói một đề ba lần", "/noi-troi-chay", "o-noi", "noi ba lan fluency speaking"],
   ["Từ vựng theo chủ đề", "Thẻ có hình, trò chơi", "/tu-vung", "o-the-tu", "tu moi hoc tu flashcard"], ["Vườn từ vựng", "Mỗi chủ đề là một cây", "/tu-vung/vuon", "cay-4", "cay"], ["Từ của tôi", "Từ đã lưu và bộ tự tạo", "/tu-vung/cua-toi", "o-hop-the", "bo tu"],
   ["Từ điển Anh–Việt", "Tra nghĩa, phiên âm, ví dụ", "/tu-dien", "o-tu-dien", "tra tu dictionary"], ["Chép chính tả và nói theo", "Nghe câu, chép lại, nhại giọng", "/nghe-noi", "o-nghe", "dictation shadowing"],
   ["Phát âm, nối âm và ngữ điệu", "44 âm IPA, nối âm, trọng âm, ngữ điệu", "/phat-am", "o-loa", "ipa pronunciation noi am nuot am trong am ngu dieu stress intonation linking"], ["Giao tiếp và thành ngữ", "Tình huống, cụm từ", "/giao-tiep", "o-giao-tiep", "speaking idiom"], ["Truyện song ngữ", "Đọc và nghe từng đoạn", "/truyen", "o-truyen", "doc truyen story"],

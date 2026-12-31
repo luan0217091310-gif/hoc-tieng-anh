@@ -14,7 +14,7 @@ const LINKS = [
     href: "/luyen-tap",
     name: "Luyện tập",
     icon: "pick",
-    also: ["/tu-chon", "/tu-vung", "/tu-dien", "/nghe-noi", "/phat-am", "/giao-tiep", "/truyen", "/podcast", "/video", "/ngu-phap", "/chu-de", "/ghi-chu"],
+    also: ["/tu-chon", "/tu-vung", "/tu-dien", "/nghe-noi", "/noi-troi-chay", "/phat-am", "/giao-tiep", "/truyen", "/podcast", "/video", "/ngu-phap", "/chu-de", "/ghi-chu"],
   },
   { href: "/on-lai", name: "Ôn lại", icon: "review" },
   { href: "/toeic", name: "TOEIC", icon: "exam", also: ["/vstep", "/ielts"] },
@@ -42,11 +42,11 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6" style={{ viewTransitionName: "thanh-tren" }}>
         <div className="giay relative mx-auto flex max-w-[71rem] items-center gap-1.5 rounded-[24px]! py-1.5 pl-3 pr-2 whitespace-nowrap sm:gap-2 sm:pl-4">
           <Link href="/hom-nay" className="mr-auto flex min-h-11 items-center gap-2 rounded-o font-to text-2xl font-extrabold"><Capy className="size-9" />CapyUp</Link>
-          <nav aria-label="Các mục chính" className="hidden gap-1 md:flex">
+          <nav aria-label="Các mục chính" className="hidden gap-0.5 md:flex xl:gap-1">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={at(l.href, ...("also" in l ? l.also : []))}
-                className="flex min-h-11 items-center gap-2 rounded-o px-2.5 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:px-3.5">
-                <Icon name={l.icon} className="hidden size-5 lg:block" />{l.name}
+                className="flex min-h-11 items-center gap-2 rounded-o px-2 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white xl:px-3.5">
+                <Icon name={l.icon} className="hidden size-5 xl:block" />{l.name}
               </Link>
             ))}
           </nav>
@@ -64,7 +64,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
         className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 gap-1 rounded-[24px] bg-mat p-1.5 shadow-[0_5px_0_var(--color-mep),0_14px_30px_var(--color-bong)] md:hidden">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={at(l.href, ...("also" in l ? l.also : []))}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[0.8125rem] font-semibold leading-tight text-chu-phu aria-[current=page]:bg-bang aria-[current=page]:text-white">
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-center text-[0.75rem] font-semibold min-[380px]:text-[0.8125rem] leading-tight text-chu-phu aria-[current=page]:bg-bang aria-[current=page]:text-white">
             <Icon name={l.icon} />
             {l.name}
           </Link>

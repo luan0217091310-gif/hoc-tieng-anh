@@ -3,7 +3,7 @@
  *
  *   npm i --no-save --ignore-scripts kokoro-js
  *   npm run am-thanh                 (thêm "1/4", "2/4"… để chạy bốn tiến trình song song)
- *   npm run am-thanh 1/1 nghe-noi    (chỉ ghi một nguồn: bai, nghe-noi, truyen, podcast, phat-am, tu-vung)
+ *   npm run am-thanh 1/1 nghe-noi    (chỉ ghi một nguồn: bai, nghe-noi, phan-xa, truyen, podcast, phat-am, tu-vung)
  *   npm run am-thanh danh-sach       (chỉ ghi lại danh sách tệp đang có, dùng khi gộp nhánh bị xung đột)
  *
  * Bài do người quản lý thêm được đọc từ cơ sở dữ liệu. Xong thì build lại trang để dùng tệp mới.
@@ -19,6 +19,7 @@ import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
 import { decks } from "../content/bo-tu.ts";
 import { practiceSets } from "../content/nghe-noi/index.ts";
+import { questions } from "../content/phan-xa.ts";
 import { pronunciationClips } from "../content/phat-am.ts";
 import { advancedPronunciationClips } from "../content/phat-am-nang-cao.ts";
 import { episodes } from "../content/podcast/index.ts";
@@ -51,6 +52,7 @@ function writeList() {
 const SOURCES: Record<string, () => (Line[] | undefined)[]> = {
   bai: () => [...lessons.flatMap((l) => [l.audio, ...l.items.flatMap(itemClips)]), ...placement.flatMap(itemClips)],
   "nghe-noi": () => practiceSets.flatMap((s) => s.lines.map(([en]): Line[] => [[s.voice, en]])),
+  "phan-xa": () => questions.map((q) => [q.prompt]),
   truyen: () => stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
   podcast: () => episodes.map((e) => e.script),
   "phat-am": () => [...pronunciationClips(), ...advancedPronunciationClips()],

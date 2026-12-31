@@ -114,11 +114,11 @@ describe("phát âm nâng cao: nối âm, trọng âm từ, trọng âm câu và
     }
   });
 
-  it("trọng âm câu và ngữ điệu có đủ 18 câu (6 lên giọng, 12 xuống giọng), hợp lệ từ nhấn và lý do", () => {
-    expect(SENTENCE_STRESS_ITEMS).toHaveLength(18);
-    expect(new Set(SENTENCE_STRESS_ITEMS.map((i) => i.id)).size).toBe(18);
-    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "len")).toHaveLength(6);
-    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "xuong")).toHaveLength(12);
+  it("trọng âm câu và ngữ điệu có đủ 15 câu (4 lên giọng, 11 xuống giọng), hợp lệ từ nhấn và lý do", () => {
+    expect(SENTENCE_STRESS_ITEMS).toHaveLength(15);
+    expect(new Set(SENTENCE_STRESS_ITEMS.map((i) => i.id)).size).toBe(15);
+    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "len")).toHaveLength(4);
+    expect(SENTENCE_STRESS_ITEMS.filter((i) => i.intonation === "xuong")).toHaveLength(11);
     for (const item of SENTENCE_STRESS_ITEMS) {
       expect(item.tokens.join(" "), item.id).toBe(item.sentence);
       expect(item.focusIndices.length, item.id).toBeGreaterThanOrEqual(1);

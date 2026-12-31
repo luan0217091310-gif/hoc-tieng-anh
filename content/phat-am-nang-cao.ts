@@ -599,7 +599,7 @@ export const WORD_STRESS_ITEMS: WordStressItem[] = [
 ];
 
 /* ==========================================================================
- * 3. TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (18 câu, chia 3 nhóm — 100% khớp đo cao độ Praat)
+ * 3. TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (15 câu, chia 3 nhóm, hướng giọng đã đo bằng Praat)
  *    Đáp án đúng của whyOptions LUÔN viết ở vị trí đầu tiên (index 0).
  *    Chạy `node scripts/do-ngu-dieu.mjs` sau khi thêm/sửa câu để kiểm hướng giọng thật.
  * ========================================================================== */
@@ -621,7 +621,7 @@ export type SentenceStressItem = {
 };
 
 export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
-  // ---------- Nhóm 1: Lên giọng — hỏi lại lịch sự & xác nhận bất ngờ (6 câu, đã đo Praat + nghe tay) ----------
+  // ---------- Nhóm 1: Lên giọng — hỏi lại lịch sự & xác nhận bất ngờ (4 câu, đã đo Praat) ----------
   {
     id: "ss-repeat-that",
     group: "len-giong",
@@ -671,22 +671,6 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     explainVi: "Sau lời mào đầu 'Sorry', hành động cần nhấn là 'repeat' và cuối câu đi lên để giữ vẻ lịch sự.",
   },
   {
-    id: "ss-move-that",
-    group: "len-giong",
-    sentence: "Excuse me, could you move that?",
-    tokens: ["Excuse", "me,", "could", "you", "move", "that?"],
-    focusIndices: [4],
-    intonation: "len",
-    whyOptions: [
-      "Câu nhờ vả dạng hỏi Có/Không nên nâng giọng lên ở cuối để nghe mềm mại.",
-      "Câu hỏi thời gian (What time) nên hạ giọng xuống ở cuối.",
-      "Câu mệnh lệnh trực tiếp nên hạ giọng dứt khoát ở cuối.",
-    ],
-    contextVi: "Nhờ người ngồi cạnh dịch chiếc túi sang một bên để lấy lối đi",
-    vi: "Xin lỗi, bạn có thể dịch món đó sang một chút được không?",
-    explainVi: "Động từ chính 'move' được nhấn mạnh nhất, còn phần cuối câu nâng giọng lên vì là câu hỏi nhờ vả.",
-  },
-  {
     id: "ss-leaving-already",
     group: "len-giong",
     sentence: "Wait, are you leaving already?",
@@ -701,22 +685,6 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     contextVi: "Ngạc nhiên khi thấy đồng nghiệp dọn đồ định về sớm",
     vi: "Khoan đã, bạn đã định về rồi sao?",
     explainVi: "Từ 'already' thể hiện sự bất ngờ nên được nhấn rõ và nâng giọng lên cao ở cuối câu hỏi xác nhận.",
-  },
-  {
-    id: "ss-heading-already",
-    group: "len-giong",
-    sentence: "Wait, are you heading home already?",
-    tokens: ["Wait,", "are", "you", "heading", "home", "already?"],
-    focusIndices: [5],
-    intonation: "len",
-    whyOptions: [
-      "Câu hỏi Có/Không bày tỏ sự ngạc nhiên cần xác nhận nên giọng nâng lên.",
-      "Câu hỏi Wh- xin thông tin cụ thể nên giọng đi xuống.",
-      "Câu trần thuật kết thúc cuộc trò chuyện nên giọng hạ xuống.",
-    ],
-    contextVi: "Bất ngờ khi thấy bạn mình định ra về lúc buổi họp mặt chưa tan",
-    vi: "Khoan đã, bạn đã về nhà rồi sao?",
-    explainVi: "Trọng tâm sự ngạc nhiên nằm ở 'already' cuối câu, kéo cao giọng lên để người nghe xác nhận lại.",
   },
 
   // ---------- Nhóm 2: Câu hỏi Wh- & câu trần thuật → Giọng đi xuống (6 câu) ----------
@@ -833,22 +801,6 @@ export const SENTENCE_STRESS_ITEMS: SentenceStressItem[] = [
     contextVi: "Đính chính màu áo với nhân viên bán hàng",
     vi: "Tôi muốn chiếc áo màu xanh, không phải màu đỏ.",
     explainVi: "Danh từ 'shirt' và 'one' bị hạ nhẹ; trọng âm dồn vào cặp đối chiếu 'blue' và 'red', cuối câu hạ giọng.",
-  },
-  {
-    id: "ss-friday-not-thursday",
-    group: "tuong-phan",
-    sentence: "We are meeting on Friday, not Thursday.",
-    tokens: ["We", "are", "meeting", "on", "Friday,", "not", "Thursday."],
-    focusIndices: [4, 6],
-    intonation: "xuong",
-    whyOptions: [
-      "Hai mốc thời gian đối chiếu nhau nhận nhấn mạnh, câu chốt xuống giọng.",
-      "Câu hỏi Wh- về địa điểm nên chỉ nhấn từ đầu câu.",
-      "Câu hỏi Có/Không nên nâng giọng lên ở cuối.",
-    ],
-    contextVi: "Nhắc lại ngày hẹn vì đồng nghiệp nhớ nhầm",
-    vi: "Chúng ta họp vào thứ Sáu, không phải thứ Năm.",
-    explainVi: "Người nói nhấn rõ 'Friday' và 'Thursday' để phân biệt ngày đúng và ngày nhầm, kết câu hạ giọng chắc chắn.",
   },
   {
     id: "ss-two-not-three",

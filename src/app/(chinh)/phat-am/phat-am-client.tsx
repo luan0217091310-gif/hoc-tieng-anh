@@ -186,8 +186,8 @@ export function PhatAmClient({
   return (
     <div className="khung">
       <PageHead title="Phát âm 44 âm chuẩn IPA" art="c-phat-am" wall="hong" actions={
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tốc độ đọc">
-          <span className="mr-1 font-semibold">Tốc độ</span>
+        <div className="flex max-w-40 flex-wrap items-center gap-2 min-[390px]:max-w-none" role="group" aria-label="Tốc độ đọc">
+          <span className="w-full font-semibold sm:mr-1 sm:w-auto">Tốc độ</span>
           {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)} className="chip px-3!">{String(s).replace(".", ",")}×</button>)}
         </div>
       }>

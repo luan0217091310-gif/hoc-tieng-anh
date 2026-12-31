@@ -881,7 +881,7 @@ export function WordStressTab({ items, speed }: { items: ClientWordStress[]; spe
 }
 
 /* ==========================================================================
- * TAB 5: TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (18 câu: bấm từ nhấn + chọn lên/xuống + vì sao)
+ * TAB 5: TRỌNG ÂM CÂU VÀ NGỮ ĐIỆU (15 câu: bấm từ nhấn + chọn lên/xuống + vì sao)
  * ========================================================================== */
 
 type SentenceQueueEntry = { item: ClientSentenceStress; retried?: boolean };
