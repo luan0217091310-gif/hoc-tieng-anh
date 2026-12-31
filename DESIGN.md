@@ -64,6 +64,8 @@ Tạo ngay trong trình duyệt (`src/lib/tieng.ts`), không tải tệp: đúng
 - **Làm bài:** một câu mỗi lúc trên một tờ giấy; đáp án là phím dày; nút chính luôn ở thanh đáy; giải thích hiện ngay trên thanh đó, có capybara phản ứng.
 - **Đọc:** máy tính chia hai cột, bài đọc bên trái, câu hỏi bên phải. Chạm vào từ thì nghĩa hiện ở tấm dính đáy (điện thoại) hoặc góc phải dưới, trên thanh nút (máy tính).
 - **Viết:** ô viết, rồi "Tự sửa trước đã" chỉ có gợi ý. Cách sửa và bài mẫu chỉ mở sau khi nộp.
+- **Viết từng bước:** mỗi lúc một bước, bên cạnh là tờ "Đoạn văn đang lớn dần" xếp đúng thứ tự đoạn hoàn chỉnh. Mỗi mảnh giữ một màu từ bước đầu tới bước cuối.
+- **Nhật ký ba câu:** một gợi ý, ba câu hỏi nhỏ, ba ô viết. Máy dò chỉ ra chỗ nên xem, không đưa cách sửa. Không đếm ngày.
 - **Đóng vai:** lời thoại xếp dọc theo tên vai, không dùng bong bóng chat. Lượt của bạn là một chỗ trống kèm ý cần nói.
 - **Thẻ từ:** thẻ giấy lật được, mặt trước là hình và từ, mặt sau là nghĩa và câu ví dụ. Vuốt phải là nhớ, vuốt trái là chưa.
 - **Luyện tập:** năm kỹ năng là năm món đồ to; dưới là từ vựng, nghe đọc mở rộng, ngữ pháp, kỳ thi. Mục to nhỏ khác nhau theo mức hay dùng.

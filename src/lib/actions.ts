@@ -15,6 +15,7 @@ import { getProfile, postponePlacement, saveGoal, startDrill, startFromZero, sta
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
 import { removeSentence } from "./dat-cau.ts";
+import { removeDiary } from "./nhat-ky.ts";
 import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
@@ -130,6 +131,12 @@ export async function removeSentenceAction(form: FormData) {
   const user = await requireUser();
   await removeSentence(user.id, text(form, "word"));
   revalidatePath("/tu-vung", "layout");
+}
+
+export async function removeDiaryAction(form: FormData) {
+  const user = await requireUser();
+  await removeDiary(user.id, text(form, "id"));
+  revalidatePath("/nhat-ky");
 }
 
 export async function startExamAction(form: FormData) {

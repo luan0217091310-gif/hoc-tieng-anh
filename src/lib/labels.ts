@@ -4,6 +4,9 @@ import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types
 
 export const SKILL_NAME: Record<Skill, string> = { nghe: "Nghe", noi: "Nói", doc: "Đọc", viet: "Viết", tu: "Từ và ngữ pháp" };
 export const FLUENCY = { title: "Nói trôi chảy", quick: "Phản xạ", repeat: "Nói ba lần" } as const;
+export const WRITING = { steps: "Viết từng bước", diary: "Nhật ký ba câu" } as const;
+/** Bốn bước của một bài viết từng bước. */
+export const STEP_NAME = ["Ba câu theo khung", "Nối hai câu", "Câu chủ đề", "Ghép thành đoạn"] as const;
 
 export const TOPIC_NAME: Record<Topic, string> = {
   "cong-viec": "Công việc", "doi-song": "Đời sống", "du-lich": "Du lịch",

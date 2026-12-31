@@ -152,6 +152,19 @@ const MIGRATIONS = [
     PRIMARY KEY (user_id, word)
   );
   `,
+  `
+  CREATE TABLE IF NOT EXISTS step_writing (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lesson TEXT NOT NULL, step INTEGER NOT NULL, texts TEXT NOT NULL, at INTEGER NOT NULL, done_at INTEGER,
+    PRIMARY KEY (user_id, lesson)
+  );
+  CREATE TABLE IF NOT EXISTS diary (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    prompt TEXT NOT NULL, lines TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS diary_by_user ON diary(user_id, created_at DESC);
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

@@ -6,9 +6,11 @@ import { stories } from "@content/truyen/index.ts";
 import { SKILLS, TOPICS, type Skill } from "@content/types.ts";
 import { VIDEOS } from "@content/video.ts";
 import { Art, PageHead, type Wall } from "@/components/tranh.tsx";
-import { FLUENCY, SKILL_NAME } from "@/lib/labels.ts";
+import { FLUENCY, SKILL_NAME, WRITING } from "@/lib/labels.ts";
 import { questions } from "@content/phan-xa.ts";
 import { topics } from "@content/noi-ba-lan.ts";
+import { diaryPrompts } from "@content/nhat-ky.ts";
+import { stepLessons } from "@content/viet-tung-buoc.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getLessons, getLessonStatus } from "@/lib/study.ts";
 import type { Tranh } from "@/lib/tranh.ts";
@@ -68,6 +70,8 @@ export default async function Practice() {
       </Shelf>
       <Shelf title="Kỹ năng và ngữ pháp">
         {SKILLS.map((s) => <Item key={s} href={`/tu-chon?kynang=${s}`} art={SKILL_LOOK[s][0]} wall={SKILL_LOOK[s][1]} name={SKILL_NAME[s]} what={SKILL_LOOK[s][2]} note={count(s)} />)}
+        <Item href="/viet-tung-buoc" art="o-bac-thang" wall="xanh" name={WRITING.steps} what="Điền khung, nối câu, rồi ghép thành đoạn" note={`${stepLessons.length} bài, A2 tới B2`} />
+        <Item href="/nhat-ky" art="o-nhat-ky" wall="troi" name={WRITING.diary} what="Mỗi lần một gợi ý, viết xong cất vào sổ riêng" note={`${diaryPrompts.length} gợi ý, sổ riêng của bạn`} />
         <Item href="/ngu-phap" art="o-ngu-phap" wall="vang" name="Ngữ pháp" what="Sơ đồ câu, quy tắc, bài tập có gợi ý" note={`${grammarLessons.length} chủ điểm, A1 tới C1`} />
         <Item href="/so-loi" art="o-kinh-lup" wall="xanh" name="Sổ lỗi" what="Câu sai gom theo loại, bấm là luyện đúng loại đó" note="Có bài ôn trộn ngữ pháp" />
         <Item href="/chu-de" art="o-chu-de" wall="hong" name="Học theo chủ đề" what="Gom đủ năm kỹ năng và từ vựng cùng chủ đề" note={`${TOPICS.length} chủ đề`} />

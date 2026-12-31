@@ -4,7 +4,7 @@ import { grammar } from "@content/ngu-phap/index.ts";
 import { episodes } from "@content/podcast/index.ts";
 import { stories } from "@content/truyen/index.ts";
 import { VIDEOS } from "@content/video.ts";
-import { FLUENCY, SKILL_NAME } from "./labels.ts";
+import { FLUENCY, SKILL_NAME, WRITING } from "./labels.ts";
 import type { LessonInfo } from "./engine.ts";
 import type { Tranh } from "./tranh.ts";
 import { sets } from "./word-sets.ts";
@@ -18,6 +18,7 @@ const row = (h: Hit, more = ""): Row => ({ ...h, keys: plain(`${h.name} ${h.note
 
 const PAGES: Row[] = ([
   [FLUENCY.title, "Luyện phản xạ, nói một đề ba lần", "/noi-troi-chay", "o-noi", "noi ba lan fluency speaking"],
+  [WRITING.steps, "Từ một câu tới cả đoạn văn", "/viet-tung-buoc", "o-bac-thang", "viet doan van cau chu de noi cau writing paragraph"], [WRITING.diary, "Mỗi lần một gợi ý, viết ba câu", "/nhat-ky", "o-nhat-ky", "so viet diary journal"],
   ["Từ vựng theo chủ đề", "Thẻ có hình, trò chơi", "/tu-vung", "o-the-tu", "tu moi hoc tu flashcard"], ["Vườn từ vựng", "Mỗi chủ đề là một cây", "/tu-vung/vuon", "cay-4", "cay"], ["Từ của tôi", "Từ đã lưu và bộ tự tạo", "/tu-vung/cua-toi", "o-hop-the", "bo tu"],
   ["Từ điển Anh–Việt", "Tra nghĩa, phiên âm, ví dụ", "/tu-dien", "o-tu-dien", "tra tu dictionary"], ["Chép chính tả và nói theo", "Nghe câu, chép lại, nhại giọng", "/nghe-noi", "o-nghe", "dictation shadowing"],
   ["Phát âm", "44 âm và cặp âm dễ lẫn", "/phat-am", "o-loa", "ipa pronunciation"], ["Giao tiếp và thành ngữ", "Tình huống, cụm từ", "/giao-tiep", "o-giao-tiep", "speaking idiom"], ["Truyện song ngữ", "Đọc và nghe từng đoạn", "/truyen", "o-truyen", "doc truyen story"],
