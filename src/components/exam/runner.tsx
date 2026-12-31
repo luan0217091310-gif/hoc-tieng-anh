@@ -237,7 +237,8 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
 
   async function submit() {
     setSending(true);
-    if (await save(true)) { router.refresh(); return; }
+    // Kết quả hiện ngay trên địa chỉ này nên trình duyệt giữ nguyên chỗ đang cuộn: đưa về đầu để thấy điểm trước.
+    if (await save(true)) { window.scrollTo(0, 0); router.refresh(); return; }
     setSending(false);
   }
   const pause = () => { if (timed && !over) syncClock(); setSheetOpen(false); setRunning(false); void save(); };
