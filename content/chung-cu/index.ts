@@ -1,0 +1,8 @@
+import { ielts } from "./ielts.ts";
+import { toeicDoc } from "./toeic-doc.ts";
+import { toeicNghe } from "./toeic-nghe.ts";
+import type { Proofs } from "./types.ts";
+import { vstep } from "./vstep.ts";
+
+/** Câu chứng cứ và bẫy của mọi câu thi Nghe, Đọc. Chỉ máy chủ đọc; trình duyệt nhận sau khi nộp bài. */
+export const proofs: Proofs = { ...toeicNghe, ...toeicDoc, ...vstep, ...ielts };

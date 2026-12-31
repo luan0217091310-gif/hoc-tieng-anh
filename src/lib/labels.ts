@@ -1,3 +1,4 @@
+import type { TrapId } from "@content/chung-cu/types.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
@@ -103,3 +104,16 @@ export const STATE_NAME = { "dang-hoc": "Đang học", "dang-on": "Đang ôn", "
 
 /** 75 giây thành "1:15". */
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+/** Bẫy hay gặp trong lựa chọn sai của đề thi, kèm cách tránh. */
+export const TRAP_NAME: Record<TrapId, { name: string; tip: string }> = {
+  "gan-am": { name: "Từ nghe gần giống", tip: "Đừng chọn chỉ vì nghe được một chữ quen. Đối chiếu nghĩa cả câu." },
+  "lap-tu": { name: "Lặp từ nhưng sai ý", tip: "Lựa chọn dùng lại đúng chữ trong bài hay là bẫy. Đáp án đúng thường nói bằng chữ khác." },
+  "dung-nua": { name: "Đúng một nửa", tip: "Đọc hết lựa chọn. Một chi tiết sai là cả câu sai." },
+  "sai-nguoi": { name: "Của người khác, vật khác", tip: "Gạch chân câu hỏi đang hỏi ai hay cái gì trước khi nghe, đọc." },
+  "sai-gio": { name: "Sai thời điểm", tip: "Bài hay nhắc vài mốc giờ. Ghi mỗi mốc kèm việc của nó." },
+  "lac-cau-hoi": { name: "Trả lời câu hỏi khác", tip: "Giữ chắc từ để hỏi đầu câu: Where, When, Who, Why." },
+  "nguoc-bai": { name: "Nói ngược với bài", tip: "Để ý not, no longer, but, instead: chúng đổi hẳn ý câu." },
+  "khong-noi": { name: "Bài không nói tới", tip: "Nghe hợp lý chưa đủ. Phải chỉ ra được câu nào trong bài nói vậy." },
+  "nghia-khac": { name: "Nghĩa khác của từ đó", tip: "Thay thử từng lựa chọn vào câu trong bài, xem câu còn đúng nghĩa không." },
+};
