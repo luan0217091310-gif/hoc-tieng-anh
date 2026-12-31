@@ -504,3 +504,13 @@ button.o-phieu:hover { background: var(--color-cam-nhat); }
 /* Tủ đồ của capybara. */
 .o-do { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 9px; margin-bottom: 4px; border-radius: 18px; background: var(--color-nen); box-shadow: 0 4px 0 var(--color-mep); font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-align: center; transition: transform 120ms var(--ease-ra); }
 .o-do:hover { background: var(--color-cam-nhat); } .o-do[aria-pressed="true"] { transform: translateY(4px); box-shadow: inset 0 0 0 3px var(--color-cam-chu); background: var(--color-cam-nhat); }
+/* Ảnh thử đồ nhỏ: phóng to đúng chỗ của món đồ. */
+.mieng-thu { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 13px; position: relative; }
+.mieng-thu > span { position: absolute; left: 50%; width: 170%; translate: -50% 0; } .mieng-thu img { width: 100%; height: auto; } .mieng-thu img + img { position: absolute; inset: 0; }
+.mieng-mu > span { top: 2%; } .mieng-kinh > span { top: -22%; } .mieng-co > span { top: -62%; }
+
+/* ---------- Khối câu trên bảng ngữ pháp ---------- */
+/* Mỗi phần của câu là một khối gỗ màu, rơi vào hàng theo đúng thứ tự nói. */
+.khoi-cau { padding: 12px 18px 14px; border-radius: 16px; background: var(--k, #fbd98a); color: #331d0d; box-shadow: inset 0 -6px 0 rgb(110 66 24 / 0.2), 0 6px 0 rgb(0 0 0 / 0.28); animation: khoi-roi 380ms calc(180ms + var(--i) * 90ms) var(--ease-ra) backwards; }
+.khoi-cau:nth-child(4n + 2) { --k: #b9dfc4; } .khoi-cau:nth-child(4n + 3) { --k: #f6bfa9; } .khoi-cau:nth-child(4n) { --k: #a9d7e8; }
+@keyframes khoi-roi { from { opacity: 0; transform: translateY(-34px) rotate(-3deg); } 70% { opacity: 1; transform: translateY(3px); } }

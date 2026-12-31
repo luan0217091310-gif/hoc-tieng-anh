@@ -18,7 +18,13 @@ function Example({ text, open }: { text: string; open: boolean }) {
 
 const day = (iso: string) => new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
-export function Cards({ initial, more }: { initial: Card[]; more: number }) {
+type Props = {
+  initial: Card[]; more: number;
+  /** Ôn khi mất mạng: câu trả lời giữ trên máy, thoát và kết thúc đều ở lại trang đó. */
+  away?: { keep: (word: string, remembered: boolean) => void; leave: () => void };
+};
+
+export function Cards({ initial, more, away }: Props) {
   const [queue, setQueue] = useState(initial);
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(false);
@@ -37,7 +43,11 @@ export function Cards({ initial, more }: { initial: Card[]; more: number }) {
     setSending(true); setError(undefined);
     try {
       // Thẻ hỏi lại trong cùng lượt chỉ để nhớ thêm, lịch ôn đã tính từ lần đầu.
-      if (!again) {
+      if (!again && away) {
+        away.keep(card.word, remembered);
+        if (remembered) setKnown((n) => n + 1);
+        setNote(remembered ? `“${card.word}” đã ghi trên máy` : `“${card.word}” sẽ hỏi lại ở cuối lượt này`);
+      } else if (!again) {
         const r = await fetch("/api/tu/on", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word: card.word, remembered }) });
         const data = await r.json();
         if (!r.ok) return setError(data.error);
@@ -57,18 +67,18 @@ export function Cards({ initial, more }: { initial: Card[]; more: number }) {
       <main className="pb-16">
         <Celebrate now />
         <Board title={known === initial.length ? `Nhớ cả ${known} từ ngay lần đầu` : `Xong lượt này, nhớ ngay ${known} trên ${initial.length} từ`} dots={[known, initial.length]}
-          actions={<>
+          actions={away ? <button type="button" className="nut nut-phan nut-to" onClick={away.leave}>Xong</button> : <>
             <Link href="/hom-nay" className="nut nut-phan nut-to">Về Hôm nay</Link>
             {more > 0 && <a href="/on-tu" className="noi inline-flex min-h-11 items-center text-white!">Ôn thêm {Math.min(15, more)} từ</a>}
             <Link href="/tu-vung" className="noi inline-flex min-h-11 items-center text-white!">Học thêm từ mới</Link>
-          </>}>Từ nào còn quên thì ngày mai gặp lại, từ đã nhớ thì lâu hơn mới hỏi.</Board>
+          </>}>{away ? "Kết quả đang nằm trên máy này. Khi có mạng, bạn mở CapyUp là lịch ôn tự cập nhật." : "Từ nào còn quên thì ngày mai gặp lại, từ đã nhớ thì lâu hơn mới hỏi."}</Board>
       </main>
     );
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <Door />
-      <StudyTop back="/on-lai" stopHint="Lịch ôn được lưu sau mỗi từ" title="Ôn từ đã lưu" place={again ? `Hỏi lại ${at - initial.length + 1}/${queue.length - initial.length}` : `Từ ${at + 1}/${initial.length}`} done={at} total={queue.length}
+      <StudyTop back={away ? "/ngoai-tuyen" : "/on-lai"} onStop={away && ((e) => { e.preventDefault(); away.leave(); })} stopHint="Lịch ôn được lưu sau mỗi từ" title="Ôn từ đã lưu" place={again ? `Hỏi lại ${at - initial.length + 1}/${queue.length - initial.length}` : `Từ ${at + 1}/${initial.length}`} done={at} total={queue.length}
         keys={[["Enter", "Lật thẻ, rồi chọn Nhớ rồi"], ["Tab", "Đi tới nút kế tiếp"], ["?", "Mở bảng này"]]} />
       <main className="khung max-w-3xl! flex-1 content-center py-6 sm:py-8">
         <FlipCard key={at} open={open} onTap={turn}

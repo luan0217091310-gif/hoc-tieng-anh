@@ -6,6 +6,7 @@ import { placeText, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { dayInVietnam, getOpen, getReviewList } from "@/lib/study.ts";
 import { listWords, type SavedWord } from "@/lib/vocab.ts";
+import { CarryCards } from "@/components/mang-theo.tsx";
 import { PageHead, Paper } from "@/components/tranh.tsx";
 
 export const metadata = { title: "Ôn lại" };
@@ -54,7 +55,8 @@ export default async function Review() {
           ) : (
             <p className="mt-1">Chưa có từ nào. Khi đọc bài hoặc xem lời thoại, chạm vào một từ rồi bấm “Lưu để ôn”, hoặc học một bộ từ có hình theo chủ đề.</p>
           )}
-          <Link href="/tu-vung" className="noi mt-2 inline-flex min-h-11 items-center">Thêm từ theo chủ đề</Link>
+          <Link href="/tu-vung" className="noi mt-3 flex min-h-11 w-fit items-center">Thêm từ theo chủ đề</Link>
+          {nextWord || dueWords > 0 ? <CarryCards /> : null}
           {words.length > 0 && <ul className="danh-sach mt-2">{words.slice(0, 6).map((w) => <WordRow key={w.word} w={w} today={today} />)}</ul>}
           {words.length > 6 && (
             <details className="mt-2"><summary className="noi inline-flex min-h-11 items-center">Xem {words.length - 6} từ còn lại</summary>

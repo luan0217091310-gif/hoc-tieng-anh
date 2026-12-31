@@ -1,7 +1,11 @@
 import Link from "@/components/di.tsx";
+import { MyCapy } from "@/components/goc/capy-toi.tsx";
+import { OnThisDevice, SoundChoices } from "@/components/goc/tren-may.tsx";
+import { Wardrobe } from "@/components/goc/tu-do.tsx";
 import { ThemeChoice } from "@/components/landing/theme.tsx";
 import { PasswordForm } from "@/components/password-form.tsx";
 import { Submit } from "@/components/submit.tsx";
+import { PageHead, Paper } from "@/components/tranh.tsx";
 import { signOutAction } from "@/lib/actions.ts";
 import { aiReady } from "@/lib/ai.ts";
 import { GOALS, TOPIC_NAME } from "@/lib/labels.ts";
@@ -12,42 +16,44 @@ export const metadata = { title: "Tài khoản" };
 export default async function Account() {
   const { user, profile } = await requireLearner();
   return (
-    <div className="khung max-w-3xl! pt-8">
-      <h1 className="text-3xl">{user.name}</h1>
-      <p className="mt-1 text-chu-phu">Tên đăng nhập: {user.username}</p>
+    <div className="khung">
+      <PageHead title={user.name} wall="cam" picture={<MyCapy className="nhay-len -mb-1 w-28 sm:w-48 lg:w-56" />}
+        actions={<form action={signOutAction}><Submit className="nut nut-vien" waiting="Đang thoát…">Đăng xuất</Submit></form>}>
+        Tên đăng nhập: {user.username}
+      </PageHead>
 
-      <section className="mt-10">
-        <h2 className="text-xl">Mục tiêu</h2>
-        <p className="mt-2">
-          Học để {GOALS[profile.goal].name}. {profile.toeic ? `Muốn đạt ${profile.toeic} điểm TOEIC.` : "Chưa cần điểm TOEIC."}{" "}
-          {profile.topics.length > 0 && `Thích bài về ${profile.topics.map((t) => TOPIC_NAME[t].toLowerCase()).join(", ")}.`}
-        </p>
-        <Link href="/bat-dau" className="nut nut-vien mt-4">Đổi mục tiêu</Link>
-      </section>
+      <Paper title="Tủ đồ của capybara" art="o-hop-the" note="Món nào cũng mở sẵn. Capybara mặc bộ này ở trang Hôm nay và trên giấy khen." className="mt-10"><Wardrobe /></Paper>
 
-      <section className="mt-10">
-        <h2 className="text-xl">Giao diện</h2>
-        <p className="mt-1 text-chu-phu">Mặc định đi theo máy. Lựa chọn của bạn được nhớ trên trình duyệt này.</p>
-        <ThemeChoice />
-      </section>
+      <div className="mt-12 grid items-start gap-x-8 gap-y-12 lg:grid-cols-2">
+        <Paper title="Mục tiêu" art="o-cup" action={<Link href="/bat-dau" className="noi inline-flex min-h-11 items-center">Đổi mục tiêu</Link>}>
+          <p className="mt-1">
+            Học để {GOALS[profile.goal].name}. {profile.toeic ? `Muốn đạt ${profile.toeic} điểm TOEIC.` : "Chưa cần điểm TOEIC."}{" "}
+            {profile.topics.length > 0 && `Thích bài về ${profile.topics.map((t) => TOPIC_NAME[t].toLowerCase()).join(", ")}.`}
+          </p>
+        </Paper>
 
-      <section className="mt-10"><h2 className="text-xl">Đổi mật khẩu</h2><PasswordForm /></section>
+        <Paper title="Nền và tiếng" art="o-loa" className="lg:row-span-2">
+          <div className="mt-3 space-y-6">
+            <div><h3 className="text-lg">Nền</h3><ThemeChoice /></div>
+            <SoundChoices />
+          </div>
+        </Paper>
 
-      {user.role === "admin" && (
-        <section className="mt-10"><h2 className="text-xl">Quản lý</h2><p className="mt-2">Thêm, sửa, duyệt bài học và xem danh sách người học.</p><Link href="/quan-ly" className="nut nut-vien mt-4">Mở trang quản lý</Link></section>
-      )}
+        <Paper title="Đổi mật khẩu"><PasswordForm /></Paper>
 
-      <section className="mt-10">
-        <h2 className="text-xl">Dữ liệu của bạn đi đâu</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-6">
-          <li>Kết quả học và bài viết nằm trên máy chạy trang này.</li>
-          <li>Khi bấm micro, trình duyệt gửi giọng nói tới hãng làm trình duyệt để đổi thành chữ. Trang chỉ lưu phần chữ.</li>
-          <li>{aiReady() ? "Khi nhờ xem bài viết, bài nói hoặc đóng vai, phần chữ đó được gửi tới Anthropic để AI Claude đọc. Tên và tài khoản của bạn không gửi kèm." : "Trang đang không dùng AI. Bài viết và bài nói được máy dò theo quy tắc ngay tại đây."}</li>
-        </ul>
-        <Link href="/nguon" className="noi mt-2 inline-flex min-h-11 items-center">Nguồn ảnh, giọng đọc và từ điển</Link>
-      </section>
+        <Paper title="Chỉ nằm trên máy này" note="Trình duyệt này giữ, máy chủ không có."><OnThisDevice /></Paper>
 
-      <form action={signOutAction} className="mt-10 border-t border-ke pt-6"><Submit className="nut nut-vien" waiting="Đang thoát…">Đăng xuất</Submit></form>
+        <Paper title="Dữ liệu của bạn đi đâu">
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            <li>Kết quả học và bài viết nằm trên máy chạy trang này.</li>
+            <li>Khi bấm micro ở bài nói, trình duyệt gửi giọng nói tới hãng làm trình duyệt để đổi thành chữ. Trang chỉ lưu phần chữ.</li>
+            <li>{aiReady() ? "Khi nhờ xem bài viết, bài nói hoặc đóng vai, phần chữ đó được gửi tới Anthropic để AI Claude đọc. Tên và tài khoản của bạn không gửi kèm." : "Trang đang không dùng AI. Bài viết và bài nói được máy dò theo quy tắc ngay tại đây."}</li>
+          </ul>
+          <Link href="/nguon" className="noi mt-2 inline-flex min-h-11 items-center">Nguồn ảnh, giọng đọc và từ điển</Link>
+        </Paper>
+
+        {user.role === "admin" && <Paper title="Quản lý" action={<Link href="/quan-ly" className="noi inline-flex min-h-11 items-center">Mở trang quản lý</Link>}><p className="mt-1">Thêm, sửa, duyệt bài học và xem danh sách người học.</p></Paper>}
+      </div>
     </div>
   );
 }

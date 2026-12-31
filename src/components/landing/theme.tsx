@@ -60,21 +60,8 @@ export function ThemeChoice() {
   useSystemThemeSync();
   const pref = useSyncExternalStore(onTheme, getThemePref, () => "may" as ThemePref);
   return (
-    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Chọn nền hiển thị">
-      {CHOICES.map((c) => {
-        const active = pref === c.value;
-        return (
-          <button
-            key={c.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => applyTheme(c.value)}
-            className={`min-h-11 rounded-o border px-4 text-sm font-semibold ${active ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
-          >
-            {c.label}
-          </button>
-        );
-      })}
+    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chọn nền hiển thị">
+      {CHOICES.map((c) => <button key={c.value} type="button" className="chip" aria-pressed={pref === c.value} onClick={() => applyTheme(c.value)}>{c.label}</button>)}
     </div>
   );
 }
