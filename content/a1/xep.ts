@@ -11,7 +11,7 @@ export const placementA1: PlacementItem[] = [
     choice("Nghe số", { ask: "Có bao nhiêu người?" }, ["13", "30", "3", "33"],
       "“Thirteen” nhấn ở cuối và kéo dài, là 13. “Thirty” là 30.", { audio: [["M", "There are thirteen people here."]] }),
     choice("Nghe chi tiết", { ask: "Anh trai cô ấy làm nghề gì?" }, ["doctor", "driver", "teacher", "nurse"],
-      "“My brother is a doctor”: anh trai là bác sĩ.", { audio: [["W", "My brother is a doctor. He works in Hue."]] }),
+      "“My brother is a doctor”: anh trai là bác sĩ.", { audio: [["W", "My brother is a doctor. He works in the city."]] }),
     choice("Nghe giờ", { ask: "Cửa hàng mở lúc mấy giờ?" }, ["9:00", "5:00", "10:00", "7:00"],
       "“The shop opens at nine” là cửa hàng mở lúc chín giờ.", { audio: [["M", "The shop opens at nine."]] }),
   ]),

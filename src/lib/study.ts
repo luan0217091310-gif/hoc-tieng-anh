@@ -193,7 +193,7 @@ export async function startReview(userId: string): Promise<string | null> {
 const drillItems = async (): Promise<Candidate[]> =>
   (await all<{ id: string; lesson_id: string; skill: Skill; level: Level; point: string }>(`SELECT i.id, i.lesson_id, i.skill, i.level, json_extract(i.data, '$.point') AS point
     FROM items i JOIN lessons l ON l.id = i.lesson_id
-    WHERE i.status = 'published' AND l.status = 'published' AND (l.test_set IS NULL OR l.test_set = 'luyen')
+    WHERE i.status = 'published' AND l.status = 'published' AND l.id NOT LIKE 'sl-%' AND (l.test_set IS NULL OR l.test_set = 'luyen')
       AND json_extract(i.data, '$.kind') NOT IN (${OPEN_KINDS.map((k) => `'${k}'`).join(",")})
     ORDER BY l.position, i.position`)).map((r) => ({ id: r.id, lessonId: r.lesson_id, skill: r.skill, level: r.level, point: r.point }));
 

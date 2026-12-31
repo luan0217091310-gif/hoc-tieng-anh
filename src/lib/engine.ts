@@ -171,7 +171,7 @@ export const assumed = (a: Abilities, skill: Skill) => a[skill] ?? Math.min(100,
 type Shift = "down" | "up" | null;
 
 /** Bài A1 ngắn và dễ, nên phải đúng gần hết nhiều bài hơn mới nhảy lên A2, kẻo người mới bỏ sót cả chặng. */
-const BEFORE_UP = (level: Level) => (level === "A1" ? 6 : 2);
+const BEFORE_UP = (level: Level) => (level === "A1" ? 6 : 2); // Đổi số này thì sửa cả lời giải thích ở chooseLesson.
 
 /** Mức của bài kế tiếp: hai bài gần nhất quá khó thì lùi, gần như đúng hết thì tiến. */
 export function studyLevel(value: number, skill: Skill, finished: Finished[]): { level: Level; shift: Shift } {
@@ -250,9 +250,9 @@ export function buildPlan(input: PlanInput, lessons: LessonInfo[], count: number
     if (first) {
       const why =
         input.estimates?.[skill] ? `${name} chưa đo, đang ước lượng từ ${input.estimates[skill]} câu. Thử bài ${level} để xem có vừa sức không.`
-        : level === "A1" && abilities[skill] !== undefined ? `${name} đang ở ${now}. Bài A1 đi từ câu ngắn nhất, lần lượt từng bài một.`
         : shift === "down" ? `Hai bài ${name} gần đây sai hơn nửa, lùi về ${level} cho chắc rồi lên tiếp.`
-        : shift === "up" ? `Hai bài ${name} gần đây gần như đúng hết, thử sức ở ${level}.`
+        : level === "A1" && abilities[skill] !== undefined ? `${name} đang ở ${now}. Bài A1 đi từ câu ngắn nhất, lần lượt từng bài một.`
+        : shift === "up" ? `${learning(value) === "A1" ? "Sáu" : "Hai"} bài ${name} gần đây gần như đúng hết, thử sức ở ${level}.`
         : abilities[skill] === undefined ? `${name} chưa được đo. Làm bài này để biết bạn đang ở đâu.`
         : uneven && value === lowest ? `${name} đang yếu nhất (${now}), nên được xếp nhiều bài hơn các phần khác.`
         : value < target ? `${name} của bạn ở ${now}, ${goalText}.`

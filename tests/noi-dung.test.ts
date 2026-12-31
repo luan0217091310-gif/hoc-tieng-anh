@@ -86,7 +86,7 @@ describe("bài học", () => {
     const allIds = items.map(([id]) => id);
     expect(new Set(allIds).size).toBe(allIds.length);
     const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
-    expect(lessonIds).toHaveLength(798 + 45 + 200 + 176 + 91 + 208);
+    expect(lessonIds).toHaveLength(798 + 45 + 200 + 176 + 91 + 208 + 40);
     expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);

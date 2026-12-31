@@ -22,13 +22,13 @@ const T = (id: string, area: ErrorType["area"], name: string, points: ErrorType[
 
 /** Xếp theo thứ tự nên học. Điểm khớp nhiều loại thì tính vào loại đứng trước. */
 export const ERROR_TYPES: ErrorType[] = [
-  T("be-have", "ngu-phap", "Động từ “be” và “have”", [/to be$/i, "Have và has", "Nói tuổi", "Có và không có", "There is và there are"],
+  T("be-have", "ngu-phap", "Động từ “be” và “have”", [/to be$/i, "Thiếu động từ “be”", "Have và has", "Nói tuổi", "Có và không có", "There is và there are"],
     "Tiếng Việt nói “Tôi mệt”, “Nhà có bốn người” mà không cần chữ “là”, nên dễ bỏ sót “am, is, are” hoặc dùng “have” thay cho “there is”.",
     "Câu này đã có động từ chưa? Người đứng đầu câu đi với “am”, “is” hay “are”?", "be"),
   T("hien-tai", "ngu-phap", "Thì hiện tại và đuôi “-s”", [/^Hiện tại đơn/, /hiện tại tiếp diễn/i, "Chia động từ hiện tại đơn", /^Hòa hợp chủ/],
     "Động từ tiếng Việt không đổi theo người, nên “she go” nghe vẫn xuôi tai. Tiếng Anh thì bắt buộc “she goes”.",
     "Chủ ngữ có thay được bằng “he, she, it” không? Việc này lặp lại hay đang xảy ra?", "hien-tai-don"),
-  T("qua-khu", "ngu-phap", "Thì quá khứ", ["Quá khứ đơn", "Quá khứ tiếp diễn", "Phủ định ở quá khứ", "Used to", "Kể chuyện đã xảy ra"],
+  T("qua-khu", "ngu-phap", "Thì quá khứ", ["Quá khứ đơn", "Thì quá khứ đơn", "Quá khứ tiếp diễn", "Phủ định ở quá khứ", "Used to", "Kể chuyện đã xảy ra"],
     "Tiếng Việt chỉ thêm “hôm qua” là đủ hiểu. Tiếng Anh thì ngoài chữ đó, động từ cũng phải đổi.",
     "Việc này xong chưa, xong lúc nào? Đã có “did” thì động từ sau nó có trở về dạng gốc không?", "qua-khu"),
   T("hoan-thanh", "ngu-phap", "Các thì hoàn thành", [/hoàn thành$/],
@@ -70,10 +70,10 @@ export const ERROR_TYPES: ErrorType[] = [
   T("so-sanh", "ngu-phap", "So sánh, “too”, “enough”, “so”, “such”", [/^So sánh/, "Too và enough", "So và such"],
     "“Hơn” trong tiếng Việt đứng sau mọi tính từ như nhau, nên dễ viết “more big” hoặc thừa cả “more” lẫn “-er”.",
     "Tính từ này ngắn hay dài? Câu so hai thứ hay cả nhóm?", "so-sanh"),
-  T("trat-tu", "ngu-phap", "Trật tự từ trong câu", [/^(Trật tự|Đảo ngữ|Vị trí trạng từ|Câu chẻ)/],
+  T("trat-tu", "ngu-phap", "Trật tự từ trong câu", [/^(Trật tự|Đảo ngữ|Vị trí trạng từ|Câu chẻ|Thừa “very”)/],
     "Tiếng Việt nói “bút đỏ”, tiếng Anh nói “red pen”. Câu hỏi và câu đảo ngữ cũng có thứ tự riêng.",
     "Đâu là chủ ngữ, đâu là động từ? Từ tả đã đứng trước danh từ chưa?", "dao-ngu"),
-  T("tu-noi", "ngu-phap", "Từ nối câu", [/^(Từ nối|Cặp từ nối|Nhượng bộ|Nối hai ý trái dự đoán|Diễn đạt nguyên nhân|Nhấn ý đối lập|Nêu nguyên nhân)$/],
+  T("tu-noi", "ngu-phap", "Từ nối câu", [/^(Từ nối|Cặp từ nối|Ghép “although… but”|Ghép “because… so”|Nhượng bộ|Nối hai ý trái dự đoán|Diễn đạt nguyên nhân|Nhấn ý đối lập|Nêu nguyên nhân)$/],
     "Tiếng Việt đi thành cặp “tuy… nhưng”, “vì… nên”. Tiếng Anh chỉ dùng một chữ trong mỗi cặp.",
     "Hai vế cùng chiều, trái chiều hay là nguyên nhân? Sau chỗ trống là cả câu hay chỉ một cụm danh từ?", "nhuong-bo"),
   T("loai-tu", "tu", "Dạng của từ", ["Loại từ", "Dạng của từ", "Trạng từ"],
@@ -129,7 +129,11 @@ const AREA_OF: Record<Skill, ErrorType["area"][]> = { nghe: ["nghe"], doc: ["doc
 const REST: Record<Skill, string> = { nghe: "nghe-chi-tiet", doc: "doc-chi-tiet", noi: "noi-cau", viet: "viet-cau", tu: "von-tu" };
 
 const seen = new Map<string, ErrorType>();
+/** Câu của Phòng sửa lỗi mang tên nhóm sau tiền tố này. */
+const CLINIC = "Phòng sửa lỗi: ";
+
 export function typeOf(skill: Skill, point: string): ErrorType {
+  if (point.startsWith(CLINIC)) point = point.slice(CLINIC.length);
   const key = `${skill}|${point}`;
   const hit = seen.get(key);
   if (hit) return hit;

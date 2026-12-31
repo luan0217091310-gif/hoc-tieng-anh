@@ -143,6 +143,13 @@ describe("người mới bắt đầu", () => {
     expect(studyLevel(FROM_ZERO, "tu", done(2)).level).toBe("A1");
     expect(studyLevel(FROM_ZERO, "tu", done(6))).toEqual({ level: "A2", shift: "up" });
   });
+  it("lời giải thích nói đúng lý do: vừa lùi về A1, hay vừa đúng sáu bài A1", () => {
+    const done = (level: Level, score: number, n: number): Finished[] => Array.from({ length: n }, (_, i) => ({ lessonId: `tu-${level.toLowerCase()}-${i + 1}`, skill: "tu", level, score }));
+    const reason = (value: number, finished: Finished[]) => buildPlan(zero({ abilities: { ...even(value), tu: value }, finished }), lessons, 15).find((s) => s.kind === "lesson" && s.lesson.skill === "tu")!.reason;
+    expect(reason(30, done("A2", 0.3, 2))).toContain("gần đây sai hơn nửa, lùi về A1");
+    expect(reason(FROM_ZERO, done("A1", 1, 6))).toContain("Sáu bài");
+    expect(reason(150, done("B1", 1, 2))).toContain("Hai bài");
+  });
   it("không quy ra điểm TOEIC khi chưa tới A1", () => expect(toeicEstimate(even(FROM_ZERO))).toBeNull());
   it("người học cũ đang ở 30 điểm vẫn học tiếp bài A2 như trước", () => expect(studyLevel(30, "doc", []).level).toBe("A2"));
 });

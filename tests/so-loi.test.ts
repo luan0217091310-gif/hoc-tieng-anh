@@ -5,6 +5,7 @@ import { OPEN_KINDS } from "@content/types.ts";
 import { DRILL_SIZE, drillSize, MIX_SIZE, pickDrill, pickMix, READING_SIZE, records, type Candidate, type Last } from "@/lib/chon-cau.ts";
 import { buildPlan, MIX_EVERY, type LessonInfo } from "@/lib/engine.ts";
 import { lessonItemIds } from "@/lib/db.ts";
+import { clinicReviewLessons } from "@content/sua-loi.ts";
 import { ERROR_TYPES, errorType, MIX, typeOf } from "@/lib/loai-loi.ts";
 import { getMistakeBook } from "@/lib/so-loi.ts";
 import { getOpen, getPlan, getStudy, startDrill, startLesson, submitAnswer, type StudyView } from "@/lib/study.ts";
@@ -57,6 +58,13 @@ describe("bảng loại lỗi", () => {
     expect(typeOf("tu", "Điểm chưa ai đặt tên").id).toBe("von-tu");
     expect(typeOf("tu", "Đại từ quan hệ").id).toBe("quan-he");
     expect(typeOf("tu", "Đại từ").id).toBe("dai-tu");
+  });
+  it("mười nhóm của Phòng sửa lỗi về đúng loại lỗi, không rơi vào loại chung", () => {
+    const types = Object.fromEntries(clinicReviewLessons.map((l) => [l.id, typeOf(l.skill, l.items[0].point).id]));
+    expect(types).toEqual({
+      "sl-thieu-be": "be-have", "sl-thua-very": "trat-tu", "sl-although-but": "tu-noi", "sl-because-so": "tu-noi", "sl-thieu-mao-tu": "mao-tu",
+      "sl-so-nhieu": "mao-tu", "sl-thi-qua-khu": "qua-khu", "sl-gioi-tu": "gioi-tu", "sl-trat-tu-tinh-tu": "trat-tu", "sl-cau-hoi-gian-tiep": "hoi-phu-dinh",
+    });
   });
 });
 

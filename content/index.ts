@@ -8,6 +8,7 @@ import { nghe3 } from "./nghe-3.ts";
 import { noi } from "./noi.ts";
 import { noi2 } from "./noi-2.ts";
 import { noi3 } from "./noi-3.ts";
+import { noiDongVai } from "./noi-dong-vai.ts";
 import { toeic } from "./toeic/index.ts";
 import { tu } from "./tu.ts";
 import { tu2 } from "./tu-2.ts";
@@ -29,5 +30,5 @@ export const lessons = [
   ...lessonsA1,
   ...nghe, ...nghe2, ...noi, ...noi2, ...doc, ...doc2, ...viet, ...viet2, ...tu, ...tu2, ...toeic, ...vstep, ...ielts,
   ...advancedCases, ...spoken, ...written,
-  ...nghe3, ...noi3, ...doc3, ...viet3, ...tu3,
+  ...nghe3, ...noi3, ...noiDongVai, ...doc3, ...viet3, ...tu3,
 ];
