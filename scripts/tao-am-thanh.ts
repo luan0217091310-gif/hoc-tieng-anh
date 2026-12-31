@@ -24,6 +24,8 @@ import { pronunciationClips } from "../content/phat-am.ts";
 import { advancedPronunciationClips } from "../content/phat-am-nang-cao.ts";
 import { episodes } from "../content/podcast/index.ts";
 import { narration, stories } from "../content/truyen/index.ts";
+import { collocationClips } from "../content/the-cum.ts";
+import { wordFamilyClips } from "../content/ho-tu.ts";
 import { wordSets } from "../content/tu-vung/index.ts";
 import type { Item, Line, Voice } from "../content/types.ts";
 import { audioId, exampleLines, itemClips, wordLines } from "../src/lib/audio-id.ts";
@@ -57,6 +59,7 @@ const SOURCES: Record<string, () => (Line[] | undefined)[]> = {
   podcast: () => episodes.map((e) => e.script),
   "phat-am": () => [...pronunciationClips(), ...advancedPronunciationClips()],
   "tu-vung": () => [...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
+  "cum-tu": () => [...collocationClips(), ...wordFamilyClips()],
 };
 const only = process.argv[3];
 if (only && !SOURCES[only]) throw new Error(`Không có nguồn "${only}". Chọn một trong: ${Object.keys(SOURCES).join(", ")}`);

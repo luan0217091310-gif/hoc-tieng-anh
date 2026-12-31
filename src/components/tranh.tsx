@@ -30,7 +30,7 @@ export function PageHead({ title, art, wall = "vang", back, children, actions, p
           {actions && <div className={`mt-5 flex flex-wrap items-center gap-3 ${art || picture ? "max-sm:-mr-4" : ""}`}>{actions}</div>}
         </div>
         {(art || picture) && (
-          <div className="pointer-events-none absolute bottom-0 right-2 flex w-32 flex-col items-center sm:right-8 sm:w-60 lg:right-12 lg:w-72">
+          <div className="pointer-events-none absolute bottom-0 right-3 flex w-32 flex-col items-center sm:right-8 sm:w-60 lg:right-12 lg:w-72">
             {picture ?? <Art name={art!} eager className="nhay-len h-36 w-auto max-w-none sm:h-56 lg:h-64" />}
           </div>
         )}
