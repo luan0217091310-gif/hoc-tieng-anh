@@ -41,5 +41,5 @@ export function SendReplies() {
     return () => window.removeEventListener("online", go);
   }, []);
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(0), 6000); return () => clearTimeout(t); }, [saved]);
-  return <p role="status" className={saved ? "giay hien fixed inset-x-4 top-24 z-40 mx-auto w-fit px-5 py-3 font-semibold" : "sr-only"}>{saved ? `Đã cập nhật ${saved} từ bạn ôn lúc mất mạng.` : ""}</p>;
+  return saved ? <p role="status" className="giay hien fixed inset-x-4 top-24 z-40 mx-auto w-fit px-5 py-3 font-semibold">Đã cập nhật {saved} từ bạn ôn lúc mất mạng.</p> : null;
 }

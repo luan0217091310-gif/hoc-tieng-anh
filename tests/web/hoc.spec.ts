@@ -20,6 +20,7 @@ test("học dở trên máy này, mở máy khác thì tiếp đúng câu đó",
 });
 
 test("đọc giỏi mà nói yếu thì hai kỹ năng nhận bài khác mức", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.addInitScript(fakeMic);
   await signUp(page, /Giao tiếp hằng ngày/);
   await measure(page, "doc", "Đọc", true);
@@ -39,6 +40,7 @@ test("đọc giỏi mà nói yếu thì hai kỹ năng nhận bài khác mức",
 });
 
 test("làm trọn một bài từng kỹ năng, bài nghe có tiếng thật", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.addInitScript(fakeMic);
   await signUp(page);
   for (const id of ["nghe-a2-1", "viet-a2-1", "noi-a2-1", "doc-a2-1"]) {

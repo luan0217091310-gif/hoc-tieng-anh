@@ -45,7 +45,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
           <nav aria-label="Các mục chính" className="hidden gap-1 md:flex">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={at(l.href, ...("also" in l ? l.also : []))}
-                className="flex min-h-11 items-center gap-2 rounded-o px-3 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:px-3.5">
+                className="flex min-h-11 items-center gap-2 rounded-o px-2.5 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:px-3.5">
                 <Icon name={l.icon} className="hidden size-5 lg:block" />{l.name}
               </Link>
             ))}
@@ -53,7 +53,7 @@ export function Nav({ name, admin }: { name: string; admin: boolean }) {
           {admin && <Link href="/quan-ly" aria-current={at("/quan-ly")} className="hidden min-h-11 items-center gap-2 rounded-o px-3 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:flex"><Icon name="gear" />Quản lý</Link>}
           <SearchButton />
           <ThemeToggle className="grid size-11 shrink-0 place-items-center rounded-o text-cam-chu hover:bg-ke/70" />
-          <Link href="/tai-khoan" aria-label={`Tài khoản của ${name}`} title={name} aria-current={at("/tai-khoan")}
+          <Link href="/tai-khoan" aria-label={`Tài khoản của ${name}`} data-nhan={name} aria-current={at("/tai-khoan")}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-cam font-to text-lg font-extrabold text-[#331d0d] shadow-[0_3px_0_var(--color-cam-mep)] active:translate-y-0.5 active:shadow-none">
             {name.trim().split(/\s+/).at(-1)?.[0]?.toUpperCase() ?? "?"}
           </Link>

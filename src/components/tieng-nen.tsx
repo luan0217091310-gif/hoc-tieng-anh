@@ -23,7 +23,7 @@ export function AmbientButton({ className }: { className: string }) {
   const choose = (name: Ambient) => { ambientChoice.set(name); playAmbient(name); setOpen(false); };
   return (
     <span ref={wrap} className="relative">
-      <button type="button" className={className} aria-pressed={now !== "tat"} aria-expanded={open} aria-label="Tiếng nền" title={`Tiếng nền: ${AMBIENT[now].toLowerCase()}`} onClick={() => setOpen(!open)}><Icon name="rain" /></button>
+      <button type="button" className={className} aria-pressed={now !== "tat"} aria-expanded={open} aria-label="Tiếng nền" data-nhan={`Tiếng nền: ${AMBIENT[now].toLowerCase()}`} onClick={() => setOpen(!open)}><Icon name="rain" /></button>
       {open && (
         <span role="group" aria-label="Chọn tiếng nền" className="giay hien absolute right-0 top-13 z-30 grid w-56 gap-1 rounded-[20px]! p-2">
           {(Object.keys(AMBIENT) as Ambient[]).map((a) => <button key={a} type="button" aria-pressed={now === a} onClick={() => choose(a)} className="min-h-11 rounded-o px-3 text-left font-semibold hover:bg-ke/70 aria-pressed:bg-bang aria-pressed:text-white">{AMBIENT[a]}</button>)}

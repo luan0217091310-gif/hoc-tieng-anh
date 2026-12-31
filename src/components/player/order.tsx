@@ -10,7 +10,10 @@ export function OrderAnswer({ item, draft, setDraft, busy }: { item: ClientItem;
   const line = useRef<HTMLDivElement>(null);
   const press = useRef<{ i: number; x: number; y: number; dx: number; dy: number } | null>(null);
   const dragged = useRef(false);
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [drag, setShown] = useState<Drag | null>(null);
+  /** Chỗ đang kéo tới lúc này. Thả tay nhanh hơn một nhịp vẽ thì `drag` còn là hình cũ, nên quyết định theo ref. */
+  const live = useRef<Drag | null>(null);
+  const setDrag = (d: Drag | null) => { live.current = d; setShown(d); };
   const order = draft.order;
   const set = (next: number[]) => setDraft({ ...draft, order: next });
 
@@ -25,20 +28,23 @@ export function OrderAnswer({ item, draft, setDraft, busy }: { item: ClientItem;
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       if (busy || e.button) return;
       const r = e.currentTarget.getBoundingClientRect();
+      // Giữ con trỏ ngay từ lúc nhấn: vẩy chuột nhanh thì lần di chuyển đầu tiên đã ra ngoài nút.
+      e.currentTarget.setPointerCapture(e.pointerId);
       dragged.current = false;
       press.current = { i, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
     },
     onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
       const p = press.current;
-      if (!p || (!drag && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 7)) return;
-      if (!drag) { e.currentTarget.setPointerCapture(e.pointerId); dragged.current = true; }
+      if (!p || (!live.current && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 7)) return;
+      dragged.current = true;
       setDrag({ i, x: e.clientX, y: e.clientY, dx: p.dx, dy: p.dy, at: slot(e.clientX, e.clientY, i) });
     },
     onPointerUp: () => {
       press.current = null;
-      if (!drag) return;
+      const end = live.current;
+      if (!end) return;
       const rest = order.filter((x) => x !== i);
-      set(drag.at === null ? rest : [...rest.slice(0, drag.at), i, ...rest.slice(drag.at)]);
+      set(end.at === null ? rest : [...rest.slice(0, end.at), i, ...rest.slice(end.at)]);
       setDrag(null);
     },
     onPointerCancel: () => { press.current = null; setDrag(null); },

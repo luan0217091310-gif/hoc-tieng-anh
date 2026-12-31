@@ -13,7 +13,7 @@ const ROUND = "grid size-11 shrink-0 place-items-center rounded-o text-cam-chu h
 
 export function SoundToggle() {
   const on = soundSwitch.use() === "bat";
-  return <button type="button" className={ROUND} aria-pressed={on} aria-label="Tiếng hiệu" title={on ? "Tắt tiếng hiệu" : "Bật tiếng hiệu"} onClick={() => { soundSwitch.set(on ? "tat" : "bat"); if (!on) chime("dung"); }}><Icon name={on ? "sound" : "mute"} /></button>;
+  return <button type="button" className={ROUND} aria-pressed={on} aria-label="Tiếng hiệu" data-nhan={on ? "Tắt tiếng hiệu" : "Bật tiếng hiệu"} onClick={() => { soundSwitch.set(on ? "tat" : "bat"); if (!on) chime("dung"); }}><Icon name={on ? "sound" : "mute"} /></button>;
 }
 
 type TopProps = {
@@ -35,7 +35,7 @@ export function StudyTop({ back, stop = "Dừng", stopLong, onStop, stopHint, ti
         <h1 className="an-khi-tap-trung min-w-0 flex-1 truncate text-center text-base font-bold sm:text-lg">{title}{note && <span className="hidden font-sans text-sm font-normal text-chu-phu sm:inline"> · {note}</span>}</h1>
         <span className="ml-auto shrink-0 px-1 font-semibold tabular-nums text-chu-phu" aria-label={placeLabel}>{place}</span>
         <span className="an-khi-tap-trung hidden items-center sm:flex">{ambient && <AmbientButton className={ROUND} />}<SoundToggle />{keys && <Keys keys={keys} />}</span>
-        <button type="button" className={`${ROUND} hidden sm:grid`} aria-pressed={focus} aria-label="Chế độ tập trung" title={focus ? "Hiện lại đủ thanh" : "Tập trung: chỉ còn câu hỏi"} onClick={() => focusMode.set(focus ? "tat" : "bat")}><Icon name="focus" /></button>
+        <button type="button" className={`${ROUND} hidden sm:grid`} aria-pressed={focus} aria-label="Chế độ tập trung" data-nhan={focus ? "Hiện lại đủ thanh" : "Tập trung: chỉ còn câu hỏi"} onClick={() => focusMode.set(focus ? "tat" : "bat")}><Icon name="focus" /></button>
         <span className="flex sm:hidden"><SoundToggle /></span>
         <Steps done={done} total={total} />
       </div>
@@ -75,7 +75,7 @@ export function Keys({ keys }: { keys: [string, string][] }) {
   }, []);
   return (
     <>
-      <button type="button" className={ROUND} aria-label="Phím tắt" title="Phím tắt (?)" onClick={() => box.current?.showModal()}><Icon name="keys" /></button>
+      <button type="button" className={ROUND} aria-label="Phím tắt" data-nhan="Phím tắt (?)" onClick={() => box.current?.showModal()}><Icon name="keys" /></button>
       <dialog ref={box} aria-labelledby="ten-phim-tat" onClick={(e) => { if (e.target === e.currentTarget) box.current?.close(); }} className="hop-tim m-auto w-[min(420px,calc(100%-24px))] overflow-visible bg-transparent text-chu">
         <div className="giay to-giay">
           <h2 id="ten-phim-tat" className="text-2xl">Phím tắt</h2>
