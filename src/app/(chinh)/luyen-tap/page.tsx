@@ -6,7 +6,9 @@ import { stories } from "@content/truyen/index.ts";
 import { SKILLS, TOPICS, type Skill } from "@content/types.ts";
 import { VIDEOS } from "@content/video.ts";
 import { Art, PageHead, type Wall } from "@/components/tranh.tsx";
-import { SKILL_NAME } from "@/lib/labels.ts";
+import { FLUENCY, SKILL_NAME } from "@/lib/labels.ts";
+import { questions } from "@content/phan-xa.ts";
+import { topics } from "@content/noi-ba-lan.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getLessons, getLessonStatus } from "@/lib/study.ts";
 import type { Tranh } from "@/lib/tranh.ts";
@@ -55,6 +57,7 @@ export default async function Practice() {
         <Item href="/tu-vung/vuon" art="cay-4" wall="xanh" name="Vườn từ vựng" what="Mỗi bộ từ là một chậu cây, học tới đâu lớn tới đó" note="Cây không bao giờ héo" />
       </Shelf>
       <Shelf title="Nghe, nói và đọc mở rộng">
+        <Item href="/noi-troi-chay" art="o-noi" wall="hong" name={FLUENCY.title} what="Nghe rồi đáp ngay hoặc nói một đề ba lần" note={`${questions.length} câu, ${topics.length} đề`} />
         <Item href="/nghe-noi" art="o-nghe" wall="xanh" name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A1 tới C1`} />
         <Item href="/phat-am" art="o-loa" wall="cam" name="Phát âm 44 âm IPA" what="Bảng khẩu miệng, luyện cặp âm hay lẫn" note="44 âm chuẩn, có giọng mẫu" />
         <Item href="/giao-tiep" art="o-giao-tiep" wall="troi" name="Giao tiếp, cụm từ và thành ngữ" what="20 tình huống, cụm từ, thành ngữ B1–C1" note="300 câu kèm câu đáp lại" />
