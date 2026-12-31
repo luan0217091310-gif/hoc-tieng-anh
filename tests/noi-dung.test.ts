@@ -12,6 +12,9 @@ import { grade, normalize } from "@/lib/grade.ts";
 import { checkPoints, findMistakes, reviewByRules, turnDone } from "@/lib/rules.ts";
 import { ipa, lookup } from "@/lib/words.ts";
 
+/** Các đề TOEIC đủ 200 câu. */
+const FULL = ["de-1", "de-2", "de-3"];
+
 const items: [string, Item][] = [
   ...lessons.flatMap((l) => {
     const ids = lessonItemIds(l.id, l.items);
@@ -65,7 +68,7 @@ describe("bài học", () => {
       for (const l of lessons) if (l.set === set) parts[l.part!] = (parts[l.part!] ?? 0) + l.items.length;
       return parts;
     };
-    for (const set of ["de-1", "de-2"]) expect(count(set), set).toEqual({ p1: 6, p2: 25, p3: 39, p4: 30, p5: 30, p6: 16, p7: 54 });
+    for (const set of FULL) expect(count(set), set).toEqual({ p1: 6, p2: 25, p3: 39, p4: 30, p5: 30, p6: 16, p7: 54 });
     expect(count("de-ngan")).toEqual({ p1: 2, p2: 6, p3: 6, p4: 6, p5: 12, p6: 4, p7: 14 });
     for (const set of ["noi-1", "noi-2"]) expect(count(set), set).toEqual({ s1: 2, s2: 2, s3: 3, s4: 3, s5: 1 });
     for (const set of ["viet-1", "viet-2"]) expect(count(set), set).toEqual({ w1: 5, w2: 2, w3: 1 });
@@ -74,7 +77,7 @@ describe("bài học", () => {
   });
 
   it("đáp án đúng của câu nghe rải đều, không dồn vào một chữ", () => {
-    for (const set of ["de-1", "de-2"]) {
+    for (const set of FULL) {
       const spots = [0, 0, 0];
       for (const l of lessons) if (l.set === set && l.part === "p2") for (const i of l.items) if (i.kind === "hear") spots[hearOrder(i).indexOf(0)]++;
       expect(Math.max(...spots) - Math.min(...spots), `${set}: ${spots.join()}`).toBeLessThanOrEqual(3);
@@ -86,7 +89,7 @@ describe("bài học", () => {
     const allIds = items.map(([id]) => id);
     expect(new Set(allIds).size).toBe(allIds.length);
     const lessonIds = lessons.flatMap((l) => lessonItemIds(l.id, l.items));
-    expect(lessonIds).toHaveLength(798 + 45 + 200 + 176 + 91 + 208 + 40);
+    expect(lessonIds).toHaveLength(798 + 45 + 200 * (FULL.length - 1) + 176 + 91 + 208 + 40);
     expect(lessonIds).toEqual(lessons.flatMap((l) => l.items.map((_, i) => `${l.id}-${i + 1}`)));
     for (const [id, i] of items) {
       const key = JSON.stringify(i);
