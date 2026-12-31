@@ -2,6 +2,7 @@ import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
 export const SKILL_NAME: Record<Skill, string> = { nghe: "Nghe", noi: "Nói", doc: "Đọc", viet: "Viết", tu: "Từ và ngữ pháp" };
+export const FLUENCY = { title: "Nói trôi chảy", quick: "Phản xạ", repeat: "Nói ba lần" } as const;
 
 export const TOPIC_NAME: Record<Topic, string> = {
   "cong-viec": "Công việc", "doi-song": "Đời sống", "du-lich": "Du lịch",

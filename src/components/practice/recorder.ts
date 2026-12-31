@@ -23,7 +23,7 @@ function trim(pcm: Float32Array): Float32Array | null {
     for (let k = i * STEP; k < (i + 1) * STEP; k++) sum += pcm[k] ** 2;
     return Math.sqrt(sum / STEP);
   });
-  const top = Math.max(0, ...loud);
+  const top = loud.reduce((max, v) => Math.max(max, v), 0);
   if (top < 0.004) return null;
   const heard = (v: number) => v > top * 0.06;
   const from = loud.findIndex(heard), to = loud.findLastIndex(heard);
@@ -54,7 +54,10 @@ export async function record(): Promise<Recording> {
       stream.getTracks().forEach((t) => t.stop());
       void meter.close();
       const blob = new Blob(chunks, { type: recorder.mimeType });
-      try { const clip = blob.size ? await decode(await blob.arrayBuffer(), URL.createObjectURL(blob)) : null; done(clip && { ...clip, blob }); } catch (error) { failed(error); }
+      try {
+        const clip = blob.size ? await decode(await blob.arrayBuffer(), "") : null;
+        done(clip && { ...clip, blob, url: URL.createObjectURL(blob) });
+      } catch (error) { failed(error); }
     };
   });
   recorder.start();
