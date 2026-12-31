@@ -8,9 +8,9 @@ export function justFinished(id: string) { finished = id; }
 
 const COLORS = ["#f0914a", "#f3c057", "#9bcbab", "#f0a890", "#8cc3d8"];
 /** Đánh ba tiếng trống trường và tung giấy một lần. Máy đặt giảm chuyển động thì chỉ có tiếng. */
-export function Celebrate({ id }: { id: string }) {
+export function Celebrate({ id, now }: { id?: string; /** Màn này chỉ hiện ngay sau khi làm xong. */ now?: boolean }) {
   const [on, setOn] = useState(false);
-  useEffect(() => { if (finished !== id) return; finished = ""; chime("xong"); setOn(true); const t = setTimeout(() => setOn(false), 4600); return () => clearTimeout(t); }, [id]);
+  useEffect(() => { if (!now && finished !== id) return; finished = ""; chime("xong"); setOn(true); const t = setTimeout(() => setOn(false), 4600); return () => clearTimeout(t); }, [id, now]);
   if (!on) return null;
   return (
     <div aria-hidden>

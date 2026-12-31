@@ -2,9 +2,8 @@ import type { ClientItem, Reveal } from "@/lib/study.ts";
 import { Tap } from "../reader.tsx";
 import { Icon } from "../ui.tsx";
 import { StudyBar } from "../khung-hoc.tsx";
-import { Art } from "../tranh.tsx";
-import type { Tranh } from "@/lib/tranh.ts";
 import { hasSound, SoundButton } from "./audio.tsx";
+import { BarBuddy, type Mood } from "./buddy.tsx";
 
 export const isOpenKind = (item: ClientItem) => item.kind === "speak" || item.kind === "compose" || item.kind === "talk";
 
@@ -24,7 +23,7 @@ function titleOf(reveal: Reveal, item: ClientItem, gaveUp: boolean) {
   return reveal.correct ? "Đúng" : reveal.near ? "Chưa đúng, chỉ còn lệch một chữ" : "Chưa đúng";
 }
 
-export function Feedback({ reveal, item, gaveUp, wide, mood, children }: { reveal: Reveal; item: ClientItem; gaveUp: boolean; wide: boolean; mood: { art: Tranh; move: string }; children: React.ReactNode }) {
+export function Feedback({ reveal, item, gaveUp, wide, mood, children }: { reveal: Reveal; item: ClientItem; gaveUp: boolean; wide: boolean; mood: Mood; children: React.ReactNode }) {
   const open = isOpenKind(item);
   const neutral = reveal.correct === null || gaveUp;
   const others = open ? [] : (reveal.answers ?? []).slice(1, 4);
@@ -32,7 +31,7 @@ export function Feedback({ reveal, item, gaveUp, wide, mood, children }: { revea
   const showAnswer = !open && item.kind !== "read" && reveal.answers && !(picking && reveal.correct);
   return (
     <StudyBar wide={wide} tone={neutral ? "thuong" : reveal.correct ? "dung" : "sai"} className="hien relative flex-col items-stretch! gap-4 py-4! sm:flex-row sm:items-end! sm:gap-8">
-      <div className={`pointer-events-none absolute -top-[4.6rem] right-5 -z-10 h-20 overflow-hidden ${wide ? "" : "xl:hidden"}`} aria-hidden><div className={mood.move}><Art name={mood.art} eager className="h-32 w-auto" /></div></div>
+      <BarBuddy {...mood} always={wide} />
         <div className="max-h-[42dvh] min-w-0 flex-1 space-y-2 overflow-y-auto" aria-live="polite">
           <p className={`flex items-center gap-2 font-to text-2xl font-extrabold ${neutral ? "text-bang" : reveal.correct ? "text-dung" : "text-sai"}`}>
             {!neutral && <Icon name={reveal.correct ? "check" : "cross"} className="size-7" />}{titleOf(reveal, item, gaveUp)}

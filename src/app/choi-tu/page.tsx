@@ -16,7 +16,7 @@ export default async function PlayPage() {
   return (
     <PlayRound round={round} back={round.setId === MINE ? "/tu-vung/cua-toi" : `/tu-vung/${round.setId}`}
       next={following
-        ? <Link href={`/the-tu/${round.setId}/${following}`} className="nut nut-chinh">Học phần {following}</Link>
-        : <StartPlay set={round.setId} part={round.part} play={round.play} className="nut nut-chinh">Chơi lượt nữa</StartPlay>} />
+        ? <Link href={`/the-tu/${round.setId}/${following}`} className="nut nut-phan nut-to">Học phần {following}</Link>
+        : <StartPlay set={round.setId} part={round.part} play={round.play} className="nut nut-phan nut-to">Chơi lượt nữa</StartPlay>} />
   );
 }
