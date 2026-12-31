@@ -22,7 +22,7 @@ export function Done({ set, mode, lines }: { set: PracticeSet; mode: Mode; lines
 
   return (
     <main className="pb-20">
-      <Celebrate id={`${set.id}-${mode}`} />
+      <Celebrate id={`${set.id}-${mode}`} score={mode === "chep" && scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : undefined} />
       <Board title={heading} dots={mode === "chep" ? [whole, set.lines.length] : undefined} actions={<>
         {/* Màn nói theo cần tải lại cả trang để trình duyệt cho chạy nhiều luồng, xem next.config.ts. */}
         {mode === "chep" ? <a href={`/nghe-noi/${set.id}/noi`} className="nut nut-phan nut-to">Nói theo bộ này</a> : <Link href="/nghe-noi" className="nut nut-phan nut-to">Chọn bộ khác</Link>}

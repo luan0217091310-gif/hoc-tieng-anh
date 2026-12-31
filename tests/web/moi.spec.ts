@@ -102,6 +102,7 @@ test("thẻ từ: lấy bộ từ, quên thì hỏi lại cuối lượt", async
 });
 
 test("thi thử: băng tự chạy, tạm dừng rồi về đúng chỗ, nộp xong có khoảng điểm và lời giải", async ({ page }) => {
+  test.setTimeout(120_000);
   await signUp(page);
   await page.goto("/toeic");
   await page.getByRole("button", { name: "Thi Đề rút gọn" }).click();

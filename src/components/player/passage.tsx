@@ -1,5 +1,6 @@
 import type { Passage } from "@content/types.ts";
 import { FORM_NAME } from "@/lib/labels.ts";
+import { ReadBox, ReadSettings } from "../cach-doc.tsx";
 import { LookupButton, Tap } from "../reader.tsx";
 
 /** Một hoặc nhiều bài đọc đi cùng nhau. */
@@ -13,10 +14,12 @@ export function Passages({ list, jump, className = "" }: { list: Passage[]; jump
 
 function PassageView({ passage, jump, number }: { passage: Passage; jump?: boolean; number?: number }) {
   return (
-    <article className="giay p-5 sm:p-7">
+    <article>
+    <ReadBox small className="p-5 sm:p-7">
       <div className="flex flex-wrap items-center gap-x-5 text-sm text-chu-phu">
         <span className="mr-auto">{number && `Bài ${number}: `}{FORM_NAME[passage.form]}</span>
         <span className="text-base"><LookupButton /></span>
+        {jump && <span className="text-base"><ReadSettings /></span>}
         {jump && <a href="#cau-hoi" className="noi inline-flex min-h-11 items-center text-base lg:hidden">Xuống câu hỏi</a>}
       </div>
       <div lang="en">
@@ -26,7 +29,7 @@ function PassageView({ passage, jump, number }: { passage: Passage; jump?: boole
           </dl>
         )}
         {passage.title && <h2 className="mt-3 text-xl"><Tap text={passage.title} /></h2>}
-        <div className="mt-3 space-y-3 whitespace-pre-line text-lg leading-relaxed">{passage.body.map((p, i) => <p key={i}><Tap text={p} /></p>)}</div>
+        <div className="mt-3 space-y-3 whitespace-pre-line chu-doc">{passage.body.map((p, i) => <p key={i}><Tap text={p} /></p>)}</div>
         {passage.table && (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left">
@@ -36,6 +39,7 @@ function PassageView({ passage, jump, number }: { passage: Passage; jump?: boole
           </div>
         )}
       </div>
+    </ReadBox>
     </article>
   );
 }

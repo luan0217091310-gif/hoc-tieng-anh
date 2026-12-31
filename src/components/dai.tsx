@@ -88,7 +88,7 @@ function MiniBar({ close }: { close: () => void }) {
   if (!track || path === `/podcast/${track.slug}`) return null;
   return (
     <section aria-label="Podcast đang nghe" className="ngoi-vao fixed inset-x-2 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 rounded-[22px] bg-mat py-2 pl-3 pr-2 shadow-[0_5px_0_var(--color-mep),0_14px_30px_var(--color-bong)] md:inset-x-auto md:bottom-5 md:left-5 md:w-[25rem]">
-      <Art name="o-podcast" className="h-12 w-11" />
+      <Art name="o-podcast" eager className="h-12 w-11" />
       <Link prefetch={false} href={`/podcast/${track.slug}`} className="min-w-0 flex-1 hover:underline">
         <span lang="en" className="block truncate font-semibold">{track.title}</span>
         <span className="block text-sm tabular-nums text-chu-phu">{failed ? "Chưa phát được tiếng" : `${clock(time)} / ${clock(track.duration)}`}</span>

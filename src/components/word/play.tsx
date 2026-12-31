@@ -249,7 +249,7 @@ function Match({ round, boards, done, onResult, onLeave }: { round: Round; board
 function Finish({ total, first, missed, back, children }: { total: number; first: number; missed: WordCard[]; back: string; children: React.ReactNode }) {
   return (
     <main className="pb-16">
-      <Celebrate now />
+      <Celebrate now score={first / total} />
       <Board title={first === total ? `Đúng cả ${total} từ ngay lần đầu` : `Xong lượt này, đúng ngay ${first} trên ${total} từ`} dots={[first, total]}
         actions={<>{children}<Link href={back} className="noi inline-flex min-h-11 items-center text-white!">Về chủ đề</Link></>}>Các từ này đã vào lịch ôn. Từ nào chưa đúng thì ngày mai gặp lại.</Board>
       {missed.length > 0 && (

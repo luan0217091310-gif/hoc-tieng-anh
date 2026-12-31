@@ -65,7 +65,7 @@ export function Cards({ initial, more, away }: Props) {
   if (!card)
     return (
       <main className="pb-16">
-        <Celebrate now />
+        <Celebrate now score={known / initial.length} />
         <Board title={known === initial.length ? `Nhớ cả ${known} từ ngay lần đầu` : `Xong lượt này, nhớ ngay ${known} trên ${initial.length} từ`} dots={[known, initial.length]}
           actions={away ? <button type="button" className="nut nut-phan nut-to" onClick={away.leave}>Xong</button> : <>
             <Link href="/hom-nay" className="nut nut-phan nut-to">Về Hôm nay</Link>

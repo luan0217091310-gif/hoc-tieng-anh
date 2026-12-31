@@ -55,6 +55,7 @@ export function SearchButton() {
               placeholder="Tìm từ, bài học, truyện, ngữ pháp…" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} maxLength={60} autoComplete="off" spellCheck={false} autoFocus className="text-lg!" />
             <button type="button" onClick={close} aria-label="Đóng" className="grid size-12 shrink-0 place-items-center rounded-o hover:bg-ke/70"><Icon name="cross" /></button>
           </div>
+          {!hits && !error && <p className="cho-chut px-2 pb-2 pt-3 text-chu-phu">Đang tìm…</p>}
           {error && <p role="alert" className="px-2 pt-3 font-semibold text-sai">{error}</p>}
           <ul id="ket-qua-tim" role="listbox" aria-label="Kết quả" className="mt-2 max-h-[62dvh] overflow-y-auto overscroll-contain">
             {hits?.map((h, i) => (

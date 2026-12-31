@@ -20,7 +20,7 @@ export function Tour() {
   const [spot, setSpot] = useState<DOMRect>();
   const box = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => { if (seen === "chua" && !navigator.webdriver) { const t = setTimeout(() => setStep(0), 900); return () => clearTimeout(t); } }, [seen]);
+  useEffect(() => { if (seen === "chua" && !navigator.webdriver) { for (const s of STOPS) new Image().src = `/tranh/${s.art}.webp`; const t = setTimeout(() => setStep(0), 900); return () => clearTimeout(t); } }, [seen]);
   useEffect(() => {
     if (step < 0) return;
     const place = () => {

@@ -49,7 +49,7 @@ Cam là *việc cần bấm*, xanh bảng là *đang ở đây*, đỏ và xanh 
 - Bấm 120 ms. Thẻ, menu 200 ms. Đổi trang 260–320 ms. Chỉ `transform` và `opacity`.
 - **Đi vào thì trang mới trượt từ phải, lùi ra thì từ trái.** Thanh điều hướng đứng yên. Ảnh của một chủ đề, một truyện, một video bay từ ô ra đầu trang của nó.
 - **Mỗi loại trang mở một kiểu,** đúng với thứ nằm trong đó: từ vựng chia thẻ, truyện mở sách, video đập bảng phim, đề thi đẩy tờ giấy lên, bài học mở cửa lớp. Chạy một lần khi mở, không lặp.
-- Đúng thì ô đáp án nảy nhẹ, sai thì lắc nhẹ hai cái. Xong bài thì capybara đánh trống và giấy vụn rơi một lượt.
+- Đúng thì ô đáp án nảy nhẹ, sai thì lắc nhẹ hai cái. Xong bài thì capybara đánh trống và giấy vụn rơi một lượt; đúng chưa tới một nửa thì chỉ có tiếng trống, không tung giấy.
 - Máy đặt giảm chuyển động thì bỏ hết phần trên, nội dung hiện ngay.
 - Người dùng không thích: tấm trượt đè lên chữ, vật lăn theo đường, mờ cả màn, cảnh đổi nhanh hơn tốc độ đọc.
 
@@ -73,6 +73,8 @@ Tạo ngay trong trình duyệt (`src/lib/tieng.ts`), không tải tệp: đúng
 - **Phòng thi:** yên tĩnh nhất trong các màn: không tranh, không tiếng hiệu, chỉ có đề, đồng hồ và nút.
 - **Ôn lại, Tiến bộ, Tài khoản:** một cột rộng, danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
 - **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
+- **Đồ của riêng người học:** vườn từ vựng (mỗi chủ đề một chậu, không bao giờ héo), kệ sách (truyện, podcast, video đã mở), giấy khen (chỉ ghi việc đã làm thật), tủ đồ (mọi món mở sẵn, không phải mua hay cày).
+- **Đồ nghề khi học** nằm trên thanh trên: tiếng nền, tiếng hiệu, phím tắt, chế độ tập trung. Điện thoại chỉ giữ nút tiếng. Bảng chọn nhỏ trên điện thoại hiện ở đáy, không thả xuống từ nút.
 - Điện thoại: năm mục điều hướng ở đáy. Máy tính: cùng năm mục trên thanh nổi. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
 
 ## Trang đầu CapyUp

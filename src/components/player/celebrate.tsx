@@ -8,9 +8,9 @@ export function justFinished(id: string) { finished = id; }
 
 const COLORS = ["#f0914a", "#f3c057", "#9bcbab", "#f0a890", "#8cc3d8"];
 /** Đánh ba tiếng trống trường và tung giấy một lần. Máy đặt giảm chuyển động thì chỉ có tiếng. */
-export function Celebrate({ id, now }: { id?: string; /** Màn này chỉ hiện ngay sau khi làm xong. */ now?: boolean }) {
+export function Celebrate({ id, now, score }: { id?: string; /** Màn này chỉ hiện ngay sau khi làm xong. */ now?: boolean; /** Phần làm đúng, 0 đến 1. Dưới một nửa thì không tung giấy: lúc đó dễ thành trêu người học. */ score?: number }) {
   const [on, setOn] = useState(false);
-  useEffect(() => { if (!now && finished !== id) return; finished = ""; chime("xong"); setOn(true); const t = setTimeout(() => setOn(false), 4600); return () => clearTimeout(t); }, [id, now]);
+  useEffect(() => { if (!now && finished !== id) return; finished = ""; chime("xong"); if (score !== undefined && score < 0.5) return; setOn(true); const t = setTimeout(() => setOn(false), 4600); return () => clearTimeout(t); }, [id, now, score]);
   if (!on) return null;
   return (
     <div aria-hidden>

@@ -26,7 +26,7 @@ export function PageHead({ title, art, wall = "vang", back, children, actions, p
       <header className={`relative mt-6 rounded-[30px] ${WALL[wall]} ${art || picture ? "sm:mt-10" : ""}`}>
         <div className={`px-5 pb-5 pt-5 sm:px-9 sm:pb-9 sm:pt-8 ${art || picture ? "min-h-32 content-center pr-32 sm:min-h-52 sm:pr-72 lg:min-h-60 lg:pr-96" : ""}`}>
           <h1 className="text-[2rem] leading-[1.15] sm:text-[2.75rem]">{title}</h1>
-          {children && <div className="mt-2 max-w-2xl sm:text-lg">{children}</div>}
+          {children && <div className="mt-2 max-w-2xl text-pretty sm:text-lg">{children}</div>}
           {actions && <div className={`mt-5 flex flex-wrap items-center gap-3 ${art || picture ? "max-sm:-mr-4" : ""}`}>{actions}</div>}
         </div>
         {(art || picture) && (

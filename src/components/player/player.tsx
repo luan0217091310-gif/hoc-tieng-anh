@@ -153,7 +153,7 @@ export function Player({ initial }: { initial: StudyView }) {
             <main className="khung max-w-4xl! flex-1 content-center py-8 sm:py-12">
               <div className="tren-bang bang-go bang-hien px-6 pb-7 pt-6 sm:px-10 sm:pb-10 sm:pt-9">
                 <h2 className="text-2xl sm:text-3xl">Trước khi làm</h2>
-                <p className="mt-2 max-w-2xl text-lg text-white/90">{view.tip.text}</p>
+                <p className="mt-2 max-w-2xl text-lg text-white/90 sm:pr-40">{view.tip.text}</p>
                 <ul className="mt-6 space-y-5 sm:pr-44">
                   {view.tip.examples.map(([en, vi]) => (
                     <li key={en}><p lang="en" className="text-2xl leading-snug"><Tap text={en} /></p><p className="text-white/80">{vi}</p></li>
