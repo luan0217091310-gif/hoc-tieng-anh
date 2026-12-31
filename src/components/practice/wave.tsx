@@ -12,7 +12,7 @@ export function Wave({ name, clip, scale, playing, onPlay, tone }: { name: strin
   const width = Math.max(8, Math.round((clip.seconds / scale) * COUNT));
   return (
     <div className="flex items-center gap-3 sm:gap-4">
-      <button type="button" onClick={onPlay} aria-label={playing ? "Dừng" : `Nghe ${name.toLowerCase()}`} className="nut nut-vien size-12 shrink-0 p-0!"><Icon name={playing ? "stop" : "play"} /></button>
+      <button type="button" onClick={onPlay} aria-label={playing ? "Dừng" : `Nghe ${name.toLowerCase()}`} className="nut nut-vien nut-tron shrink-0"><Icon name={playing ? "stop" : "play"} /></button>
       <div className="min-w-0 flex-1">
         <p className="flex justify-between gap-3 text-sm"><span className="font-semibold">{name}</span><span className="tabular-nums text-chu-phu">{seconds(clip.seconds)}</span></p>
         <svg viewBox={`0 0 ${COUNT * 4} 40`} preserveAspectRatio="none" className={`mt-1 h-12 w-full ${tone === "mau" ? "text-vien" : "text-bang"}`} role="img" aria-label={`Sóng tiếng ${name.toLowerCase()}, dài ${seconds(clip.seconds)}`}>

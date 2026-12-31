@@ -44,7 +44,7 @@ export default async function VideoListPage({ searchParams }: PageProps<"/video"
                 const row = rows.get(v.slug);
                 return (
                   <li key={v.slug}>
-                    <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden rounded-khoi border border-ke bg-mat hover:border-bang hover:bg-bang-nhat">
+                    <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden giay hover:border-bang hover:bg-bang-nhat">
                       <span className="relative block bg-bang-nhat">
                         {hasPosterFile(v.slug)
                           // eslint-disable-next-line @next/next/no-img-element

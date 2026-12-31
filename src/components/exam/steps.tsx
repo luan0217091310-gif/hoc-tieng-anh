@@ -58,7 +58,7 @@ export function GroupQuestions({ group, answers, answer, examId, practice, hints
           <div key={item.key} className={i === 0 ? "" : tight ? "mt-2" : newLead ? "mt-12" : "mt-10"}>
             {newLead && <p className="mb-5 border-l-4 border-bang bg-bang-nhat px-4 py-3"><strong className="tabular-nums">Câu {group.from + i}{last > group.from + i && `–${last}`}.</strong> {item.lead}</p>}
             {long && (newLead || !sameList(before?.options, item.options)) && (
-              <ol lang="en" className="mb-6 space-y-1.5 rounded-khoi border border-ke bg-mat p-4 text-lg leading-snug">
+              <ol lang="en" className="mb-6 space-y-1.5 giay p-4 text-lg leading-snug">
                 {item.options!.map((o, k) => <li key={o} className="flex gap-3"><strong className="w-5 shrink-0 text-bang">{LETTERS[k]}</strong><span>{o}</span></li>)}
               </ol>
             )}
@@ -163,12 +163,12 @@ export function ListeningStep({ step, answers, answer, next, examId, practice, h
   return (
     <div className="space-y-6">
       {practice ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-o border border-ke bg-mat px-4 py-3">
+        <div role="status" className="flex flex-wrap items-center gap-3 giay rounded-[20px]! px-4 py-3">
           <SoundButton sound={group} label="Nghe đoạn này" />
           <span className="flex-1 text-sm text-chu-phu">Chế độ luyện: bấm để nghe và nghe lại bao nhiêu lần tùy thích, xong thì bấm “Sang câu sau”.</span>
         </div>
       ) : (
-        <p role="status" className="flex min-h-13 items-center gap-3 rounded-o border border-ke bg-mat px-4 py-2">
+        <p role="status" className="flex min-h-13 items-center gap-3 giay rounded-[20px]! px-4 py-2">
           {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={enterPlay}>Phát luôn</button>}</>
             : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
             : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
@@ -198,7 +198,7 @@ export function ReadingStep({ step, answers, answer, examId, practice, hints, on
           const to = g.from + g.items.length - 1;
           return (
             <button key={g.key} type="button" aria-current={i === safePage ? "page" : undefined} onClick={() => turn(i)}
-              className="min-h-11 shrink-0 rounded-o border border-vien bg-mat px-3 tabular-nums hover:bg-bang-nhat aria-[current=page]:border-bang aria-[current=page]:bg-bang aria-[current=page]:font-semibold aria-[current=page]:text-white">
+              className="chip shrink-0">
               {g.from}{to > g.from && `–${to}`}{done < g.items.length && <span className="ml-1.5 inline-block w-3 border-b-3 border-current align-middle"><span className="sr-only">còn câu chưa làm</span></span>}
             </button>
           );

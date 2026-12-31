@@ -31,7 +31,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
         <Link
           href="/chu-de"
           aria-current={!picked ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-o border px-4 text-sm font-semibold ${!picked ? "border-bang bg-bang text-white" : "border-ke bg-mat text-chu hover:bg-bang-nhat"}`}
+          className={`chip ${!picked ? "chip-chon" : ""}`}
         >
           Tất cả
         </Link>
@@ -42,7 +42,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
               key={t}
               href={`/chu-de?chuDe=${t}`}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-o border px-4 text-sm font-semibold ${active ? "border-bang bg-bang text-white" : "border-ke bg-mat text-chu hover:bg-bang-nhat"}`}
+              className={`chip ${active ? "chip-chon" : ""}`}
             >
               {TOPIC_NAME[t]}
             </Link>

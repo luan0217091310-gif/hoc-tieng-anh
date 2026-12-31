@@ -91,7 +91,7 @@ export function NotesBoard({ initialNotes, lessons }: { initialNotes: NoteItem[]
 
   return (
     <div className="mt-6 space-y-10">
-      <form onSubmit={onCreate} className="rounded-khoi border border-ke bg-mat p-4 sm:p-6">
+      <form onSubmit={onCreate} className="giay p-4 sm:p-6">
         <h2 className="text-lg">Thêm ghi chú mới</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
@@ -159,7 +159,7 @@ export function NotesBoard({ initialNotes, lessons }: { initialNotes: NoteItem[]
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(k)}
-                  className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${active ? "border-bang bg-bang text-white" : "border-ke bg-mat text-chu hover:bg-bang-nhat"}`}
+                  className={`chip ${active ? "chip-chon" : ""}`}
                 >
                   {label}
                 </button>

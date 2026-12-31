@@ -144,7 +144,7 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
 
       <h2 className="border-t border-ke pt-8 text-2xl">{items.length} câu hỏi</h2>
       {items.map(({ id: row, item }, i) => (
-        <details key={row} className="rounded-khoi border border-ke bg-mat px-5 py-2" open={!item.explain}>
+        <details key={row} className="giay px-5 py-2" open={!item.explain}>
           <summary className="min-h-11 content-center"><strong>Câu {i + 1}.</strong> {KINDS[item.kind]}{item.point ? `: ${String(item.point)}` : ""}</summary>
           <div className="space-y-4 py-3">
             {[POINT, ...FIELDS[item.kind], EXPLAIN].map((f) => <FieldInput key={f.key} field={f} value={item[f.key]} onChange={(v) => change(row, f.key, v)} />)}

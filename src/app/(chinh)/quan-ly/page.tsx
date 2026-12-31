@@ -33,7 +33,7 @@ export default async function Manage({ searchParams }: PageProps<"/quan-ly">) {
         <Link href="/quan-ly/bai/moi" className="nut nut-chinh">Thêm bài mới</Link>
       </div>
 
-      <details className="mt-6 rounded-khoi border border-ke bg-mat px-5 py-2">
+      <details className="mt-6 giay px-5 py-2">
         <summary className="noi inline-flex min-h-11 items-center">Nhờ AI soạn bài nháp</summary>
         {aiReady() ? <DraftForm /> : <p className="pb-4">Trang chưa nối với AI. Người cài đặt trang làm theo phần “Bật AI” trong README, rồi mở lại trang này.</p>}
       </details>

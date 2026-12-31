@@ -149,3 +149,60 @@ def c_loi(g):
         p.line([(s * 0.25, 0, 0), (s * 0.55, -0.1, 0), (s * 0.7, -0.55, -0.1), (s * 1.1, -0.9, -0.2)], 0.045, INK, smooth=True)
 @tranh(CON)
 def c_goc(g): capy(g, tay=((0.34, 1.02, 1.05), (-0.34, 1.02, 1.05)), mat="mo")
+
+
+# ---------- Đồ cho góc học tập: mỗi món một lớp trong suốt, chồng khít lên d-goc ----------
+MAC = dict(look=(0, 1.72, 0), dist=11.6, turn=0.0, tilt=0.1)
+GOC = dict(tay=((0.34, 1.02, 1.05), (-0.34, 1.02, 1.05)), mat="mo")
+
+
+def mac(f):
+    def ve(g):
+        capy(g, **GOC)
+        # Capybara chỉ che phần khuất của món đồ, không hiện ra trong lớp này.
+        for o in bpy.context.scene.objects:
+            if o.type in ("MESH", "CURVE", "FONT"): o.is_holdout = True
+        f(g); return MAC
+    TRANH[f.__name__.replace("_", "-")] = ve
+    return f
+
+
+TRANH["d-goc"] = lambda g: (capy(g, **GOC), MAC)[1]
+@mac
+def d_non_la(g):
+    m = Nhom((0, 3.28, 0), (-0.1, 0, 0.05), 1, g); m.tube(0.03, 1.42, 0.98, "#efd9a0", r=0.015)
+    for k in range(1, 6): m.ring(1.42 * k / 6, 0.011, "#d9b667", (0, 0.49 - 0.98 * k / 6, 0), (PI / 2, 0, 0))
+    m.ring(1.41, 0.028, "#c99a4b", (0, -0.48, 0), (PI / 2, 0, 0))
+    for s in (1, -1): g.line([(s * 0.74, 2.85, 0.3), (s * 0.66, 2.1, 0.62), (s * 0.34, 1.76, 0.9), (0, 1.7, 0.98)], 0.03, HONG, smooth=True)
+@mac
+def d_mu_len(g):
+    g.ball(1, XANH_DUONG, (0, 2.78, 0.06), (0.72, 0.6, 0.72)); g.ring(0.66, 0.12, KEM, (0, 2.84, 0.1), (PI / 2 - 0.12, 0, 0), size=(1, 1.02, 1)); g.ball(0.2, KEM, (0, 3.44, 0.04))
+@mac
+def d_cu_nhan(g):
+    m = Nhom((0, 3.02, 0.04), (0.1, 0, -0.05), 1, g); m.tube(0.62, 0.6, 0.34, "#3d4a7d"); m.box(1.72, 0.09, 1.72, "#4b5a94", (0, 0.2, 0), (0, PI / 4, 0), r=0.03); m.ball(0.07, VANG, (0, 0.27, 0))
+    m.line([(0, 0.27, 0), (0.5, 0.27, 0.35), (0.72, 0.2, 0.5), (0.74, -0.2, 0.52)], 0.022, VANG, smooth=True); m.tube(0.04, 0.09, 0.26, VANG, (0.74, -0.32, 0.52))
+@mac
+def d_khan(g):
+    g.ring(0.76, 0.17, DO, (0, 1.72, 0.12), (PI / 2 + 0.12, 0, 0), size=(1, 1.02, 1)); k = Nhom((0.36, 1.48, 1.02), (-0.3, 0.2, 0.12), 1, g); k.box(0.34, 0.56, 0.13, DO, r=0.06)
+    for y in (-0.1, -0.2): k.box(0.35, 0.05, 0.14, KEM, (0, y, 0), r=0.02)
+@mac
+def d_no(g):
+    m = Nhom((0, 1.66, 1.02), (-0.15, 0, 0), 1, g)
+    for s in (1, -1): m.shape([(0, 0.07), (s * 0.42, 0.24), (s * 0.42, -0.24), (0, -0.07)][::s], 0.16, HONG, r=0.06)
+    m.ball(0.12, DO, (0, 0, 0.06))
+@mac
+def d_chuong(g):
+    g.ring(0.75, 0.07, BAC_HA_DAM, (0, 1.72, 0.14), (PI / 2 + 0.18, 0, 0), size=(1, 1.02, 1)); g.ball(0.19, VANG, (0, 1.5, 0.98)); g.box(0.2, 0.03, 0.03, INK, (0, 1.44, 1.155), r=0.012); g.ball(0.035, INK, (0, 1.47, 1.165))
+
+
+def mat_kinh(g): return [Nhom((s * 0.46, 2.5, 0.655), (0, s * 0.42, 0), 1, g) for s in (1, -1)]
+def cau_kinh(g, c): g.box(0.58, 0.045, 0.045, c, (0, 2.54, 0.9), r=0.02)
+@mac
+def d_kinh_tron(g): [e.ring(0.23, 0.034, "#8d5732", (0, 0, 0.17)) for e in mat_kinh(g)]; cau_kinh(g, "#8d5732")
+@mac
+def d_kinh_ram(g): [e.box(0.52, 0.36, 0.07, INK, (0, -0.01, 0.19), r=0.034, rough=0.18) for e in mat_kinh(g)]; g.box(0.6, 0.07, 0.06, INK, (0, 2.62, 0.92), r=0.025, rough=0.2)
+@mac
+def d_kinh_tim(g):
+    pts = [(math.sin(t) ** 3 * 0.29, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17 * 0.29) for t in (i / 40 * 2 * PI for i in range(40))]
+    for e in mat_kinh(g): e.shape(pts[::-1], 0.1, HONG, (0, 0.02, 0.18), r=0.006)
+    cau_kinh(g, HONG)

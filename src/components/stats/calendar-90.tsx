@@ -79,7 +79,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
   });
 
   return (
-    <div className="rounded-khoi border border-ke bg-mat">
+    <div className="giay">
       <div className="p-4 sm:p-5">
         <div ref={scrollerRef} className="overflow-x-auto px-1 pb-1">
           <div className="inline-block min-w-full">

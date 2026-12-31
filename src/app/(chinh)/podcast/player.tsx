@@ -86,7 +86,7 @@ export function Player({ slug, src, duration, start }: { slug: string; src: stri
     </div>
     {open && <>
       <p className="mb-3 text-sm text-chu-phu">Chạm vào từ để xem nghĩa. Bấm mốc thời gian để nghe từ đó.</p>
-      <ol ref={panel} className="relative max-h-[50vh] overflow-y-auto rounded-khoi border border-ke bg-mat">
+      <ol ref={panel} className="relative max-h-[50vh] overflow-y-auto giay">
         {lines.map((line, i) => <li key={i} aria-current={i === active ? "step" : undefined}
           className="px-4 pb-4 aria-[current=step]:bg-bang-nhat">
           <button className="noi min-h-11 tabular-nums" onClick={() => seek(line.at)}>{line.name} · {clock(line.at)}</button>

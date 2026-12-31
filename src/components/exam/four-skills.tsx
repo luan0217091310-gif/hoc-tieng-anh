@@ -70,7 +70,7 @@ export async function FourSkillsPage({ family, title, intro, length, skills, sca
             ))}
           </ul>
 
-          <div className="mt-8 rounded-khoi border border-ke bg-mat p-5">
+          <div className="mt-8 giay p-5">
             <h3 className="text-lg">Cấu trúc 4 kỹ năng (tổng {length})</h3>
             <ul className="danh-sach mt-2">
               {skills.map((s) => (

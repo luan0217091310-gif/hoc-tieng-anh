@@ -44,11 +44,11 @@ export function TalkAnswer({ studyId, position, item, work, setWork, busy }: { s
   return (
     <>
       <div>
-        <h2 id="cau-hoi" className="scroll-mt-6 text-xl">Bạn là: {item.you!.charAt(0).toLowerCase() + item.you!.slice(1)}</h2>
+        <h2 id="cau-hoi" className="scroll-mt-28 text-xl">Bạn là: {item.you!.charAt(0).toLowerCase() + item.you!.slice(1)}</h2>
         <p className="text-chu-phu">Người nói cùng: {item.partner!.toLowerCase()}. {work.ai ? "AI đóng vai này và trả lời theo câu bạn nói." : "Lời của vai này soạn sẵn, bạn nói theo từng gợi ý."}</p>
       </div>
       {work.notice && (
-        <p role="status" className="rounded-khoi border border-ke bg-mat p-4 font-semibold">{work.notice}</p>
+        <p role="status" className="giay p-4 font-semibold">{work.notice}</p>
       )}
       <ul className="flex flex-wrap gap-x-6 gap-y-1" aria-label="Việc cần làm trong cuộc nói chuyện">
         {item.goals!.map((g, i) => (
@@ -75,7 +75,7 @@ export function TalkAnswer({ studyId, position, item, work, setWork, busy }: { s
       </ol>
 
       {tip && (
-        <div className="rounded-khoi border border-ke bg-mat p-4" role="status">
+        <div className="giay p-4" role="status">
           <p className="text-sm text-chu-phu">AI gợi ý cho câu vừa rồi</p>
           <p lang="en" className="text-lg font-semibold">{tip.better}</p><p>{tip.why}</p>
         </div>

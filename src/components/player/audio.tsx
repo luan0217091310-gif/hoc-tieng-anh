@@ -20,11 +20,11 @@ export const hasSound = (s: Sound) => !!(s.audio || s.say?.length);
 
 function Speeds({ speed }: { speed: number }) {
   return (
-    <div className="mt-3 flex items-center gap-2" role="group" aria-label="Tốc độ đọc">
+    <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Tốc độ đọc">
       <span className="mr-1 text-chu-phu">Tốc độ</span>
       {SPEEDS.map((s) => (
         <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)}
-          className="min-h-11 rounded-o border border-vien px-3 tabular-nums aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:font-semibold aria-pressed:text-white">
+          className="chip">
           {String(s).replace(".", ",")}×
         </button>
       ))}
@@ -48,7 +48,7 @@ export function SoundButton({ sound, label }: { sound: Sound; label: string }) {
     stop.current = playSound(sound, speed, () => setPlaying(false));
     setPlaying(true);
   };
-  return <button type="button" onClick={toggle} aria-label={playing ? "Dừng" : label} className="nut nut-vien size-11 p-0!"><Icon name={playing ? "stop" : "play"} /></button>;
+  return <button type="button" onClick={toggle} aria-label={playing ? "Dừng" : label} className="nut nut-vien nut-tron shrink-0"><Icon name={playing ? "stop" : "play"} /></button>;
 }
 
 let player: HTMLAudioElement | undefined;
@@ -85,11 +85,11 @@ function VoicePlayer({ sound, label }: { sound: Sound; label: string }) {
   const stop = useRef<(() => void) | null>(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => () => stop.current?.(), []);
-  if (typeof window !== "undefined" && !canSpeak()) return <p className="rounded-khoi border border-ke bg-mat p-4">Câu này chưa có tệp âm thanh và trình duyệt của bạn không tự đọc được. Bạn bấm “Chưa biết” để qua câu này nhé.</p>;
+  if (typeof window !== "undefined" && !canSpeak()) return <p className="giay p-4">Câu này chưa có tệp âm thanh và trình duyệt của bạn không tự đọc được. Bạn bấm “Chưa biết” để qua câu này nhé.</p>;
   return (
-    <div className="rounded-khoi border border-ke bg-mat p-4">
+    <div className="giay p-4">
       <div className="flex items-center gap-4">
-        <button type="button" className="nut nut-chinh size-14 rounded-full p-0!" aria-label={playing ? "Dừng" : label}
+        <button type="button" className="nut nut-chinh nut-tron size-16! shrink-0" aria-label={playing ? "Dừng" : label}
           onClick={() => { if (playing) { stop.current?.(); setPlaying(false); } else { setPlaying(true); stop.current = speakLines(sound.say ?? [], speed, () => setPlaying(false)); } }}>
           <Icon name={playing ? "stop" : "play"} className="size-7" />
         </button>
@@ -118,19 +118,19 @@ function AudioPlayer({ src, label = "Nghe" }: { src: string; label?: string }) {
   };
 
   return (
-    <div className="rounded-khoi border border-ke bg-mat p-4">
+    <div className="giay p-4">
       <audio ref={ref} src={src} preload="auto" onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)} onError={() => setFailed(true)} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => { setLength(e.currentTarget.duration); e.currentTarget.playbackRate = speed; }} />
       <div className="flex items-center gap-3">
-        <button type="button" onClick={toggle} className="nut nut-chinh size-14 rounded-full p-0!" aria-label={playing ? "Tạm dừng" : label}>
+        <button type="button" onClick={toggle} className="nut nut-chinh nut-tron size-16! shrink-0" aria-label={playing ? "Tạm dừng" : label}>
           <Icon name={playing ? "pause" : "play"} className="size-7" />
         </button>
         <input type="range" min={0} max={length || 1} step={0.1} value={time} aria-label="Vị trí trong đoạn nghe"
           onChange={(e) => { ref.current!.currentTime = Number(e.target.value); setTime(Number(e.target.value)); }}
-          className="h-11 min-w-0 flex-1 accent-bang" />
+          className="thanh-nghe h-11 min-w-0 flex-1" style={{ "--da": `${length ? (time / length) * 100 : 0}%` } as React.CSSProperties} />
         <button type="button" onClick={() => { ref.current!.currentTime = 0; void ref.current!.play().catch(() => setFailed(true)); }}
-          className="nut nut-vien size-12 p-0!" aria-label="Nghe lại từ đầu"><Icon name="replay" /></button>
+          className="nut nut-vien nut-tron shrink-0" aria-label="Nghe lại từ đầu"><Icon name="replay" /></button>
       </div>
       <Speeds speed={speed} />
       {failed && (

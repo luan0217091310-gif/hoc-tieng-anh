@@ -31,7 +31,7 @@ export function StudyTop({ back, stop = "Dừng", stopLong, onStop, stopHint, ti
   return (
     <header className={`sticky top-0 z-20 px-2 pt-2 sm:px-5 sm:pt-3 ${focus ? "tap-trung" : ""}`}>
       <div className="giay mx-auto flex max-w-[71rem] flex-wrap items-center gap-x-2 rounded-[22px]! px-2 pb-2.5 pt-1.5 sm:px-3">
-        <Link href={back} onClick={onStop} title={stopHint} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-o px-2 font-semibold text-cam-chu hover:bg-ke/70 sm:px-3"><Icon name="back" />{stop}{stopLong && <span className="hidden lg:inline">{stopLong}</span>}</Link>
+        <Link href={back} onClick={onStop} title={stopHint} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-o px-2 font-semibold text-cam-chu hover:bg-ke/70 sm:px-3"><Icon name="back" /><span>{stop}{stopLong && <span className="hidden lg:inline">{stopLong}</span>}</span></Link>
         <h1 className="an-khi-tap-trung min-w-0 flex-1 truncate text-center text-base font-bold sm:text-lg">{title}{note && <span className="hidden font-sans text-sm font-normal text-chu-phu sm:inline"> · {note}</span>}</h1>
         <span className="ml-auto shrink-0 px-1 font-semibold tabular-nums text-chu-phu" aria-label={placeLabel}>{place}</span>
         <span className="an-khi-tap-trung hidden items-center sm:flex">{ambient && <AmbientButton className={ROUND} />}<SoundToggle />{keys && <Keys keys={keys} />}</span>
@@ -57,7 +57,7 @@ function Steps({ done, total }: { done: number; total: number }) {
 /** Thanh dưới của mọi màn làm bài: nút chính luôn ở đây. */
 export function StudyBar({ wide, tone, children, className = "" }: { wide?: boolean; tone?: "dung" | "sai" | "thuong"; children: React.ReactNode; className?: string }) {
   return (
-    <div className="sticky bottom-0 z-20 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-4">
+    <div className="mat-ban sticky bottom-0 z-20 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-4">
       <div className={`mx-auto rounded-[24px] shadow-[0_5px_0_var(--color-mep),var(--shadow-day)] ${wide ? "max-w-[71rem]" : "max-w-3xl"} ${tone === "dung" ? "bg-dung-nhat" : tone === "sai" ? "bg-sai-nhat" : "bg-mat"}`}>
         <div className={`flex flex-wrap items-center gap-3 px-3 py-3 sm:px-5 ${className}`}>{children}</div>
       </div>

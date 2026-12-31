@@ -163,7 +163,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
       </div>
       <p className="mt-1 text-chu-phu">Phát lần lượt từng từ, nghĩa tiếng Việt và câu ví dụ để nghe rảnh tay.</p>
 
-      <section aria-live="polite" className="mt-6 rounded-khoi border border-ke bg-mat p-5 sm:p-8">
+      <section aria-live="polite" className="mt-6 giay p-5 sm:p-8">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p lang="en" className={`text-3xl font-bold sm:text-4xl ${stage === "tu" ? "text-bang" : ""}`}>{card.word}</p>
           {card.ipa && <span className="text-lg text-chu-phu">{card.ipa}</span>}
@@ -196,7 +196,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
                 type="button"
                 aria-pressed={rate === r}
                 onClick={() => setRate(r)}
-                className={`min-h-11 rounded-o border px-3 text-sm font-semibold tabular-nums ${rate === r ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+                className={`chip ${rate === r ? "chip-chon" : ""}`}
               >
                 {String(r).replace(".", ",")}×
               </button>
@@ -208,7 +208,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
               type="button"
               aria-pressed={loopDeck}
               onClick={() => setLoopDeck((v) => !v)}
-              className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${loopDeck ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+              className={`chip ${loopDeck ? "chip-chon" : ""}`}
             >
               Lặp lại cả bộ: {loopDeck ? "Bật" : "Tắt"}
             </button>
@@ -216,7 +216,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
               type="button"
               aria-pressed={repeatWord}
               onClick={() => setRepeatWord((v) => !v)}
-              className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${repeatWord ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+              className={`chip ${repeatWord ? "chip-chon" : ""}`}
             >
               Đọc mỗi từ 2 lần: {repeatWord ? "Bật" : "Tắt"}
             </button>

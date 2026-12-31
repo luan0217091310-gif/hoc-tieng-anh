@@ -77,7 +77,7 @@ export function Cards({ initial, more }: { initial: Card[]; more: number }) {
             <div className="hien">
               <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span lang="en" className="text-2xl font-semibold">{card.word}</span>{card.ipa && <span className="text-lg text-chu-phu">{card.ipa}</span>}
-                <button type="button" className="nut nut-vien size-11 p-0!" aria-label={`Nghe từ ${card.word}`} onClick={() => speakLines([["W", card.word], ...(card.example ? [["W", card.example.replaceAll("*", "")] as ["W", string]] : [])])}><Icon name="play" /></button>
+                <button type="button" className="nut nut-vien nut-tron shrink-0" aria-label={`Nghe từ ${card.word}`} onClick={() => speakLines([["W", card.word], ...(card.example ? [["W", card.example.replaceAll("*", "")] as ["W", string]] : [])])}><Icon name="play" /></button>
               </p>
               {card.translation && <p className="mt-2 text-lg">{card.translation}</p>}
             </div>

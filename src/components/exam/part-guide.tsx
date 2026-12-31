@@ -72,7 +72,7 @@ export function PartGuideTabs({ parts }: { parts: { part: Part; count: number }[
   if (!current) return null;
 
   return (
-    <section aria-labelledby="huong-dan-cac-phan" className="mt-8 rounded-khoi border border-ke bg-mat p-5 sm:p-6">
+    <section aria-labelledby="huong-dan-cac-phan" className="mt-8 giay p-5 sm:p-6">
       <h3 id="huong-dan-cac-phan" className="text-lg">Hướng dẫn từng phần trong đề</h3>
       <p className="mt-1 text-sm text-chu-phu">Xem trước cấu trúc, thời gian, lỗi hay gặp và câu mẫu của từng phần.</p>
       {parts.length > 1 && (
@@ -81,7 +81,7 @@ export function PartGuideTabs({ parts }: { parts: { part: Part; count: number }[
             const active = part === current.part;
             return (
               <button key={part} type="button" role="tab" aria-selected={active} onClick={() => setSelected(part)}
-                className={`min-h-11 rounded-o border px-3 text-sm font-semibold tabular-nums transition-colors ${active ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}>
+                className={`chip ${active ? "chip-chon" : ""}`}>
                 {PART_NAME[part].split(":")[0]} ({count})
               </button>
             );
@@ -102,7 +102,7 @@ export function PartIntroScreen({ part, countInExam, onContinue }: { part: Part;
     <main className="khung max-w-3xl! flex-1 py-8 sm:py-12">
       <p className="text-sm font-semibold text-bang">Hướng dẫn trước khi làm phần này</p>
       <h2 className="mt-1 text-2xl sm:text-3xl">{PART_NAME[part]}</h2>
-      <div className="mt-6 rounded-khoi border border-ke bg-mat p-5 sm:p-6">
+      <div className="mt-6 giay p-5 sm:p-6">
         <PartGuideCard part={part} countInExam={countInExam} />
       </div>
       <div className="mt-6 flex flex-wrap gap-3">

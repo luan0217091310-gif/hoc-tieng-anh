@@ -13,7 +13,7 @@ export function Passages({ list, jump, className = "" }: { list: Passage[]; jump
 
 function PassageView({ passage, jump, number }: { passage: Passage; jump?: boolean; number?: number }) {
   return (
-    <article className="rounded-khoi border border-ke bg-mat p-5 sm:p-7">
+    <article className="giay p-5 sm:p-7">
       <div className="flex flex-wrap items-center gap-x-5 text-sm text-chu-phu">
         <span className="mr-auto">{number && `Bài ${number}: `}{FORM_NAME[passage.form]}</span>
         <span className="text-base"><LookupButton /></span>

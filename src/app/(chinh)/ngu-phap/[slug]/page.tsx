@@ -58,7 +58,7 @@ export default async function Topic({ params }: PageProps<"/ngu-phap/[slug]">) {
           </section>
         </div>
         <div className="space-y-6">
-          <section className="rounded-khoi border border-ke bg-mat p-4 sm:p-6">
+          <section className="giay p-4 sm:p-6">
             <h2 className="text-xl">Chỗ dễ nhầm</h2>
             <p className="mt-2"><Text>{topic.pitfall}</Text></p>
           </section>

@@ -206,7 +206,7 @@ export function VideoPlayer({
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
           {/* Cột chính: khung video + phụ đề hai dòng + thanh điều khiển học */}
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-khoi border border-ke bg-mat">
+            <div className="overflow-hidden giay">
               {hasFile ? (
                 <video
                   ref={videoRef}
@@ -267,7 +267,7 @@ export function VideoPlayer({
             </div>
 
             {/* Thanh điều khiển học từng câu */}
-            <div className="space-y-4 rounded-khoi border border-ke bg-mat p-4 sm:p-5">
+            <div className="space-y-4 giay p-4 sm:p-5">
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:px-2! sm:[&>button]:px-4! lg:[&>button]:px-3!">
                 <button type="button" onClick={() => jumpToCue(cueIndex - 1, playing)} disabled={cueIndex === 0} className="nut nut-vien">
                   Câu trước
@@ -294,9 +294,7 @@ export function VideoPlayer({
                   type="button"
                   aria-pressed={showEn}
                   onClick={() => setShowEn((v) => !v)}
-                  className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${
-                    showEn ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
-                  }`}
+                  className={`chip ${showEn ? "chip-chon" : ""}`}
                 >
                   Phụ đề Anh: {showEn ? "Bật" : "Tắt"}
                 </button>
@@ -304,9 +302,7 @@ export function VideoPlayer({
                   type="button"
                   aria-pressed={showVi}
                   onClick={() => setShowVi((v) => !v)}
-                  className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${
-                    showVi ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
-                  }`}
+                  className={`chip ${showVi ? "chip-chon" : ""}`}
                 >
                   Phụ đề Việt: {showVi ? "Bật" : "Tắt"}
                 </button>
@@ -317,9 +313,7 @@ export function VideoPlayer({
                     autoPausedCueRef.current = -1;
                     setAutoPause((v) => !v);
                   }}
-                  className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${
-                    autoPause ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
-                  }`}
+                  className={`chip ${autoPause ? "chip-chon" : ""}`}
                 >
                   Tự dừng sau mỗi câu: {autoPause ? "Bật" : "Tắt"}
                 </button>
@@ -333,9 +327,7 @@ export function VideoPlayer({
                     type="button"
                     aria-pressed={rate === s}
                     onClick={() => setRate(s)}
-                    className={`min-h-11 rounded-o border px-3 text-sm font-semibold tabular-nums ${
-                      rate === s ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
-                    }`}
+                    className={`chip ${rate === s ? "chip-chon" : ""}`}
                   >
                     {String(s).replace(".", ",")}×
                   </button>
@@ -348,7 +340,7 @@ export function VideoPlayer({
           <section
             aria-label="Lời thoại theo từng câu"
             onClickCapture={handleWordAreaClick}
-            className="rounded-khoi border border-ke bg-mat p-4 sm:p-5"
+            className="giay p-4 sm:p-5"
           >
             <h2 className="text-xl">Lời thoại ({video.cues.length} câu)</h2>
             <p className="mt-1 text-sm text-chu-phu">Bấm mốc giờ để nhảy tới đúng câu; chạm chữ tiếng Anh để tra nghĩa.</p>
@@ -366,9 +358,7 @@ export function VideoPlayer({
                         type="button"
                         onClick={() => jumpToCue(i, true)}
                         aria-label={`Phát từ câu ${i + 1} lúc ${clock(cue.start)}`}
-                        className={`min-h-11 shrink-0 rounded-o border px-2.5 text-sm font-semibold tabular-nums ${
-                          active ? "border-bang bg-bang text-white" : "border-vien bg-nen text-chu hover:bg-bang-nhat"
-                        }`}
+                        className={`chip shrink-0 ${active ? "chip-chon" : ""}`}
                       >
                         {clock(cue.start)}
                       </button>

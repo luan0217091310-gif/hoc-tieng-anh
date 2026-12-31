@@ -298,7 +298,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
         <>
           <main className="khung flex-1 py-6 sm:py-10">
             {practice && (
-              <details className="mb-5 rounded-o border border-ke bg-mat px-4 py-2">
+              <details className="mb-5 giay rounded-[20px]! px-4 py-2">
                 <summary className="noi inline-flex min-h-11 items-center text-sm">Xem hướng dẫn {PART_NAME[activePart]}</summary>
                 <div className="pb-3 pt-2"><PartGuideCard part={activePart} countInExam={currentPartCount} /></div>
               </details>
@@ -339,7 +339,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
         </>
       )}
 
-      <dialog ref={dialog} onClose={() => setAsking(false)} aria-labelledby="hoi-nop" className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-khoi border border-ke bg-mat p-6 text-chu backdrop:bg-bang-dam/60">
+      <dialog ref={dialog} onClose={() => setAsking(false)} aria-labelledby="hoi-nop" className="m-auto w-[min(30rem,calc(100vw-2rem))] giay p-6 text-chu backdrop:bg-bang-dam/60">
         <h2 id="hoi-nop" className="text-xl">{over ? "Đã hết giờ như thi thật" : practice ? "Kết thúc bài luyện?" : "Nộp bài?"}</h2>
         <p className="mt-2">
           {total - count > 0 ? `Còn ${total - count} câu chưa làm${practice ? "" : ", sẽ tính là sai"}.` : `Bạn đã làm đủ ${total} câu.`}

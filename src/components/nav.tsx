@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { wakeSound } from "@/lib/tieng.ts";
 import Link, { LEAVING } from "./di.tsx";
-import { Capy } from "./landing/shelf.tsx";
+import { Capy } from "./landing/capy.tsx";
 import { ThemeToggle } from "./landing/theme.tsx";
 import { SearchButton } from "./tim.tsx";
 import { Icon } from "./ui.tsx";

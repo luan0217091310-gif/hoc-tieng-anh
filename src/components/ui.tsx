@@ -65,20 +65,17 @@ type SkillStatus = { skill: Skill; value: number | undefined; past?: number; sam
 export function SkillLine({ skill, value, target, past, samples }: SkillStatus & { target: number }) {
   const label = samples ? `Chưa đo, đang ước lượng từ ${samples} câu` : value === undefined ? "chưa đo" : levelText(reached(value));
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-0.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
       <span className="font-semibold leading-snug">{SKILL_NAME[skill]}</span>
-      <div className="relative h-5" aria-hidden>
-        <div className="absolute inset-x-0 top-1/2 h-px bg-vien" />
+      <div className="relative h-4 rounded-full bg-ke shadow-[inset_0_2px_0_rgb(60_30_8/0.12)]" aria-hidden>
         {value !== undefined && !samples && (
           <>
-            {value < target && (
-              <div className="absolute top-1/2 h-2.5 -translate-y-1/2 border-b-2 border-bang bg-phan/60" style={{ left: percent(value), width: percent(target - value) }} />
-            )}
-            <div className="absolute left-0 top-1/2 h-2.5 -translate-y-1/2 bg-bang" style={{ width: percent(value) }} />
-            {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 border border-mat bg-chu" style={{ left: percent(past) }} />}
+            {value < target && <div className="con-thieu absolute inset-y-0 rounded-r-full" style={{ left: `calc(${percent(value)} - 8px)`, width: `calc(${percent(target - value)} + 8px)` }} />}
+            <div className="absolute inset-y-0 left-0 rounded-full bg-bang shadow-[inset_0_3px_0_rgb(255_255_255/0.22)]" style={{ width: percent(value) }} />
+            {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute -inset-y-1 w-1.5 -translate-x-1/2 rounded-full border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
-        {LEVELS.map((level, i) => <div key={level} className="absolute top-0 h-5 w-px bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
+        {LEVELS.map((level, i) => <div key={level} className="absolute -bottom-1.5 h-1.5 w-0.5 bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
       </div>
       {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
         <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
@@ -97,7 +94,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       </div>
       {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}
       <p className="mt-2 flex items-center gap-2 text-sm text-chu-phu">
-        <span className="inline-block h-2.5 w-6 border-b-2 border-bang bg-phan/60" aria-hidden /> phần còn thiếu tới mục tiêu
+        <span className="con-thieu inline-block h-3 w-7 rounded-full" aria-hidden /> phần còn thiếu tới mục tiêu
       </p>
       {skills.some((s) => !s.samples && s.past !== undefined && s.value !== undefined && Math.abs(s.past - s.value) >= 4) && (
         <p className="flex items-center gap-2 text-sm text-chu-phu"><span className="inline-block h-4 w-1 bg-chu mx-2.5" aria-hidden /> chỗ của bạn 30 ngày trước</p>

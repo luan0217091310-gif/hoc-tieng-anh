@@ -129,7 +129,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
               type="button"
               aria-pressed={speed === s}
               onClick={() => setSpeed(s)}
-              className="min-h-11 rounded-o border border-vien bg-mat px-3 text-sm tabular-nums aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:font-semibold aria-pressed:text-white"
+              className="chip"
             >
               {String(s).replace(".", ",")}×
             </button>
@@ -147,9 +147,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
             stopAudio();
             setTab("tinh-huong");
           }}
-          className={`min-h-11 rounded-o border px-4 font-semibold ${
-            tab === "tinh-huong" ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"
-          }`}
+          className={`chip ${tab === "tinh-huong" ? "chip-chon" : ""}`}
         >
           20 tình huống (300 câu)
         </button>
@@ -161,9 +159,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
             stopAudio();
             setTab("cum-tu");
           }}
-          className={`min-h-11 rounded-o border px-4 font-semibold ${
-            tab === "cum-tu" ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"
-          }`}
+          className={`chip ${tab === "cum-tu" ? "chip-chon" : ""}`}
         >
           Cụm từ đi cùng nhau ({COLLOCATIONS.length})
         </button>
@@ -175,9 +171,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
             stopAudio();
             setTab("thanh-ngu");
           }}
-          className={`min-h-11 rounded-o border px-4 font-semibold ${
-            tab === "thanh-ngu" ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"
-          }`}
+          className={`chip ${tab === "thanh-ngu" ? "chip-chon" : ""}`}
         >
           Thành ngữ B1–C1 ({IDIOMS.length})
         </button>
@@ -249,7 +243,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
           </aside>
 
           {/* 15 câu của tình huống đang chọn */}
-          <section className="rounded-khoi border border-ke bg-mat p-5 sm:p-6">
+          <section className="giay p-5 sm:p-6">
             <div className="border-b border-ke pb-4">
               <p className="text-sm font-semibold text-bang">{SITUATION_GROUP_LABEL[activeSituation.group]}</p>
               <h2 className="mt-1 text-2xl">{activeSituation.title}</h2>
@@ -271,7 +265,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                     type="button"
                     aria-pressed={formalityFilter === "tat-ca"}
                     onClick={() => setFormalityFilter("tat-ca")}
-                    className="min-h-11 rounded-o border border-vien bg-nen px-3 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                    className="chip"
                   >
                     Tất cả
                   </button>
@@ -281,7 +275,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                       type="button"
                       aria-pressed={formalityFilter === f}
                       onClick={() => setFormalityFilter(f)}
-                      className="min-h-11 rounded-o border border-vien bg-nen px-3 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                      className="chip"
                     >
                       {FORMALITY_LABEL[f]}
                     </button>
@@ -313,7 +307,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                     <li key={phrase.en} className="py-5">
                       <div className="flex items-start gap-3">
                         <div className="min-w-0 flex-1">
-                          <span className="inline-block rounded-o border border-ke bg-nen px-2.5 py-0.5 text-sm font-semibold text-chu-phu">
+                          <span className="inline-block hop px-2.5 py-0.5 text-sm font-semibold text-chu-phu">
                             {FORMALITY_LABEL[phrase.formality]}
                           </span>
                           <p lang="en" className="mt-2 text-lg font-semibold leading-snug text-chu">
@@ -331,7 +325,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                         </button>
                       </div>
 
-                      <div className="mt-3 flex items-start gap-3 rounded-o border border-ke bg-nen p-3.5">
+                      <div className="mt-3 flex items-start gap-3 hop p-3.5">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-bang">Câu đáp lại</p>
                           <p lang="en" className="mt-0.5 font-semibold text-chu">
@@ -359,7 +353,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
 
       {tab === "cum-tu" && (
         <div className="mt-6 max-w-4xl">
-          <p className="rounded-o border border-ke bg-mat p-4 text-sm text-chu-phu">
+          <p className="giay rounded-[20px]! p-4 text-sm text-chu-phu">
             Thẻ ôn và trò chơi ghép cặp cho các cụm từ này sẽ được nối với bộ trò chơi từ vựng sau khi #32 được gộp.
           </p>
 
@@ -369,7 +363,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                 type="button"
                 aria-pressed={colGroup === "tat-ca"}
                 onClick={() => setColGroup("tat-ca")}
-                className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                className="chip"
               >
                 Tất cả ({COLLOCATIONS.length})
               </button>
@@ -379,7 +373,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                   type="button"
                   aria-pressed={colGroup === g}
                   onClick={() => setColGroup(g)}
-                  className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                  className="chip"
                 >
                   {COLLOCATION_GROUP_LABEL[g]}
                 </button>
@@ -392,7 +386,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                   type="button"
                   aria-pressed={colLevel === "tat-ca"}
                   onClick={() => setColLevel("tat-ca")}
-                  className="min-h-11 rounded-o border border-vien bg-mat px-3 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                  className="chip"
                 >
                   Mọi mức
                 </button>
@@ -402,7 +396,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                     type="button"
                     aria-pressed={colLevel === l}
                     onClick={() => setColLevel(l)}
-                    className="min-h-11 rounded-o border border-vien bg-mat px-3 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                    className="chip"
                   >
                     {l}
                   </button>
@@ -437,7 +431,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
               </button>
             </div>
           ) : (
-            <ul className="danh-sach mt-6 rounded-khoi border border-ke bg-mat px-5">
+            <ul className="danh-sach mt-6 giay px-5">
               {shownCollocations.map((item) => {
                 const key = `col-${item.id}`;
                 return (
@@ -446,7 +440,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-2.5">
                           <span lang="en" className="text-xl font-bold text-bang">{item.phrase}</span>
-                          <span className="rounded-o border border-ke bg-nen px-2 py-0.5 text-sm font-semibold text-chu-phu">
+                          <span className="hop px-2 py-0.5 text-sm font-semibold text-chu-phu">
                             {item.level}
                           </span>
                           <span className="text-sm text-chu-phu">{COLLOCATION_GROUP_LABEL[item.group]}</span>
@@ -475,7 +469,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
 
       {tab === "thanh-ngu" && (
         <div className="mt-6 max-w-4xl">
-          <p className="rounded-o border border-ke bg-mat p-4 text-sm text-chu-phu">
+          <p className="giay rounded-[20px]! p-4 text-sm text-chu-phu">
             Thẻ ghi nhớ và trò chơi ghép cặp thành ngữ sẽ được nối với bộ trò chơi từ vựng sau khi #32 được gộp.
           </p>
 
@@ -485,7 +479,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                 type="button"
                 aria-pressed={idiomLevel === "tat-ca"}
                 onClick={() => setIdiomLevel("tat-ca")}
-                className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                className="chip"
               >
                 Tất cả ({IDIOMS.length})
               </button>
@@ -495,7 +489,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                   type="button"
                   aria-pressed={idiomLevel === l}
                   onClick={() => setIdiomLevel(l)}
-                  className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                  className="chip"
                 >
                   {l} ({IDIOMS.filter((i) => i.level === l).length})
                 </button>
@@ -528,7 +522,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
               </button>
             </div>
           ) : (
-            <ul className="danh-sach mt-6 rounded-khoi border border-ke bg-mat px-5">
+            <ul className="danh-sach mt-6 giay px-5">
               {shownIdioms.map((item) => {
                 const key = `idiom-${item.id}`;
                 return (
@@ -537,7 +531,7 @@ export function GiaoTiepClient({ audioMap }: { audioMap: Record<string, string> 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-2.5">
                           <span lang="en" className="text-xl font-bold text-bang">{item.idiom}</span>
-                          <span className="rounded-o border border-ke bg-nen px-2 py-0.5 text-sm font-semibold text-chu-phu">
+                          <span className="hop px-2 py-0.5 text-sm font-semibold text-chu-phu">
                             {item.level}
                           </span>
                         </div>

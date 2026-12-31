@@ -27,6 +27,12 @@ if (bad.length) console.error(bad.slice(0, 20).join("\n"));
 mkdirSync("public/tranh", { recursive: true });
 for (const file of readdirSync(raw).filter((f) => f.endsWith(".png"))) {
   const name = file.slice(0, -4), to = `public/tranh/${name}.webp`;
+  if (name.startsWith("d-")) {
+    // Lớp đồ mặc: mọi lớp cắt cùng một khung để chồng khít nhau.
+    await sharp(path.join(raw, file)).extract({ left: 150, top: 60, width: 600, height: 690 }).resize({ width: 480 }).webp({ quality: 86, alphaQuality: 92 }).toFile(to);
+    console.log(name, `${(statSync(to).size / 1024).toFixed(0)} KB`);
+    continue;
+  }
   // Cắt sát hình, thu về một cỡ, rồi vẽ bóng mềm dưới chân theo bề ngang của phần chạm đất.
   const side = name.startsWith("c-") ? 640 : 360, low = Math.round(side * 0.035);
   const cut = await sharp(await sharp(path.join(raw, file)).trim({ threshold: 6 }).toBuffer()).resize({ width: side, height: side - low, fit: "inside" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

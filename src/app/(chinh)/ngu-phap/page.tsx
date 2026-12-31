@@ -33,7 +33,7 @@ export default async function GrammarPage({ searchParams }: PageProps<"/ngu-phap
         <nav aria-label="Trình độ" className="grid grid-cols-[1.5fr_repeat(5,minmax(0,1fr))] gap-1 sm:flex sm:gap-2">
           {[undefined, ...grammarLevels].map(l => (
             <Link key={l ?? "all"} href={l ? `/ngu-phap?muc=${l}` : "/ngu-phap"} aria-current={l === level ? "page" : undefined}
-              className="flex min-h-11 items-center justify-center rounded-o border border-vien bg-mat text-sm font-semibold hover:bg-bang-nhat aria-[current=page]:border-bang aria-[current=page]:bg-bang aria-[current=page]:text-white sm:px-5 sm:text-base">
+              className="chip flex">
               {l ?? "Tất cả"}
             </Link>
           ))}

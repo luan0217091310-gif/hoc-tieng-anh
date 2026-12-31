@@ -124,7 +124,7 @@ export function DictionaryView({
       {error && <p role="alert" className="font-semibold text-sai">{error}</p>}
 
       {entry && (
-        <article className="hien rounded-khoi border border-ke bg-mat p-5 sm:p-7">
+        <article className="hien giay p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
             <h2 lang="en" className="text-3xl font-bold">{entry.word}</h2>
             {entry.ipa && <span className="text-lg text-chu-phu">{entry.ipa}</span>}
@@ -158,7 +158,7 @@ export function DictionaryView({
               <h3 className="text-base font-bold">Các dạng của từ</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {entry.forms.map((f) => (
-                  <li key={`${f.form}-${f.label}`} className="rounded-o border border-ke bg-nen px-3 py-1.5 text-sm">
+                  <li key={`${f.form}-${f.label}`} className="hop px-3 py-1.5 text-sm">
                     <span lang="en" className="font-semibold">{f.form}</span>
                     <span className="ml-1.5 text-chu-phu">({f.label})</span>
                   </li>

@@ -6,7 +6,8 @@ import { audioUrl } from "@/lib/audio-id.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { progress, questions, results } from "../store.ts";
 import { Reading } from "../reading.tsx";
-import { Quiz } from "../quiz.tsx";
+import { Quiz } from "@/components/quiz.tsx";
+import { answerStory, redo } from "../actions.ts";
 import { Cover } from "../cover.tsx";
 import { Save } from "../save.tsx";
 
@@ -42,7 +43,7 @@ export default async function Read({ params }: PageProps<"/truyen/[slug]">) {
           <Reading slug={slug} start={row?.paragraph ?? 0}
             paragraphs={story.paras.map(([text]) => ({ text, src: audioUrl(narration(text)) }))}/>
         </Dictionary>
-        <Quiz slug={slug} questions={questions(story)} initial={results(story, row?.answers)}/>
+        <Quiz title="Bạn hiểu câu chuyện đến đâu?" answer={answerStory} redo={redo} slug={slug} questions={questions(story)} initial={results(story, row?.answers)}/>
         <section className="py-8">
           <h2 className="text-2xl">Từ nên nhớ</h2>
           <dl className="danh-sach mt-3">

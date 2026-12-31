@@ -85,7 +85,7 @@ export function MouthDiagram({ mouth, symbol }: { mouth: MouthShape; symbol: str
         viewBox="0 0 320 215"
         role="img"
         aria-label={summary}
-        className="w-full max-w-md rounded-o border border-ke bg-nen"
+        className="w-full max-w-md hop"
       >
         <defs>
           <marker id="mui-ten-hoi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">

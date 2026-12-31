@@ -186,7 +186,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
               type="button"
               aria-pressed={speed === s}
               onClick={() => setSpeed(s)}
-              className="min-h-11 rounded-o border border-vien bg-mat px-3 text-sm tabular-nums aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:font-semibold aria-pressed:text-white"
+              className="chip"
             >
               {String(s).replace(".", ",")}×
             </button>
@@ -204,11 +204,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
             stopAll();
             setTab("bang");
           }}
-          className={`min-h-11 rounded-o border px-4 font-semibold transition-colors ${
-            tab === "bang"
-              ? "border-bang bg-bang text-white"
-              : "border-vien bg-mat text-chu hover:bg-bang-nhat"
-          }`}
+          className={`chip ${tab === "bang" ? "chip-chon" : ""}`}
         >
           Bảng 44 âm
         </button>
@@ -220,11 +216,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
             stopAll();
             setTab("phan-biet");
           }}
-          className={`min-h-11 rounded-o border px-4 font-semibold transition-colors ${
-            tab === "phan-biet"
-              ? "border-bang bg-bang text-white"
-              : "border-vien bg-mat text-chu hover:bg-bang-nhat"
-          }`}
+          className={`chip ${tab === "phan-biet" ? "chip-chon" : ""}`}
         >
           Nghe phân biệt cặp âm
         </button>
@@ -240,7 +232,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
                 type="button"
                 aria-pressed={groupFilter === g}
                 onClick={() => setGroupFilter(g)}
-                className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold hover:bg-bang-nhat aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white sm:text-base"
+                className="chip"
               >
                 {g === "tat-ca"
                   ? `Tất cả (${PHONEMES.length})`
@@ -255,7 +247,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
               ref={detailRef}
               id="chi-tiet-am"
               aria-live="polite"
-              className="order-first rounded-khoi border border-ke bg-mat p-5 lg:order-2 lg:sticky lg:top-6"
+              className="order-first giay p-5 lg:order-2 lg:sticky lg:top-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ke pb-4">
                 <div>
@@ -288,7 +280,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
                   <h2 className="text-base font-bold text-chu">Cách đặt lưỡi và môi</h2>
                   <p className="mt-1 text-chu">{selected.tongue}</p>
                 </div>
-                <div className="rounded-o border border-ke bg-nen p-3">
+                <div className="hop p-3">
                   <h3 className="text-sm font-bold text-chu">Người Việt hay nhầm</h3>
                   <p className="mt-0.5 text-sm text-chu-phu">{selected.tipVi}</p>
                 </div>
@@ -401,7 +393,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
                 type="button"
                 aria-pressed={quizGroupId === g.id}
                 onClick={() => startQuizGroup(g.id)}
-                className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold hover:bg-bang-nhat aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+                className="chip"
               >
                 {g.title}
               </button>
@@ -410,7 +402,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
               type="button"
               aria-pressed={quizGroupId === "tat-ca"}
               onClick={() => startQuizGroup("tat-ca")}
-              className="min-h-11 rounded-o border border-vien bg-mat px-3.5 text-sm font-semibold hover:bg-bang-nhat aria-pressed:border-bang aria-pressed:bg-bang aria-pressed:text-white"
+              className="chip"
             >
               Trộn tất cả (12 cặp)
             </button>
@@ -423,7 +415,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
           )}
 
           {!currentEntry ? (
-            <section className="mt-6 max-w-2xl rounded-khoi border border-ke bg-mat p-6">
+            <section className="mt-6 max-w-2xl giay p-6">
               <h2 className="text-2xl">
                 {firstTryRight === initialCount
                   ? `Nghe đúng ngay cả ${initialCount} cặp`
@@ -449,7 +441,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
               </div>
             </section>
           ) : (
-            <section className="mt-6 max-w-2xl rounded-khoi border border-ke bg-mat p-5 sm:p-6">
+            <section className="mt-6 max-w-2xl giay p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-chu-phu">
                 <span className="font-semibold text-chu">
                   {currentEntry.retried
@@ -514,7 +506,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
                               type="button"
                               onClick={() => speakWord(word, "W", `side-${side}-${word}`)}
                               aria-label={`Nghe lại từ ${word}`}
-                              className="nut nut-vien size-11 p-0!"
+                              className="nut nut-vien nut-tron shrink-0"
                             >
                               <Icon name={playingKey === `side-${side}-${word}` ? "stop" : "play"} />
                             </button>

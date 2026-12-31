@@ -129,7 +129,7 @@ export function Shadow({ setId, title, lines, start, kit }: { setId: string; tit
 
         <SoundPlayer sound={line.sound} label="Nghe câu mẫu" />
 
-        <div className="rounded-khoi border border-ke bg-mat p-4">
+        <div className="giay p-4">
           <div className="flex items-center gap-4">
             <button type="button" disabled={busy} onClick={() => (phase === "thu" ? recording.current?.stop() : void listen())}
               className={`nut size-16 shrink-0 rounded-full p-0! ${phase === "thu" ? "bg-sai text-white" : mine ? "nut-vien" : "nut-chinh"}`} aria-label={phase === "thu" ? "Nói xong" : mine ? "Thu lại" : "Bắt đầu thu"}>
@@ -155,7 +155,7 @@ export function Shadow({ setId, title, lines, start, kit }: { setId: string; tit
 
         {mine && judged && <Report judged={judged} note={line.note} />}
         {kit && state.step !== "ready" && (
-          <section className="rounded-khoi border border-ke bg-mat p-4">
+          <section className="giay p-4">
             <h2 className="text-lg">Chấm phát âm ngay trên máy bạn</h2>
             <p className="mt-1">Tải {kit.megabytes} MB một lần, lần sau dùng luôn. Giọng của bạn không gửi đi đâu.</p>
             {state.step === "loading" ? (

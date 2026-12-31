@@ -1,6 +1,6 @@
 import { SITUATIONS } from "@content/giao-tiep.ts";
 import { practiceSets } from "@content/nghe-noi/index.ts";
-import { grammarLessons } from "@content/ngu-phap/index.ts";
+import { grammar } from "@content/ngu-phap/index.ts";
 import { episodes } from "@content/podcast/index.ts";
 import { stories } from "@content/truyen/index.ts";
 import { VIDEOS } from "@content/video.ts";
@@ -29,10 +29,10 @@ const PAGES: Row[] = ([
 const FIXED: Row[] = [
   ...PAGES,
   ...sets.filter((s) => s.group !== "bai-hoc").map((s) => row({ kind: "Bộ từ", name: s.name, note: `${s.words.length} từ`, href: `/tu-vung/${s.id}`, pic: s.cover ?? s.words.find((w) => w.pic)?.pic })),
-  ...grammarLessons.map((g) => row({ kind: "Ngữ pháp", name: g.title, note: `${g.level}. ${g.use}`, href: `/ngu-phap/${g.slug}`, art: "o-ngu-phap" }, g.group)),
+  ...grammar.map((g) => row({ kind: "Ngữ pháp", name: g.title, note: `${g.level}. ${g.use}`, href: `/ngu-phap/${g.slug}`, art: "o-ngu-phap" }, g.group)),
   ...stories.map((s) => row({ kind: "Truyện", name: s.en, note: `${s.level}. ${s.vi}`, href: `/truyen/${s.slug}`, art: "o-truyen" })),
   ...episodes.map((e) => row({ kind: "Podcast", name: e.title, note: `${e.level}. ${e.vi}`, href: `/podcast/${e.slug}`, art: "o-podcast" }, e.topic)),
-  ...VIDEOS.map((v) => row({ kind: "Video", name: v.title, note: `${v.level}. ${v.vi}`, href: `/video/${v.slug}`, art: "o-video" })),
+  ...VIDEOS.map((v) => row({ kind: "Video", name: v.title, note: `${v.level}. ${v.summary}`, href: `/video/${v.slug}`, art: "o-video" })),
   ...practiceSets.map((p) => row({ kind: "Nghe nói", name: p.title, note: `${p.level}. Chép chính tả, ${p.lines.length} câu`, href: `/nghe-noi/${p.id}/chep`, art: "o-nghe" })),
   ...SITUATIONS.map((t) => row({ kind: "Tình huống", name: t.title, note: t.summary, href: `/giao-tiep?tinhhuong=${t.id}`, art: "o-giao-tiep" })),
 ];

@@ -48,7 +48,7 @@ export function RoomCheck({ hasAudio, hasMic, micSupport }: Props) {
   ];
 
   return (
-    <section aria-labelledby="kiem-tra-phong" className="mt-8 rounded-khoi border border-ke bg-mat p-5 sm:p-6">
+    <section aria-labelledby="kiem-tra-phong" className="mt-8 giay p-5 sm:p-6">
       <h3 id="kiem-tra-phong" className="text-lg">Kiểm tra trước khi vào phòng thi</h3>
       <p className="mt-1 text-sm text-chu-phu">Nên thử nhanh loa, micro và chỗ ngồi để tránh gián đoạn giữa chừng.</p>
 
