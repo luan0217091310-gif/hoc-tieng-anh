@@ -2,13 +2,15 @@ import { expect, test } from "@playwright/test";
 import { overflow } from "./chung.ts";
 
 test("trang đầu: cuộn vào lớp, mở sách bằng bàn phím, sang tạo tài khoản", async ({ page }) => {
+  // Máy không có card đồ họa vẽ khung đầu mất nhiều giây.
+  test.setTimeout(120_000);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Học tiếng Anh theo nhịp của bạn");
   await expect(page.locator("[data-cuon]")).toBeVisible();
   const card = page.getByRole("heading", { name: "Lộ trình cá nhân hóa" });
   await expect(card).toBeHidden();
   await page.evaluate(() => { const t = document.querySelector<HTMLElement>("[data-cuon]")!; scrollTo({ top: (t.offsetHeight - innerHeight) * 0.48, behavior: "instant" }); });
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible({ timeout: 40_000 });
 
   const book = page.getByRole("button", { name: /Luyện thi TOEIC/ });
   await book.focus();
