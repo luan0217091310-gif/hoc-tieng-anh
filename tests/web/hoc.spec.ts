@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { lessons } from "../../content/index.ts";
-import { answer, fakeMic, measure, openLesson, otherDevice, signIn, signUp } from "./chung.ts";
+import { answer, fakeMic, measure, openLesson, otherDevice, overflow, signIn, signUp } from "./chung.ts";
 
 test("học dở trên máy này, mở máy khác thì tiếp đúng câu đó", async ({ page, browser, baseURL }) => {
   const username = await signUp(page);
@@ -167,6 +167,6 @@ test("không màn nào tràn ngang ở khổ 360", async ({ page }) => {
   const lesson = page.url();
   for (const path of ["/bat-dau", "/xep-trinh-do", "/hom-nay", "/tu-chon", "/on-lai", "/tien-bo", "/tai-khoan", lesson]) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });

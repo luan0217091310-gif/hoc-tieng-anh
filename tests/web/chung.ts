@@ -107,3 +107,10 @@ export async function openLesson(page: Page, id: string) {
 }
 
 export const otherDevice = async (browser: Browser, baseURL: string) => (await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } })).newPage();
+
+/** Trang rộng hơn màn hình bao nhiêu px, đo khi các màn đã trượt vào xong. Đo giữa lúc trượt thì ra số giả. */
+export const overflow = (page: Page) => page.evaluate(async () => {
+  const running = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number));
+  await Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((done) => setTimeout(done, 3000))]);
+  return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+});

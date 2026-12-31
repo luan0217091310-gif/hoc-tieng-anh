@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./chung.ts";
+import { overflow, signUp } from "./chung.ts";
 
 test("Bảng 44 âm và trò nghe phân biệt cặp âm hoạt động ở mọi khổ màn", async ({ page }) => {
   await signUp(page);
@@ -26,8 +26,8 @@ test("Bảng 44 âm và trò nghe phân biệt cặp âm hoạt động ở mọ
   // Kiểm tra tràn ngang ở 360, 390, 768, 1440 px trên tab Bảng 44 âm
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang ở ${width}px`).toBe(false);
   }
 
   // Chuyển sang tab Nghe phân biệt cặp âm
@@ -39,7 +39,7 @@ test("Bảng 44 âm và trò nghe phân biệt cặp âm hoạt động ở mọ
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang tab phân biệt ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang tab phân biệt ở ${width}px`).toBe(false);
   }
 });

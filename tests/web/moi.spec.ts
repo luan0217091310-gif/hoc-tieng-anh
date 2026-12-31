@@ -2,7 +2,7 @@ import { createClient } from "@libsql/client";
 import { expect, test, type Page } from "@playwright/test";
 import { lessons } from "../../content/index.ts";
 import type { Item } from "../../content/types.ts";
-import { fakeMic, openLesson, otherDevice, signIn, signUp } from "./chung.ts";
+import { fakeMic, openLesson, otherDevice, overflow, signIn, signUp } from "./chung.ts";
 
 const db = createClient({ url: "file:./tests/web/.thu.db" });
 const setRole = async (username: string, role: "admin" | "learner") => { await db.execute("PRAGMA busy_timeout = 5000"); await db.execute({ sql: "UPDATE users SET role = ? WHERE username = ?", args: [role, username] }); };
@@ -278,7 +278,7 @@ test("câu tả ảnh: trước khi trả lời chỉ thấy A, B, C, D", async 
 test("các màn mới không tràn ngang ở khổ 360", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await makeAdmin(await signUp(page));
-  const fits = async (name: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+  const fits = async (name: string) => expect(await overflow(page), name).toBeLessThanOrEqual(0);
   for (const path of ["/toeic", "/luyen-tap", "/tu-vung", "/tu-vung/gia-dinh", "/tu-vung/cua-toi", "/the-tu/gia-dinh/1", "/quan-ly", "/quan-ly/bai/moi", "/quan-ly/bai/noi-a2-1", "/quan-ly/nguoi-hoc", "/nguon"]) { await page.goto(path); await fits(path); }
   await openAt(page, "talk"); await fits("đóng vai");
   await page.goto("/toeic");
