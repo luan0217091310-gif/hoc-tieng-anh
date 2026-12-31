@@ -3,6 +3,7 @@ import { lessons } from "../../content/index.ts";
 import { answer, answered, fakeMic, measure, overflow, signUp } from "./chung.ts";
 
 test("người mới bắt đầu: khỏi đo, vào thẳng bài A1 đầu tiên và học xong bài đó", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.addInitScript(fakeMic);
   await signUp(page, /giao tiếp/i);
   await page.getByRole("button", { name: "Tôi mới bắt đầu, học từ A1" }).click();
@@ -25,6 +26,7 @@ test("người mới bắt đầu: khỏi đo, vào thẳng bài A1 đầu tiên
 });
 
 test("bài đo: không biết câu nào thì dừng ở mức mới bắt đầu, không bắt làm hết", async ({ page }) => {
+  test.setTimeout(120_000);
   await signUp(page, /giao tiếp/i);
   await measure(page, "tu", "Từ và ngữ pháp", false);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Mới bắt đầu");

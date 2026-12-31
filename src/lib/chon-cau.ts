@@ -71,7 +71,7 @@ export function learnedTypes(items: Candidate[], last: Last) {
 
 /**
  * Ôn trộn: mỗi lượt đi một vòng qua các loại đã học, hay sai trước, lâu chưa gặp trước. Hai câu liền nhau luôn khác loại,
- * nên người học phải tự nhận ra lúc nào dùng cái gì, giống lúc nói và viết thật.
+ * nên người học phải tự nhận ra lúc nào dùng cái gì, giống lúc nói và viết thật. Loại khác hết câu thì bài ngắn lại, không dồn một loại ở cuối.
  */
 export function pickMix(items: Candidate[], last: Last, own: (skill: Skill) => Level): string[] {
   const types = learnedTypes(items, last).sort((a, b) => b.wrong / b.total - a.wrong / a.total || a.at - b.at).slice(0, MIX_SIZE);
@@ -81,9 +81,23 @@ export function pickMix(items: Candidate[], last: Last, own: (skill: Skill) => L
     const { wrong, fresh, right } = sorted(pool, last, own);
     return [...wrong.slice(0, 1), ...fresh, ...wrong.slice(1), ...right];
   });
-  const picked: string[] = [];
-  for (let round = 0; picked.length < MIX_SIZE && queues.some((q) => q[round]); round++)
-    for (const q of queues) if (q[round] && picked.length < MIX_SIZE) picked.push(q[round].id);
+  // Chia lượt trước: mỗi vòng mỗi loại một câu.
+  const left = queues.map(() => 0);
+  let count = 0;
+  for (let round = 0; count < MIX_SIZE && queues.some((q) => q[round]); round++)
+    queues.forEach((q, i) => { if (q[round] && count < MIX_SIZE) { left[i]++; count++; } });
+  // Một loại nhiều hơn mọi loại khác cộng lại thì không xếp xen kẽ được, bỏ bớt phần dư.
+  const most = left.indexOf(Math.max(...left));
+  left[most] = Math.min(left[most], count - left[most] + 1);
+  count = left.reduce((a, b) => a + b, 0);
+  const picked: string[] = [], used = queues.map(() => 0);
+  for (let before = -1; count > 0; count--) {
+    // Loại nào sắp chiếm quá nửa chỗ còn lại thì phải tới lượt nó, không thì theo vòng.
+    const forced = left.findIndex((n) => n * 2 > count);
+    const next = forced >= 0 ? forced : left.reduce((best, n, i) => (n > 0 && i !== before && (best < 0 || used[i] < used[best]) ? i : best), -1);
+    picked.push(queues[next][used[next]++].id);
+    left[next]--; before = next;
+  }
   return picked;
 }
 

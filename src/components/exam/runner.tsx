@@ -155,7 +155,9 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
       if (!hidden) times.current[openKey] = (times.current[openKey] ?? 0) + deductedMs / 1000;
     };
     const timer = setInterval(tick, CLOCK_TICK_MS);
-    return () => { clearInterval(timer); tick(); };
+    // Chốt giờ đúng lúc chuyển tab, để vài giây ở tab khác không cộng vào câu này.
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); tick(); };
   }, [running, introPart, openKey]);
 
   // Chế độ Luyện có gợi ý: mỗi khi sang một phần mới chưa xem hướng dẫn thì dừng ở màn hướng dẫn phần đó.

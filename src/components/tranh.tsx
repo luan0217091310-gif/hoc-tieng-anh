@@ -24,14 +24,14 @@ export function PageHead({ title, art, wall = "vang", back, children, actions, p
     <div className="pt-4 sm:pt-6">
       {back && <Link href={back.href} className="noi mb-1 inline-flex min-h-11 items-center gap-1.5"><Icon name="back" />{back.name}</Link>}
       <header className={`relative mt-6 rounded-[30px] ${WALL[wall]} ${art || picture ? "sm:mt-10" : ""}`}>
-        <div className={`px-5 pb-5 pt-5 sm:px-9 sm:pb-9 sm:pt-8 ${art || picture ? "min-h-32 content-center pr-32 sm:min-h-52 sm:pr-72 lg:min-h-60 lg:pr-96" : ""}`}>
-          <h1 className="text-[2rem] leading-[1.15] sm:text-[2.75rem]">{title}</h1>
+        <div className={`pl-[min(1.25rem,5.5vw)] pr-5 pb-5 pt-5 sm:px-9 sm:pb-9 sm:pt-8 ${art || picture ? "min-h-32 content-center pr-[min(9rem,40vw)]! sm:min-h-52 sm:pr-72! lg:min-h-60 lg:pr-96!" : ""}`}>
+          <h1 className="text-[min(2rem,11vw)] leading-[1.15] sm:text-[2.75rem]">{title}</h1>
           {children && <div className="mt-2 max-w-2xl text-pretty sm:text-lg">{children}</div>}
           {actions && <div className={`mt-5 flex flex-wrap items-center gap-3 ${art || picture ? "max-sm:-mr-4" : ""}`}>{actions}</div>}
         </div>
         {(art || picture) && (
-          <div className="pointer-events-none absolute bottom-0 right-3 flex w-32 flex-col items-center sm:right-8 sm:w-60 lg:right-12 lg:w-72">
-            {picture ?? <Art name={art!} eager className="nhay-len h-36 w-auto max-w-none sm:h-56 lg:h-64" />}
+          <div className="pointer-events-none absolute bottom-0 right-3 flex w-[min(8rem,35.5vw)] flex-col items-center sm:right-8 sm:w-60 lg:right-12 lg:w-72">
+            {picture ?? <Art name={art!} eager className="nhay-len h-[min(9rem,40vw)] w-auto max-w-none sm:h-56 lg:h-64" />}
           </div>
         )}
         <div className="ke-go absolute inset-x-3 -bottom-2 -z-0 h-3! sm:inset-x-5" aria-hidden />
