@@ -18,10 +18,10 @@ test("người mới bắt đầu: khỏi đo, vào thẳng bài A1 đầu tiên
   await page.getByRole("button", { name: "Làm câu đầu tiên" }).click();
   for (const item of first.items) {
     await answer(page, item);
-    await Promise.all([answered(page), page.getByRole("button", { name: "Trả lời" }).click()]);
+    await Promise.all([answered(page), page.getByRole("button", { name: "Kiểm tra" }).click()]);
     await page.getByRole("button", { name: /Câu tiếp theo|Xem kết quả/ }).click();
   }
-  await expect(page.getByText("5/5").or(page.getByText(/5 trên 5/)).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đúng cả 5 câu ngay lần đầu");
 });
 
 test("bài đo: không biết câu nào thì dừng ở mức mới bắt đầu, không bắt làm hết", async ({ page }) => {
