@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./chung.ts";
+import { overflow, signUp } from "./chung.ts";
 
 test("Trang VSTEP và phòng thi VSTEP số 1 hoạt động ở chế độ luyện có gợi ý", async ({ page }) => {
   await signUp(page);
@@ -12,8 +12,8 @@ test("Trang VSTEP và phòng thi VSTEP số 1 hoạt động ở chế độ luy
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang /vstep ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang /vstep ở ${width}px`).toBe(false);
   }
 
   // Mở phòng thi VSTEP ở chế độ Luyện có gợi ý
@@ -40,7 +40,7 @@ test("Trang VSTEP và phòng thi VSTEP số 1 hoạt động ở chế độ luy
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang phòng thi VSTEP ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang phòng thi VSTEP ở ${width}px`).toBe(false);
   }
 });

@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { StartPlacement } from "@/components/start.tsx";
 import { Submit } from "@/components/submit.tsx";
-import { SkillLines } from "@/components/ui.tsx";
+import { Art, Paper } from "@/components/tranh.tsx";
+import { Icon, SkillLines } from "@/components/ui.tsx";
 import { postponePlacementAction } from "@/lib/actions.ts";
 import { targetAbility, toeicEstimate } from "@/lib/engine.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
@@ -10,6 +11,7 @@ import { getAbilities, getOpen, PLACEMENT_ORDER } from "@/lib/study.ts";
 
 export const metadata = { title: "Đo trình độ" };
 
+const PART_ART = { tu: "o-the-tu", doc: "o-doc", nghe: "o-nghe", viet: "o-viet", noi: "o-noi" } as const;
 const ABOUT = {
   tu: "Điền từ vào câu", doc: "Đọc tin ngắn rồi trả lời", nghe: "Nghe đoạn ngắn, cần loa hoặc tai nghe",
   viet: "Sửa câu và viết lại câu", noi: "Nói vào micro, cần chỗ yên tĩnh",
@@ -28,10 +30,11 @@ export default async function Page() {
 
   return (
     <main>
-      <div className="tren-bang bg-bang text-white">
-        <div className="khung max-w-3xl! py-8 sm:py-12">
-          <Link href="/hom-nay" className="inline-flex min-h-11 items-center underline underline-offset-4">Về trang Hôm nay</Link>
-          <h1 className="mt-4 text-3xl">
+      <div className="lop-hoc mt-0! pb-2 pt-4!" data-buoi="trua">
+        <div className="khung max-w-5xl!">
+          <Link href="/hom-nay" className="noi inline-flex min-h-11 items-center gap-1.5"><Icon name="back" />Về trang Hôm nay</Link>
+          <div className="tren-bang bang-go bang-hien mt-2! px-6 py-7 sm:px-10 sm:py-10 lg:pr-80">
+          <h1 className="text-3xl sm:text-[2.6rem]">
             {next
               ? measured.length ? `Còn ${waiting.length} phần chưa đo` : "Đo từng kỹ năng của bạn"
               : left.length === 0 ? "Đo xong rồi, đây là chỗ bạn đang đứng"
@@ -39,33 +42,37 @@ export default async function Page() {
           </h1>
           {next ? (
             <>
-              <p className="mt-3 max-w-xl text-white/85">Mỗi phần bắt đầu ở B1 và dừng sớm khi đã rõ trình độ. Nếu qua B2, bạn sẽ thử thêm C1. Mỗi phần có tối đa 12 câu. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
+              <p className="mt-3 max-w-xl text-white/90 sm:text-lg">Mỗi phần bắt đầu ở B1 và dừng sớm khi đã rõ trình độ. Nếu qua B2, bạn sẽ thử thêm C1. Mỗi phần có tối đa 12 câu. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
               <div className="mt-6">
-                <StartPlacement skill={next} className="nut nut-phan">
+                <StartPlacement skill={next} className="nut nut-phan nut-to">
                   {inProgress.has(next) ? `Làm tiếp phần ${SKILL_NAME[next]}` : `Bắt đầu phần ${SKILL_NAME[next]}`}
                 </StartPlacement>
               </div>
             </>
           ) : (
             <>
-              {left.length > 0 && <p className="mt-3 max-w-xl text-white/85">Phần chưa đo tạm nhận bài theo phần thấp nhất đã đo, làm vài bài là tự chỉnh lại. Đo thêm lúc nào cũng được.</p>}
-              {estimate && <p className="mt-3 max-w-xl text-white/85">TOEIC Nghe và Đọc ước tính khoảng <strong className="text-xl text-white tabular-nums">{estimate.low}–{estimate.high}</strong>. Con số này sẽ sát hơn khi bạn học thêm.</p>}
-              <Link href="/hom-nay" className="nut nut-phan mt-6">Xem bài đầu tiên của bạn</Link>
+              {left.length > 0 && <p className="mt-3 max-w-xl text-white/90 sm:text-lg">Phần chưa đo tạm nhận bài theo phần thấp nhất đã đo, làm vài bài là tự chỉnh lại. Đo thêm lúc nào cũng được.</p>}
+              {estimate && <p className="mt-3 max-w-xl text-white/90 sm:text-lg">TOEIC Nghe và Đọc ước tính khoảng <strong className="text-xl text-white tabular-nums">{estimate.low}–{estimate.high}</strong>. Con số này sẽ sát hơn khi bạn học thêm.</p>}
+              <Link href="/hom-nay" className="nut nut-phan nut-to mt-6">Xem bài đầu tiên của bạn</Link>
             </>
           )}
+          </div>
+          <Art name={next ? "c-tim" : "c-dung"} eager className="nhay-len pointer-events-none relative z-10 mx-auto -mb-1 -mt-3 h-40 w-auto lg:absolute lg:bottom-3 lg:right-[max(1rem,calc(50vw-33rem))] lg:mt-0 lg:h-72" />
         </div>
+        <div className="ke-go absolute inset-x-0 bottom-0 rounded-none!" aria-hidden />
       </div>
 
-      <div className="khung max-w-3xl! space-y-8 py-8">
-        {measured.length > 0 && <SkillLines skills={measured.map((skill) => ({ skill, value: abilities[skill] }))} target={target} />}
-        <ul className="danh-sach">
+      <div className="khung max-w-4xl! space-y-12 pb-20 pt-14">
+        {measured.length > 0 && <Paper title="Đã đo" art="o-dong-ho"><div className="mt-3"><SkillLines skills={measured.map((skill) => ({ skill, value: abilities[skill] }))} target={target} /></div></Paper>}
+        {left.length > 0 && <Paper title={measured.length ? "Còn lại" : "Năm phần"} art="o-de-thi"><ul className="danh-sach mt-2">
           {left.map((skill) => {
             const doing = inProgress.get(skill);
             const later = profile.skipped.includes(skill);
             return (
               <li key={skill} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                <Art name={PART_ART[skill]} className="h-14 w-14 shrink-0" />
                 <div className="min-w-40 flex-1">
-                  <p className="font-semibold">{SKILL_NAME[skill]}</p>
+                  <p className="text-lg font-semibold">{SKILL_NAME[skill]}</p>
                   <p className="text-chu-phu">
                     {doing ? `Đang dở ở câu ${doing.position + 1}` : later ? `Để sau. ${ABOUT[skill]}.` : `${ABOUT[skill]}.`}
                   </p>
@@ -80,7 +87,7 @@ export default async function Page() {
               </li>
             );
           })}
-        </ul>
+        </ul></Paper>}
       </div>
     </main>
   );

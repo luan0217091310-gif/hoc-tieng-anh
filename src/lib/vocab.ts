@@ -95,20 +95,37 @@ export async function getWordStats(userId: string): Promise<WordStats> {
 }
 
 /** Ghi một lần trả lời vào thống kê của từ và của ngày. */
-export const countDay = (userId: string, word: string, right: boolean) => [
+export const countDay = (userId: string, word: string, right: boolean, day = dayInVietnam()) => [
   { sql: "UPDATE words SET seen = seen + 1, hits = hits + ? WHERE user_id = ? AND word = ?", args: [Number(right), userId, word] },
-  { sql: "INSERT INTO word_days (user_id, day, seen, hits) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, day) DO UPDATE SET seen = seen + 1, hits = hits + excluded.hits", args: [userId, dayInVietnam(), Number(right)] },
+  { sql: "INSERT INTO word_days (user_id, day, seen, hits) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, day) DO UPDATE SET seen = seen + 1, hits = hits + excluded.hits", args: [userId, day, Number(right)] },
 ];
 
 /** Trả lời một thẻ. Nhớ đủ các mốc thì từ đó coi như đã thuộc. */
-export async function answerCard(userId: string, word: string, remembered: boolean): Promise<{ next: string | null } | null> {
+export async function answerCard(userId: string, word: string, remembered: boolean, at = Date.now()): Promise<{ next: string | null } | null> {
   const row = await one<Row>("SELECT * FROM words WHERE user_id = ? AND word = ?", [userId, word]);
   if (!row) return null;
   const plan = nextReview(row.box, remembered);
-  const next = plan ? inDays(plan.days) : null;
+  const next = plan ? dayInVietnam(at + plan.days * 86_400_000) : null;
   await batch([
     { sql: "UPDATE words SET box = ?, due_on = ? WHERE user_id = ? AND word = ?", args: [plan?.box ?? row.box, next, userId, word] },
-    ...countDay(userId, word, remembered),
+    ...countDay(userId, word, remembered, dayInVietnam(at)),
   ]);
   return { next };
+}
+
+const CARRY_DAYS = 7, CARRY_MAX = 80;
+/** Thẻ để mang theo khi mất mạng: từ tới hẹn trong một tuần tới. */
+export const cardsToCarry = async (userId: string): Promise<(Card & { due: string })[]> =>
+  (await all<Row>("SELECT * FROM words WHERE user_id = ? AND due_on <= ? ORDER BY due_on, box, added_at LIMIT ?", [userId, inDays(CARRY_DAYS), CARRY_MAX]))
+    .map(card).map(({ word, meaning, example, translation, ipa, pic, dueOn }) => ({ word, meaning, example, translation, ipa, pic, due: dueOn! }));
+
+/** Ghi các câu trả lời làm lúc mất mạng, theo đúng ngày đã làm. Từ nào sau đó đã ôn trên trang rồi, hoặc gửi trùng, thì bỏ qua. */
+export async function answerAway(userId: string, replies: { word: string; remembered: boolean; at: number }[]): Promise<number> {
+  let saved = 0;
+  for (const r of [...replies].sort((a, b) => a.at - b.at)) {
+    const at = Math.min(Date.now(), Math.max(r.at, Date.now() - 60 * 86_400_000));
+    const row = await one<Row>("SELECT * FROM words WHERE user_id = ? AND word = ? AND due_on <= ?", [userId, r.word, dayInVietnam(at)]);
+    if (row && await answerCard(userId, r.word, r.remembered, at)) saved++;
+  }
+  return saved;
 }

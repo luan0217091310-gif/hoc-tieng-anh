@@ -9,9 +9,9 @@ const choices = (page: Page) => page.getByRole("group", { name: "Các lựa ch�
 async function pickPicture(page: Page, right: boolean) {
   // Từ có hình thì hỏi bằng hình, từ chưa có hình thì hỏi bằng nghĩa.
   await expect(choices(page).first()).toBeEnabled();
-  const img = page.locator("main img");
+  const img = page.locator("main img[src^='/tu/']");
   const pic = (await img.count()) ? picIn(await img.first().getAttribute("src")) : undefined;
-  const meaning = pic ? "" : await page.locator("main p.text-3xl").textContent();
+  const meaning = pic ? "" : await page.locator("main p.text-4xl").textContent();
   const names = family.filter((w) => (pic ? w.pic === pic : w.meaning === meaning)).map((w) => w.word);
   const texts = await choices(page).locator("span[lang=en]").allTextContents();
   const at = texts.findIndex((t) => names.includes(t) === right);

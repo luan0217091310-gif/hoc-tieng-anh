@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Part } from "@content/types.ts";
@@ -11,6 +11,8 @@ import { EXAMS, FAMILIES, familyOf } from "@/lib/exam.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { primeAudio } from "../player/audio.tsx";
 import { useSpeechSupport } from "../player/speech.tsx";
+import { Art } from "../tranh.tsx";
+import { Icon } from "../ui.tsx";
 import { AnswerSheet, buildSheetEntries, type SheetEntry } from "./answer-sheet.tsx";
 import { PartGuideCard, PartGuideTabs, PartIntroScreen } from "./part-guide.tsx";
 import { RoomCheck } from "./room-check.tsx";
@@ -233,19 +235,19 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-ke bg-mat">
-        <div className="khung flex min-h-16 items-center gap-3 sm:gap-4">
-          {running ? <button type="button" className="noi min-h-11 shrink-0" onClick={pause}>Tạm dừng</button> : <Link href={backHref} className="noi inline-flex min-h-11 shrink-0 items-center">{backLabel}</Link>}
-          <h1 className="min-w-0 flex-1 truncate text-center text-base">
+      <header className="sticky top-0 z-20 px-2 pt-2 sm:px-5 sm:pt-3">
+        <div className="giay mx-auto flex min-h-15 max-w-[71rem] items-center gap-2 rounded-[22px]! px-3 py-1.5 sm:gap-4 sm:px-4">
+          {running ? <button type="button" className="noi min-h-11 shrink-0 px-1" onClick={pause}>Tạm dừng</button> : <Link href={backHref} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-o px-1 font-semibold text-cam-chu hover:bg-ke/70 sm:px-2"><Icon name="back" />{backLabel}</Link>}
+          <h1 className="min-w-0 flex-1 truncate text-center text-base sm:text-lg">
             {SET_NAME[exam.set]}
-            {practice && <span className="ml-2 hidden rounded-o bg-bang-nhat px-2 py-0.5 text-xs font-semibold text-bang sm:inline">Luyện có gợi ý</span>}
+            {practice && <span className="ml-2 hidden rounded-full bg-vang/40 px-3 py-0.5 font-sans text-sm font-semibold sm:inline">Luyện có gợi ý</span>}
           </h1>
-          <span className="shrink-0 tabular-nums text-sm sm:text-base">
+          <span className="inline-flex shrink-0 items-center gap-1.5 tabular-nums">
             {practice && running
-              ? <span className="text-chu-phu">Không giới hạn giờ</span>
+              ? <span className="text-sm text-chu-phu">Không giới hạn giờ</span>
               : seconds !== null && running
-                ? (over ? <span className="font-semibold text-sai">Quá giờ</span> : <span role="timer" aria-label="Thời gian còn lại">Còn {clock(seconds)}</span>)
-                : <span className="text-chu-phu">{count}/{total} câu</span>}
+                ? (over ? <span className="font-semibold text-sai">Quá giờ</span> : <span role="timer" aria-label="Thời gian còn lại" className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${seconds < 300 ? "bg-sai-nhat text-sai" : "bg-nen"}`}><Icon name="clock" className="size-5" />Còn {clock(seconds)}</span>)
+                : <span className="px-1 font-semibold text-chu-phu">{count}/{total} câu</span>}
           </span>
         </div>
       </header>
@@ -253,12 +255,14 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
       {problem && <p role="alert" className="khung py-3 font-semibold text-sai">{problem}</p>}
 
       {!running ? (
-        <main className="khung max-w-3xl! flex-1 py-8 sm:py-12">
-          <p className="text-sm font-semibold text-bang">{EXAM_MODE_INFO[exam.mode].name} · {SET_NAME[exam.set]}</p>
-          <h2 className="mt-1 text-3xl">{fresh ? "Phòng thi thử" : "Đang tạm dừng"}</h2>
+        <main className="khung max-w-4xl! flex-1 pb-16 pt-6 sm:pt-10">
+          <div className="relative rounded-[30px] bg-troi/45 px-5 pb-8 pt-6 sm:px-9 sm:pb-10 sm:pt-8 sm:pr-64">
+          <Art name={fresh ? "c-thi" : "c-ngu"} eager className="nhay-len pointer-events-none absolute -bottom-1 right-4 hidden h-60 w-auto sm:block" />
+          <p className="font-semibold">{EXAM_MODE_INFO[exam.mode].name} · {SET_NAME[exam.set]}</p>
+          <h2 className="mt-1 text-[2rem] leading-tight sm:text-[2.75rem]">{fresh ? "Phòng thi thử" : "Đang tạm dừng"}</h2>
           <p className="mt-3 text-lg">{modeSummary(exam.set, exam.mode)}</p>
           {fresh ? (
-            <ul className="mt-4 list-disc space-y-1.5 pl-6 text-chu-phu">
+            <ul className="mt-4 list-disc space-y-1.5 pl-6">
               {kind === "nghe-doc" && <>
                 <li>Phần nghe: {practice ? "bấm nghe và nghe lại tự do, có gợi ý từng câu không lộ đáp án." : "mỗi đoạn phát một lần rồi tự sang câu, không quay lại được."}</li>
                 <li>Phần đọc: {practice ? "đi lại tự do giữa các câu, không tính giờ." : `${Math.round(EXAMS[exam.set].readingSeconds! / 60)} phút, đi lại tự do qua phiếu trả lời.`}</li>
@@ -281,12 +285,16 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
           )}
           {speaking && support !== "ok" && <p role="alert" className="mt-5 font-semibold text-sai">{support === "insecure" ? "Trình duyệt chỉ cho dùng micro khi địa chỉ trang bắt đầu bằng https, hoặc mở ngay trên máy đang chạy trang." : "Trình duyệt này chưa chuyển được giọng nói thành chữ. Bạn mở trang bằng Chrome, Edge hoặc Safari để thi phần Nói."}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" className="nut nut-chinh" disabled={speaking && support !== "ok"} onClick={() => { primeAudio(); setRunning(true); }}>{fresh ? "Bắt đầu" : "Làm tiếp"}</button>
+            <button type="button" className="nut nut-chinh nut-to" disabled={speaking && support !== "ok"} onClick={() => { primeAudio(); setRunning(true); }}>{fresh ? "Bắt đầu" : "Làm tiếp"}</button>
             {!fresh && <button type="button" className="nut nut-vien" onClick={() => setAsking(true)}>Nộp bài luôn</button>}
           </div>
+          <div className="ke-go absolute inset-x-5 -bottom-2 h-3!" aria-hidden />
+          </div>
 
-          {fresh && <RoomCheck hasAudio={hasAudio} hasMic={hasMic} micSupport={support} />}
-          <PartGuideTabs parts={parts} />
+          <div className="mt-16 space-y-14">
+            {fresh && <RoomCheck hasAudio={hasAudio} hasMic={hasMic} micSupport={support} />}
+            <PartGuideTabs parts={parts} />
+          </div>
         </main>
       ) : introPart ? (
         <PartIntroScreen
@@ -298,8 +306,8 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
         <>
           <main className="khung flex-1 py-6 sm:py-10">
             {practice && (
-              <details className="mb-5 rounded-o border border-ke bg-mat px-4 py-2">
-                <summary className="noi inline-flex min-h-11 items-center text-sm">Xem hướng dẫn {PART_NAME[activePart]}</summary>
+              <details className="mb-5 giay rounded-[20px]! px-5 py-1.5">
+                <summary className="noi inline-flex min-h-11 items-center">Xem hướng dẫn {PART_NAME[activePart]}</summary>
                 <div className="pb-3 pt-2"><PartGuideCard part={activePart} countInExam={currentPartCount} /></div>
               </details>
             )}
@@ -311,7 +319,8 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
           </main>
 
           {(timed || step.mode === "nghe" || practice) && (
-            <div className="sticky bottom-0 z-10 border-t border-ke bg-mat pb-[env(safe-area-inset-bottom)] shadow-day">
+            <div className="mat-ban sticky bottom-0 z-20 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-5 sm:pb-4">
+              <div className="mx-auto max-w-[71rem] overflow-hidden rounded-[24px] bg-mat shadow-[0_5px_0_var(--color-mep),var(--shadow-day)]">
               <AnswerSheet
                 open={sheetOpen}
                 onClose={() => setSheetOpen(false)}
@@ -323,24 +332,25 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
                 canJumpTo={canJumpTo}
                 onJump={onJump}
               />
-              <div className="khung flex flex-wrap items-center gap-3 py-3">
-                <button type="button" className="nut nut-vien min-h-11 px-3 text-sm tabular-nums" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}>
+              <div className="flex flex-wrap items-center gap-3 px-3 py-3 sm:px-5">
+                <button type="button" className="nut nut-vien px-3! text-sm tabular-nums" aria-expanded={sheetOpen} onClick={() => setSheetOpen((v) => !v)}>
                   Phiếu trả lời ({count}/{total})
                 </button>
                 {practice && step.mode === "nghe" && at > 0 && (
-                  <button type="button" className="nut nut-vien min-h-11 px-3 text-sm" onClick={prev}>Câu trước</button>
+                  <button type="button" className="nut nut-vien px-3! text-sm" onClick={prev}>Câu trước</button>
                 )}
                 <button type="button" className={`nut ml-auto ${step.mode === "viet" || last ? "nut-chinh" : "nut-vien"}`} onClick={next}>
                   {last ? "Nộp bài" : step.mode === "nghe" ? "Sang câu sau" : "Xong phần này"}
                 </button>
+              </div>
               </div>
             </div>
           )}
         </>
       )}
 
-      <dialog ref={dialog} onClose={() => setAsking(false)} aria-labelledby="hoi-nop" className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-khoi border border-ke bg-mat p-6 text-chu backdrop:bg-bang-dam/60">
-        <h2 id="hoi-nop" className="text-xl">{over ? "Đã hết giờ như thi thật" : practice ? "Kết thúc bài luyện?" : "Nộp bài?"}</h2>
+      <dialog ref={dialog} onClose={() => setAsking(false)} aria-labelledby="hoi-nop" className="m-auto w-[min(30rem,calc(100vw-2rem))] giay p-6 text-chu sm:p-8">
+        <h2 id="hoi-nop" className="text-2xl">{over ? "Đã hết giờ như thi thật" : practice ? "Kết thúc bài luyện?" : "Nộp bài?"}</h2>
         <p className="mt-2">
           {total - count > 0 ? `Còn ${total - count} câu chưa làm${practice ? "" : ", sẽ tính là sai"}.` : `Bạn đã làm đủ ${total} câu.`}
           {" "}

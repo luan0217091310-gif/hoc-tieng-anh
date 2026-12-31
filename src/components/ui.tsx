@@ -21,6 +21,19 @@ const PATHS = {
   sound: <path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />,
   pair: <path d="M4 7h5M4 17h5M15 7h5M15 17h5M9 7l6 10M9 17l6-10" />,
   pen: <path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />,
+  rain: <path d="M7 14a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 7.5 3.3 3.3 0 0 1 17.5 14zM8 17l-1 3M12.5 17l-1 3M17 17l-1 3" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  next: <path d="M5 12h14M13 6l6 6-6 6" />,
+  mute: <path d="M4 10v4h4l5 4V6l-5 4zM16.5 9.5l5 5M21.5 9.5l-5 5" />,
+  focus: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  keys: <path d="M3 7h18v11H3zM7 11h.01M11 11h.01M15 11h.01M8 14.500h8" />,
+  gear: <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.1 2.100M16.3 16.300l2.1 2.100M5.6 18.400l2.1-2.100M16.3 7.700l2.1-2.1" />,
+  save: <path d="M7 4h10v16l-5-4-5 4z" />,
+  flip: <path d="M4 7h11v11H4zM9 4h11v11" />,
+  clock: <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2" />,
+  down: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  text: <path d="M4 18L9 6l5 12M5.8 14h6.400M15.5 18l3-7 3 7M16.5 16h4" />,
+  user: <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20a7.5 7.5 0 0 1 15 0" />,
   listen: <path d="M5 14v-2a7 7 0 0 1 14 0v2M5 14h3v6H5zM16 14h3v6h-3z" />,
 } as const;
 
@@ -52,20 +65,17 @@ type SkillStatus = { skill: Skill; value: number | undefined; past?: number; sam
 export function SkillLine({ skill, value, target, past, samples }: SkillStatus & { target: number }) {
   const label = samples ? `Chưa đo, đang ước lượng từ ${samples} câu` : value === undefined ? "chưa đo" : levelText(reached(value));
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-0.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 py-2.5 @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]">
       <span className="font-semibold leading-snug">{SKILL_NAME[skill]}</span>
-      <div className="relative h-5" aria-hidden>
-        <div className="absolute inset-x-0 top-1/2 h-px bg-vien" />
+      <div className="relative h-4 rounded-full bg-ke shadow-[inset_0_2px_0_rgb(60_30_8/0.12)]" aria-hidden>
         {value !== undefined && !samples && (
           <>
-            {value < target && (
-              <div className="absolute top-1/2 h-2.5 -translate-y-1/2 border-b-2 border-bang bg-phan/60" style={{ left: percent(value), width: percent(target - value) }} />
-            )}
-            <div className="absolute left-0 top-1/2 h-2.5 -translate-y-1/2 bg-bang" style={{ width: percent(value) }} />
-            {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 border border-mat bg-chu" style={{ left: percent(past) }} />}
+            {value < target && <div className="con-thieu absolute inset-y-0 rounded-r-full" style={{ left: `calc(${percent(value)} - 8px)`, width: `calc(${percent(target - value)} + 8px)` }} />}
+            <div className="absolute inset-y-0 left-0 rounded-full bg-bang shadow-[inset_0_3px_0_rgb(255_255_255/0.22)]" style={{ width: percent(value) }} />
+            {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute -inset-y-1 w-1.5 -translate-x-1/2 rounded-full border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
-        {LEVELS.map((level, i) => <div key={level} className="absolute top-0 h-5 w-px bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
+        {LEVELS.map((level, i) => <div key={level} className="absolute -bottom-1.5 h-1.5 w-0.5 bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
       </div>
       {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
         <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
@@ -84,7 +94,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       </div>
       {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}
       <p className="mt-2 flex items-center gap-2 text-sm text-chu-phu">
-        <span className="inline-block h-2.5 w-6 border-b-2 border-bang bg-phan/60" aria-hidden /> phần còn thiếu tới mục tiêu
+        <span className="con-thieu inline-block h-3 w-7 rounded-full" aria-hidden /> phần còn thiếu tới mục tiêu
       </p>
       {skills.some((s) => !s.samples && s.past !== undefined && s.value !== undefined && Math.abs(s.past - s.value) >= 4) && (
         <p className="flex items-center gap-2 text-sm text-chu-phu"><span className="inline-block h-4 w-1 bg-chu mx-2.5" aria-hidden /> chỗ của bạn 30 ngày trước</p>

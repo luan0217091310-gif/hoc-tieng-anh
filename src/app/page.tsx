@@ -1,5 +1,3 @@
-import "@fontsource/baloo-2/700.css";
-import "@fontsource/baloo-2/800.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,7 +5,8 @@ import { lessons } from "@content/index.ts";
 import { SKILLS, type Level } from "@content/types.ts";
 import { Compass } from "@/components/landing/compass.tsx";
 import css from "@/components/landing/landing.module.css";
-import { Capy, Shelf, type Course } from "@/components/landing/shelf.tsx";
+import { Capy } from "@/components/landing/capy.tsx";
+import { Shelf, type Course } from "@/components/landing/shelf.tsx";
 import { Stage } from "@/components/landing/stage.tsx";
 import { ThemeToggle } from "@/components/landing/theme.tsx";
 import { TryIt } from "@/components/try-it.tsx";

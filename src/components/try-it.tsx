@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useState } from "react";
 import { Icon, Sentence } from "./ui.tsx";
 

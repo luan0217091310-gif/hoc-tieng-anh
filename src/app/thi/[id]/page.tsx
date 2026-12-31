@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import type { Part } from "@content/types.ts";
 import { GradeButton } from "@/components/exam/grade-button.tsx";
@@ -9,6 +9,8 @@ import { Passages, Photo } from "@/components/player/passage.tsx";
 import { ReviewView } from "@/components/player/review.tsx";
 import { Dictionary, Tap } from "@/components/reader.tsx";
 import { StartExam } from "@/components/start.tsx";
+import { Board } from "@/components/bang.tsx";
+import { Art } from "@/components/tranh.tsx";
 import { Icon, Sentence } from "@/components/ui.tsx";
 import { FAMILIES, familyOf, formatHalf, ieltsLevel, isListening, vstepBandLabel, type Family, type Range } from "@/lib/exam.ts";
 import { getExam, getExamResult, type ExamResult, type ResultGroup, type ResultItem } from "@/lib/exam-store.ts";
@@ -57,14 +59,12 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
 
   return (
     <Dictionary>
-      <main className="pb-16">
-        <div className="tren-bang bg-bang text-white">
-          <div className="khung max-w-3xl! py-10 sm:py-14">
-            <h1 className="text-xl font-normal!">{SET_NAME[data.set]}{practice ? " · Luyện có gợi ý" : result.over ? ", làm quá giờ" : ""}</h1>
+      <main className="pb-20">
+        <Board art={total > 0 && right * 2 < total ? "c-ngu-phap" : "c-mung"} title={<span className="text-xl font-semibold sm:text-2xl">{SET_NAME[data.set]}{practice ? " · Luyện có gợi ý" : result.over ? ", làm quá giờ" : ""}</span>}>
             {practice ? (
               <>
                 <p className="mt-2 text-3xl font-bold tabular-nums sm:text-4xl">{total > 0 ? `Đúng ${right} trên ${total} câu` : "Đã xong bài luyện"}</p>
-                <p className="mt-3 text-white/85">Chế độ Luyện có gợi ý không quy ra điểm {exam}. Xem phiếu từng phần và lời giải bên dưới, rồi thử Thi như thật khi sẵn sàng.</p>
+                <p className="mt-3">Chế độ Luyện có gợi ý không quy ra điểm {exam}. Xem phiếu từng phần và lời giải bên dưới, rồi thử Thi như thật khi sẵn sàng.</p>
               </>
             ) : four && notes ? (
               <>
@@ -73,40 +73,40 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
                     ? <>{formatHalf(four.overall)} <span className="text-lg font-normal">/ {top} ({notes.level(middle(four.overall))}, ước tính)</span></>
                     : <>Đúng {right}/{total} <span className="text-lg font-normal">câu Nghe &amp; Đọc</span></>}
                 </p>
-                <p className="mt-3 text-white/85">
+                <p className="mt-3">
                   {four.listening && <span className="mr-3 whitespace-nowrap">Nghe: {formatHalf(four.listening)}/{top} ({notes.level(middle(four.listening))}).</span>}
                   {four.reading && <span className="mr-3 whitespace-nowrap">Đọc: {formatHalf(four.reading)}/{top} ({notes.level(middle(four.reading))}).</span>}
                   {four.writing ? <span className="mr-3 whitespace-nowrap">Viết: {formatHalf(four.writing)}/{top}.</span> : <span className="mr-3">Viết: chưa chấm AI.</span>}
                   {four.speaking ? <span className="whitespace-nowrap">Nói: {formatHalf(four.speaking)}/{top}.</span> : <span>Nói: chưa chấm AI.</span>}
                 </p>
-                <p className="mt-2 text-sm text-white/80">Đây là khoảng điểm ước tính để tự luyện theo {notes.scale}, không phải điểm hay chứng chỉ chính thức.</p>
+                <p className="mt-2 text-base">Đây là khoảng điểm ước tính để tự luyện theo {notes.scale}, không phải điểm hay chứng chỉ chính thức.</p>
               </>
             ) : lr ? (
               <>
                 <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{span(lr)} <span className="text-lg font-normal">điểm ước tính</span></p>
-                <p className="mt-3 text-white/85">Đúng {right} trên {total} câu. <span className="whitespace-nowrap">Nghe {span(result.listening!)},</span> <span className="whitespace-nowrap">Đọc {span(result.reading!)}.</span>{target && ` Mục tiêu của bạn: ${target}.`}</p>
+                <p className="mt-3">Đúng {right} trên {total} câu. <span className="whitespace-nowrap">Nghe {span(result.listening!)},</span> <span className="whitespace-nowrap">Đọc {span(result.reading!)}.</span>{target && ` Mục tiêu của bạn: ${target}.`}</p>
               </>
             ) : result.open ? (
               <p className="mt-2 text-4xl font-bold tabular-nums sm:text-5xl">{span(result.open)} <span className="text-lg font-normal">trên 200, AI ước tính</span></p>
             ) : <p className="mt-2 text-3xl font-bold">Đã nộp bài</p>}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               {practice ? (
-                <StartExam set={data.set} mode="that" className="nut nut-phan min-h-14 px-8 text-lg">Thi như thật đề này</StartExam>
+                <StartExam set={data.set} mode="that" className="nut nut-phan nut-to">Thi như thật đề này</StartExam>
               ) : notes ? (
-                <Link href={backHref} className="nut nut-phan min-h-14 px-8 text-lg">{backName}</Link>
+                <Link href={backHref} className="nut nut-phan nut-to">{backName}</Link>
               ) : (
-                <Link href={weakest ? `/toeic#${weakest.part}` : "/toeic"} className="nut nut-phan min-h-14 px-8 text-lg">{weakest ? `Luyện ${PART_NAME[weakest.part].split(":")[0]}, phần yếu nhất` : "Về trang TOEIC"}</Link>
+                <Link href={weakest ? `/toeic#${weakest.part}` : "/toeic"} className="nut nut-phan nut-to">{weakest ? `Luyện ${PART_NAME[weakest.part].split(":")[0]}, phần yếu nhất` : "Về trang TOEIC"}</Link>
               )}
               <Link href={backHref} className="inline-flex min-h-11 items-center underline underline-offset-4">{backName}</Link>
               <Link href="/hom-nay" className="inline-flex min-h-11 items-center underline underline-offset-4">Về Hôm nay</Link>
             </div>
-          </div>
-        </div>
+        </Board>
 
-        <div className="khung max-w-3xl! space-y-12 pt-10">
+        <div className="khung max-w-4xl! space-y-12 pt-16">
           {result.parts.length > 0 && (
-            <section>
-              <h2 className="text-xl">Phiếu kết quả từng phần</h2>
+            <section className="giay to-giay relative">
+              <Art name="o-de-thi" className="pointer-events-none absolute -top-9 right-6 h-24 w-auto" />
+              <h2 className="pr-24 text-2xl">Phiếu kết quả từng phần</h2>
               <PartList parts={result.parts} family={family} />
               {lr && (
                 <details className="mt-3">
@@ -123,8 +123,8 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
             </section>
           )}
           {hasOpen && (
-            <section className="space-y-4">
-              {notes && <h2 className="text-xl">Phần Viết và Nói</h2>}
+            <section className="giay to-giay space-y-4">
+              {notes && <h2 className="text-2xl">Phần Viết và Nói</h2>}
               {!practice && data.ungraded > 0 && data.ai && <><p>Bài đã được máy dò các ý và lỗi hay gặp. Muốn có điểm ước tính thì nhờ AI đọc.</p><GradeButton id={data.id} count={data.ungraded} /></>}
               {!practice && !data.ai && <p>Trang chưa nối với AI nên chưa cho điểm phần {notes ? "Viết và Nói" : "này"}. Bạn tự so từng câu với bài mẫu và danh sách ý bên dưới.</p>}
               {practice && <p>Chế độ Luyện có gợi ý không chấm điểm. Bạn đối chiếu từng câu với góp ý và bài mẫu bên dưới.</p>}
@@ -152,7 +152,7 @@ function PartList({ parts, family }: { parts: { part: Part; right: number; total
               <span className="font-semibold">{PART_NAME[p.part]}</span>
               <Link href={family === "toeic" ? `/toeic#${p.part}` : `/${family}#huong-dan-${family}`} className="noi inline-flex min-h-11 items-center text-sm sm:order-4">{family === "toeic" ? "Luyện" : "Hướng dẫn"}</Link>
             </div>
-            <span className="h-2 bg-ke sm:order-2" aria-hidden><span className="block h-full bg-bang" style={{ width: `${pct}%` }} /></span>
+            <span className="h-3 overflow-hidden rounded-full bg-ke sm:order-2" aria-hidden><span className="block h-full rounded-full bg-cam" style={{ width: `${pct}%` }} /></span>
             <span className="flex flex-wrap items-center justify-between gap-2 whitespace-nowrap text-sm tabular-nums sm:order-3 sm:flex-nowrap sm:justify-end sm:text-base">
               <span>{p.right}/{p.total} ({pct}%)</span>
               <span className={`inline-flex items-center gap-1 font-semibold ${status.cls}`}><Icon name={status.icon} className="size-4" />{status.text}</span>
@@ -169,8 +169,8 @@ function PartDetail({ part, groups }: { part: Part; groups: ResultGroup[] }) {
   const wrong = groups.map((g) => ({ ...g, items: open ? g.items : g.items.filter((i) => !i.correct) })).filter((g) => g.items.length);
   const count = wrong.reduce((n, g) => n + g.items.length, 0);
   return (
-    <section>
-      <h2 className="text-xl">{PART_NAME[part]}</h2>
+    <section className="giay to-giay">
+      <h2 className="text-2xl">{PART_NAME[part]}</h2>
       {count === 0 ? <p className="mt-1 flex items-center gap-2 text-dung"><Icon name="check" />Đúng hết</p> : (
         <details open={open}>
           <summary className="noi inline-flex min-h-11 items-center">{open ? "Bài làm và góp ý" : `Xem ${count} câu chưa đúng`}</summary>

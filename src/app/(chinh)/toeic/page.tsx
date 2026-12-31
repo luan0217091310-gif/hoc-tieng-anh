@@ -1,12 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { PARTS, type Part } from "@content/types.ts";
 import { StartExam, StartLesson } from "@/components/start.tsx";
 import { EXAMS, scoreText } from "@/lib/exam.ts";
 import { getExams, type ExamPast } from "@/lib/exam-store.ts";
-import { PART_GUIDE, PART_NAME, placeText, SET_NAME } from "@/lib/labels.ts";
+import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getToeicAnalysis, MIN_PART_SAMPLE } from "@/lib/stats.ts";
 import { getLessons, getLessonStatus, getPartScores } from "@/lib/study.ts";
+import { LessonRow } from "@/components/bai.tsx";
+import { Art, PageHead } from "@/components/tranh.tsx";
 
 export const metadata = { title: "TOEIC" };
 
@@ -29,21 +31,19 @@ export default async function Toeic() {
   const hasHistory = past.length > 0 || analysis.recentPractice.length > 0;
 
   return (
-    <div className="khung pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h1 className="text-3xl">TOEIC</h1>
-        <div className="flex flex-wrap items-center gap-x-4">
-          <Link className="noi inline-flex min-h-11 items-center" href="/vstep">Thi thử VSTEP</Link>
-          <Link className="noi inline-flex min-h-11 items-center" href="/ielts">Thi thử IELTS</Link>
-          <a className="noi inline-flex min-h-11 items-center" href="#luyen-tung-phan">Luyện từng phần</a>
-          <a className="noi inline-flex min-h-11 items-center" href="#phan-tich">Phân tích</a>
-        </div>
-      </div>
-      <p className="mt-2 max-w-2xl">Chọn <strong>Thi như thật</strong> để đo khoảng điểm đúng giờ, hoặc <strong>Luyện có gợi ý</strong> để xem hướng dẫn trước từng phần và gợi ý từng câu (không tính điểm). {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}</p>
+    <div className="khung">
+      <PageHead title="TOEIC" art="c-thi" wall="troi" actions={<>
+        <a className="nut nut-vien" href="#luyen-tung-phan">Luyện từng phần</a>
+        <a className="noi inline-flex min-h-11 items-center" href="#phan-tich">Phân tích</a>
+        <Link className="noi inline-flex min-h-11 items-center" href="/vstep">Thi thử VSTEP</Link>
+        <Link className="noi inline-flex min-h-11 items-center" href="/ielts">Thi thử IELTS</Link>
+      </>}>
+        Chọn <strong>Thi như thật</strong> để đo khoảng điểm đúng giờ, hoặc <strong>Luyện có gợi ý</strong> để xem hướng dẫn trước từng phần và gợi ý từng câu (không tính điểm). {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}
+      </PageHead>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
-        <section>
-          <h2 className="text-xl">Phòng thi thử</h2>
+      <div className="mt-10 grid items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="giay to-giay relative">
+          <Art name="o-de-thi" className="pointer-events-none absolute -top-10 right-7 h-24 w-auto" /><h2 className="text-2xl">Phòng thi thử</h2>
           <ul className="danh-sach mt-1">
             {cards.map(({ set, questions, open, openPractice }) => (
               <li key={set} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
@@ -74,8 +74,8 @@ export default async function Toeic() {
           </ul>
         </section>
 
-        <section>
-          <h2 className="text-xl">Lịch sử làm bài</h2>
+        <section className="giay to-giay relative">
+          <Art name="o-cup" className="pointer-events-none absolute -top-10 right-6 h-20 w-auto" /><h2 className="text-2xl">Lịch sử làm bài</h2>
           {hasHistory ? (
             <>
               {past.length > 0 && (
@@ -142,8 +142,8 @@ export default async function Toeic() {
         </section>
       </div>
 
-      <section id="phan-tich" tabIndex={-1} className="mt-14 scroll-mt-6">
-        <h2 className="text-xl">Phân tích kết quả TOEIC</h2>
+      <section id="phan-tich" tabIndex={-1} className="giay to-giay mt-12 scroll-mt-28">
+        <h2 className="text-2xl">Phân tích kết quả TOEIC</h2>
         <p className="mt-1 text-chu-phu">Gộp từ bài luyện từng phần và đề thi thử trong 90 ngày qua.</p>
 
         {analysis.parts.length === 0 ? (
@@ -238,30 +238,22 @@ export default async function Toeic() {
         )}
       </section>
 
-      <section className="mt-14">
-        <h2 id="luyen-tung-phan" tabIndex={-1} className="scroll-mt-6 text-xl">Luyện từng phần</h2>
+      <section className="mt-12">
+        <h2 id="luyen-tung-phan" tabIndex={-1} className="scroll-mt-28 text-2xl">Luyện từng phần</h2>
         {analysis.weakestPart && (
           <p className="mt-1">
             {PART_NAME[analysis.weakestPart.part]} đang yếu nhất: đúng {analysis.weakestPart.right} trên {analysis.weakestPart.total} câu gần đây.
           </p>
         )}
-        <div className="mt-4 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+        <div className="mt-5 grid items-start gap-6 lg:grid-cols-2">
           {parts.map((p) => {
             const s = score(p);
             return (
-              <section key={p} id={p} className="scroll-mt-6">
-                <h3 className="text-lg">{PART_NAME[p]}</h3>
+              <section key={p} id={p} className="giay to-giay scroll-mt-28">
+                <h3 className="text-xl">{PART_NAME[p]}</h3>
                 <p className="text-chu-phu">{PART_GUIDE[p]}{s && s.total >= MIN_PART_SAMPLE && ` Bạn đúng ${Math.round((s.right / s.total) * 100)}% của ${s.total} câu đã làm.`}</p>
                 <ul className="danh-sach mt-1">
-                  {lessons.filter((l) => l.part === p).map((l) => {
-                    const st = status.get(l.id);
-                    return (
-                      <li key={l.id} className="flex items-center gap-4 py-3">
-                        <div className="min-w-0 flex-1"><p className="font-semibold leading-snug">{l.title}</p><p className="text-chu-phu">{l.level}. {st?.open ? `Đang dở ở ${placeText(st.open)}` : st?.best != null ? `Đã học, đúng ${Math.round(st.best * 100)}%` : "Chưa học"}</p></div>
-                        <StartLesson id={l.id} className="nut nut-vien" label={`${st?.open ? "Làm tiếp" : "Học"}: ${l.title}`}>{st?.open ? "Làm tiếp" : st?.done ? "Học lại" : "Học"}</StartLesson>
-                      </li>
-                    );
-                  })}
+                  {lessons.filter((l) => l.part === p).map((l) => <LessonRow key={l.id} id={l.id} title={l.title} about={`${l.level}. `} st={status.get(l.id)} />)}
                 </ul>
               </section>
             );

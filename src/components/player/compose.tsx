@@ -94,7 +94,7 @@ export function ComposeAnswer({ flush, studyId, position, item, text, setText, r
   const rows = long ? Math.min(16, Math.max(7, Math.round(item.min! / 12))) : 2;
   return (
     <>
-      <h2 id="cau-hoi" className="scroll-mt-6 text-xl">{item.ask}</h2>
+      <h2 id="cau-hoi" className="scroll-mt-28 text-xl">{item.ask}</h2>
       {item.image && <Photo image={item.image} />}
       {item.cue && <p lang="en" className="text-xl leading-snug">{item.cue}</p>}
       {item.words && <p className="text-lg">Dùng hai chữ: {item.words.map((w, i) => <span key={w}>{i > 0 && ", "}<strong lang="en">{w}</strong></span>)}</p>}
@@ -120,7 +120,7 @@ export function ComposeAnswer({ flush, studyId, position, item, text, setText, r
 
 export function ModelAnswer({ text, explain, children }: { text: string; explain: string; children?: React.ReactNode }) {
   return (
-    <section className="rounded-khoi border border-ke bg-mat p-5">
+    <section className="giay p-5">
       <div className="flex items-center justify-between gap-4"><h3 className="text-lg">Một bài mẫu</h3>{children}</div>
       <p lang="en" className="mt-2 whitespace-pre-line text-lg leading-relaxed">{text}</p>
       <p className="mt-3 border-t border-ke pt-3">{explain}</p>

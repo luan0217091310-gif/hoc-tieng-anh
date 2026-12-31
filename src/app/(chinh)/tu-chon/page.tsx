@@ -1,13 +1,17 @@
-import Link from "next/link";
-import { LEVELS, SKILLS, TOPICS } from "@content/types.ts";
+import Link from "@/components/di.tsx";
+import { LEVELS, SKILLS, TOPICS, type Skill } from "@content/types.ts";
 import { Filter, type FilterChoice as Choice } from "@/components/filter.tsx";
-import { StartLesson } from "@/components/start.tsx";
 import { assumed, studyLevel } from "@/lib/engine.ts";
-import { placeText, SKILL_NAME, TOPIC_NAME } from "@/lib/labels.ts";
+import { SKILL_NAME, TOPIC_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getAbilities, getFinished, getLessons, getLessonStatus, isLevel, isSkill } from "@/lib/study.ts";
+import { LessonRow } from "@/components/bai.tsx";
+import { Empty, PageHead, Paper, type Wall } from "@/components/tranh.tsx";
+import type { Tranh } from "@/lib/tranh.ts";
 
 export const metadata = { title: "Tự chọn bài" };
+
+const LOOK: Record<Skill, [capy: Tranh, thing: Tranh, wall: Wall]> = { nghe: ["c-nghe", "o-nghe", "xanh"], noi: ["c-noi", "o-noi", "hong"], doc: ["c-doc", "o-doc", "vang"], viet: ["c-viet", "o-viet", "cam"], tu: ["c-ngu-phap", "o-tu", "troi"] };
 
 export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
   const { user } = await requireLearner();
@@ -29,15 +33,13 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
   };
 
   return (
-    <div className="khung pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h1 className="text-3xl">Tự chọn bài</h1>
-        <div className="flex flex-wrap gap-x-4">
-          <Link href="/video" className="noi inline-flex min-h-11 items-center">Video phụ đề</Link>
-          <Link href="/ngu-phap" className="noi inline-flex min-h-11 items-center">Ngữ pháp</Link>
-        </div>
-      </div>
-      <p className="mt-2 text-chu-phu">Bài theo từng phần của đề thi nằm ở <Link href="/toeic" className="noi">trang TOEIC</Link>. Bộ từ có hình ở <Link href="/tu-vung" className="noi">trang Từ vựng</Link>. Luyện tai và luyện giọng theo từng câu ở <Link href="/nghe-noi" className="noi">Chép chính tả và nói theo</Link>.</p>
+    <div className="khung">
+      <PageHead title="Tự chọn bài" art={skill ? LOOK[skill][0] : "c-cap"} wall={skill ? LOOK[skill][2] : "xanh"} actions={<>
+        <Link href="/video" className="noi inline-flex min-h-11 items-center">Video phụ đề</Link>
+        <Link href="/ngu-phap" className="noi inline-flex min-h-11 items-center">Ngữ pháp</Link>
+      </>}>
+        Bài theo từng phần của đề thi nằm ở <Link href="/toeic" className="noi">trang TOEIC</Link>. Bộ từ có hình ở <Link href="/tu-vung" className="noi">trang Từ vựng</Link>. Luyện tai và luyện giọng theo từng câu ở <Link href="/nghe-noi" className="noi">Chép chính tả và nói theo</Link>.
+      </PageHead>
       <div className="mt-6 space-y-4">
         <Filter label="Kỹ năng" options={[["Tất cả", link({ kynang: undefined }), !skill], ...SKILLS.map((s) => [SKILL_NAME[s], link({ kynang: s }), skill === s] as Choice)]} />
         <Filter compact label="Trình độ" options={[["Vừa sức", link({ muc: undefined }), !level], ...LEVELS.map((l) => [l, link({ muc: l }), level === l] as Choice), ["Tất cả", link({ muc: "tatca" }), level === "tatca"]]} />
@@ -45,34 +47,20 @@ export default async function Library({ searchParams }: PageProps<"/tu-chon">) {
       </div>
 
       {shown.length === 0 ? (
-        <div className="mt-6">
-          <p>Chưa có bài nào hợp với các lựa chọn này.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-4">
+        <div className="mt-8">
+          <Empty title="Chưa có bài nào hợp với các lựa chọn này" action={<>
             <Link className="nut nut-chinh" href="/tu-chon">Bỏ bộ lọc</Link>
             {level !== "tatca" && <Link className="noi inline-flex min-h-11 items-center" href={link({ muc: "tatca" })}>Xem mọi trình độ</Link>}
-          </div>
+          </>} />
         </div>
       ) : (
-        SKILLS.filter((s) => shown.some((l) => l.skill === s)).map((s) => (
-          <section key={s} className="mt-10">
-            <h2 className="text-xl">{SKILL_NAME[s]}</h2>
-            <ul className="danh-sach mt-1">
-              {shown.filter((l) => l.skill === s).map((l) => {
-                const st = status.get(l.id);
-                const state = st?.open ? `Đang dở ở ${placeText(st.open)}` : st?.best != null ? `Đã học, đúng ${Math.round(st.best * 100)}%` : st?.done ? "Đã làm" : "Chưa học";
-                return (
-                  <li key={l.id} className="flex items-center gap-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold leading-snug">{l.title}</p>
-                      <p className="text-chu-phu">{l.level}, {TOPIC_NAME[l.topic].toLowerCase()}. {state}</p>
-                    </div>
-                    <StartLesson id={l.id} className="nut nut-vien" label={`${st?.open ? "Làm tiếp" : "Học"}: ${l.title}`}>{st?.open ? "Làm tiếp" : st?.done ? "Học lại" : "Học"}</StartLesson>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
+        <div className="mt-12 space-y-12">
+          {SKILLS.filter((s) => shown.some((l) => l.skill === s)).map((s) => (
+            <Paper key={s} title={SKILL_NAME[s]} art={LOOK[s][1]}>
+              <ul className="hai-cot mt-3">{shown.filter((l) => l.skill === s).map((l) => <LessonRow key={l.id} id={l.id} title={l.title} about={`${l.level}, ${TOPIC_NAME[l.topic].toLowerCase()}. `} st={status.get(l.id)} />)}</ul>
+            </Paper>
+          ))}
+        </div>
       )}
     </div>
   );

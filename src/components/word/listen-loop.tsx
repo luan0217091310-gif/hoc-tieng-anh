@@ -1,9 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WordCard } from "@/lib/word-play.ts";
 import { playSound } from "../player/audio.tsx";
+import { PageHead } from "../tranh.tsx";
 import { Icon } from "../ui.tsx";
+import { Pic } from "./pic.tsx";
 
 const RATES = [0.75, 1, 1.25, 1.5] as const;
 type Stage = "tu" | "nghia" | "vi-du" | null;
@@ -141,13 +142,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
   }, [playing, index, cards, rate, repeatWord, sayMeaning, sayExample, halt]);
 
   if (cards.length === 0) {
-    return (
-      <div className="khung max-w-3xl! pt-8">
-        <Link href={back} className="noi inline-flex min-h-11 items-center">Quay lại</Link>
-        <h1 className="mt-2 text-3xl">Nghe nối tiếp</h1>
-        <p className="mt-3 text-chu-phu">Bộ từ này chưa có từ nào để phát.</p>
-      </div>
-    );
+    return <div className="khung max-w-3xl!"><PageHead title="Nghe nối tiếp" art="c-ngu" wall="xanh" back={{ href: back, name: "Quay lại" }}>Bộ từ này chưa có từ nào để phát.</PageHead></div>;
   }
 
   const card = cards[index];
@@ -155,30 +150,27 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
   const next = () => setIndex((i) => (i + 1 < cards.length ? i + 1 : 0));
 
   return (
-    <div className="khung max-w-3xl! pt-8">
-      <Link href={back} className="noi inline-flex min-h-11 items-center">Quay lại</Link>
-      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="text-3xl">Nghe nối tiếp: {title}</h1>
-        <span className="text-sm text-chu-phu tabular-nums">Từ {index + 1}/{cards.length}</span>
-      </div>
-      <p className="mt-1 text-chu-phu">Phát lần lượt từng từ, nghĩa tiếng Việt và câu ví dụ để nghe rảnh tay.</p>
-
-      <section aria-live="polite" className="mt-6 rounded-khoi border border-ke bg-mat p-5 sm:p-8">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p lang="en" className={`text-3xl font-bold sm:text-4xl ${stage === "tu" ? "text-bang" : ""}`}>{card.word}</p>
+    <div className="khung max-w-5xl!">
+      <PageHead title={`Nghe nối tiếp: ${title}`} art="c-nghe" wall="xanh" back={{ href: back, name: "Quay lại" }}>Phát lần lượt từng từ, nghĩa tiếng Việt và câu ví dụ để nghe rảnh tay.</PageHead>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section aria-live="polite" className="giay to-giay text-center">
+        <p className="text-chu-phu tabular-nums">Từ {index + 1}/{cards.length}</p>
+        {card.pic && <Pic id={card.pic} className="the-hinh mx-auto mt-3 size-40 sm:size-48" />}
+        <div className="mt-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+          <p lang="en" className={`text-4xl font-bold sm:text-5xl ${stage === "tu" ? "text-cam-chu" : ""}`}>{card.word}</p>
           {card.ipa && <span className="text-lg text-chu-phu">{card.ipa}</span>}
         </div>
-        <p className={`mt-3 text-xl ${stage === "nghia" ? "font-semibold text-bang" : ""}`}>{card.meaning}</p>
+        <p className={`mt-2 font-to text-2xl font-bold ${stage === "nghia" ? "text-cam-chu" : ""}`}>{card.meaning}</p>
         {card.example && (
-          <div className="mt-4 border-t border-ke pt-4">
-            <p lang="en" className={`text-lg leading-relaxed ${stage === "vi-du" ? "font-semibold text-bang" : ""}`}>
+          <div className="hop mt-4 px-4 py-3">
+            <p lang="en" className={`text-lg leading-relaxed ${stage === "vi-du" ? "text-cam-chu" : ""}`}>
               {card.example.replaceAll("*", "")}
             </p>
             {card.translation && <p className="mt-1 text-chu-phu">{card.translation}</p>}
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button type="button" className="nut nut-vien" onClick={prev}>Từ trước</button>
           <button type="button" className="nut nut-chinh min-w-36" onClick={() => setPlaying((p) => !p)}>
             <Icon name={playing ? "pause" : "play"} />
@@ -187,7 +179,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
           <button type="button" className="nut nut-vien" onClick={next}>Từ sau</button>
         </div>
 
-        <div className="mt-6 space-y-4 border-t border-ke pt-4">
+        <div className="mt-6 space-y-4 border-t border-ke pt-4 text-left">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tốc độ đọc">
             <span className="mr-1 text-sm font-semibold">Tốc độ:</span>
             {RATES.map((r) => (
@@ -196,7 +188,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
                 type="button"
                 aria-pressed={rate === r}
                 onClick={() => setRate(r)}
-                className={`min-h-11 rounded-o border px-3 text-sm font-semibold tabular-nums ${rate === r ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+                className={`chip ${rate === r ? "chip-chon" : ""}`}
               >
                 {String(r).replace(".", ",")}×
               </button>
@@ -208,7 +200,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
               type="button"
               aria-pressed={loopDeck}
               onClick={() => setLoopDeck((v) => !v)}
-              className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${loopDeck ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+              className={`chip ${loopDeck ? "chip-chon" : ""}`}
             >
               Lặp lại cả bộ: {loopDeck ? "Bật" : "Tắt"}
             </button>
@@ -216,7 +208,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
               type="button"
               aria-pressed={repeatWord}
               onClick={() => setRepeatWord((v) => !v)}
-              className={`min-h-11 rounded-o border px-3.5 text-sm font-semibold ${repeatWord ? "border-bang bg-bang text-white" : "border-vien bg-mat text-chu hover:bg-bang-nhat"}`}
+              className={`chip ${repeatWord ? "chip-chon" : ""}`}
             >
               Đọc mỗi từ 2 lần: {repeatWord ? "Bật" : "Tắt"}
             </button>
@@ -235,8 +227,8 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
         </div>
       </section>
 
-      <section className="mt-8">
-        <h2 className="text-xl">Danh sách phát ({cards.length} từ)</h2>
+      <section className="giay to-giay lg:max-h-[80dvh] lg:overflow-y-auto">
+        <h2 className="text-2xl">Danh sách phát ({cards.length} từ)</h2>
         <ol className="danh-sach mt-2">
           {cards.map((c, i) => (
             <li key={`${c.word}-${i}`}>
@@ -244,7 +236,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
                 type="button"
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => setIndex(i)}
-                className={`flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-2 py-3 text-left hover:bg-bang-nhat ${i === index ? "bg-bang-nhat font-semibold" : ""}`}
+                className={`flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-2 py-3 text-left rounded-[14px] hover:bg-cam-nhat ${i === index ? "bg-cam-nhat font-semibold" : ""}`}
               >
                 <span lang="en" className="text-lg">{i + 1}. {c.word}</span>
                 <span className="text-chu-phu">{c.meaning}</span>
@@ -253,6 +245,7 @@ export function ListenLoop({ title, back, cards }: { title: string; back: string
           ))}
         </ol>
       </section>
+      </div>
     </div>
   );
 }

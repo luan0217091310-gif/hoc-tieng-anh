@@ -1,8 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { chime } from "@/lib/tieng.ts";
 import type { WordCard } from "@/lib/word-play.ts";
+import { Door, StudyBar, StudyTop } from "../khung-hoc.tsx";
 import { playSound, SoundButton } from "../player/audio.tsx";
+import { FlipCard } from "./flip.tsx";
 import { Pic } from "./pic.tsx";
 
 /** Thẻ hình để làm quen từ mới. Thoát ra vào lại thì mở đúng thẻ đang xem. */
@@ -23,44 +25,40 @@ export function Flash({ cards, title, place, back, children }: { cards: WordCard
     playSound(cards[n].sound, 1, () => {});
     main.current?.focus({ preventScroll: true });
   };
+  const flip = () => { chime("lat"); setOpen(!open); };
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-ke bg-mat">
-        <div className="khung flex min-h-16 items-center gap-4">
-          <Link href={back} className="noi inline-flex min-h-11 items-center">Dừng</Link>
-          <h1 className="min-w-0 flex-1 text-center text-base leading-snug">{title}<span className="block text-sm font-normal text-chu-phu">Xem thẻ từ mới</span></h1>
-          <span className="tabular-nums text-chu-phu">{at + 1}/{cards.length}</span>
-        </div>
-      </header>
-      <main key={at} className="hien khung max-w-3xl! flex-1 py-6 text-center sm:py-10">
-        {card.pic ? <Pic id={card.pic} className="mx-auto size-52 rounded-khoi bg-mat p-3 sm:size-72" /> : <p className="mx-auto grid size-40 place-items-center rounded-khoi bg-mat text-7xl text-ke" lang="en" aria-hidden>{card.word[0]}</p>}
-        <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <strong lang="en" className="text-4xl">{card.word}</strong>{card.ipa && <span className="text-lg text-chu-phu">{card.ipa}</span>}<SoundButton sound={card.sound} label={`Nghe từ ${card.word}`} />
-        </p>
-        <div className="mt-4 min-h-32" aria-live="polite">
-          {open && (
-            <div className="hien">
-              <p className="text-2xl font-semibold">{card.meaning}</p>
-              {card.example && (
-                <>
-                  <p className="mt-3 flex items-center justify-center gap-3 text-xl leading-snug"><span lang="en" className="min-w-0">{card.example.split("*").map((p, i) => (i % 2 ? <strong key={i} className="bg-phan/40">{p}</strong> : p))}</span>{card.exampleSound && <SoundButton sound={card.exampleSound} label="Nghe câu ví dụ" />}</p>
-                  <p className="text-chu-phu">{card.translation}</p>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <Door />
+      <StudyTop back={back} stopHint="Lần sau mở lại đúng thẻ này" title={title} note="Xem thẻ từ mới" place={`${at + 1}/${cards.length}`} done={at + (open ? 1 : 0)} total={cards.length}
+        keys={[["Enter", "Lật thẻ, rồi sang từ sau"], ["Tab", "Đi tới nút kế tiếp"], ["?", "Mở bảng này"]]} />
+      <main className="khung max-w-3xl! flex-1 content-center py-6 sm:py-8">
+        <FlipCard key={at} open={open} onTap={flip}
+          left={last ? undefined : { label: "Từ sau", run: () => go(at + 1) }} right={at === 0 ? undefined : { label: "Từ trước", run: () => go(at - 1) }}
+          front={<>
+            {card.pic ? <Pic id={card.pic} className="size-52 rounded-[28px] sm:size-64" /> : <p className="grid size-44 place-items-center rounded-[28px] bg-vang/40 font-to text-8xl font-extrabold text-cam-chu" lang="en" aria-hidden>{card.word[0]}</p>}
+            <strong lang="en" className="mt-4 text-4xl leading-tight [overflow-wrap:anywhere] sm:text-5xl">{card.word}</strong>
+            <span className="mt-2 flex min-h-12 items-center gap-3 text-lg text-chu-phu">{card.ipa}<SoundButton sound={card.sound} label={`Nghe từ ${card.word}`} /></span>
+          </>}
+          back={<>
+            <span className="flex items-center gap-4">{card.pic && <Pic id={card.pic} className="size-24 rounded-[20px]" />}<b lang="en" className="text-3xl [overflow-wrap:anywhere]">{card.word}</b></span>
+            <p className="mt-4 font-to text-3xl font-extrabold leading-tight">{card.meaning}</p>
+            {card.example && (
+              <div className="hop mt-5 w-full px-4 py-4">
+                <p className="flex items-center justify-center gap-3 text-xl leading-snug"><span lang="en" className="min-w-0">{card.example.split("*").map((p, i) => (i % 2 ? <strong key={i} className="rounded bg-phan/50 px-1">{p}</strong> : p))}</span>{card.exampleSound && <SoundButton sound={card.exampleSound} label="Nghe câu ví dụ" />}</p>
+                <p className="mt-1 text-chu-phu">{card.translation}</p>
+              </div>
+            )}
+          </>} />
+        <p className="mt-7 text-center text-sm text-chu-phu">Bấm vào thẻ để lật, vuốt sang trái để qua từ sau.</p>
       </main>
-      <div className="sticky bottom-0 border-t border-ke bg-mat pb-[env(safe-area-inset-bottom)] shadow-day">
-        <div className="khung flex max-w-3xl! items-center gap-3 py-3">
-          <button type="button" className="nut nut-vien" disabled={at === 0} onClick={() => go(at - 1)}>Lùi</button>
-          <div className="flex flex-1 justify-end *:flex-1 sm:*:flex-none">
-            {!open ? <button ref={main} type="button" className="nut nut-chinh" onClick={() => setOpen(true)}>Xem nghĩa</button>
-              : last ? children : <button ref={main} type="button" autoFocus className="nut nut-chinh" onClick={() => go(at + 1)}>Từ tiếp theo</button>}
-          </div>
+      <StudyBar>
+        <button type="button" className="nut nut-vien" disabled={at === 0} onClick={() => go(at - 1)}>Lùi</button>
+        <div className="flex flex-1 justify-end *:flex-1 sm:*:flex-none">
+          {!open ? <button ref={main} type="button" className="nut nut-chinh" onClick={flip}>Xem nghĩa</button>
+            : last ? children : <button ref={main} type="button" autoFocus className="nut nut-chinh" onClick={() => go(at + 1)}>Từ tiếp theo</button>}
         </div>
-      </div>
+      </StudyBar>
     </div>
   );
 }

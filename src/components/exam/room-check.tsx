@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useSpeech } from "../player/speech.tsx";
+import { Art } from "../tranh.tsx";
 import { Icon } from "../ui.tsx";
 
 type Props = { hasAudio: boolean; hasMic: boolean; micSupport: string };
@@ -48,9 +49,10 @@ export function RoomCheck({ hasAudio, hasMic, micSupport }: Props) {
   ];
 
   return (
-    <section aria-labelledby="kiem-tra-phong" className="mt-8 rounded-khoi border border-ke bg-mat p-5 sm:p-6">
-      <h3 id="kiem-tra-phong" className="text-lg">Kiểm tra trước khi vào phòng thi</h3>
-      <p className="mt-1 text-sm text-chu-phu">Nên thử nhanh loa, micro và chỗ ngồi để tránh gián đoạn giữa chừng.</p>
+    <section aria-labelledby="kiem-tra-phong" className="giay to-giay relative">
+      <Art name="o-nghe" className="pointer-events-none absolute -top-9 right-5 h-20 w-auto" />
+      <h3 id="kiem-tra-phong" className="pr-20 text-2xl">Kiểm tra trước khi vào phòng thi</h3>
+      <p className="mt-1 pr-16 text-chu-phu">Nên thử nhanh loa, micro và chỗ ngồi để tránh gián đoạn giữa chừng.</p>
 
       <div className="mt-4 space-y-4">
         {hasAudio && (
@@ -79,7 +81,7 @@ export function RoomCheck({ hasAudio, hasMic, micSupport }: Props) {
                 {micSupport !== "ok"
                   ? <span className="font-semibold text-sai">Trình duyệt chưa hỗ trợ thu giọng nói ở địa chỉ này.</span>
                   : speech.listening
-                    ? <span className="inline-flex items-center gap-2 font-semibold text-bang"><span className="nhip size-2.5 rounded-full bg-bang" aria-hidden />Đang nghe… thử đọc “Hello, testing one two.”</span>
+                    ? <span className="inline-flex items-center gap-2 font-semibold text-sai"><span className="nhip size-2.5 rounded-full bg-sai" aria-hidden />Đang nghe… thử đọc “Hello, testing one two.”</span>
                     : heard
                       ? <span className="inline-flex items-center gap-1.5 font-semibold text-dung"><Icon name="check" className="size-4" />Máy nghe được: <span lang="en" className="font-normal text-chu">{heard}</span></span>
                       : speech.problem
@@ -101,7 +103,7 @@ export function RoomCheck({ hasAudio, hasMic, micSupport }: Props) {
             {seats.map((label, i) => (
               <li key={label}>
                 <label className="flex min-h-11 items-center gap-3 py-1">
-                  <input type="checkbox" checked={checks[i]} onChange={() => toggle(i)} className="size-5 shrink-0 accent-bang" />
+                  <input type="checkbox" checked={checks[i]} onChange={() => toggle(i)} className="size-6 shrink-0 accent-bang" />
                   <span className={checks[i] ? "text-chu-phu line-through" : ""}>{label}</span>
                 </label>
               </li>

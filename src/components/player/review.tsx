@@ -6,7 +6,7 @@ import { Icon } from "../ui.tsx";
 export function ReviewView({ review, title = "Góp ý" }: { review: Review & { notice?: string }; title?: string }) {
   const { notes, points, by, praise, notice } = review;
   return (
-    <section id="gop-y" className="scroll-mt-6 space-y-5" aria-label={title}>
+    <section id="gop-y" className="scroll-mt-28 space-y-5" aria-label={title}>
       <div>
         <h3 className="text-lg">{title}</h3>
         <p className="text-sm text-chu-phu">{REVIEWER[by]}{by === "ai" ? ". AI có thể nhầm, bạn thấy lạ thì cứ giữ câu của mình." : ": chỉ bắt được các lỗi hay gặp, nên không báo lỗi chưa chắc là bài đã đúng hết."}</p>

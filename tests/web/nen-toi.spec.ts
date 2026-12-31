@@ -27,8 +27,8 @@ test("nền tối các trang học: bật trên thanh điều hướng, nhớ kh
       const color = getComputedStyle(document.body).color;
       return { bg, color, overflow: document.documentElement.scrollWidth - window.innerWidth };
     });
-    expect(metrics.bg, route).toBe("rgb(15, 23, 21)");
-    expect(metrics.color, route).toBe("rgb(237, 244, 241)");
+    expect(metrics.bg, route).toBe("rgb(35, 39, 74)");
+    expect(metrics.color, route).toBe("rgb(253, 240, 216)");
     expect(metrics.overflow, route).toBeLessThanOrEqual(0);
   }
 
@@ -52,11 +52,11 @@ test.describe("máy đặt sẵn nền tối", () => {
       await page.goto(route);
       const pic = page.locator("main img[src^='/tu/']").first();
       await expect(pic, route).toBeVisible();
-      await expect(pic, route).toHaveCSS("background-color", "rgb(219, 231, 226)");
+      await expect(pic, route).toHaveCSS("background-color", "rgb(239, 230, 214)");
     }
   });
 
-  test("mặc định mở nền tối theo máy và đủ tương phản chữ >= 4,5:1, viền >= 3:1", async ({ page }) => {
+  test("mặc định mở nền tối theo máy và đủ tương phản chữ >= 4,5:1, viền ô nhập >= 3:1", async ({ page }) => {
     await signUp(page);
     await page.goto("/hom-nay");
     await expect(page.locator("html")).toHaveAttribute("data-nen", "toi");
@@ -84,17 +84,26 @@ test.describe("máy đặt sẵn nền tối", () => {
       const mutedText = getComputedStyle(muted).color;
       const btn = document.querySelector("main .nut-vien")!;
       const btnBg = getComputedStyle(btn).backgroundColor;
-      const btnBorder = getComputedStyle(btn).borderTopColor;
       return {
         body: cr(bodyText, pageBg),
         link: cr(linkText, pageBg),
         muted: cr(mutedText, pageBg),
-        border: cr(btnBorder, btnBg),
+        button: cr(getComputedStyle(btn).color, btnBg),
       };
     });
     expect(ratios.body).toBeGreaterThanOrEqual(4.5);
     expect(ratios.link).toBeGreaterThanOrEqual(4.5);
     expect(ratios.muted).toBeGreaterThanOrEqual(4.5);
-    expect(ratios.border).toBeGreaterThanOrEqual(3);
+    expect(ratios.button).toBeGreaterThanOrEqual(4.5);
+
+    await page.goto("/tu-dien");
+    const [edge, inside] = await page.getByLabel("Từ tiếng Anh").evaluate((el) => {
+      const lum = (rgb: string) => {
+        const [r, g, b] = (rgb.match(/\d+/g) ?? []).slice(0, 3).map((v) => { const c = Number(v) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return [lum(getComputedStyle(el).borderTopColor), lum(getComputedStyle(el).backgroundColor)].sort((a, b) => b - a);
+    });
+    expect((edge + 0.05) / (inside + 0.05)).toBeGreaterThanOrEqual(3);
   });
 });

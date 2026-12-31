@@ -11,7 +11,8 @@ export function useRememberPosition(media: RefObject<HTMLMediaElement | null>, u
   useEffect(() => {
     const el = media.current;
     if (!el) return;
-    el.currentTime = start;
+    // Tua về giây 0 khi chưa xem gì sẽ làm mất ảnh bìa của video.
+    if (start > 0 || el.currentTime > 0) el.currentTime = start;
     let last = start;
     function save() {
       const pos = el!.ended ? 0 : el!.currentTime;

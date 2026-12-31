@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import { findVideo, VIDEOS } from "@content/video.ts";
 import { Quiz } from "@/components/quiz.tsx";

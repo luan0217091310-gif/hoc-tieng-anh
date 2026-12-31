@@ -1,10 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { VIDEOS } from "@content/video.ts";
 import { VIDEO_GROUPS, VIDEO_LEVELS, VIDEO_SOURCE, VIDEO_SOURCE_URL } from "@content/video/kieu.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { clock } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { hasPosterFile, videoProgress } from "@/lib/video-store.ts";
+import { Empty, PageHead } from "@/components/tranh.tsx";
+import { Icon } from "@/components/ui.tsx";
 
 export const metadata = { title: "Học qua video phụ đề Anh–Việt" };
 
@@ -19,18 +21,17 @@ export default async function VideoListPage({ searchParams }: PageProps<"/video"
   const levels = VIDEO_LEVELS.filter((l) => VIDEOS.some((v) => v.level === l));
 
   return (
-    <div className="khung pt-8">
-      <h1 className="text-3xl">Học qua video phụ đề Anh–Việt</h1>
-      <p className="mt-2 max-w-2xl">
+    <div className="khung">
+      <PageHead title="Học qua video phụ đề Anh–Việt" art="c-video" wall="hong">
         {VIDEOS.length} video ngắn của VOA Learning English. Tự dừng sau mỗi câu, lặp lại câu khó, chạm vào từ để tra nghĩa, xem xong có vài câu hỏi.
-      </p>
+      </PageHead>
 
       <div className="mt-6 space-y-3">
         <Filter label="Chủ đề" options={[["Tất cả", href(level), !group], ...VIDEO_GROUPS.map((g): FilterChoice => [g.name, href(level, g.id), g === group])]} />
         <Filter label="Trình độ" options={[["Tất cả", href(undefined, group?.id), !level], ...levels.map((l): FilterChoice => [l, href(l, group?.id), l === level])]} />
       </div>
 
-      {!shown.length && <p className="mt-8">Chưa có video {level} trong nhóm này. <Link className="noi" href="/video">Xem tất cả video</Link></p>}
+      {!shown.length && <div className="mt-8"><Empty title={`Chưa có video ${level} trong nhóm này`} action={<Link className="nut nut-chinh" href="/video">Xem tất cả video</Link>} /></div>}
 
       {VIDEO_GROUPS.map((g) => {
         const list = shown.filter((v) => v.group === g.id);
@@ -39,18 +40,19 @@ export default async function VideoListPage({ searchParams }: PageProps<"/video"
           <section key={g.id} aria-labelledby={g.id} className="mt-10">
             <h2 id={g.id} className="text-2xl">{g.name}</h2>
             <p className="mt-1 max-w-2xl text-chu-phu">{g.what}</p>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="chia-the mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((v) => {
                 const row = rows.get(v.slug);
                 return (
                   <li key={v.slug}>
-                    <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden rounded-khoi border border-ke bg-mat hover:border-bang hover:bg-bang-nhat">
+                    <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden giay the-nhac">
                       <span className="relative block bg-bang-nhat">
                         {hasPosterFile(v.slug)
                           // eslint-disable-next-line @next/next/no-img-element
                           ? <img src={`/api/video/${v.slug}/poster`} alt="" loading="lazy" className="aspect-video w-full object-cover" />
                           : <span lang="en" className="flex aspect-video items-center justify-center p-5 text-center text-xl">{v.englishTitle}</span>}
-                        <span className="absolute right-2 bottom-2 rounded-o bg-[#0f1715] px-2 text-sm font-semibold text-white tabular-nums">{clock(v.durationSec)}</span>
+                        <span className="nut-xem" aria-hidden><Icon name="play" /></span>
+                        <span className="absolute right-2 bottom-2 rounded-[10px] bg-[#23150b] px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">{clock(v.durationSec)}</span>
                       </span>
                       <span className="flex flex-1 flex-col p-4">
                         <span className="text-sm text-chu-phu"><strong className="text-bang">{v.level}</strong> · {v.cues.length} câu</span>

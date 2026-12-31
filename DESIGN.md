@@ -2,70 +2,89 @@
 
 ## Ý tưởng
 
-**Một câu tiếng Anh viết dở trên bảng, còn chừa một chỗ trống chờ bạn điền nốt.**
+**Bước qua cửa lớp ở trang đầu là ngồi vào bàn học của chú capybara.** Trên bảng có một câu tiếng Anh viết dở, chừa một chỗ trống chờ bạn điền nốt.
 
-Người học nghỉ vài ngày rồi quay lại thì câu vẫn nằm đó, không ai trách. Trình độ cũng là một dòng viết dở: phần đã có là nét liền, phần còn thiếu tới mục tiêu là chỗ trống.
+Trang đầu và mọi trang bên trong là cùng một lớp học nặn bằng đất sét: bảng xanh khung gỗ cho câu đang dở, bàn gỗ để đồ học, tờ giấy để làm bài. Người học nghỉ vài ngày rồi quay lại thì câu vẫn nằm đó, không ai trách.
 
 ## Nét nhận diện, không được đụng
 
+- **Chú capybara đeo tai nghe cam.** Mỗi mục một dáng, một món đồ: nghe thì ôm tai nghe, nói thì cầm micro. Tranh dựng bằng Blender từ đúng dáng của trang đầu (`node scripts/ve-tranh.mjs`), nằm ở `public/tranh`.
+- **Mọi thứ bấm được đều có bề dày,** bấm thì lún đúng bề dày đó. Thứ không bấm được thì nằm phẳng hoặc nằm im.
 - **Chỗ trống** (gạch vàng phấn dưới khoảng trắng). Xuất hiện ở: câu trên bảng của trang chính, câu điền ở màn chào, câu khai mục tiêu, thước trình độ, câu hỏi điền từ, thẻ từ vựng, lượt nói đang chờ bạn khi đóng vai. Không dùng chỗ trống để trang trí ở nơi không có gì để điền.
-- **Phông nói lên ngôn ngữ.** Tiếng Anh luôn là Literata, tiếng Việt luôn là Be Vietnam Pro. Nhìn là biết câu nào cần đọc bằng tiếng nào.
+- **Phông nói lên ngôn ngữ.** Tiếng Anh luôn là Literata, tiếng Việt luôn là Be Vietnam Pro, tiêu đề là Baloo 2.
+- **Tiếng trống trường** báo xong bài.
 
 ## Màu theo vai
 
-Hai bộ màu chọn riêng cho nền sáng và nền tối (không đảo màu), giữ tương phản chữ ≥ 4,5:1, viền ô nhập và biểu tượng ≥ 3:1.
+Hai bộ màu chọn riêng: ban ngày là giấy kem và gỗ, ban đêm là lớp học tối có đèn. Tương phản chữ ≥ 4,5:1, viền ô nhập và biểu tượng ≥ 3:1. Giá trị nằm ở đầu `src/app/globals.css`.
 
 | Vai | Tên | Nền sáng | Nền tối |
 |---|---|---|---|
-| Nền trang | `nen` | `#f4f7f5` | `#0f1715` |
-| Mặt nổi | `mat` | `#ffffff` | `#172320` |
-| Chữ | `chu` | `#16241f` | `#edf4f1` |
-| Chữ phụ | `chu-phu` | `#52635c` | `#a8bbb3` |
-| Đường kẻ | `ke` | `#d5ded9` | `#2c4039` |
-| Viền ô nhập | `vien` | `#7c8d85` | `#738e84` |
-| Màu nhấn | `bang` | `#17483a` | `#62d4a6` (trên mặt `.tren-bang` giữ xanh bảng trầm `#153f33`) |
-| Nền nhấn nhẹ | `bang-nhat` | `#e3eee9` | `#1d362e` |
-| Phấn vàng, dùng trên bảng và chỗ trống | `phan` | `#f5cf4d` | `#f5cf4d` |
-| Đúng | `dung` | `#1c6b45` cùng dấu tích và chữ "Đúng" | `#5cd49b` (trên `dung-nhat` `#153326`) |
-| Sai, bút đỏ | `sai` | `#b3261e` cùng dấu gạch và chữ "Chưa đúng" | `#f48278` (trên `sai-nhat` `#3b1c1c`) |
+| Nền trang | `nen` | `#fdf0d5` | `#23274a` |
+| Mặt giấy, thẻ | `mat` | `#fffaf0` | `#323763` |
+| Mép dày của giấy, thẻ | `mep` | `#e2c595` | `#1a1d3a` |
+| Chữ | `chu` | `#3a2618` | `#fdf0d8` |
+| Chữ phụ | `chu-phu` | `#6b4d38` | `#cfc7dc` |
+| Đường kẻ | `ke` | `#ecd9b8` | `#4a5084` |
+| Viền ô nhập | `vien` | `#a27c50` | `#9a9fd0` |
+| Việc chính: nút | `cam`, mép `cam-mep` | `#f0914a` | `#f59f5c` |
+| Chữ bấm được | `cam-chu` | `#a04a12` | `#ffb87f` |
+| Đang chọn, bảng | `bang` | `#17483a` | `#8fd8b0` |
+| Phấn vàng: chỗ trống, chữ được dạy | `phan` | `#f5cf4d` | `#f5cf4d` |
+| Đúng | `dung` cùng dấu tích và chữ "Đúng" | `#1c6b45` | `#8be0b0` |
+| Sai, bút đỏ | `sai` cùng dấu gạch và chữ "Chưa đúng" | `#b3261e` | `#ffa79b` |
+| Màu môn học, chỉ để nhận ra mục | `xanh`, `vang`, `hong`, `troi` | | |
 
-Lấy từ lớp học Việt Nam: bảng xanh, phấn vàng, bút đỏ của thầy cô. Nền tối là lớp học buổi tối, dịu mắt. Mặt bảng là mảng phẳng; không vân gỗ, không bụi phấn, không phông viết tay.
+Cam là *việc cần bấm*, xanh bảng là *đang ở đây*, đỏ và xanh lá chỉ dành cho đúng sai.
 
-## Chữ, bo góc, bóng
+## Chữ, bo góc, độ dày
 
-- Thân 16 px, cao dòng 1,6. Câu tiếng Anh trên bảng 28–44 px.
-- Bo góc hai bậc: 6 px cho ô, nút; 12 px cho khối nổi. Không bóng, trừ thanh dính đáy và tấm nghĩa của từ.
-- Danh sách chia bằng đường kẻ, không đóng thẻ từng dòng. Riêng thứ có hình minh họa thì xếp ô (`o-hinh`).
+- Thân 16 px, cao dòng 1,6. Tiêu đề trang 34–44 px, Baloo 2 đậm. Câu tiếng Anh trên bảng 28–44 px.
+- Bo góc ba bậc: 14 px cho ô nhập và nút nhỏ, 18 px cho nút lớn, 26 px cho thẻ và bảng.
+- Độ dày ba bậc: 4 px cho nút nhỏ, 6 px cho nút lớn và thẻ, 14 px cho bảng gỗ. Bóng và chuyển sắc chỉ để tả độ dày, không để trang trí.
+- Danh sách nằm trên một tờ giấy, chia bằng đường kẻ; không đóng thẻ từng dòng, không lồng thẻ trong thẻ. Thứ có hình thì xếp ô.
+
+## Chuyển động
+
+- Bấm 120 ms. Thẻ, menu 200 ms. Đổi trang 260–320 ms. Chỉ `transform` và `opacity`.
+- **Đi vào thì trang mới trượt từ phải, lùi ra thì từ trái.** Thanh điều hướng đứng yên. Ảnh của một chủ đề, một truyện, một video bay từ ô ra đầu trang của nó.
+- **Mỗi loại trang mở một kiểu,** đúng với thứ nằm trong đó: từ vựng chia thẻ, truyện mở sách, video đập bảng phim, đề thi đẩy tờ giấy lên, bài học mở cửa lớp. Chạy một lần khi mở, không lặp.
+- Đúng thì ô đáp án nảy nhẹ, sai thì lắc nhẹ hai cái. Xong bài thì capybara đánh trống và giấy vụn rơi một lượt; đúng chưa tới một nửa thì chỉ có tiếng trống, không tung giấy.
+- Máy đặt giảm chuyển động thì bỏ hết phần trên, nội dung hiện ngay.
+- Người dùng không thích: tấm trượt đè lên chữ, vật lăn theo đường, mờ cả màn, cảnh đổi nhanh hơn tốc độ đọc.
+
+## Âm thanh
+
+Tạo ngay trong trình duyệt (`src/lib/tieng.ts`), không tải tệp: đúng là hai tiếng mộc cầm đi lên, sai là một tiếng gỗ trầm ngắn, lật thẻ là tiếng giấy, xong bài là ba tiếng trống trường. Tắt bật ở thanh trên khi làm bài và ở Tài khoản. Tiếng hiệu luôn nhỏ hơn giọng đọc và không bao giờ đè lên bài nghe. Phòng thi thật không có tiếng hiệu.
 
 ## Bố cục từng màn
 
-- **Hôm nay:** bảng chiếm phần đầu, một câu dở, một nút "Học tiếp", một dòng lý do. Dưới là các bài kế tiếp và năm dòng trình độ.
-- **Làm bài:** một câu mỗi lúc; nút chính luôn ở thanh đáy; giải thích hiện ngay trên thanh đó. Nộp bài viết, bài nói thì cuộn thẳng tới góp ý.
+- **Đăng nhập, tạo tài khoản:** cổng trường và tờ giấy ghi tên. Vào được thì cửa lớp mở.
+- **Hôm nay:** bảng treo tường có câu dở và nút "Học tiếp"; dưới là bàn gỗ bày năm món đồ, bấm món nào vào kỹ năng đó; rồi các bài kế tiếp và năm dòng trình độ.
+- **Làm bài:** một câu mỗi lúc trên một tờ giấy; đáp án là phím dày; nút chính luôn ở thanh đáy; giải thích hiện ngay trên thanh đó, có capybara phản ứng.
 - **Đọc:** máy tính chia hai cột, bài đọc bên trái, câu hỏi bên phải. Chạm vào từ thì nghĩa hiện ở tấm dính đáy (điện thoại) hoặc góc phải dưới, trên thanh nút (máy tính).
 - **Viết:** ô viết, rồi "Tự sửa trước đã" chỉ có gợi ý. Cách sửa và bài mẫu chỉ mở sau khi nộp.
 - **Đóng vai:** lời thoại xếp dọc theo tên vai, không dùng bong bóng chat. Lượt của bạn là một chỗ trống kèm ý cần nói.
-- **Thẻ từ:** câu ví dụ có chỗ trống và nghĩa tiếng Việt; tự nhớ rồi mới lật. Hai nút "Chưa nhớ", "Nhớ rồi".
-- **TOEIC:** các đề thi thử ở trên, luyện từng phần ở dưới.
-- **Phòng thi:** thanh trên có Tạm dừng, tên đề, giờ còn lại; thanh đáy có số câu đã làm và nút đi tiếp. Phần nghe tự chạy, phần đọc đi lại tự do. Kết quả nằm trên bảng, dưới là từng phần rồi lời giải.
-- **Luyện tập:** cửa vào mọi thứ để tự luyện: từ vựng, năm kỹ năng, TOEIC. Mỗi ô có một hình, một tên, một dòng nói bên trong có gì.
-- **Tự chọn:** vào từ Luyện tập; lọc theo kỹ năng, trình độ, chủ đề; mỗi dòng có tên, tình trạng, trình độ.
-- **Từ vựng:** một thanh ba đoạn (đang học, đang ôn, đã thuộc) khi đã có từ, rồi các chủ đề xếp theo nhóm, mỗi chủ đề một ô hình. Trong chủ đề: một nút học tiếp, sáu trò chơi, rồi từng phần khoảng mười từ. Hình là thứ to nhất trong ô.
-- **Chơi với từ:** cùng khung với Làm bài: một câu mỗi lúc, nút và lời giải ở thanh đáy. Câu sai hỏi lại ở cuối lượt.
-- **Ôn lại, Tiến bộ, Tài khoản:** một cột. Danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
+- **Thẻ từ:** thẻ giấy lật được, mặt trước là hình và từ, mặt sau là nghĩa và câu ví dụ. Vuốt phải là nhớ, vuốt trái là chưa.
+- **Luyện tập:** năm kỹ năng là năm món đồ to; dưới là từ vựng, nghe đọc mở rộng, ngữ pháp, kỳ thi. Mục to nhỏ khác nhau theo mức hay dùng.
+- **Từ vựng:** một thanh ba đoạn (đang học, đang ôn, đã thuộc) khi đã có từ, rồi các chủ đề xếp theo nhóm; hình là thứ to nhất trong ô. Vườn từ vựng cho thấy mỗi chủ đề là một cây.
+- **Chơi với từ:** cùng khung với Làm bài. Câu sai hỏi lại ở cuối lượt.
+- **Kỳ thi:** mỗi đề là một tờ giấy thi kẹp bìa gỗ, ghi rõ số câu, số phút, có gì bên trong.
+- **Phòng thi:** yên tĩnh nhất trong các màn: không tranh, không tiếng hiệu, chỉ có đề, đồng hồ và nút.
+- **Ôn lại, Tiến bộ, Tài khoản:** một cột rộng, danh sách từ hiện 10 dòng, phần còn lại mở bằng một cú bấm.
 - **Quản lý:** danh sách bài lọc theo tình trạng và kỹ năng; sửa bài là một form một cột, nút Lưu dính đáy.
-- Điện thoại: năm mục điều hướng ở đáy, vào Quản lý từ Tài khoản. Máy tính: cùng năm mục trên đầu trang. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
+- **Đồ của riêng người học:** vườn từ vựng (mỗi chủ đề một chậu, không bao giờ héo), kệ sách (truyện, podcast, video đã mở), giấy khen (chỉ ghi việc đã làm thật), tủ đồ (mọi món mở sẵn, không phải mua hay cày).
+- **Đồ nghề khi học** nằm trên thanh trên: tiếng nền, tiếng hiệu, phím tắt, chế độ tập trung. Điện thoại chỉ giữ nút tiếng. Bảng chọn nhỏ trên điện thoại hiện ở đáy, không thả xuống từ nút.
+- Điện thoại: năm mục điều hướng ở đáy. Máy tính: cùng năm mục trên thanh nổi. Khi đang làm bài, ôn thẻ hoặc thi thì ẩn điều hướng.
 
 ## Trang đầu CapyUp
 
-Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt riêng: **một buổi tới trường cùng chú capybara đọc sách**. Từ màn đăng nhập trở đi vẫn là bảng xanh ở trên.
+**Một buổi tới trường cùng chú capybara đọc sách**, dành cho người chưa có tài khoản.
 
-- **Nét nhận diện:** capybara lông nâu đeo tai nghe cam; mọi khối đều có bề dày, bấm thì lún đúng bề dày đó.
-- **Màu:** nền kem `#fdf0d5`, cam `#f0914a`, nâu đất `#3a2618`, xanh lá nhạt `#9bcbab`. Nền tối là trường học ban đêm: `#23274a`, cửa sổ sáng đèn. Hai nền chọn màu riêng ở đầu `landing.module.css`.
-- **Phông:** tiêu đề và tên sách dùng Baloo 2; chữ thường vẫn Be Vietnam Pro, tiếng Anh vẫn Literata.
 - **Một mạch cuộn:** sân trường, qua cửa, ba chặng trong lớp (mỗi chặng một thẻ, máy quay đứng yên cho kịp đọc), tới tủ sách. Chữ trong lớp nằm trên thẻ đặc, không nằm trên hình đang động.
 - **Tủ sách:** ba cuốn là ba khóa thật; số bài, tên bài lấy từ `content/`. "750+" là mục tiêu người học đặt, không phải lời hứa.
 - **Cảnh 3D** (`src/components/landing/scene.ts`) tải sau khi chữ đã hiện. Máy không chạy được 3D hoặc đặt giảm chuyển động thì hiện ảnh tĩnh và ba thẻ xếp hàng. Mỗi khung hình phải vẽ xong trong 16 ms ở 1440 px; máy chậm thì tự giảm độ nét. Đổi dáng capybara, cây, mây ở `scripts/tao-hinh-3d.ts` rồi chạy lại tệp đó.
-- Điều cấm bên dưới vẫn áp dụng. Riêng trang này được dùng bóng và chuyển sắc, chỉ để tả độ dày của khối.
+- Chỉ trang đầu chạy 3D thật. Các trang bên trong dùng ảnh dựng sẵn cho nhẹ máy.
 
 ## Khi có AI
 
@@ -76,8 +95,9 @@ Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt r
 
 ## Điều cấm
 
-- Chuỗi ngày học, trái tim, điểm phạt, "bạn sắp mất…", đếm ngày đã nghỉ. Người dùng yêu cầu không ép.
-- Hàng ô số liệu ở đầu trang. Chuyển sắc, kính mờ, biểu tượng cảm xúc thay biểu tượng.
+- Chuỗi ngày học, trái tim, điểm phạt, "bạn sắp mất…", đếm ngày đã nghỉ, cây héo. Người dùng yêu cầu không ép.
+- Hàng ô số liệu ở đầu trang. Kính mờ, biểu tượng cảm xúc thay biểu tượng.
+- Tiếng hiệu hoặc hiệu ứng mà không tắt được.
 - Nói trình độ chắc nịch khi chưa đo: ghi "chưa đo". Điểm TOEIC luôn là khoảng và ghi "ước tính".
 
 ## Hướng đã chốt
@@ -94,8 +114,12 @@ Trang giới thiệu dành cho người chưa có tài khoản, có bộ mặt r
 | H-08 | Trang đầu là CapyUp: 3D dễ thương, cuộn từ sân trường vào lớp, tủ sách ba cuốn, la bàn, có nền tối | Người dùng gợi ý, Claude chọn chi tiết | 30/12/2026 |
 | H-09 | Tên trang là CapyUp | Người dùng | 30/12/2026 |
 | H-10 | Nền tối cho các trang học, dùng chung bộ lưu và nút chuyển với trang đầu CapyUp | Người dùng giao AI tự quyết | 30/12/2026 |
+| H-11 | Làm lại mọi trang bên trong cho khớp trang đầu; trang đầu giữ nguyên | Người dùng | 31/12/2026 |
+| H-12 | Có tiếng khi trả lời đúng và khi xong bài, có cảnh chuyển trang, hiệu ứng khi mở từng trang | Người dùng | 31/12/2026 |
+| H-13 | Các trang bên trong là 2D, tranh dựng bằng Blender, hiệu ứng giống trang đầu, dễ thương | Người dùng | 31/12/2026 |
+| H-14 | Làm đủ 20 tính năng giao diện đã liệt kê ở issue #85 | Người dùng | 31/12/2026 |
+| H-15 | "Lớp học của capybara" thay cho "bảng xanh, nền trắng" ở các trang bên trong; giữ chỗ trống và phông theo ngôn ngữ | Người dùng giao, Claude chọn chi tiết | 31/12/2026 |
 
 ## Chưa chốt
 
-- Ý tưởng "câu viết dở trên bảng", màu và phông (người làm chọn, chờ người dùng xem).
 - Ai là người quản lý; tạm lấy tài khoản đăng ký đầu tiên trên máy.

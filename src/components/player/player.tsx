@@ -1,10 +1,14 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { AnswerInput, AnswerResult, ClientItem, Reveal, StudyView } from "@/lib/study.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
+import { chime } from "@/lib/tieng.ts";
+import { Door, StudyBar, StudyTop } from "../khung-hoc.tsx";
 import { Dictionary, Tap } from "../reader.tsx";
+import { Art } from "../tranh.tsx";
+import { Buddy, moodOf } from "./buddy.tsx";
+import { justFinished } from "./celebrate.tsx";
 import type { SaveRef } from "./compose.tsx";
 import { Feedback } from "./feedback.tsx";
 import { Passages } from "./passage.tsx";
@@ -48,7 +52,7 @@ export function Player({ initial }: { initial: StudyView }) {
   useEffect(() => { if (reveal) continueButton.current?.focus({ preventScroll: true }); }, [reveal]);
 
   function advance(to: StudyView) {
-    if (to.status === "done") { router.refresh(); return; }
+    if (to.status === "done") { justFinished(view.id); router.refresh(); return; }
     const samePassage = !!item?.passage && item.passage.body[0] === to.item?.passage?.body[0];
     setView(to); setDraft(draftOf(to.item)); setReveal(null); setNext(null); setReview(to.item?.work?.review ?? null);
     requestAnimationFrame(() => {
@@ -78,6 +82,7 @@ export function Player({ initial }: { initial: StudyView }) {
     const result = await post<AnswerResult>("tra-loi", { position: view.position, answer: value } satisfies AnswerInput);
     if (!result) return;
     if (!result.reveal) return advance(result.next);
+    if (value.type !== "unknown" && result.reveal.correct !== null) chime(result.reveal.correct ? "dung" : "sai");
     setGaveUp(value.type === "unknown"); setReveal(result.reveal); setNext(result.next);
     if (result.reveal.review) requestAnimationFrame(() => document.getElementById("gop-y")?.scrollIntoView({ block: "start", behavior: "smooth" }));
   }
@@ -132,38 +137,38 @@ export function Player({ initial }: { initial: StudyView }) {
   }
   const talkOver = item.kind === "talk" && draft.work?.over;
 
+  const mood = moodOf(item, reveal, gaveUp);
+  const keys: [string, string][] = [["1 2 3 4", "Chọn đáp án"], ["Enter", "Trả lời, rồi sang câu sau"], ["Tab", "Đi tới nút kế tiếp"], ["?", "Mở bảng này"]];
+
   return (
     <Dictionary on={!placement}>
+      <Door />
       <div className="flex min-h-dvh flex-col">
-        <header className="border-b border-ke bg-mat">
-          <div className="khung flex min-h-16 items-center gap-4">
-            <Link href={exit} onClick={stop} className="noi inline-flex min-h-11 shrink-0 items-center" title="Bài được lưu sau mỗi câu">Dừng{!preview && <span className="hidden sm:inline">, để sau học tiếp</span>}</Link>
-            <h1 className="min-w-0 flex-1 truncate text-center text-base">{heading}</h1>
-            <span className="shrink-0 tabular-nums text-chu-phu">{placement ? `Câu ${view.position + 1}` : view.position < view.fresh ? `Câu ${view.position + 1}/${view.fresh}` : `Làm lại ${view.position - view.fresh + 1}/${view.total - view.fresh}`}</span>
-          </div>
-          <div className="h-1.5 bg-ke" role="progressbar" aria-label="Đã làm" aria-valuemin={0} aria-valuemax={placement ? placementLimit : view.total} aria-valuenow={done}>
-            <div className="h-full origin-left bg-bang transition-transform duration-300 ease-ra" style={{ transform: `scaleX(${done / (placement ? placementLimit : view.total)})` }} />
-          </div>
-        </header>
+        <StudyTop back={exit} stopLong={preview ? undefined : ", để sau học tiếp"} onStop={stop} stopHint="Bài được lưu sau mỗi câu" title={heading} keys={keys}
+          place={placement ? `Câu ${view.position + 1}` : view.position < view.fresh ? `Câu ${view.position + 1}/${view.fresh}` : `Làm lại ${view.position - view.fresh + 1}/${view.total - view.fresh}`}
+          done={done} total={placement ? placementLimit : view.total} />
 
         {showTip && view.tip ? (
           <>
-            <main className="khung max-w-3xl! flex-1 py-8 sm:py-14">
-              <h2 className="text-2xl sm:text-3xl">Trước khi làm</h2>
-              <p className="mt-4 text-lg">{view.tip.text}</p>
-              <ul className="mt-8 space-y-5">
-                {view.tip.examples.map(([en, vi]) => (
-                  <li key={en}><p lang="en" className="text-2xl leading-snug"><Tap text={en} /></p><p className="text-chu-phu">{vi}</p></li>
-                ))}
-              </ul>
+            <main className="khung max-w-4xl! flex-1 content-center py-8 sm:py-12">
+              <div className="tren-bang bang-go bang-hien px-6 pb-7 pt-6 sm:px-10 sm:pb-10 sm:pt-9">
+                <h2 className="text-2xl sm:text-3xl">Trước khi làm</h2>
+                <p className="mt-2 max-w-2xl text-lg text-white/90 sm:pr-40">{view.tip.text}</p>
+                <ul className="mt-6 space-y-5 sm:pr-44">
+                  {view.tip.examples.map(([en, vi]) => (
+                    <li key={en}><p lang="en" className="text-2xl leading-snug"><Tap text={en} /></p><p className="text-white/80">{vi}</p></li>
+                  ))}
+                </ul>
+              </div>
+              <Art name="c-giao-vien" eager className="nhay-len pointer-events-none relative z-10 -mt-24 ml-auto hidden h-60 w-auto sm:-mt-52 sm:mr-6 sm:block" />
             </main>
-            <Bar><button type="button" autoFocus className="nut nut-chinh ml-auto w-full sm:w-auto" onClick={() => setShowTip(false)}>Làm câu đầu tiên</button></Bar>
+            <StudyBar><button type="button" autoFocus className="nut nut-chinh ml-auto w-full sm:w-auto" onClick={() => setShowTip(false)}>Làm câu đầu tiên</button></StudyBar>
           </>
         ) : (
           <>
-            <main className={`khung flex-1 py-6 sm:py-10 ${wide ? "grid grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-2 lg:gap-12" : "max-w-3xl!"}`}>
-              {wide && <Passages list={passages} jump className={passages.length === 1 ? "lg:sticky lg:top-6" : ""} />}
-              <div ref={question} tabIndex={-1} key={`${item.key}-${view.position}`} className="hien min-w-0 scroll-mt-4 space-y-6 outline-none!">
+            <main className={`khung flex-1 py-6 sm:py-9 ${wide ? "grid grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-2 lg:gap-12" : "max-w-3xl!"}`}>
+              {wide && <Passages list={passages} jump className={passages.length === 1 ? "lg:sticky lg:top-28 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:-mx-5 lg:px-5 lg:pb-8" : ""} />}
+              <div ref={question} tabIndex={-1} key={`${item.key}-${view.position}`} className="cau-vao min-w-0 scroll-mt-28 space-y-6 outline-none!">
                 {item.again && <p className="font-semibold text-bang">Câu này lúc nãy chưa đúng, thử lại lần nữa.</p>}
                 <Question flush={flush} studyId={view.id} position={view.position} item={item} draft={draft} setDraft={setDraft} reveal={reveal} busy={sending || stopping || !!reveal} review={review} />
                 {view.tip?.text && !reveal && (
@@ -172,14 +177,15 @@ export function Player({ initial }: { initial: StudyView }) {
               </div>
             </main>
 
+            {!wide && <Buddy {...mood} />}
             {reveal ? (
-              <Feedback reveal={reveal} item={item} gaveUp={gaveUp} wide={wide}>
+              <Feedback reveal={reveal} item={item} gaveUp={gaveUp} wide={wide} mood={mood}>
                 <button ref={continueButton} type="button" className="nut nut-chinh w-full sm:w-auto" onClick={() => next && advance(next)}>
                   {next?.status === "done" ? "Xem kết quả" : "Câu tiếp theo"}
                 </button>
               </Feedback>
             ) : (
-              <Bar wide={wide}>
+              <StudyBar wide={wide}>
                 {error && <p role="alert" className="w-full font-semibold text-sai">{error}</p>}
                 {composing ? (
                   <>
@@ -204,19 +210,11 @@ export function Player({ initial }: { initial: StudyView }) {
                     </button>
                   </>
                 )}
-              </Bar>
+              </StudyBar>
             )}
           </>
         )}
       </div>
     </Dictionary>
-  );
-}
-
-function Bar({ wide, children }: { wide?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="sticky bottom-0 z-10 border-t border-ke bg-mat pb-[env(safe-area-inset-bottom)] shadow-day">
-      <div className={`khung flex flex-wrap items-center gap-3 py-3 ${wide ? "" : "max-w-3xl!"}`}>{children}</div>
-    </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { DayActivity } from "@/lib/stats.ts";
 
@@ -34,11 +34,11 @@ function levelOf(questions: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 const CELL_STYLE: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "border-ke bg-nen",
-  1: "border-bang/30 bg-bang/20",
-  2: "border-bang/50 bg-bang/45",
-  3: "border-bang/80 bg-bang/75",
-  4: "border-bang-dam bg-bang",
+  0: "bg-nen shadow-[inset_0_0_0_2px_var(--color-ke)]",
+  1: "bg-bang/25",
+  2: "bg-bang/50",
+  3: "bg-bang/75",
+  4: "bg-bang",
 };
 
 /**
@@ -79,25 +79,25 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
   });
 
   return (
-    <div className="rounded-khoi border border-ke bg-mat">
-      <div className="p-4 sm:p-5">
+    <div className="grid items-start gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+      <div className="min-w-0">
         <div ref={scrollerRef} className="overflow-x-auto px-1 pb-1">
           <div className="inline-block min-w-full">
             <div className="mb-1.5 flex items-center gap-1 pl-7 text-xs text-chu-phu tabular-nums" aria-hidden>
               {weeks.map((_, i) => (
-                <span key={i} className="w-11 shrink-0 text-left sm:w-9">{monthLabels[i]}</span>
+                <span key={i} className="w-11 shrink-0 text-left sm:w-10">{monthLabels[i]}</span>
               ))}
             </div>
             <div className="flex gap-1">
               <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-xs text-chu-phu" aria-hidden>
                 {WEEKDAYS.map((w, idx) => (
-                  <span key={w} className="flex h-11 items-center sm:h-9">{idx % 2 === 0 ? w : ""}</span>
+                  <span key={w} className="flex h-11 items-center sm:h-10">{idx % 2 === 0 ? w : ""}</span>
                 ))}
               </div>
               {weeks.map((col, wIdx) => (
                 <div key={wIdx} className="flex flex-col gap-1">
                   {col.map((cell, rIdx) => {
-                    if (!cell) return <span key={rIdx} className="size-11 sm:size-9" aria-hidden />;
+                    if (!cell) return <span key={rIdx} className="size-11 sm:size-10" aria-hidden />;
                     const lvl = levelOf(cell.questions);
                     const active = cell.day === selected?.day;
                     const label = cell.questions > 0
@@ -111,7 +111,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
                         aria-pressed={active}
                         title={label}
                         onClick={() => setPicked(cell.day)}
-                        className={`size-11 rounded-[4px] border transition-colors sm:size-9 ${CELL_STYLE[lvl]} ${active ? "ring-2 ring-chu ring-offset-1" : "hover:border-bang"}`}
+                        className={`size-11 rounded-[12px] transition-colors sm:size-10 ${CELL_STYLE[lvl]} ${active ? "ring-2 ring-chu ring-offset-1" : "hover:brightness-95"}`}
                       />
                     );
                   })}
@@ -126,7 +126,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
           <span className="inline-flex items-center gap-1.5" aria-hidden>
             <span>Ít</span>
             {([0, 1, 2, 3, 4] as const).map((lvl) => (
-              <span key={lvl} className={`inline-block size-3.5 rounded-[3px] border ${CELL_STYLE[lvl]}`} />
+              <span key={lvl} className={`inline-block size-3.5 rounded-[4px] ${CELL_STYLE[lvl]}`} />
             ))}
             <span>Nhiều</span>
           </span>
@@ -134,9 +134,9 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
       </div>
 
       {selected && (
-        <div role="region" aria-label="Chi tiết ngày đã chọn" className="border-t border-ke p-4 sm:p-5">
+        <div role="region" aria-label="Chi tiết ngày đã chọn" className="hop p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h3 className="text-base font-bold tabular-nums">Ngày {formatViDay(selected.day)}</h3>
+            <h3 className="text-xl tabular-nums">Ngày {formatViDay(selected.day)}</h3>
             {selected.questions > 0 && (
               <p className="text-sm text-chu-phu tabular-nums">
                 {selected.questions} câu
@@ -149,7 +149,7 @@ export function Calendar90({ days }: { days: DayActivity[] }) {
             <ul className="danh-sach mt-2">
               {selected.sessions.map((s) => (
                 <li key={s.id}>
-                  <Link href={s.href} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 hover:bg-bang-nhat">
+                  <Link href={s.href} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-o px-2 py-2.5 hover:bg-cam-nhat">
                     <span className="font-semibold">{s.title}</span>
                     <span className="text-sm text-chu-phu tabular-nums">
                       {s.questions} câu{s.graded > 0 ? `, đúng ${s.right}/${s.graded}` : ""}

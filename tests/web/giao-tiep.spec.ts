@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./chung.ts";
+import { overflow, signUp } from "./chung.ts";
 
 test("Trang Giao tiếp hiển thị 20 tình huống, cụm từ và thành ngữ gọn ở mọi khổ màn", async ({ page }) => {
   await signUp(page);
@@ -25,8 +25,8 @@ test("Trang Giao tiếp hiển thị 20 tình huống, cụm từ và thành ng�
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang tab tình huống ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang tab tình huống ở ${width}px`).toBe(false);
   }
 
   // Tab Cụm từ đi cùng nhau
@@ -42,7 +42,7 @@ test("Trang Giao tiếp hiển thị 20 tình huống, cụm từ và thành ng�
 
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    expect(overflow, `tràn ngang tab thành ngữ ở ${width}px`).toBe(false);
+    const wide = (await overflow(page)) > 0;
+    expect(wide, `tràn ngang tab thành ngữ ở ${width}px`).toBe(false);
   }
 });

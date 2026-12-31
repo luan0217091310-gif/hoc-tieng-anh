@@ -103,7 +103,7 @@ function WordPanel({ picked, close, pick }: { picked: Picked; close: () => void;
                 </>
               ) : <p lang="en" className="text-2xl font-semibold">{picked.word}</p>}
           </div>
-          <button type="button" onClick={close} aria-label="Đóng" className="nut nut-vien size-11 p-0!"><Icon name="cross" /></button>
+          <button type="button" onClick={close} aria-label="Đóng" className="nut nut-vien nut-tron shrink-0"><Icon name="cross" /></button>
         </div>
         {error && <p role="alert">{error}</p>}
         {!picked.word || error ? (

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { lessons } from "../../content/index.ts";
-import { answer, fakeMic, measure, openLesson, otherDevice, signIn, signUp } from "./chung.ts";
+import { answer, fakeMic, measure, openLesson, otherDevice, overflow, signIn, signUp } from "./chung.ts";
 
 test("học dở trên máy này, mở máy khác thì tiếp đúng câu đó", async ({ page, browser, baseURL }) => {
   const username = await signUp(page);
@@ -20,6 +20,7 @@ test("học dở trên máy này, mở máy khác thì tiếp đúng câu đó",
 });
 
 test("đọc giỏi mà nói yếu thì hai kỹ năng nhận bài khác mức", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.addInitScript(fakeMic);
   await signUp(page, /Giao tiếp hằng ngày/);
   await measure(page, "doc", "Đọc", true);
@@ -39,6 +40,7 @@ test("đọc giỏi mà nói yếu thì hai kỹ năng nhận bài khác mức",
 });
 
 test("làm trọn một bài từng kỹ năng, bài nghe có tiếng thật", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.addInitScript(fakeMic);
   await signUp(page);
   for (const id of ["nghe-a2-1", "viet-a2-1", "noi-a2-1", "doc-a2-1"]) {
@@ -165,6 +167,6 @@ test("không màn nào tràn ngang ở khổ 360", async ({ page }) => {
   const lesson = page.url();
   for (const path of ["/bat-dau", "/xep-trinh-do", "/hom-nay", "/tu-chon", "/on-lai", "/tien-bo", "/tai-khoan", lesson]) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });

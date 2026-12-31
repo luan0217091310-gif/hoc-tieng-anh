@@ -70,7 +70,7 @@ export function SpeechInput({ heard, onHeard, disabled, skippable = true }: { he
 
   if (state !== "ok")
     return (
-      <p className="rounded-khoi border border-ke bg-mat p-4">
+      <p className="giay p-4">
         {state === "insecure"
           ? "Trình duyệt chỉ cho dùng micro khi địa chỉ trang bắt đầu bằng https, hoặc mở ngay trên máy đang chạy trang."
           : "Trình duyệt này chưa chuyển được giọng nói thành chữ. Mở trang bằng Chrome, Edge hoặc Safari để luyện nói."}{" "}
@@ -79,10 +79,10 @@ export function SpeechInput({ heard, onHeard, disabled, skippable = true }: { he
     );
 
   return (
-    <div className="rounded-khoi border border-ke bg-mat p-4">
+    <div className="giay p-4">
       <div className="flex items-center gap-4">
         <button type="button" disabled={disabled} onClick={() => (listening ? stop() : start())}
-          className={`nut size-16 rounded-full p-0! ${listening ? "bg-sai text-white" : "nut-chinh"}`} aria-label={listening ? "Nói xong" : heard.length ? "Nói lại" : "Bắt đầu nói"}>
+          className={`nut nut-tron size-18! shrink-0 ${listening ? "nut-thu" : "nut-chinh"}`} aria-label={listening ? "Nói xong" : heard.length ? "Nói lại" : "Bắt đầu nói"}>
           <Icon name={listening ? "stop" : "mic"} className={`size-7 ${listening ? "nhip" : ""}`} />
         </button>
         <div className="min-w-0 flex-1" aria-live="polite">

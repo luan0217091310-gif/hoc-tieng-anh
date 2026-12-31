@@ -64,6 +64,17 @@ export const getLessons = async (): Promise<LessonInfo[]> =>
     WHERE status = 'published' AND id NOT LIKE 'np-%' AND (test_set IS NULL OR test_set = 'luyen') ORDER BY position`))
     .map(({ id, skill, level, topic, title, hook, part }) => ({ id, skill, level, topic, title, hook, part }));
 
+/** Phút ước lượng cho một câu mỗi dạng, dùng để xếp buổi học. Chưa đo trên người học thật, nên màn hình luôn ghi "chừng". */
+const MINUTES: Record<Item["kind"], number> = { choice: 0.5, order: 0.6, hear: 0.5, write: 0.8, dictation: 0.9, read: 0.8, say: 0.8, speak: 1.6, talk: 3, compose: 6 };
+export async function lessonMinutes(ids: string[]): Promise<Map<string, number>> {
+  if (!ids.length) return new Map();
+  const rows = await all<{ id: string; kind: Item["kind"]; n: number }>(`SELECT lesson_id AS id, json_extract(data, '$.kind') AS kind, COUNT(*) AS n FROM items
+    WHERE status = 'published' AND lesson_id IN (${ids.map(() => "?").join(",")}) GROUP BY 1, 2`, ids);
+  const sum = new Map<string, number>();
+  for (const r of rows) sum.set(r.id, (sum.get(r.id) ?? 1) + r.n * (MINUTES[r.kind] ?? 1));
+  return new Map([...sum].map(([id, m]) => [id, Math.max(2, Math.round(m))]));
+}
+
 /** `graded` là false khi bài chỉ có phần viết, nói tự do và không có AI để chấm. */
 export type FinishedLesson = Finished & { title: string; at: number; studyId: string; graded: boolean };
 

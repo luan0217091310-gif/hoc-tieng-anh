@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { overflow } from "./chung.ts";
 
 test("trang đầu: cuộn vào lớp, mở sách bằng bàn phím, sang tạo tài khoản", async ({ page }) => {
   await page.goto("/");
@@ -67,7 +68,7 @@ test.describe("máy đặt giảm chuyển động", () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       for (const name of ["Lộ trình cá nhân hóa", "Câu sai tự động quay lại", "Học linh hoạt 15 phút/ngày", "Tủ sách khóa học"]) await expect(page.getByRole("heading", { name })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `khổ ${width}`).toBeLessThanOrEqual(0);
+      expect(await overflow(page), `khổ ${width}`).toBeLessThanOrEqual(0);
     }
     expect(models).toEqual([]);
   });

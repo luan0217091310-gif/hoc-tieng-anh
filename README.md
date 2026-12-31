@@ -33,6 +33,9 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Podcast | 12 tập tự viết, có lời thoại và câu hỏi |
 | Từ và ngữ pháp | Bài theo trình độ và chủ đề, thẻ ôn có nhắc từ sắp quên |
 | TOEIC | Luyện từng phần; đề rút gọn 50 câu, hai đề đầy đủ 200 câu, hai đề Nói 11 câu, hai đề Viết 8 câu |
+| Quanh lớp học | Tìm nhanh (Ctrl K), buổi học 5, 10 hoặc 20 phút, chế độ tập trung, bảng phím tắt (?), tiếng nền, cỡ chữ và màu giấy khi đọc, podcast phát tiếp khi sang trang khác |
+| Của bạn | Vườn từ vựng, kệ sách đã đọc, giấy khen tải về được, tủ đồ cho capybara; so bản thu cũ với bản mới, bản thu chỉ nằm trên máy |
+| Khi mất mạng | Ở trang Ôn lại bấm mang thẻ theo: ôn được 7 ngày, có mạng lại thì tự cập nhật lịch ôn. Cần mở trang bằng `https` hoặc ngay trên máy đang chạy trang |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
 Tất cả có 333 bài, 1.550 câu và 72 câu đo trình độ. Mỗi loại đề mới có một đề, thi lại sẽ gặp câu cũ.

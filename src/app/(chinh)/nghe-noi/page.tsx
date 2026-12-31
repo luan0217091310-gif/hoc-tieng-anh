@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { practiceSets } from "@content/nghe-noi/index.ts";
 import { LEVELS, type Level } from "@content/types.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
@@ -7,6 +7,7 @@ import { TOPIC_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getPlaces, type Mode, type Place } from "@/lib/practice.ts";
 import { getAbilities, getFinished, isLevel } from "@/lib/study.ts";
+import { Art, PageHead } from "@/components/tranh.tsx";
 
 export const metadata = { title: "Chép chính tả và nói theo" };
 
@@ -23,26 +24,25 @@ export default async function Practice({ searchParams }: PageProps<"/nghe-noi">)
   const verb = (place: Place | undefined, total: number) => (place?.position && place.position < total ? "tiếp" : "");
 
   return (
-    <div className="khung pt-8">
-      <h1 className="text-3xl">Chép chính&nbsp;tả và nói&nbsp;theo</h1>
-      <p className="mt-2 max-w-2xl">Mỗi bộ sáu câu, dùng được hai cách. Nên chép trước cho quen tai, rồi nói theo chính những câu đó.</p>
+    <div className="khung">
+      <PageHead title={<>Chép chính&nbsp;tả và nói&nbsp;theo</>} art="c-nghe" wall="xanh">Mỗi bộ sáu câu, dùng được hai cách. Nên chép trước cho quen tai, rồi nói theo chính những câu đó.</PageHead>
       <div className="mt-6">
         <Filter label="Trình độ" options={LEVELS.map((l): FilterChoice => [l === fit ? `${l}, vừa sức` : l, `/nghe-noi?muc=${l}`, l === level])} />
       </div>
-      <ul className="danh-sach mt-6">
+      <ul className="chia-the mt-8 grid gap-6 md:grid-cols-2">
         {sets.map((s) => {
           const place = (mode: Mode) => places.get(`${s.id}/${mode}`);
           const states = [stateOf("Chép", place("chep"), s.lines.length), stateOf("Nói theo", place("noi"), s.lines.length)].filter(Boolean);
           return (
-            <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-              <div className="min-w-0 flex-1 basis-60">
-                <h2 className="text-base leading-snug">{s.title}</h2>
-                <p className="text-chu-phu">{TOPIC_NAME[s.topic]}. {states.length ? `${states.join(". ")}.` : "Chưa làm."}</p>
+            <li key={s.id} className="giay flex flex-col gap-4 px-5 py-5 sm:px-6">
+              <div className="flex-1">
+                <h2 className="text-xl leading-snug">{s.title}</h2>
+                <p className="mt-1 text-chu-phu">{TOPIC_NAME[s.topic]}. {states.length ? `${states.join(". ")}.` : "Chưa làm."}</p>
               </div>
-              <div className="flex gap-3">
-                <Link href={`/nghe-noi/${s.id}/chep`} className="nut nut-vien" aria-label={`Chép chính tả: ${s.title}`}>Chép {verb(place("chep"), s.lines.length)}</Link>
+              <div className="grid grid-cols-2 gap-3">
+                <Link href={`/nghe-noi/${s.id}/chep`} className="nut nut-vien justify-start! gap-3 px-3!" aria-label={`Chép chính tả: ${s.title}`}><Art name="o-viet" className="h-9 w-10 object-contain" />Chép {verb(place("chep"), s.lines.length)}</Link>
                 {/* Tải lại cả trang để trình duyệt cho bộ chấm giọng chạy nhiều luồng, xem next.config.ts. */}
-                <a href={`/nghe-noi/${s.id}/noi`} className="nut nut-vien" aria-label={`Nói theo: ${s.title}`}>Nói {verb(place("noi"), s.lines.length) || "theo"}</a>
+                <a href={`/nghe-noi/${s.id}/noi`} className="nut nut-vien justify-start! gap-3 px-3!" aria-label={`Nói theo: ${s.title}`}><Art name="o-noi" className="h-9 w-10 object-contain" />Nói {verb(place("noi"), s.lines.length) || "theo"}</a>
               </div>
             </li>
           );

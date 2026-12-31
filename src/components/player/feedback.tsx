@@ -1,7 +1,9 @@
 import type { ClientItem, Reveal } from "@/lib/study.ts";
 import { Tap } from "../reader.tsx";
 import { Icon } from "../ui.tsx";
+import { StudyBar } from "../khung-hoc.tsx";
 import { hasSound, SoundButton } from "./audio.tsx";
+import { BarBuddy, type Mood } from "./buddy.tsx";
 
 export const isOpenKind = (item: ClientItem) => item.kind === "speak" || item.kind === "compose" || item.kind === "talk";
 
@@ -21,18 +23,18 @@ function titleOf(reveal: Reveal, item: ClientItem, gaveUp: boolean) {
   return reveal.correct ? "Đúng" : reveal.near ? "Chưa đúng, chỉ còn lệch một chữ" : "Chưa đúng";
 }
 
-export function Feedback({ reveal, item, gaveUp, wide, children }: { reveal: Reveal; item: ClientItem; gaveUp: boolean; wide: boolean; children: React.ReactNode }) {
+export function Feedback({ reveal, item, gaveUp, wide, mood, children }: { reveal: Reveal; item: ClientItem; gaveUp: boolean; wide: boolean; mood: Mood; children: React.ReactNode }) {
   const open = isOpenKind(item);
   const neutral = reveal.correct === null || gaveUp;
   const others = open ? [] : (reveal.answers ?? []).slice(1, 4);
   const picking = item.kind === "choice" || item.kind === "hear";
   const showAnswer = !open && item.kind !== "read" && reveal.answers && !(picking && reveal.correct);
   return (
-    <div className={`hien sticky bottom-0 z-10 border-t-4 bg-mat pb-[env(safe-area-inset-bottom)] shadow-day ${neutral ? "border-bang" : reveal.correct ? "border-dung" : "border-sai"}`}>
-      <div className={`khung flex flex-col gap-4 py-4 sm:flex-row sm:items-end sm:gap-8 ${wide ? "" : "max-w-3xl!"}`}>
+    <StudyBar wide={wide} tone={neutral ? "thuong" : reveal.correct ? "dung" : "sai"} className="hien relative flex-col items-stretch! gap-4 py-4! sm:flex-row sm:items-end! sm:gap-8">
+      <BarBuddy {...mood} always={wide} />
         <div className="max-h-[42dvh] min-w-0 flex-1 space-y-2 overflow-y-auto" aria-live="polite">
-          <p className={`flex items-center gap-2 text-lg font-bold ${neutral ? "text-bang" : reveal.correct ? "text-dung" : "text-sai"}`}>
-            {!neutral && <Icon name={reveal.correct ? "check" : "cross"} className="size-6" />}{titleOf(reveal, item, gaveUp)}
+          <p className={`flex items-center gap-2 font-to text-2xl font-extrabold ${neutral ? "text-bang" : reveal.correct ? "text-dung" : "text-sai"}`}>
+            {!neutral && <Icon name={reveal.correct ? "check" : "cross"} className="size-7" />}{titleOf(reveal, item, gaveUp)}
           </p>
           {showAnswer && (
             <p lang="en" className="text-xl leading-snug">
@@ -54,7 +56,6 @@ export function Feedback({ reveal, item, gaveUp, wide, children }: { reveal: Rev
           )}
         </div>
         {children}
-      </div>
-    </div>
+    </StudyBar>
   );
 }

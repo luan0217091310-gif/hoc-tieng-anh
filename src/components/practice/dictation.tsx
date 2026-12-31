@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { DiffPart } from "@/lib/compare.ts";
 import type { DictationLine, DictationResult } from "@/lib/practice.ts";
 import { SoundPlayer } from "../player/audio.tsx";
+import { justFinished } from "../player/celebrate.tsx";
+import { BarBuddy, Buddy, type Mood } from "../player/buddy.tsx";
 import { Icon } from "../ui.tsx";
+import { chime } from "@/lib/tieng.ts";
 import { Bar, Frame, post } from "./frame.tsx";
 
 /** Câu đúng, tô ngay tại chỗ nghe sai: chữ bạn viết bị gạch ngang, chữ bỏ sót nằm trong chỗ trống. */
@@ -54,34 +57,35 @@ export function Dictation({ setId, title, lines, start }: { setId: string; title
     setSending(false);
     if ("error" in reply) return setError(reply.error);
     setGaveUp(!value); setResult(reply.data);
+    if (value) chime(reply.data.score === 1 ? "dung" : "sai");
   }
   function go(to: number) {
-    if (to >= lines.length) return router.refresh();
+    if (to >= lines.length) { justFinished(`${setId}-chep`); return router.refresh(); }
     setAt(to); setText(""); setResult(null); setError(undefined);
     window.scrollTo(0, 0);
     requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
   }
   const all = result && result.score === 1;
+  const mood: Mood = !result ? { art: "c-nghe", move: "ngoi-vao" } : gaveUp ? { art: "c-doc", move: "ngoi-vao" } : all ? { art: "c-dung", move: "gat-dau" } : { art: "c-thu-lai", move: "nghieng-dau" };
 
   return (
     <Frame title={title} at={at} total={lines.length} bar={result ? (
-      <div className={`hien sticky bottom-0 z-10 border-t-4 bg-mat pb-[env(safe-area-inset-bottom)] shadow-day ${gaveUp ? "border-bang" : all ? "border-dung" : "border-sai"}`}>
-        <div className="khung flex max-w-3xl! flex-col gap-4 py-4">
-          <div className="max-h-[48dvh] space-y-2 overflow-y-auto" aria-live="polite">
-            <p className={`flex items-center gap-2 text-lg font-bold ${gaveUp ? "text-bang" : all ? "text-dung" : "text-sai"}`}>
-              {!gaveUp && <Icon name={all ? "check" : "cross"} className="size-6" />}{gaveUp ? "Câu đúng đây" : all ? "Đúng cả câu" : `Đúng ${result.right} trên ${result.total} từ`}
-            </p>
-            <p lang="en" className="text-xl leading-relaxed">{gaveUp ? result.parts.map((p) => (p.kind === "extra" ? "" : p.text)).join(" ") : <Marked parts={result.parts} />}</p>
-            {!gaveUp && <Legend parts={result.parts} />}
-            <p>{result.vi}</p>
-            <p className="text-chu-phu">{result.note}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {!all && <button type="button" className="nut nut-vien flex-1 sm:flex-none" onClick={() => { setResult(null); if (gaveUp) setText(""); requestAnimationFrame(() => input.current?.focus()); }}>Chép lại</button>}
-            <button ref={next} type="button" className="nut nut-chinh ml-auto flex-1 sm:flex-none" onClick={() => go(at + 1)}>{at + 1 < lines.length ? "Câu tiếp theo" : "Xem kết quả"}</button>
-          </div>
+      <Bar tone={gaveUp ? "thuong" : all ? "dung" : "sai"} className="hien relative flex-col items-stretch! gap-4 py-4!">
+        <BarBuddy {...mood} />
+        <div className="max-h-[42dvh] space-y-2 overflow-y-auto" aria-live="polite">
+          <p className={`flex items-center gap-2 font-to text-2xl font-extrabold ${gaveUp ? "text-bang" : all ? "text-dung" : "text-sai"}`}>
+            {!gaveUp && <Icon name={all ? "check" : "cross"} className="size-7" />}{gaveUp ? "Câu đúng đây" : all ? "Đúng cả câu" : `Đúng ${result.right} trên ${result.total} từ`}
+          </p>
+          <p lang="en" className="text-xl leading-relaxed">{gaveUp ? result.parts.map((p) => (p.kind === "extra" ? "" : p.text)).join(" ") : <Marked parts={result.parts} />}</p>
+          {!gaveUp && <Legend parts={result.parts} />}
+          <p>{result.vi}</p>
+          <p className="text-chu-phu">{result.note}</p>
         </div>
-      </div>
+        <div className="flex flex-wrap gap-3">
+          {!all && <button type="button" className="nut nut-vien flex-1 sm:flex-none" onClick={() => { setResult(null); if (gaveUp) setText(""); requestAnimationFrame(() => input.current?.focus()); }}>Chép lại</button>}
+          <button ref={next} type="button" className="nut nut-chinh ml-auto flex-1 sm:flex-none" onClick={() => go(at + 1)}>{at + 1 < lines.length ? "Câu tiếp theo" : "Xem kết quả"}</button>
+        </div>
+      </Bar>
     ) : (
       <Bar>
         {error && <p role="alert" className="w-full font-semibold text-sai">{error}</p>}
@@ -89,16 +93,17 @@ export function Dictation({ setId, title, lines, start }: { setId: string; title
         <button type="button" className="nut nut-chinh ml-auto min-w-36" disabled={!typed || sending} onClick={() => void check(text)}>{sending ? "Đang gửi…" : "Kiểm tra"}</button>
       </Bar>
     )}>
-      <main key={at} className="hien khung max-w-3xl! flex-1 space-y-6 py-6 sm:py-10">
-        <h2 className="text-lg">Nghe rồi chép lại nguyên câu. Nghe bao nhiêu lần cũng được.</h2>
+      <main key={at} className="cau-vao khung max-w-3xl! flex-1 space-y-6 pb-28 pt-6 sm:pt-10">
+        <h2 className="text-xl sm:text-2xl">Nghe rồi chép lại nguyên câu. Nghe bao nhiêu lần cũng được.</h2>
         <SoundPlayer sound={line.sound} label="Nghe câu này" />
         <label className="block">
           <span className="mb-1 flex justify-between gap-4 font-semibold">Bạn nghe được<span className="font-normal tabular-nums text-chu-phu">{typed}/{line.words} từ</span></span>
           <textarea ref={input} lang="en" rows={3} maxLength={600} value={text} readOnly={sending || !!result} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); if (typed) void check(text); } }}
-            autoCapitalize="sentences" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" className="resize-none text-lg!" />
+            autoCapitalize="sentences" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done" className="resize-none text-xl!" />
         </label>
       </main>
+      <Buddy {...mood} />
     </Frame>
   );
 }

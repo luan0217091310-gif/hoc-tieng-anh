@@ -10,7 +10,7 @@ test("lọc tập, nghe, tua, mở lời thoại, tra từ, nghe tiếp và làm
   await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("Đi lại");
   await page.getByRole("button", { name: "Lọc tập" }).click();
   await page.getByRole("link", { name: /The Bag on the Bus/ }).click();
-  const e = episodes[0], audio = page.locator("article audio");
+  const e = episodes[0], audio = page.locator("audio");
   await expect(audio).toHaveCount(1);
   const html = await page.content();
   expect(html).not.toContain(e.script[0][1]);
@@ -47,4 +47,17 @@ test("lọc tập, nghe, tua, mở lời thoại, tra từ, nghe tiếp và làm
     await btn(i === 4 ? "Xem kết quả" : "Câu tiếp theo").click();
   }
   await expect(page.getByText("Bạn trả lời đúng 5 trên 5 câu.")).toBeVisible();
+
+  // Rời trang thì podcast vẫn phát, có thanh nhỏ để dừng và quay lại; đóng thanh thì hết hẳn.
+  await btn("Nghe").click();
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(false);
+  await page.getByRole("link", { name: "Tất cả podcast" }).click();
+  await page.waitForURL("**/podcast");
+  const bar = page.getByRole("region", { name: "Podcast đang nghe" });
+  await expect(bar.getByText(e.title)).toBeVisible();
+  expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(false);
+  await bar.getByRole("button", { name: "Dừng podcast" }).click();
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
+  await bar.getByRole("button", { name: "Cất podcast" }).click();
+  await expect(audio).toHaveCount(0);
 });

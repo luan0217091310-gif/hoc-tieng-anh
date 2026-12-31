@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { LEVELS, SKILLS } from "@content/types.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { DraftForm } from "@/components/admin/draft-form.tsx";
 import { Submit } from "@/components/submit.tsx";
+import { Empty, PageHead } from "@/components/tranh.tsx";
 import { setStatusAction } from "@/lib/actions.ts";
 import { isStatus, listLessons, requireAdmin, type Status } from "@/lib/admin.ts";
 import { aiReady } from "@/lib/ai.ts";
@@ -26,14 +27,13 @@ export default async function Manage({ searchParams }: PageProps<"/quan-ly">) {
   };
 
   return (
-    <div className="khung pt-8">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h1 className="mr-auto text-3xl">Quản lý bài học</h1>
-        <Link href="/quan-ly/nguoi-hoc" className="noi inline-flex min-h-11 items-center">Người học</Link>
+    <div className="khung">
+      <PageHead title="Quản lý bài học" art="c-giao-vien" wall="xanh" actions={<>
         <Link href="/quan-ly/bai/moi" className="nut nut-chinh">Thêm bài mới</Link>
-      </div>
+        <Link href="/quan-ly/nguoi-hoc" className="nut nut-vien">Người học</Link>
+      </>}>Bài mới nằm ở mục Chờ duyệt, người học chưa thấy cho tới khi bạn duyệt.</PageHead>
 
-      <details className="mt-6 rounded-khoi border border-ke bg-mat px-5 py-2">
+      <details className="mt-6 giay px-5 py-2">
         <summary className="noi inline-flex min-h-11 items-center">Nhờ AI soạn bài nháp</summary>
         {aiReady() ? <DraftForm /> : <p className="pb-4">Trang chưa nối với AI. Người cài đặt trang làm theo phần “Bật AI” trong README, rồi mở lại trang này.</p>}
       </details>
@@ -43,15 +43,15 @@ export default async function Manage({ searchParams }: PageProps<"/quan-ly">) {
         <Filter label="Kỹ năng" options={[["Tất cả", link({ kynang: undefined }), !skill], ...SKILLS.map((s): FilterChoice => [SKILL_NAME[s], link({ kynang: s }), s === skill])]} />
       </div>
 
-      {shown.length === 0 ? <p className="mt-10 text-lg">{status === "draft" ? "Không có bài nào chờ duyệt. Bài mới thêm sẽ nằm ở đây cho tới khi bạn duyệt." : "Không có bài nào ở mục này."}</p> : (
+      {shown.length === 0 ? <div className="mt-10"><Empty title="Trống">{status === "draft" ? "Không có bài nào chờ duyệt. Bài mới thêm sẽ nằm ở đây cho tới khi bạn duyệt." : "Không có bài nào ở mục này."}</Empty></div> : (
         LEVELS.filter((lv) => shown.some((l) => l.level === lv)).map((lv) => (
-          <section key={lv} className="mt-10">
-            <h2 className="text-xl">{lv}</h2>
+          <section key={lv} className="giay to-giay mt-9">
+            <h2 className="text-2xl">{lv}</h2>
             <ul className="danh-sach mt-1">
               {shown.filter((l) => l.level === lv).map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                   <div className="min-w-0 flex-1 basis-60">
-                    <p className="font-semibold">{l.title}</p>
+                    <p className="text-lg font-semibold">{l.title}</p>
                     <p className="text-chu-phu">{SKILL_NAME[l.skill]}, {TOPIC_NAME[l.topic].toLowerCase()}, {l.items} câu{l.set && l.set !== "luyen" ? `. ${SET_NAME[l.set]}` : l.part ? `. Luyện ${PART_NAME[l.part]}` : ""}{l.source === "added" ? ". Bài thêm" : l.source === "edited" ? ". Đã sửa" : ""}</p>
                   </div>
                   <div className="flex gap-3">

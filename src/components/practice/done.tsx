@@ -1,9 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import type { PracticeSet } from "@content/nghe-noi/types.ts";
 import { restartPracticeAction } from "@/lib/actions.ts";
 import type { LineResult, Mode } from "@/lib/practice.ts";
 import { soundIpa, soundTip } from "@/lib/sound-names.ts";
+import { Board } from "../bang.tsx";
+import { Celebrate } from "../player/celebrate.tsx";
 import { Submit } from "../submit.tsx";
+import { Paper } from "../tranh.tsx";
 
 const percent = (score: number) => `${Math.round(score * 100)}%`;
 
@@ -18,27 +21,27 @@ export function Done({ set, mode, lines }: { set: PracticeSet; mode: Mode; lines
   const state = (l: LineResult | null) => (l?.score == null ? (mode === "noi" ? "Chưa chấm" : "Chưa làm") : mode === "chep" ? (l.score === 1 ? "Đúng cả câu" : `Đúng ${percent(l.score)}`) : `Khoảng ${Math.round(l.score * 100)} điểm`);
 
   return (
-    <main className="khung max-w-3xl! py-10 sm:py-16">
-      <p className="text-chu-phu">{mode === "chep" ? "Chép chính tả" : "Nói theo"}: {set.title}</p>
-      <h1 className="text-3xl">{heading}</h1>
+    <main className="pb-20">
+      <Celebrate id={`${set.id}-${mode}`} score={mode === "chep" && scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : undefined} />
+      <Board title={heading} dots={mode === "chep" ? [whole, set.lines.length] : undefined} actions={<>
+        {/* Màn nói theo cần tải lại cả trang để trình duyệt cho chạy nhiều luồng, xem next.config.ts. */}
+        {mode === "chep" ? <a href={`/nghe-noi/${set.id}/noi`} className="nut nut-phan nut-to">Nói theo bộ này</a> : <Link href="/nghe-noi" className="nut nut-phan nut-to">Chọn bộ khác</Link>}
+        <form action={restartPracticeAction} className="contents">
+          <input type="hidden" name="set" value={set.id} /><input type="hidden" name="mode" value={mode} />
+          <Submit className="min-h-12 font-semibold text-white underline underline-offset-4">Làm lại từ đầu</Submit>
+        </form>
+        {mode === "chep" && <Link href="/nghe-noi" className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">Chọn bộ khác</Link>}
+      </>}>{mode === "chep" ? "Chép chính tả" : "Nói theo"}: {set.title}</Board>
+      <div className="khung max-w-4xl! space-y-12 pt-14">
       {weak.length > 0 && (
-        <section className="mt-6">
-          <h2 className="text-xl">Âm nên luyện thêm</h2>
+        <Paper title="Âm nên luyện thêm" art="o-loa">
           <ul className="danh-sach mt-1">
             {weak.map(([s, n]) => <li key={s} className="grid gap-x-6 py-3 sm:grid-cols-[9rem_minmax(0,1fr)]"><span className="font-semibold"><span className="text-xl">/{soundIpa(s)}/</span> <span className="whitespace-nowrap font-normal text-chu-phu">ở {n} câu</span></span><span>{soundTip(s)}</span></li>)}
           </ul>
-        </section>
+          <Link href="/phat-am" className="noi mt-3 inline-flex min-h-11 items-center">Xem cách đặt lưỡi ở bảng 44 âm</Link>
+        </Paper>
       )}
-      <div className="mt-8 flex flex-wrap gap-3">
-        {/* Màn nói theo cần tải lại cả trang để trình duyệt cho chạy nhiều luồng, xem next.config.ts. */}
-        {mode === "chep" ? <a href={`/nghe-noi/${set.id}/noi`} className="nut nut-chinh">Nói theo bộ này</a> : <Link href="/nghe-noi" className="nut nut-chinh">Chọn bộ khác</Link>}
-        <form action={restartPracticeAction} className="contents">
-          <input type="hidden" name="set" value={set.id} /><input type="hidden" name="mode" value={mode} />
-          <Submit className="nut nut-vien">Làm lại từ đầu</Submit>
-        </form>
-        {mode === "chep" && <Link href="/nghe-noi" className="noi inline-flex min-h-12 items-center px-2">Chọn bộ khác</Link>}
-      </div>
-      <h2 className="mt-10 text-xl">Cả bộ câu</h2>
+      <Paper title="Cả bộ câu" art="o-nghe">
       <ul className="danh-sach mt-1">
         {set.lines.map(([en, vi], i) => (
           <li key={i} className="grid gap-x-6 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -47,6 +50,8 @@ export function Done({ set, mode, lines }: { set: PracticeSet; mode: Mode; lines
           </li>
         ))}
       </ul>
+      </Paper>
+      </div>
     </main>
   );
 }

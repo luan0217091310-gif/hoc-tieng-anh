@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { SKILLS } from "@content/types.ts";
 import { grammar, lessonId } from "@content/ngu-phap/index.ts";
 import { StartPlacement } from "@/components/start.tsx";
@@ -11,6 +11,7 @@ import { levelText, PART_NAME, SET_NAME, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { formatStudyTime, getStudyStats90 } from "@/lib/stats.ts";
 import { getAbilities, getEstimateCounts, getFinished, getPartScores, getPastAbilities, getWeakPoints } from "@/lib/study.ts";
+import { PageHead } from "@/components/tranh.tsx";
 
 export const metadata = { title: "Tiến bộ" };
 const grammarLevel = new Map(grammar.map(g => [lessonId(g.slug), g.level]));
@@ -31,10 +32,11 @@ export default async function Progress() {
   const accuracy90 = stats90.totalGraded > 0 ? Math.round((stats90.totalRight / stats90.totalGraded) * 100) : null;
 
   return (
-    <div className="khung max-w-3xl! pt-8">
-      <h1 className="text-3xl">Tiến bộ</h1>
-      <section className="mt-6">
-        <h2 className="text-xl">Trình độ từng kỹ năng</h2>
+    <div className="khung">
+      <PageHead title="Tiến bộ" art="c-giao-vien" wall="xanh" actions={<Link href="/giay-khen" className="nut nut-vien">Làm giấy khen</Link>}>Bạn đang ở đâu, phần nào đã vững, phần nào nên luyện thêm. Chỗ nào chưa đo thì ghi là chưa đo.</PageHead>
+      <div className="mt-10 grid items-start gap-x-8 gap-y-10 lg:grid-cols-2">
+      <section className="giay to-giay lg:col-span-2">
+        <h2 className="text-2xl">Trình độ từng kỹ năng</h2>
         <div className="mt-3"><SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], past: past[skill], samples: estimates[skill] }))} target={target} /></div>
         {unmeasured.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-3">
@@ -43,8 +45,8 @@ export default async function Progress() {
         )}
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-xl">Lịch học 90 ngày</h2>
+      <section className="giay to-giay lg:col-span-2">
+        <h2 className="text-2xl">Lịch học 90 ngày</h2>
         {hasStats90 ? (
           <p className="mt-1 text-chu-phu tabular-nums">
             90 ngày qua: {stats90.totalLessons} bài xong, {stats90.totalQuestions} câu đã làm
@@ -92,11 +94,11 @@ export default async function Progress() {
         </details>
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-xl">TOEIC Nghe và Đọc ước tính</h2>
+      <section className="giay to-giay">
+        <h2 className="text-2xl">TOEIC Nghe và Đọc ước tính</h2>
         {estimate ? (
           <>
-            <p className="mt-2 text-4xl font-bold tabular-nums">{estimate.low}–{estimate.high} <span className="text-lg font-normal">điểm</span></p>
+            <p className="mt-2 font-to text-5xl font-extrabold tabular-nums">{estimate.low}–{estimate.high} <span className="text-lg font-normal">điểm</span></p>
             <p className="mt-1 text-chu-phu">Nghe khoảng {estimate.listening}, Đọc khoảng {estimate.reading}.{profile.toeic && ` Mục tiêu của bạn: ${profile.toeic}.`}</p>
             <details className="mt-2">
               <summary className="noi inline-flex min-h-11 items-center">Con số này tính thế nào?</summary>
@@ -107,8 +109,8 @@ export default async function Progress() {
       </section>
 
       {(exams.past.length > 0 || parts.length > 0) && (
-        <section className="mt-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-xl">Kết quả TOEIC</h2><Link href="/toeic" className="noi inline-flex min-h-11 items-center">Luyện TOEIC</Link></div>
+        <section className="giay to-giay">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-2xl">Kết quả TOEIC</h2><Link href="/toeic" className="noi inline-flex min-h-11 items-center">Luyện TOEIC</Link></div>
           {exams.past.length > 0 && (
             <ul className="danh-sach mt-1">
               {exams.past.slice(0, 5).map((e) => (
@@ -127,8 +129,8 @@ export default async function Progress() {
         </section>
       )}
 
-      <section className="mt-12">
-        <h2 className="text-xl">Hay sai ở đâu</h2>
+      <section className="giay to-giay">
+        <h2 className="text-2xl">Hay sai ở đâu</h2>
         {weak.length ? (
           <ul className="danh-sach mt-1">
             {weak.map((w) => (
@@ -141,8 +143,8 @@ export default async function Progress() {
         ) : <p className="mt-2">Chưa có câu sai nào trong 60 ngày qua.</p>}
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-xl">Đã học {finished.length} bài</h2>
+      <section className="giay to-giay">
+        <h2 className="text-2xl">Đã học {finished.length} bài</h2>
         {finished.length ? (
           <ul className="danh-sach mt-1">
             {finished.slice(0, 30).map((f) => (
@@ -158,8 +160,8 @@ export default async function Progress() {
       </section>
 
       {unmeasured.length < SKILLS.length && (
-        <section className="mt-12">
-          <h2 className="text-xl">Đo lại trình độ</h2>
+        <section className="giay to-giay">
+          <h2 className="text-2xl">Đo lại trình độ</h2>
           <p className="mt-1 text-chu-phu">Dùng khi thấy bài quá dễ hoặc quá khó. Kết quả mới thay kết quả cũ, các bài đã học vẫn giữ nguyên.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {measured.map((s) => (
@@ -168,6 +170,7 @@ export default async function Progress() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }

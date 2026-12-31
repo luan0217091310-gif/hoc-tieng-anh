@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./chung.ts";
+import { overflow, signUp } from "./chung.ts";
 
 test("Đề IELTS số 1: điền chữ, chọn trong danh sách, nộp bài và xem lại đáp án", async ({ page }) => {
   test.setTimeout(90_000);
@@ -10,7 +10,7 @@ test("Đề IELTS số 1: điền chữ, chọn trong danh sách, nộp bài và
   const wide = async (where: string) => {
     for (const width of [360, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), `tràn ngang ${where} ở ${width}px`).toBe(false);
+      expect((await overflow(page)) > 0, `tràn ngang ${where} ở ${width}px`).toBe(false);
     }
     await page.setViewportSize({ width: 390, height: 844 });
   };

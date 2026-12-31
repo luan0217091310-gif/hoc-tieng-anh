@@ -9,8 +9,7 @@ export default async function Page() {
   const profile = await getProfile(user.id);
   return (
     <main>
-      <h1 className="tren-bang bg-bang pt-8 text-white"><span className="khung block max-w-3xl! text-base font-semibold">Chào {user.name}, điền nốt câu này nhé</span></h1>
-      <GoalForm initial={profile ?? undefined} />
+      <GoalForm initial={profile ?? undefined} heading={<h1 className="text-lg font-semibold sm:text-xl">Chào {user.name}, điền nốt câu này nhé</h1>} />
     </main>
   );
 }

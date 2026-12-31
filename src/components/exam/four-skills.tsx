@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import type { Part } from "@content/types.ts";
 import { PartGuideTabs } from "@/components/exam/part-guide.tsx";
 import { StartExam } from "@/components/start.tsx";
@@ -6,6 +6,7 @@ import { EXAMS, FAMILIES, scoreText, type Family } from "@/lib/exam.ts";
 import { getExams } from "@/lib/exam-store.ts";
 import { SET_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
+import { Art, PageHead } from "@/components/tranh.tsx";
 
 const date = (ms: number) =>
   new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(ms);
@@ -29,16 +30,12 @@ export async function FourSkillsPage({ family, title, intro, length, skills, sca
   const guide = `huong-dan-${family}`;
 
   return (
-    <div className="khung pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h1 className="text-3xl">{title}</h1>
-        <a className="noi inline-flex min-h-11 items-center" href={`#${guide}`}>Hướng dẫn từng phần</a>
-      </div>
-      <p className="mt-2 max-w-2xl">{intro}</p>
+    <div className="khung">
+      <PageHead title={title} art="c-thi" wall={family === "vstep" ? "xanh" : "hong"} actions={<a className="nut nut-vien" href={`#${guide}`}>Hướng dẫn từng phần</a>}>{intro}</PageHead>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
-        <section>
-          <h2 className="text-xl">Phòng thi thử {name}</h2>
+      <div className="mt-10 grid items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="giay to-giay relative">
+          <Art name="o-dong-ho" className="pointer-events-none absolute -top-10 right-7 h-24 w-auto" /><h2 className="text-2xl">Phòng thi thử {name}</h2>
           <ul className="danh-sach mt-1">
             {cards.map(({ set, questions, open, openPractice }) => (
               <li key={set} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
@@ -70,8 +67,8 @@ export async function FourSkillsPage({ family, title, intro, length, skills, sca
             ))}
           </ul>
 
-          <div className="mt-8 rounded-khoi border border-ke bg-mat p-5">
-            <h3 className="text-lg">Cấu trúc 4 kỹ năng (tổng {length})</h3>
+          <div className="hop mt-6 p-5">
+            <h3 className="text-xl">Cấu trúc 4 kỹ năng (tổng {length})</h3>
             <ul className="danh-sach mt-2">
               {skills.map((s) => (
                 <li key={s.name} className="flex items-baseline justify-between gap-4 py-2.5">
@@ -89,8 +86,8 @@ export async function FourSkillsPage({ family, title, intro, length, skills, sca
           </div>
         </section>
 
-        <section>
-          <h2 className="text-xl">Các lần đã làm {name}</h2>
+        <section className="giay to-giay relative">
+          <Art name="o-cup" className="pointer-events-none absolute -top-10 right-6 h-20 w-auto" /><h2 className="text-2xl">Các lần đã làm {name}</h2>
           {past.length ? (
             <ul className="danh-sach mt-1">
               {past.slice(0, 10).map((p) => (
@@ -110,7 +107,7 @@ export async function FourSkillsPage({ family, title, intro, length, skills, sca
         </section>
       </div>
 
-      <div id={guide} className="scroll-mt-6">
+      <div id={guide} className="scroll-mt-28">
         <PartGuideTabs parts={parts} />
       </div>
     </div>

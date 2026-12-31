@@ -7,7 +7,7 @@ export function Save({ slug, saved, title }: { slug: string; saved: boolean; tit
   const [failed, setFailed] = useState(false);
   const label = saved ? "Bỏ lưu" : "Lưu";
   return <button type="button" aria-label={`${label} truyện ${title}`} aria-pressed={saved}
-    className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline" disabled={busy}
+    className="chip gap-2" disabled={busy}
     onClick={async () => {
       setBusy(true);
       setFailed(false);

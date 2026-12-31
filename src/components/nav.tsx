@@ -1,7 +1,11 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { wakeSound } from "@/lib/tieng.ts";
+import Link, { LEAVING } from "./di.tsx";
+import { Capy } from "./landing/capy.tsx";
 import { ThemeToggle } from "./landing/theme.tsx";
+import { SearchButton } from "./tim.tsx";
 import { Icon } from "./ui.tsx";
 
 const LINKS = [
@@ -14,36 +18,53 @@ const LINKS = [
   },
   { href: "/on-lai", name: "Ôn lại", icon: "review" },
   { href: "/toeic", name: "TOEIC", icon: "exam", also: ["/vstep", "/ielts"] },
-  { href: "/tien-bo", name: "Tiến bộ", icon: "progress" },
+  { href: "/tien-bo", name: "Tiến bộ", icon: "progress", also: ["/ke-sach", "/giay-khen"] },
 ] as const satisfies readonly { href: string; name: string; icon: string; also?: readonly string[] }[];
+
+/** Vệt phấn chạy trên thanh trên cùng khi trang mới tới chậm hơn 0,2 giây. */
+function Leaving() {
+  const path = usePathname();
+  const [from, setFrom] = useState<string>();
+  useEffect(() => {
+    const go = () => setFrom(window.location.pathname);
+    window.addEventListener(LEAVING, go);
+    window.addEventListener("pointerdown", wakeSound, { once: true, passive: true });
+    return () => { window.removeEventListener(LEAVING, go); window.removeEventListener("pointerdown", wakeSound); };
+  }, []);
+  return from === path ? <div role="status" className="vet-phan absolute inset-x-6 bottom-0 h-1 overflow-hidden rounded-full"><span className="sr-only">Đang mở trang…</span></div> : null;
+}
 
 export function Nav({ name, admin }: { name: string; admin: boolean }) {
   const path = usePathname();
   const at = (...hrefs: string[]) => (hrefs.some((h) => path === h || path.startsWith(`${h}/`)) ? "page" as const : undefined);
   return (
     <>
-      <header className="tren-bang bg-bang text-white">
-        <div className="khung flex min-h-14 items-center gap-2 whitespace-nowrap sm:gap-4 lg:gap-6">
-          <Link href="/hom-nay" className="mr-auto py-2 font-bold">CapyUp</Link>
-          <nav aria-label="Các mục chính" className="hidden md:flex lg:gap-1">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6" style={{ viewTransitionName: "thanh-tren" }}>
+        <div className="giay relative mx-auto flex max-w-[71rem] items-center gap-1.5 rounded-[24px]! py-1.5 pl-3 pr-2 whitespace-nowrap sm:gap-2 sm:pl-4">
+          <Link href="/hom-nay" className="mr-auto flex min-h-11 items-center gap-2 rounded-o font-to text-2xl font-extrabold"><Capy className="size-9" />CapyUp</Link>
+          <nav aria-label="Các mục chính" className="hidden gap-1 md:flex">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={at(l.href, ...("also" in l ? l.also : []))}
-                className="flex min-h-14 items-center border-b-3 border-transparent px-2.5 hover:border-white/50 aria-[current=page]:border-phan aria-[current=page]:font-semibold">
-                {l.name}
+                className="flex min-h-11 items-center gap-2 rounded-o px-2.5 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:px-3.5">
+                <Icon name={l.icon} className="hidden size-5 lg:block" />{l.name}
               </Link>
             ))}
           </nav>
-          {admin && <Link href="/quan-ly" aria-current={at("/quan-ly")} className="hidden min-h-11 items-center underline decoration-white/40 underline-offset-4 hover:decoration-white aria-[current=page]:font-semibold lg:flex">Quản lý</Link>}
-          <ThemeToggle className="grid size-11 shrink-0 place-items-center rounded-o text-phan hover:bg-white/10" />
-          <Link href="/tai-khoan" className="flex min-h-11 max-w-36 items-center underline decoration-white/40 underline-offset-4 hover:decoration-white">
-            <span className="truncate">{name}</span>
+          {admin && <Link href="/quan-ly" aria-current={at("/quan-ly")} className="hidden min-h-11 items-center gap-2 rounded-o px-3 font-semibold hover:bg-ke/70 aria-[current=page]:bg-bang aria-[current=page]:text-white lg:flex"><Icon name="gear" />Quản lý</Link>}
+          <SearchButton />
+          <ThemeToggle className="grid size-11 shrink-0 place-items-center rounded-o text-cam-chu hover:bg-ke/70" />
+          <Link href="/tai-khoan" aria-label={`Tài khoản của ${name}`} data-nhan={name} aria-current={at("/tai-khoan")}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-cam font-to text-lg font-extrabold text-[#331d0d] shadow-[0_3px_0_var(--color-cam-mep)] active:translate-y-0.5 active:shadow-none">
+            {name.trim().split(/\s+/).at(-1)?.[0]?.toUpperCase() ?? "?"}
           </Link>
+          <Leaving />
         </div>
       </header>
-      <nav aria-label="Các mục chính" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-ke bg-mat pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Các mục chính" style={{ viewTransitionName: "thanh-duoi" }}
+        className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 gap-1 rounded-[24px] bg-mat p-1.5 shadow-[0_5px_0_var(--color-mep),0_14px_30px_var(--color-bong)] md:hidden">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={at(l.href, ...("also" in l ? l.also : []))}
-            className="flex min-h-15 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-sm text-chu-phu aria-[current=page]:border-bang aria-[current=page]:font-semibold aria-[current=page]:text-bang">
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[0.8125rem] font-semibold leading-tight text-chu-phu aria-[current=page]:bg-bang aria-[current=page]:text-white">
             <Icon name={l.icon} />
             {l.name}
           </Link>

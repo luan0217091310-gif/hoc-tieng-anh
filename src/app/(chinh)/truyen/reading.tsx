@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ReadBox, ReadSettings, vietnamese } from "@/components/cach-doc.tsx";
 import { LookupButton, Tap } from "@/components/reader.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { saveParagraph, translate } from "./actions.ts";
@@ -12,6 +13,8 @@ function Translation({ slug, index }: { slug: string; index: number }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const always = vietnamese.use() === "bat";
+  useEffect(() => { if (always && !open && !busy && !error) void toggle(); else if (!always && open) setOpen(false); }, [always]); // eslint-disable-line
   async function toggle() {
     if (value) return setOpen(!open);
     setBusy(true);
@@ -25,7 +28,7 @@ function Translation({ slug, index }: { slug: string; index: number }) {
     <button className="noi min-h-11" type="button" aria-expanded={open} disabled={busy} onClick={toggle}>
       {busy ? "Đang tải…" : error ? "Thử dịch lại" : open ? "Ẩn bản dịch" : "Xem bản dịch"}
     </button>
-    {open && <p className="basis-full py-2 text-chu-phu">{value}</p>}
+    {open && <p className="hien basis-full py-2 text-chu-phu">{value}</p>}
   </>;
 }
 
@@ -51,7 +54,7 @@ export function Reading({ slug, paragraphs, start }: { slug: string; paragraphs:
     if (start > 0) blocks.current[start]?.scrollIntoView({ block: "start" });
     function track() {
       if (!player.current?.paused) return;
-      const line = 160;
+      const line = 200;
       let visible = -1;
       blocks.current.forEach((el, i) => {
         if (el && el.getBoundingClientRect().top <= line) visible = i;
@@ -82,8 +85,8 @@ export function Reading({ slug, paragraphs, start }: { slug: string; paragraphs:
     <audio ref={player} onPlaying={() => { setPlaying(true); setPausedAt(null); }}
       onPause={e => { setPlaying(false); if (!e.currentTarget.ended) setPausedAt(index); }}
       onEnded={finish} onError={() => { setPlaying(false); setError(true); }} />
-    <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-2 border-b border-ke bg-nen py-3">
-      <button type="button" className="nut nut-chinh px-3!" onClick={() => {
+    <div className="giay sticky top-[5.4rem] z-10 mt-8 flex flex-wrap items-center gap-x-5 px-3 py-2.5 sm:px-5">
+      <button type="button" className="nut nut-chinh mr-auto px-4!" onClick={() => {
         if (playing) player.current?.pause();
         else if (!error && pausedAt === index) play(index, continuous.current, true);
         else play(0, true);
@@ -92,17 +95,18 @@ export function Reading({ slug, paragraphs, start }: { slug: string; paragraphs:
         {playing ? "Tạm dừng" : !error && pausedAt === index ? "Nghe tiếp" : "Nghe cả truyện"}
       </button>
       <LookupButton/>
+      <ReadSettings dual/>
       {error && <p role="alert" className="basis-full">Chưa phát được tiếng. <button className="noi min-h-11" onClick={() => play(index, continuous.current)}>Thử lại</button></p>}
       {unsaved && <p role="alert" className="basis-full">Chưa lưu được đoạn đang đọc. <button className="noi min-h-11" onClick={() => { current.current = -1; mark(index); }}>Thử lại</button></p>}
     </div>
     <p className="mt-4 text-sm text-chu-phu">Chạm vào từ để xem nghĩa. Vị trí đọc được lưu theo đoạn.</p>
-    <ol className="danh-sach mt-4">
+    <ReadBox className="mt-4 p-3 sm:p-6"><ol>
       {paragraphs.map(({ text }, i) => (
         <li key={i} ref={el => { blocks.current[i] = el; }} aria-current={index === i ? "step" : undefined}
-          className="scroll-mt-32 px-3 py-5 aria-[current=step]:bg-bang-nhat sm:px-6" onClick={() => { if (player.current?.paused) mark(i); }}>
-          <p lang="en" className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed"><Tap text={text}/></p>
+          className="scroll-mt-44 rounded-[22px] px-3 py-4 aria-[current=step]:bg-cam-nhat sm:px-6" onClick={() => { if (player.current?.paused) mark(i); }}>
+          <p lang="en" className="chu-doc"><Tap text={text}/></p>
           <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <button type="button" className="inline-flex min-h-11 items-center gap-2 font-semibold text-bang"
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 font-semibold text-cam-chu"
               onClick={() => playing && index === i ? player.current?.pause() : play(i, false)}>
               <Icon name={playing && index === i ? "pause" : "play"}/>
               {playing && index === i ? "Dừng" : "Nghe"} đoạn {i + 1}
@@ -111,6 +115,6 @@ export function Reading({ slug, paragraphs, start }: { slug: string; paragraphs:
           </div>
         </li>
       ))}
-    </ol>
+    </ol></ReadBox>
   </>;
 }

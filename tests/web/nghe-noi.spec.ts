@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { practiceSets } from "../../content/nghe-noi/index.ts";
 import { audioId } from "../../src/lib/audio-id.ts";
-import { signUp } from "./chung.ts";
+import { overflow, signUp } from "./chung.ts";
 
 const set = practiceSets.find((s) => s.id === "a2-mua-sam")!;
 const clip = (line: number) => `/audio/${audioId([[set.voice, set.lines[line][0]]])}.mp3`;
@@ -125,6 +125,6 @@ test("các màn nghe nói không tràn ngang ở khổ 360", async ({ page }) =>
   await signUp(page);
   for (const path of ["/nghe-noi", "/nghe-noi?muc=B2", "/nghe-noi/b2-cong-viec/chep", "/nghe-noi/b2-cong-viec/noi"]) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });
