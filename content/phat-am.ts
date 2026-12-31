@@ -1,3 +1,4 @@
+import { advancedPronunciationClips } from "./phat-am-nang-cao.ts";
 import type { Line, Voice } from "./types.ts";
 
 export type PhonemeGroup = "nguyen-am-don" | "nguyen-am-doi" | "phu-am";
@@ -918,6 +919,10 @@ export function pronunciationClips(): Line[][] {
       add(item.wordA, "W");
       add(item.wordB, "W");
     }
+  }
+  for (const lines of advancedPronunciationClips()) {
+    const key = JSON.stringify(lines);
+    if (!seen.has(key)) seen.set(key, lines);
   }
   return [...seen.values()];
 }

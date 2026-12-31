@@ -56,7 +56,7 @@ export default async function Practice() {
       </Shelf>
       <Shelf title="Nghe, nói và đọc mở rộng">
         <Item href="/nghe-noi" art="o-nghe" wall="xanh" name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A2 tới C1`} />
-        <Item href="/phat-am" art="o-loa" wall="cam" name="Phát âm 44 âm IPA" what="Bảng khẩu miệng, luyện cặp âm hay lẫn" note="44 âm chuẩn, có giọng mẫu" />
+        <Item href="/phat-am" art="o-loa" wall="cam" name="Phát âm, nối âm và ngữ điệu" what="44 âm IPA, nối âm, trọng âm từ và ngữ điệu câu" note="Giọng mẫu và bài luyện nghe" />
         <Item href="/giao-tiep" art="o-giao-tiep" wall="troi" name="Giao tiếp, cụm từ và thành ngữ" what="20 tình huống, cụm từ, thành ngữ B1–C1" note="300 câu kèm câu đáp lại" />
         <Item href="/truyen" art="o-truyen" wall="vang" name="Kệ truyện song ngữ" what="Đọc, nghe từng đoạn, chạm tra từ" note={`${stories.length} truyện, A1 tới C1`} />
         <Item href="/podcast" art="o-podcast" wall="hong" name="Podcast theo trình độ" what="Hội thoại tự nhiên kèm lời thoại đồng bộ" note={`${episodes.length} tập, A1 tới C1`} />
