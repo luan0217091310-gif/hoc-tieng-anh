@@ -38,11 +38,11 @@ export function HintBox({ examId, itemKey, cached, onLoaded }: Props) {
 
   return (
     <div className="mt-3">
-      <button type="button" className="noi inline-flex min-h-11 items-center text-sm" aria-expanded={open} onClick={() => void load()}>
+      <button type="button" className="noi inline-flex min-h-11 items-center gap-1.5" aria-expanded={open} onClick={() => void load()}>
         {open && cached ? "Ẩn gợi ý" : "Gợi ý câu này"}
       </button>
       {open && (
-        <div className="hien mt-2 rounded-o border border-bang/30 bg-bang-nhat/60 p-4 text-sm">
+        <div className="hien mt-2 rounded-[20px] bg-vang/30 p-4 sm:px-5">
           {loading ? (
             <p className="text-chu-phu">Đang tải gợi ý…</p>
           ) : error ? (
@@ -52,10 +52,10 @@ export function HintBox({ examId, itemKey, cached, onLoaded }: Props) {
             </div>
           ) : cached ? (
             <div className="space-y-2">
-              <p className="font-semibold text-bang">Gợi ý · {cached.point}</p>
+              <p className="font-semibold">Gợi ý · {cached.point}</p>
               <p>{cached.hint}</p>
               {cached.tips.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-chu-phu">
+                <ul className="list-disc space-y-1 pl-5">
                   {cached.tips.map((t) => <li key={t}>{t}</li>)}
                 </ul>
               )}

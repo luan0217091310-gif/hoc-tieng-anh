@@ -10,6 +10,7 @@ import { Quiz } from "@/components/quiz.tsx";
 import { answerStory, redo } from "../actions.ts";
 import { Cover } from "../cover.tsx";
 import { Save } from "../save.tsx";
+import { PageHead, Paper } from "@/components/tranh.tsx";
 
 export default async function Read({ params }: PageProps<"/truyen/[slug]">) {
   const { user } = await requireLearner();
@@ -18,44 +19,22 @@ export default async function Read({ params }: PageProps<"/truyen/[slug]">) {
   if (!story) notFound();
   const row = (await progress(user.id)).find(r => r.slug === slug);
   return (
-    <article>
-      <header className="tren-bang bg-bang text-white">
-        <div className="khung max-w-4xl! pb-6">
-          <div className="flex items-center justify-between gap-4 pb-4">
-            <Link prefetch={false} className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" href="/truyen">
-              <svg width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden><path d="M16 9H2m6-6L2 9l6 6"/></svg>
-              Kệ truyện
-            </Link>
-            <Save slug={slug} saved={!!row?.saved} title={story.vi}/>
-          </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_32%] items-center gap-3 sm:gap-8">
-            <div>
-              <p className="text-sm text-bang-nhat"><strong className="mr-2 text-phan">{story.level}</strong>{story.collection}</p>
-              <h1 className="mt-2 text-2xl sm:text-4xl" lang="en">{story.en}</h1>
-              <p className="mt-2">{story.vi}</p>
-            </div>
-            <Cover slug={slug}/>
-          </div>
-        </div>
-      </header>
-      <div className="khung max-w-4xl!">
-        <Dictionary>
-          <Reading slug={slug} start={row?.paragraph ?? 0}
-            paragraphs={story.paras.map(([text]) => ({ text, src: audioUrl(narration(text)) }))}/>
-        </Dictionary>
-        <Quiz title="Bạn hiểu câu chuyện đến đâu?" answer={answerStory} redo={redo} slug={slug} questions={questions(story)} initial={results(story, row?.answers)}/>
-        <section className="py-8">
-          <h2 className="text-2xl">Từ nên nhớ</h2>
-          <dl className="danh-sach mt-3">
-            {story.vocab.map(([word, meaning]) =>
-              <div key={word} className="grid grid-cols-2 items-center gap-3 py-3">
-                <dt lang="en" className="text-lg wrap-anywhere">{word}</dt><dd>{meaning}</dd>
-              </div>)}
-          </dl>
-        </section>
-        <p className="text-sm text-chu-phu">Kể lại theo cốt truyện <cite lang={story.collection === "Dân gian Việt Nam" ? "vi" : "en"}>{story.origin}</cite> ({story.collection}). Giọng đọc do máy tạo bằng Kokoro.</p>
-        <Link prefetch={false} className="noi mt-4 inline-flex min-h-11 items-center" href="/truyen">Chọn truyện khác</Link>
-      </div>
+    <article className="khung max-w-5xl!">
+      <PageHead title={<span lang="en">{story.en}</span>} wall="troi" back={{ href: "/truyen", name: "Kệ truyện" }} actions={<Save slug={slug} saved={!!row?.saved} title={story.vi}/>}
+        picture={<span className="bia-sach mo-sach mb-5 block w-full"><Cover slug={slug}/></span>}>
+        <p className="text-xl font-semibold">{story.vi}</p>
+        <p className="mt-1 text-base">{story.level} · {story.collection}</p>
+      </PageHead>
+      <Dictionary>
+        <Reading slug={slug} start={row?.paragraph ?? 0}
+          paragraphs={story.paras.map(([text]) => ({ text, src: audioUrl(narration(text)) }))}/>
+      </Dictionary>
+      <Quiz title="Bạn hiểu câu chuyện đến đâu?" answer={answerStory} redo={redo} slug={slug} questions={questions(story)} initial={results(story, row?.answers)}/>
+      <Paper title="Từ nên nhớ" art="o-the-tu" className="mt-14">
+        <dl className="tu-nho">{story.vocab.map(([word, meaning]) => <div key={word}><dt lang="en">{word}</dt><dd>{meaning}</dd></div>)}</dl>
+      </Paper>
+      <p className="mt-8 text-sm text-chu-phu">Kể lại theo cốt truyện <cite lang={story.collection === "Dân gian Việt Nam" ? "vi" : "en"}>{story.origin}</cite> ({story.collection}). Giọng đọc do máy tạo bằng Kokoro.</p>
+      <Link prefetch={false} className="nut nut-vien mt-4" href="/truyen">Chọn truyện khác</Link>
     </article>
   );
 }

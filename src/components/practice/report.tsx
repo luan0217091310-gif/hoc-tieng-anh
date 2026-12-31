@@ -15,15 +15,15 @@ export const clarity = ({ words }: Judged) => { const clear = words.filter((w) =
 export function Report({ judged, note }: { judged: Judged; note: string }) {
   if (!judged.matched)
     return (
-      <section className="hien border-t border-ke pt-6" aria-live="polite">
-        <h2 className="text-xl">Máy chưa nhận ra câu này</h2>
+      <section className="giay to-giay hien" aria-live="polite">
+        <h2 className="text-2xl">Máy chưa nhận ra câu này</h2>
         <p className="mt-1">Có thể tiếng ồn lớn, nói quá nhỏ, hoặc câu bạn nói khác câu mẫu. Lần này không tính điểm.</p>
       </section>
     );
   const unclear = judged.words.filter((w) => !w.clear).sort((a, b) => worst(a)[0].p - worst(b)[0].p);
   return (
-    <section className="hien border-t border-ke pt-6" aria-live="polite">
-      <h2 className="text-xl">{unclear.length ? "Nên sửa trước" : "Không có từ nào phải sửa"}</h2>
+    <section className="giay to-giay hien" aria-live="polite">
+      <h2 className="text-2xl">{unclear.length ? "Nên sửa trước" : "Không có từ nào phải sửa"}</h2>
       <p className="mt-1">Khoảng <b className="tabular-nums">{judged.score}</b> trên 100 điểm, do máy ước tính theo giọng Mỹ, không phải giáo viên chấm.</p>
       {unclear.length > 0 && (
         <ul className="danh-sach mt-3">

@@ -13,5 +13,5 @@ export default async function ShadowPage({ params }: PageProps<"/nghe-noi/[bo]/n
   if (!set) notFound();
   const place = await getPlace(user.id, set.id, "noi");
   if (place.position >= set.lines.length) return <Done set={set} mode="noi" lines={place.lines} />;
-  return <Shadow setId={set.id} title={`Nói theo: ${set.title}`} lines={shadowLines(set)} start={place.position} kit={voiceKit()} />;
+  return <Shadow owner={user.id} setId={set.id} title={`Nói theo: ${set.title}`} lines={shadowLines(set)} start={place.position} kit={voiceKit()} />;
 }

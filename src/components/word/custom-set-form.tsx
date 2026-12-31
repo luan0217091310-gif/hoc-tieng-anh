@@ -39,7 +39,7 @@ export function CustomSetForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-4 giay p-4 sm:p-6">
+    <form onSubmit={onSubmit} className="mt-4">
       <div className="space-y-4">
         <div>
           <label htmlFor="ten-bo-tu" className="mb-1 block font-semibold">Tên bộ từ</label>

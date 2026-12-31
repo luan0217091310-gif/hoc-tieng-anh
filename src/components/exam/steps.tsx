@@ -30,7 +30,7 @@ const sameList = (a?: string[], b?: string[]) => a?.join("|") === b?.join("|");
 function GapLine({ id, number, text, value, onChange }: { id: string; number: number; text: string; value: string; onChange: (v: string) => void }) {
   const [before, after = ""] = text.split("___");
   return (
-    <p id={id} className="text-lg leading-[3.4rem]">
+    <p id={id} className="text-lg leading-[3.6rem]">
       <span className="mr-2 font-bold tabular-nums">{number}.</span>
       <span lang="en" className="text-xl">
         {before}
@@ -56,13 +56,13 @@ export function GroupQuestions({ group, answers, answer, examId, practice, hints
         const tight = item.kind === "write" && before?.kind === "write" && !newLead;
         return (
           <div key={item.key} className={i === 0 ? "" : tight ? "mt-2" : newLead ? "mt-12" : "mt-10"}>
-            {newLead && <p className="mb-5 border-l-4 border-bang bg-bang-nhat px-4 py-3"><strong className="tabular-nums">Câu {group.from + i}{last > group.from + i && `–${last}`}.</strong> {item.lead}</p>}
+            {newLead && <p className="mb-5 rounded-[18px] bg-bang-nhat px-5 py-3.5"><strong className="tabular-nums">Câu {group.from + i}{last > group.from + i && `–${last}`}.</strong> {item.lead}</p>}
             {long && (newLead || !sameList(before?.options, item.options)) && (
               <ol lang="en" className="mb-6 space-y-1.5 giay p-4 text-lg leading-snug">
-                {item.options!.map((o, k) => <li key={o} className="flex gap-3"><strong className="w-5 shrink-0 text-bang">{LETTERS[k]}</strong><span>{o}</span></li>)}
+                {item.options!.map((o, k) => <li key={o} className="flex gap-3"><strong className="w-5 shrink-0 text-cam-chu">{LETTERS[k]}</strong><span>{o}</span></li>)}
               </ol>
             )}
-            <section id={`cau-khoi-${item.key}`} aria-labelledby={`cau-${item.key}`} className="scroll-mt-24">
+            <section id={`cau-khoi-${item.key}`} aria-labelledby={`cau-${item.key}`} className="scroll-mt-28">
               {item.image && <div className="mb-4"><Photo image={item.image} /></div>}
               {item.kind === "write" ? (
                 <GapLine id={`cau-${item.key}`} number={group.from + i} text={item.given!} value={typeof answers[item.key] === "string" ? (answers[item.key] as string) : ""} onChange={(v) => answer(item.key, v)} />
@@ -170,7 +170,7 @@ export function ListeningStep({ step, answers, answer, next, examId, practice, h
       ) : (
         <p role="status" className="flex min-h-13 items-center gap-3 giay rounded-[20px]! px-4 py-2">
           {phase === "wait" ? <><span className="flex-1">{group.items.length > 1 ? "Đọc trước câu hỏi" : "Chuẩn bị nghe"}, băng chạy sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>{step.prep! > 5 && <button type="button" className="noi min-h-11 shrink-0" onClick={enterPlay}>Phát luôn</button>}</>
-            : phase === "play" ? <><span className="nhip size-3 rounded-full bg-bang" aria-hidden />Đang phát, chỉ một lần</>
+            : phase === "play" ? <><span className="nhip size-3 rounded-full bg-cam" aria-hidden />Đang phát, chỉ một lần</>
             : phase === "pick" ? <span>Chọn đáp án, sang câu sau <strong className="whitespace-nowrap tabular-nums">{Math.max(0, left)} giây</strong></span>
             : <><span className="flex-1">Chưa phát được đoạn nghe.</span><button type="button" className="nut nut-chinh shrink-0" onClick={() => { enterPlay(); setRound((n) => n + 1); }}>Phát lại</button></>}
         </p>
@@ -229,7 +229,7 @@ export function WritingStep({ step, answers, answer, examId, practice, hints, on
         const text = typeof answers[item.key] === "string" ? (answers[item.key] as string) : "";
         const words = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
         const field = (
-          <div id={`cau-khoi-${item.key}`} className="scroll-mt-24 space-y-4">
+          <div id={`cau-khoi-${item.key}`} className="scroll-mt-28 space-y-4">
             <h2 className="text-lg"><span className="mr-2 tabular-nums">{g.from}.</span>{item.ask}</h2>
             {item.image && <Photo image={item.image} />}
             {item.cue && <p lang="en" className="text-xl leading-snug">{item.cue}</p>}
@@ -289,7 +289,7 @@ export function SpeakingStep({ step, answer, next, examId, practice, hints, onHi
 
   return (
     <div className="space-y-6">
-      <p role="status" className={`flex min-h-13 items-center gap-3 rounded-o border px-4 py-2 ${phase === "talk" ? "border-sai bg-sai-nhat font-semibold text-sai" : "border-ke bg-mat"}`}>
+      <p role="status" className={`flex min-h-13 items-center gap-3 giay rounded-[20px]! px-5 py-2 ${phase === "talk" ? "bg-sai-nhat! font-semibold text-sai" : ""}`}>
         {phase === "ask" ? "Nghe câu hỏi"
           : phase === "prep" ? (practice ? "Chế độ luyện: đọc gợi ý và chuẩn bị xong thì bấm Bắt đầu nói." : <>{readFirst ? "Xem thông tin" : "Chuẩn bị"}, còn <strong className="tabular-nums">{Math.max(0, left)} giây</strong></>)
           : phase === "talk" ? <><span className="nhip size-3 rounded-full bg-sai" aria-hidden />Nói đi, micro đang bật, còn <span className="tabular-nums">{Math.max(0, left)} giây</span></> : "Đang lưu câu trả lời"}

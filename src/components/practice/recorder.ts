@@ -1,7 +1,7 @@
 "use client";
 
 /** Một đoạn tiếng đã giải mã: 16 kHz, một kênh, cắt bớt khoảng lặng hai đầu. */
-export type Clip = { url: string; pcm: Float32Array; seconds: number };
+export type Clip = { url: string; pcm: Float32Array; seconds: number; /** Bản thu gốc, để cất trên máy. Câu mẫu thì không có. */ blob?: Blob };
 
 const RATE = 16000;
 
@@ -39,23 +39,26 @@ export function bars({ pcm }: Clip, count: number): number[] {
   return peaks.map((p) => p / top);
 }
 
-export type Recording = { stop(): void; result: Promise<Clip | null> };
+export type Recording = { stop(): void; result: Promise<Clip | null>; /** Độ to ngay lúc này, 0–1, để vẽ sóng đang chạy. */ level(): number };
 
 /** Mở micro và thu. Trình duyệt tự khử tiếng loa để nói đuổi theo mẫu không bị lẫn. */
 export async function record(): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   const recorder = new MediaRecorder(stream);
+  const meter = new AudioContext(), ear = meter.createAnalyser(), heard = new Float32Array(ear.fftSize);
+  meter.createMediaStreamSource(stream).connect(ear);
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const result = new Promise<Clip | null>((done, failed) => {
     recorder.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
+      void meter.close();
       const blob = new Blob(chunks, { type: recorder.mimeType });
-      try { done(blob.size ? await decode(await blob.arrayBuffer(), URL.createObjectURL(blob)) : null); } catch (error) { failed(error); }
+      try { const clip = blob.size ? await decode(await blob.arrayBuffer(), URL.createObjectURL(blob)) : null; done(clip && { ...clip, blob }); } catch (error) { failed(error); }
     };
   });
   recorder.start();
-  return { stop: () => { if (recorder.state !== "inactive") recorder.stop(); }, result };
+  return { stop: () => { if (recorder.state !== "inactive") recorder.stop(); }, result, level: () => { ear.getFloatTimeDomainData(heard); return heard.reduce((top, v) => Math.max(top, Math.abs(v)), 0); } };
 }
 
 export function micProblem(error: unknown): string {

@@ -64,11 +64,11 @@ export function AnswerSheet({ open, onClose, entries, answers, currentStepIndex,
   const byPart = [...Map.groupBy(entries, (e) => e.part)];
 
   return (
-    <section role="region" aria-label="Phiếu trả lời" className="border-t border-ke bg-mat">
-      <div className="khung max-h-[55dvh] overflow-y-auto py-4">
+    <section role="region" aria-label="Phiếu trả lời" className="hien border-b-2 border-ke px-4 sm:px-6">
+      <div className="max-h-[55dvh] overflow-y-auto py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold">Phiếu trả lời</h2>
+            <h2 className="text-2xl">Phiếu trả lời</h2>
             <p className="text-sm text-chu-phu tabular-nums">
               Đã điền {filledCount}/{entries.length} câu, còn trống {entries.length - filledCount} câu.
               {!practice && " Phần nghe đã qua không quay lại được."}
@@ -80,33 +80,27 @@ export function AnswerSheet({ open, onClose, entries, answers, currentStepIndex,
         <div className="mt-4 space-y-4">
           {byPart.map(([part, list]) => (
             <div key={part}>
-              <p className="text-sm font-semibold text-chu-phu">{PART_NAME[part]}</p>
-              <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
+              <p className="font-semibold">{PART_NAME[part]}</p>
+              <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10 lg:grid-cols-[repeat(15,minmax(0,1fr))]">
                 {list.map((entry) => {
                   const val = answers[entry.key];
                   const hasVal = val !== null && val !== undefined && val !== "";
                   const mark = !hasVal ? "—" : typeof val === "number" ? (LETTERS[val] ?? "✓") : "✓";
                   const active = entry.stepIndex === currentStepIndex && (currentGroupIndex === undefined || entry.groupIndex === currentGroupIndex);
                   const jumpable = canJumpTo(entry);
-                  const base = `flex min-h-11 items-center justify-center gap-1 rounded-o border px-1.5 text-sm tabular-nums ${
-                    active
-                      ? "border-bang bg-bang font-semibold text-white"
-                      : hasVal
-                        ? "border-bang/50 bg-bang-nhat font-semibold text-bang"
-                        : "border-ke bg-nen text-chu-phu"
-                  }`;
+                  const base = `o-phieu ${active ? "dang-lam" : hasVal ? "da-to" : ""}`;
                   if (!jumpable) {
                     return (
                       <span key={entry.key} aria-label={`Câu ${entry.number}: ${hasVal ? `đã chọn ${mark}` : "chưa làm"}`} className={base}>
-                        <span>{entry.number}</span><span className="text-xs opacity-80">{mark}</span>
+                        <span>{entry.number}</span><b>{mark}</b>
                       </span>
                     );
                   }
                   return (
                     <button key={entry.key} type="button" onClick={() => { onJump(entry); onClose(); }}
                       aria-label={`Tới câu ${entry.number}: ${hasVal ? `đã làm (${mark})` : "chưa làm"}`}
-                      className={`${base} hover:border-bang`}>
-                      <span>{entry.number}</span><span className="text-xs opacity-80">{mark}</span>
+                      className={base}>
+                      <span>{entry.number}</span><b>{mark}</b>
                     </button>
                   );
                 })}

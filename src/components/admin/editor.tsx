@@ -85,7 +85,7 @@ function PassageFields({ value, onChange, label }: { value?: Passage; onChange: 
   const now = value ?? { form: "thong-bao" as const, body: [] };
   const set = (patch: Partial<Passage>) => { const next = { ...now, ...patch }; onChange(next.body.length || next.title ? next : undefined); };
   return (
-    <details open={!!value} className="rounded-o border border-ke px-4 py-1">
+    <details open={!!value} className="hop px-4 py-1">
       <summary className="min-h-11 content-center font-semibold">{label}</summary>
       <div className="space-y-4 pb-3">
         <label className="block"><span className="mb-1 block font-semibold">Loại bài</span><select value={now.form} onChange={(e) => set({ form: e.target.value as Passage["form"] })}>{FORMS.map((f) => <option key={f} value={f}>{FORM_NAME[f]}</option>)}</select></label>
@@ -129,6 +129,7 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
 
   return (
     <div className="mt-8 space-y-6">
+      <div className="giay to-giay space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {pick("Kỹ năng", lesson.skill, SKILL_NAME, (skill) => set({ skill }))}
         {pick("Trình độ", lesson.level, Object.fromEntries(LEVELS.map((l) => [l, l])) as Record<Lesson["level"], string>, (level) => set({ level }))}
@@ -142,7 +143,9 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
       <FieldInput field={{ key: "audio", label: "Đoạn nghe chung của bài", hint: AUDIO.hint, type: "lines", optional: true }} value={lesson.audio} onChange={(v) => set({ audio: v as Lesson["audio"] })} />
       <PassageFields label="Bài đọc chung của bài" value={lesson.passage} onChange={(passage) => set({ passage })} />
 
-      <h2 className="border-t border-ke pt-8 text-2xl">{items.length} câu hỏi</h2>
+      </div>
+
+      <h2 className="pt-6 text-3xl">{items.length} câu hỏi</h2>
       {items.map(({ id: row, item }, i) => (
         <details key={row} className="giay px-5 py-2" open={!item.explain}>
           <summary className="min-h-11 content-center"><strong>Câu {i + 1}.</strong> {KINDS[item.kind]}{item.point ? `: ${String(item.point)}` : ""}</summary>
@@ -161,7 +164,7 @@ export function Editor({ id, initial }: { id: string | null; initial: Lesson }) 
         <button type="button" className="nut nut-vien" onClick={() => { setSaved(false); setItems([...items, { id: counter++, item: { kind, point: "", explain: "", ...structuredClone(BLANK[kind]) } }]); }}>Thêm câu</button>
       </div>
 
-      <div className="sticky bottom-15 z-10 -mx-4 border-t border-ke bg-mat px-4 py-3 shadow-day sm:mx-0 md:bottom-0">
+      <div className="giay sticky bottom-24 z-10 px-5 py-3 md:bottom-4">
         {problems.length > 0 && <ul role="alert" className="mb-3 list-disc pl-6 font-semibold text-sai">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
         <div className="flex items-center gap-4"><button type="button" className="nut nut-chinh" disabled={waiting} onClick={save}>{waiting ? "Đang lưu…" : "Lưu bài"}</button>{saved && !waiting && <span role="status" className="font-semibold text-dung">Đã lưu</span>}</div>
       </div>

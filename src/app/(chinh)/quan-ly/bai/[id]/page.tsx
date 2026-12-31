@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Lesson } from "@content/types.ts";
 import { Editor } from "@/components/admin/editor.tsx";
 import { Submit } from "@/components/submit.tsx";
+import { Icon } from "@/components/ui.tsx";
 import { deleteDraftAction, previewLessonAction, setStatusAction } from "@/lib/actions.ts";
 import { getLesson, requireAdmin } from "@/lib/admin.ts";
 
@@ -18,9 +19,9 @@ export default async function EditLesson({ params }: PageProps<"/quan-ly/bai/[id
   const field = <input type="hidden" name="lesson" value={id} />;
 
   return (
-    <div className="khung max-w-3xl! pt-8">
-      <Link href="/quan-ly" className="noi inline-flex min-h-11 items-center">Về danh sách bài</Link>
-      <h1 className="text-3xl">{found ? found.lesson.title : "Thêm bài mới"}</h1>
+    <div className="khung max-w-4xl! pt-6">
+      <Link href="/quan-ly" className="noi inline-flex min-h-11 items-center gap-1.5"><Icon name="back" />Về danh sách bài</Link>
+      <h1 className="text-3xl sm:text-[2.6rem]">{found ? found.lesson.title : "Thêm bài mới"}</h1>
       <p className="mt-1 text-chu-phu">{found ? STATE[found.status] : "Lưu xong, bài nằm ở mục Chờ duyệt."}</p>
       {found && (
         <div className="mt-4 flex flex-wrap gap-3">

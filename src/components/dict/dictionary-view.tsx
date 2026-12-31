@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { DictEntry, DictSuggestion } from "@/lib/dict-store.ts";
 import { SoundButton } from "../player/audio.tsx";
 import { Icon } from "../ui.tsx";
+import { Empty } from "@/components/tranh.tsx";
 
 type FoundEntry = DictEntry & { saved: boolean };
 
@@ -113,7 +114,7 @@ export function DictionaryView({
               type="button"
               lang="en"
               onClick={() => void search(sample)}
-              className="min-h-11 rounded-o border border-vien bg-mat px-3 font-semibold text-chu hover:bg-bang-nhat"
+              className="chip text-base text-chu"
             >
               {sample}
             </button>
@@ -126,7 +127,7 @@ export function DictionaryView({
       {entry && (
         <article className="hien giay p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 lang="en" className="text-3xl font-bold">{entry.word}</h2>
+            <h2 lang="en" className="text-4xl font-bold sm:text-5xl">{entry.word}</h2>
             {entry.ipa && <span className="text-lg text-chu-phu">{entry.ipa}</span>}
             <SoundButton key={entry.word} sound={entry.sound} label={`Nghe từ ${entry.word}`} />
             <div className="ml-auto">
@@ -145,7 +146,7 @@ export function DictionaryView({
           <div className="mt-5 space-y-4">
             {entry.senses.map((s, i) => (
               <div key={i} className="border-t border-ke pt-3 first:border-t-0 first:pt-0">
-                {s.pos && <p className="text-sm font-semibold text-bang">{s.pos}</p>}
+                {s.pos && <p className="font-to text-lg font-bold text-cam-chu">{s.pos}</p>}
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {s.glosses.map((g, gi) => <li key={gi}>{g}</li>)}
                 </ul>
@@ -155,7 +156,7 @@ export function DictionaryView({
 
           {entry.forms.length > 0 && (
             <section className="mt-6 border-t border-ke pt-4">
-              <h3 className="text-base font-bold">Các dạng của từ</h3>
+              <h3 className="text-xl">Các dạng của từ</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {entry.forms.map((f) => (
                   <li key={`${f.form}-${f.label}`} className="hop px-3 py-1.5 text-sm">
@@ -169,7 +170,7 @@ export function DictionaryView({
 
           {entry.examples.length > 0 && (
             <section className="mt-6 border-t border-ke pt-4">
-              <h3 className="text-base font-bold">Câu ví dụ</h3>
+              <h3 className="text-xl">Câu ví dụ</h3>
               <ul className="danh-sach mt-1">
                 {entry.examples.map((ex, i) => (
                   <li key={i} className="flex items-start justify-between gap-3 py-3">
@@ -191,21 +192,19 @@ export function DictionaryView({
       )}
 
       {searched && !entry && !busy && (
-        <p className="text-chu-phu">
-          Chưa thấy mục khớp chính xác cho “{query}”.{suggestions.length > 0 ? " Bạn thử chọn từ gợi ý bên dưới:" : " Bạn kiểm tra lại chính tả tiếng Anh nhé."}
-        </p>
+        <Empty art="c-tim" title={`Chưa thấy “${query}”`}>{suggestions.length > 0 ? "Bạn thử chọn một từ gợi ý ở dưới." : "Bạn kiểm tra lại chính tả tiếng Anh nhé."}</Empty>
       )}
 
       {visibleSuggestions.length > 0 && (
-        <section aria-label="Gợi ý từ liên quan">
-          <h3 className="text-lg">{entry ? "Từ gần giống" : "Gợi ý khớp từ khóa"}</h3>
+        <section aria-label="Gợi ý từ liên quan" className="giay to-giay">
+          <h3 className="text-2xl">{entry ? "Từ gần giống" : "Gợi ý khớp từ khóa"}</h3>
           <ul className="danh-sach mt-2">
             {visibleSuggestions.map((s) => (
               <li key={s.word}>
                 <button
                   type="button"
                   onClick={() => void search(s.word)}
-                  className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-left hover:bg-bang-nhat"
+                  className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-o px-2 py-3 text-left hover:bg-cam-nhat"
                 >
                   <span>
                     <strong lang="en" className="text-lg">{s.word}</strong>

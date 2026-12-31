@@ -447,3 +447,60 @@ button.phim-chon { width: 100%; }
 .nut-xem svg { width: 26px; height: 26px; }
 /* Bong bóng hội thoại: người hỏi bên trái, người đáp bên phải. */
 .bong-noi, .bong-dap { border-radius: 22px; } .bong-noi { background: var(--color-nen); border-bottom-left-radius: 5px; } .bong-dap { background: var(--color-dung-nhat); border-bottom-right-radius: 5px; }
+
+/* ---------- Trang đọc: cỡ chữ, giãn dòng, màu giấy do người đọc chọn ---------- */
+.trang-doc { --co: 1.25rem; --dong: 1.75; border-radius: var(--radius-khoi); background: var(--color-mat); color: var(--color-chu); box-shadow: 0 6px 0 var(--color-mep), 0 18px 30px var(--color-bong); }
+.trang-doc[data-co="nho"] { --co: 1.0625rem; } .trang-doc[data-co="lon"] { --co: 1.5rem; } .trang-doc[data-co="rat-lon"] { --co: 1.8rem; }
+@media (min-width: 640px) { .trang-doc { --co: 1.375rem; } .trang-doc[data-co="nho"] { --co: 1.125rem; } .trang-doc[data-co="lon"] { --co: 1.65rem; } .trang-doc[data-co="rat-lon"] { --co: 2rem; } }
+.trang-doc[data-dong="sat"] { --dong: 1.5; } .trang-doc[data-dong="thua"] { --dong: 2.1; }
+.chu-doc { font-size: var(--co); line-height: var(--dong); }
+.trang-doc[data-giay="trang"], html[data-nen="toi"] .trang-doc[data-giay="trang"] { --color-mat: #ffffff; --color-nen: #f3f1ec; --color-mep: #d5cfc2; --color-ke: #e2ddd1; --color-chu: #241a12; --color-chu-phu: #5b4a3c; --color-cam-nhat: #fdebd5; --color-cam-chu: #a04a12; --color-dung-nhat: #d9efdd; color-scheme: light; }
+.trang-doc[data-giay="nau"], html[data-nen="toi"] .trang-doc[data-giay="nau"] { --color-mat: #f2dfbd; --color-nen: #e9d2a7; --color-mep: #cba874; --color-ke: #d9bf92; --color-chu: #3a2618; --color-chu-phu: #5d412b; --color-cam-nhat: #fbeccc; --color-cam-chu: #8a3d0c; --color-dung-nhat: #d4e2bd; color-scheme: light; }
+.trang-doc[data-giay="dem"] { --color-mat: #262a4c; --color-nen: #1c2040; --color-mep: #14172f; --color-ke: #454b7d; --color-chu: #f4e9d4; --color-chu-phu: #cfc7dc; --color-cam-nhat: #4a3b60; --color-cam-chu: #ffb87f; --color-dung-nhat: #2b5553; color-scheme: dark; }
+
+/* Danh sách từ nên nhớ: từ bên trái, nghĩa bên phải, hai cột khi rộng. */
+.tu-nho { display: grid; column-gap: 48px; margin-top: 10px; }
+@media (min-width: 768px) { .tu-nho { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tu-nho > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 11px 0; border-bottom: 1.5px solid var(--color-ke); }
+.tu-nho dt { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Phím âm: bảng 44 âm như một bàn phím, bấm phím nào kêu phím ấy. */
+.phim-am { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 76px; padding: 9px 13px 10px; border-radius: 18px; text-align: left; background: var(--color-mat); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 6px 0 var(--color-mep), 0 10px 14px var(--color-bong); transition: transform 110ms var(--ease-ra), box-shadow 110ms var(--ease-ra); }
+html[data-nen="toi"] .phim-am { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.08), 0 6px 0 var(--color-mep), 0 10px 14px var(--color-bong); }
+@media (hover: hover) { .phim-am:hover { background: var(--color-cam-nhat); } }
+.phim-am:active, .phim-am[aria-pressed="true"] { transform: translateY(5px); box-shadow: 0 1px 0 var(--color-mep); }
+.phim-am[aria-pressed="true"] { background: var(--color-cam); color: #331d0d; }
+.phim-am small { font-size: 0.875rem; color: var(--color-chu-phu); } .phim-am[aria-pressed="true"] small { color: inherit; }
+/* Từ bấm để nghe. */
+.tu-nghe { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; width: 100%; padding: 8px 10px 8px 16px; border-radius: 18px; background: var(--color-nen); text-align: left; transition: background-color 130ms; }
+.tu-nghe:hover, .tu-nghe[data-keu] { background: var(--color-cam-nhat); }
+.tu-nghe .loa { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--color-cam); color: #331d0d; box-shadow: inset 0 -4px 0 rgb(110 50 10 / 0.24); }
+/* Khung phim: viền gỗ dày, như cái tivi trong lớp. */
+.tivi { padding: 12px 12px 0; border-radius: 30px; background: var(--color-go); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25), 0 10px 0 var(--color-go-dam), 0 26px 34px var(--color-bong); }
+.tivi > :first-child { border-radius: 20px; overflow: hidden; }
+
+/* ---------- Phòng thi ---------- */
+/* Ô trên phiếu trả lời: số câu và vòng tròn tô chì như phiếu thật. */
+.o-phieu { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 13px; background: var(--color-nen); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.o-phieu b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--color-vien); font-size: 0.78rem; color: var(--color-chu-phu); }
+.o-phieu.da-to b, .o-phieu.dang-lam.da-to b { background: var(--color-chu); color: var(--color-mat); box-shadow: none; }
+.o-phieu.dang-lam { background: var(--color-cam-nhat); box-shadow: inset 0 0 0 3px var(--color-cam-chu); font-weight: 700; }
+button.o-phieu:hover { background: var(--color-cam-nhat); }
+/* Tờ giấy nằm trong tờ giấy khác thì chỉ là hốc lõm. */
+.giay .giay { background: var(--color-nen); box-shadow: none; }
+
+/* Vạch chạy theo tiếng trên hình sóng. */
+@keyframes vach-chay { from { transform: translateX(0); } to { transform: translateX(var(--den)); } }
+.vach-chay { position: absolute; inset: 0; border-left: 3px solid var(--color-chu); animation: vach-chay linear both; pointer-events: none; }
+
+/* ---------- Vườn từ vựng ---------- */
+/* Các chậu đứng sát nhau nên tấm gỗ nối liền thành một dãy kệ. */
+.gian-cay { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 50%), 1fr)); row-gap: 26px; }
+.chau { display: block; } .chau .ngan { display: flex; justify-content: center; align-items: flex-end; height: 11.5rem; border-bottom: 16px solid var(--color-go); box-shadow: 0 7px 0 var(--color-go-dam), 0 16px 18px -6px var(--color-bong); }
+.chau .nhac { height: 9.5rem; width: auto; max-width: 86%; margin-bottom: -3px; transform-origin: 50% 100%; }
+@media (hover: hover) { .chau:hover .nhac { transform: rotate(-3deg) scale(1.05); } .chau:hover .font-to { text-decoration: underline; } }
+@keyframes moc-len { from { opacity: 0; transform: scale(0.7, 0.2); } 65% { opacity: 1; transform: scale(0.97, 1.06); } }
+.moc-len { animation: moc-len 560ms 120ms var(--ease-ra) backwards; }
+/* Tủ đồ của capybara. */
+.o-do { display: grid; justify-items: center; gap: 2px; padding: 6px 4px 9px; margin-bottom: 4px; border-radius: 18px; background: var(--color-nen); box-shadow: 0 4px 0 var(--color-mep); font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-align: center; transition: transform 120ms var(--ease-ra); }
+.o-do:hover { background: var(--color-cam-nhat); } .o-do[aria-pressed="true"] { transform: translateY(4px); box-shadow: inset 0 0 0 3px var(--color-cam-chu); background: var(--color-cam-nhat); }

@@ -4,6 +4,7 @@ import Link from "@/components/di.tsx";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { findCueAt, VIDEO_LICENSE, VIDEO_SOURCE, VIDEO_SOURCE_URL, type VideoLesson } from "@content/video/kieu.ts";
 import { Dictionary, LookupButton, Tap } from "@/components/reader.tsx";
+import { Art, Paper } from "../tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { speakLines } from "@/components/voice.ts";
 import { clock } from "@/lib/labels.ts";
@@ -189,24 +190,20 @@ export function VideoPlayer({
 
   return (
     <Dictionary>
-      <div className="khung pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <Link href="/video" className="noi inline-flex min-h-11 items-center">Tất cả video</Link>
-          <LookupButton />
+      <div className="khung pt-6">
+        <Link href="/video" className="noi inline-flex min-h-11 items-center gap-1.5"><Icon name="back" />Tất cả video</Link>
+        <div className="flex items-end gap-4">
+          <div className="min-w-0 flex-1 pb-3">
+            <h1 className="text-3xl sm:text-[2.6rem]">{video.title}</h1>
+            <p className="mt-1 text-chu-phu"><span lang="en">{video.englishTitle}</span> · {video.level} · {video.series} · {clock(video.durationSec)}</p>
+          </div>
+          <Art name="c-video" eager className="nhay-len -mb-3 hidden h-40 w-auto sm:block" />
         </div>
 
-        <div className="mt-2">
-          <p className="text-sm font-semibold text-bang">
-            {video.level} · {video.series} · {clock(video.durationSec)}
-          </p>
-          <h1 className="mt-1 text-3xl">{video.title}</h1>
-          <p lang="en" className="mt-1 text-chu-phu">{video.englishTitle}</p>
-        </div>
-
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <div className="mt-2 grid gap-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
           {/* Cột chính: khung video + phụ đề hai dòng + thanh điều khiển học */}
-          <div className="space-y-4">
-            <div className="overflow-hidden giay">
+          <div className="space-y-7">
+            <div className="tivi">
               {hasFile ? (
                 <video
                   ref={videoRef}
@@ -233,13 +230,13 @@ export function VideoPlayer({
               <div
                 onClickCapture={handleWordAreaClick}
                 aria-live="polite"
-                className="min-h-32 border-t border-ke p-5"
+                className="-mx-3 mt-3 min-h-36 rounded-b-[30px] bg-mat p-5 sm:px-7"
               >
                 <div className="flex items-center justify-between gap-2 text-sm text-chu-phu">
                   <span className="tabular-nums">
                     Câu {cueIndex + 1}/{video.cues.length} ({clock(activeCue.start)}–{clock(activeCue.end)})
                   </span>
-                  <span className="max-sm:hidden">Chạm vào từ tiếng Anh để tra nghĩa</span>
+                  <LookupButton />
                 </div>
 
                 {!showEn && !showVi ? (
@@ -247,7 +244,7 @@ export function VideoPlayer({
                 ) : (
                   <div className="mt-3 space-y-2">
                     {showEn && (
-                      <p lang="en" className="text-xl leading-relaxed font-semibold">
+                      <p lang="en" key={cueIndex} className="hien text-2xl leading-relaxed font-semibold">
                         <Tap text={activeCue.en} />
                       </p>
                     )}
@@ -259,7 +256,7 @@ export function VideoPlayer({
 
                 {unsaved && <p role="alert" className="mt-3 text-sm">Chưa lưu được chỗ đang xem.</p>}
                 {statusNote && (
-                  <p role="status" className="mt-3 text-sm font-semibold text-bang">
+                  <p role="status" className="mt-3 text-sm font-semibold text-dung">
                     {statusNote}
                   </p>
                 )}
@@ -267,7 +264,7 @@ export function VideoPlayer({
             </div>
 
             {/* Thanh điều khiển học từng câu */}
-            <div className="space-y-4 giay p-4 sm:p-5">
+            <div className="space-y-4 giay p-4 sm:p-6">
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>button]:px-2! sm:[&>button]:px-4! lg:[&>button]:px-3!">
                 <button type="button" onClick={() => jumpToCue(cueIndex - 1, playing)} disabled={cueIndex === 0} className="nut nut-vien">
                   Câu trước
@@ -289,7 +286,7 @@ export function VideoPlayer({
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2 border-t border-ke pt-4" role="group" aria-label="Tùy chọn phụ đề và tự dừng">
+              <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Tùy chọn phụ đề và tự dừng">
                 <button
                   type="button"
                   aria-pressed={showEn}
@@ -319,7 +316,7 @@ export function VideoPlayer({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-ke pt-4" role="group" aria-label="Tốc độ phát">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tốc độ phát">
                 <span className="mr-1 text-sm font-semibold">Tốc độ:</span>
                 {SPEEDS.map((s) => (
                   <button
@@ -340,9 +337,9 @@ export function VideoPlayer({
           <section
             aria-label="Lời thoại theo từng câu"
             onClickCapture={handleWordAreaClick}
-            className="giay p-4 sm:p-5"
+            className="giay p-4 sm:p-6"
           >
-            <h2 className="text-xl">Lời thoại ({video.cues.length} câu)</h2>
+            <h2 className="text-2xl">Lời thoại ({video.cues.length} câu)</h2>
             <p className="mt-1 text-sm text-chu-phu">Bấm mốc giờ để nhảy tới đúng câu; chạm chữ tiếng Anh để tra nghĩa.</p>
             <ol ref={listRef} className="danh-sach relative mt-3 max-h-[24rem] overflow-y-auto pr-1 lg:max-h-[38rem]">
               {video.cues.map((cue, i) => {
@@ -351,7 +348,7 @@ export function VideoPlayer({
                   <li
                     key={`${cue.start}-${i}`}
                     aria-current={active ? "true" : undefined}
-                    className={`rounded-o px-2 py-3 ${active ? "bg-bang-nhat" : ""}`}
+                    className={`rounded-[18px] border-t-0! px-2 py-2.5 ${active ? "bg-cam-nhat" : ""}`}
                   >
                     <div className="flex items-start gap-2.5">
                       <button
@@ -382,8 +379,7 @@ export function VideoPlayer({
         </div>
 
         <div className="mt-8 grid gap-x-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-          <section className="mt-8">
-            <h2 className="text-2xl">Cụm nên nhớ</h2>
+          <Paper title="Cụm nên nhớ" art="o-the-tu" className="mt-12">
             <dl className="danh-sach mt-3">
               {video.phrases.map(([en, vi]) => (
                 <div key={en} className="py-3">
@@ -392,7 +388,7 @@ export function VideoPlayer({
                 </div>
               ))}
             </dl>
-          </section>
+          </Paper>
           <div>{children}</div>
         </div>
 
