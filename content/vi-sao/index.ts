@@ -1,5 +1,6 @@
 import type { WhyNot } from "./types.ts";
 import { whyC1 } from "./c1.ts";
+import { whyDe3 } from "./de-3.ts";
 import { whyDoc } from "./doc.ts";
 import { whyNghe } from "./nghe.ts";
 import { whyNguPhap } from "./ngu-phap.ts";
@@ -8,4 +9,4 @@ import { whyToeicLuyen } from "./toeic-luyen.ts";
 import { whyTu } from "./tu.ts";
 
 /** Vì sao từng lựa chọn sai lại sai. Chỉ máy chủ đọc; trình duyệt nhận sau khi người học đã trả lời. */
-export const whyNot: WhyNot = { ...whyNguPhap, ...whyTu, ...whyNghe, ...whyDoc, ...whyC1, ...whyToeicLuyen, ...whyToeicDe };
+export const whyNot: WhyNot = { ...whyNguPhap, ...whyTu, ...whyNghe, ...whyDoc, ...whyC1, ...whyToeicLuyen, ...whyToeicDe, ...whyDe3 };
