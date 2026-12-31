@@ -52,6 +52,7 @@ export default async function Practice() {
 
       <Shelf title="Từ vựng">
         <Item href="/tu-vung" art="o-the-tu" wall="hong" name="Từ vựng theo chủ đề" what="Thẻ có hình, nghe đọc, câu ví dụ" note={`${sets.length} bộ từ`} />
+        <Item href="/cum-tu" art="o-hop-the" wall="cam" name="Thẻ cụm và họ từ" what="150 cụm từ, trò make/do/take/have/get và 80 họ từ" note="Lưu thẳng vào lịch ôn" />
         <Item href="/tu-vung/cua-toi" art="o-hop-the" wall="vang" name="Từ của tôi và bộ tự tạo" what="Tự dán bộ từ, chơi trò, nghe nối tiếp" note={stats.total ? `${stats.total} từ, ${stats.due} từ đến hẹn ôn` : "Chưa có từ nào"} />
         <Item href="/tu-dien" art="o-tu-dien" wall="troi" name="Từ điển Anh–Việt" what="Tra nghĩa, phiên âm, dạng từ, ví dụ" note="Lưu thẳng để ôn" />
         <Item href="/tu-vung/vuon" art="cay-4" wall="xanh" name="Vườn từ vựng" what="Mỗi bộ từ là một chậu cây, học tới đâu lớn tới đó" note="Cây không bao giờ héo" />

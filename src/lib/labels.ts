@@ -1,3 +1,9 @@
+import {
+  COLLOCATION_TOPIC_LABELS,
+  WORD_FORM_LABELS,
+  type CollocationTopic,
+  type WordFormPos,
+} from "@content/the-cum-nhom.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
@@ -86,6 +92,8 @@ export const GROUP_NAME: Record<WordGroup, string> = {
   "hoc-tap": "Học tập", "giai-tri": "Giải trí", "khoa-hoc": "Khoa học", "xa-hoi": "Xã hội", "ngon-ngu": "Mô tả và hành động", toeic: "Từ vựng TOEIC", "hoc-thuat": "Từ học thuật", "bai-hoc": "Từ đi cùng bài học",
 };
 export const KIND_NAME: Record<WordKind, string> = { dt: "danh từ", "đt": "động từ", tt: "tính từ", trt: "trạng từ" };
+export const COLLOCATION_TOPIC_NAME: Record<CollocationTopic, string> = COLLOCATION_TOPIC_LABELS;
+export const WORD_FORM_NAME: Record<WordFormPos, string> = WORD_FORM_LABELS;
 
 /** Các trò chơi với từ. `tron` trộn mọi kiểu, dùng khi học một phần mới. */
 export const PLAYS = {
