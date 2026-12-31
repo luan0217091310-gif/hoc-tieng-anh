@@ -79,7 +79,7 @@ export const PART_GUIDE: Record<Part, string> = {
   is1: "Trả lời câu hỏi ngắn về bản thân, mỗi câu hai ba ý.", is2: "Chuẩn bị một phút theo thẻ đề rồi nói tới hai phút.", is3: "Trả lời câu hỏi rộng hơn, có lý do và ví dụ.",
 };
 export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
-  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "de-2": "Đề đầy đủ số 2", "de-3": "Đề đầy đủ số 3", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
+  "de-ngan": "Đề rút gọn", "de-1": "Đề đầy đủ số 1", "de-2": "Đề đầy đủ số 2", "de-3": "Đề đầy đủ số 3", "de-4": "Đề đầy đủ số 4", "noi-1": "Đề Nói số 1", "noi-2": "Đề Nói số 2", "viet-1": "Đề Viết số 1", "viet-2": "Đề Viết số 2",
   "vstep-1": "Đề VSTEP số 1 (B1–C1)", "ielts-1": "Đề IELTS Academic số 1",
 };
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
