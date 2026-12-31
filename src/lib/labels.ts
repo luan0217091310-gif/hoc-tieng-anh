@@ -1,4 +1,5 @@
 import type { TrapId } from "@content/chung-cu/types.ts";
+import { CLINIC_GROUP_LABELS, type ClinicGroupId } from "@content/sua-loi-nhom.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
@@ -120,3 +121,4 @@ export const TRAP_NAME: Record<TrapId, { name: string; tip: string }> = {
   "khong-noi": { name: "Bài không nói tới", tip: "Nghe hợp lý chưa đủ. Phải chỉ ra được câu nào trong bài nói vậy." },
   "nghia-khac": { name: "Nghĩa khác của từ đó", tip: "Thay thử từng lựa chọn vào câu trong bài, xem câu còn đúng nghĩa không." },
 };
+export const CLINIC_GROUP_NAME: Record<ClinicGroupId, string> = CLINIC_GROUP_LABELS;

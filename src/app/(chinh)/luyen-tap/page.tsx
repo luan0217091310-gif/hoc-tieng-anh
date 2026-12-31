@@ -74,6 +74,7 @@ export default async function Practice() {
         <Item href="/nhat-ky" art="o-nhat-ky" wall="troi" name={WRITING.diary} what="Mỗi lần một gợi ý, viết xong cất vào sổ riêng" note={`${diaryPrompts.length} gợi ý, sổ riêng của bạn`} />
         <Item href="/ngu-phap" art="o-ngu-phap" wall="vang" name="Ngữ pháp" what="Sơ đồ câu, quy tắc, bài tập có gợi ý" note={`${grammarLessons.length} chủ điểm, A1 tới C1`} />
         <Item href="/so-loi" art="o-kinh-lup" wall="xanh" name="Sổ lỗi" what="Câu sai gom theo loại, bấm là luyện đúng loại đó" note="Có bài ôn trộn ngữ pháp" />
+        <Item href="/sua-loi" art="o-viet" wall="cam" name="Phòng sửa lỗi người Việt hay mắc" what="Bấm chỗ sai, sửa câu và viết lại câu tương tự" note="80 câu, 10 nhóm lỗi quen thuộc" />
         <Item href="/chu-de" art="o-chu-de" wall="hong" name="Học theo chủ đề" what="Gom đủ năm kỹ năng và từ vựng cùng chủ đề" note={`${TOPICS.length} chủ đề`} />
         <Item href="/ghi-chu" art="o-ghi-chu" wall="cam" name="Ghi chú của tôi" what="Lưu câu hay, lỗi hay sai và từ cần nhớ" note="Tìm lại nhanh" />
       </Shelf>
