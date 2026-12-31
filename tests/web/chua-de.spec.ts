@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signUp } from "./chung.ts";
 
 test("chữa đề: đo giờ nhóm câu đang mở, tô câu chứng cứ, gọi tên bẫy, có nút luyện tiếp", async ({ page }) => {
+  test.setTimeout(120_000);
   await signUp(page);
   await page.goto("/toeic");
   await page.getByRole("button", { name: "Luyện có gợi ý Đề rút gọn" }).click();

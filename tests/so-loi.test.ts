@@ -101,6 +101,17 @@ describe("chọn câu", () => {
     expect(ids.every((id, i) => i === 0 || typeIn(id) !== typeIn(ids[i - 1]))).toBe(true);
   });
 
+  it("một loại còn nhiều câu, loại khác sắp hết: vẫn không có hai câu liền nhau cùng loại", () => {
+    const type = (id: string) => all.filter((c) => typeIn(c.id) === id && c.level === "A2");
+    for (const [many, few] of [[8, 2], [8, 1], [3, 3], [5, 2]] as const) {
+      const pool = [...type("mao-tu").slice(0, many), ...type("so-sanh").slice(0, 2), ...type("qua-khu").slice(0, few + 1)];
+      const ids = pickMix(pool, new Map(pool.map((c, i) => [c.id, { correct: i > 0, at: i }])), own);
+      expect(ids.length).toBeGreaterThan(4);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.every((id, i) => i === 0 || typeIn(id) !== typeIn(ids[i - 1])), `${many}/${few}: ${ids.map(typeIn).join(" ")}`).toBe(true);
+    }
+  });
+
   it("mới gặp hai loại thì chưa trộn", () => {
     const met = ["mao-tu", "so-sanh"].flatMap((id) => all.filter((c) => typeIn(c.id) === id).slice(0, 3));
     expect(pickMix(all, new Map(met.map((c) => [c.id, { correct: true, at: 1 }])), own)).toEqual([]);

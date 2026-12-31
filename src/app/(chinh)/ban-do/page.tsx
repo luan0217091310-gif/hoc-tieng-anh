@@ -85,6 +85,12 @@ export default async function RoadMap() {
       <PageHead title="Đường tới mục tiêu" art="c-dung" wall="xanh" back={{ href: "/tien-bo", name: "Tiến bộ" }}>
         {nothing ? "Mỗi chặng ghi rõ bạn sẽ làm được gì. Đo trình độ xong thì bản đồ mới biết bạn đang ở chặng nào." : left > 0 ? `Từ chỗ bạn đứng tới mục tiêu còn ${left + 1} chặng. Mỗi chặng ghi rõ bạn sẽ làm được gì.` : left === 0 ? "Bạn đang ở ngay chặng có mục tiêu. Mỗi chặng ghi rõ bạn sẽ làm được gì." : "Bạn đã qua chặng có mục tiêu. Đường vẫn còn, muốn đi tiếp thì đi."}
       </PageHead>
+      {!now && unmeasured.length > 0 && (
+        <section className="giay to-giay mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <p className="min-w-0 flex-1 basis-72">Phần đã đo đều tới mức cao nhất trên bản đồ. <strong>Còn chưa đo: {list(unmeasured)}</strong>, nên bản đồ chưa biết các phần đó ở đâu.</p>
+          <StartPlacement skill={unmeasured[0]} className="nut nut-chinh">Đo phần {SKILL_NAME[unmeasured[0]]}</StartPlacement>
+        </section>
+      )}
       <ol className="duong mt-8">{stages.slice(0, end + 1).map(stop)}</ol>
       {end + 1 < stages.length && (
         <details className="mx-auto mt-6 max-w-4xl">

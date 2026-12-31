@@ -46,7 +46,7 @@ export function SearchButton() {
 
   return (
     <>
-      <button type="button" onClick={show} aria-label="Tìm trong trang" data-nhan="Tìm trong trang (Ctrl K)" className="grid size-11 shrink-0 place-items-center rounded-o text-cam-chu hover:bg-ke/70"><Icon name="search" className="size-5.5" /></button>
+      <button type="button" onClick={show} aria-label="Tìm trong trang" data-nhan="Tìm trong trang (Ctrl K)" className="grid size-11 max-md:size-[min(2.75rem,14vw)] shrink-0 place-items-center rounded-o text-cam-chu hover:bg-ke/70"><Icon name="search" className="size-[min(1.375rem,7vw)] md:size-5.5" /></button>
       <dialog ref={box} aria-label="Tìm trong trang" onClose={() => { setOpen(false); setQ(""); }} onClick={(e) => { if (e.target === e.currentTarget) close(); }}
         className="hop-tim m-auto mt-[max(12px,8dvh)] w-[min(640px,calc(100%-24px))] overflow-visible bg-transparent text-chu">
         <div className="giay whitespace-normal p-3 sm:p-4">
