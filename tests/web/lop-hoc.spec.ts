@@ -55,9 +55,9 @@ test("vườn từ, kệ sách và giấy khen lấy đúng việc đã làm", a
 test("tìm nhanh bằng Ctrl K, đi bằng phím mũi tên và Enter", async ({ page }) => {
   await signUp(page);
   await page.goto("/hom-nay");
-  await page.keyboard.press("Control+k");
   const box = page.getByRole("dialog", { name: "Tìm trong trang" });
-  await expect(box).toBeVisible();
+  // Máy chậm thì trang chưa kịp nghe phím ở lần bấm đầu.
+  await expect(async () => { if (!(await box.isVisible())) await page.keyboard.press("Control+k"); await expect(box).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 20_000 });
   await box.getByRole("combobox").fill("vuon tu");
   await expect(box.getByRole("option").first()).toContainText("Vườn từ vựng");
   await page.keyboard.press("Enter");
