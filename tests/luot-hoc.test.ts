@@ -1,8 +1,9 @@
 import { beforeAll, beforeEach, expect, it } from "vitest";
 import { lessons } from "@content/index.ts";
 import { run } from "@/lib/db.ts";
+import { FROM_ZERO } from "@/lib/engine.ts";
 import {
-  getAbilities, getEstimateCounts, getFinished, getOpen, getPlan, getReviewList, getStudy, getSummary, reviewDraft, saveDraft, startLesson, startPlacement, startReview, submitAnswer, talkOn,
+  getAbilities, getEstimateCounts, getFinished, getOpen, getPlan, getReviewList, getStudy, getSummary, reviewDraft, saveDraft, startFromZero, startLesson, startPlacement, startReview, submitAnswer, talkOn,
   type AnswerInput, type StudyView,
 } from "@/lib/study.ts";
 import { correct as answerFor, itemOf, newUser, useTempDb } from "./may-thu.ts";
@@ -77,7 +78,7 @@ it("bỏ qua câu nói không tính sai, không vào danh sách ôn", async () =
   expect((await getSummary(user, view)).total).toBe(0);
 });
 
-it("xếp trình độ: không biết câu nào thì dừng sớm ở dưới A2, không lộ đáp án", async () => {
+it("xếp trình độ: không biết câu nào thì dừng sớm ở mức mới bắt đầu, không lộ đáp án", async () => {
   let view = (await getStudy(user, await startPlacement(user, "tu")))!;
   let asked = 0;
   while (view.status === "open") {
@@ -86,8 +87,17 @@ it("xếp trình độ: không biết câu nào thì dừng sớm ở dưới A2
     view = r.next;
     asked++;
   }
-  expect(asked).toBe(4);
-  expect((await getAbilities(user)).tu).toBeLessThan(100);
+  expect(asked).toBe(6);
+  expect((await getAbilities(user)).tu).toBeLessThan(0);
+});
+
+it("tự nhận mới bắt đầu: khỏi đo, vào bài A1, phần đã đo giữ nguyên", async () => {
+  await run("INSERT INTO abilities VALUES (?, 'doc', 150, 1)", [user]);
+  await startPlacement(user, "tu");
+  await startFromZero(user);
+  const abilities = await getAbilities(user);
+  expect(abilities).toEqual({ doc: 150, tu: FROM_ZERO, nghe: FROM_ZERO, viet: FROM_ZERO, noi: FROM_ZERO });
+  expect((await getPlan(user, profile, 8)).flatMap((s) => (s.kind === "lesson" && s.lesson.skill !== "doc" ? s.lesson.level : [])).every((l) => l === "A1")).toBe(true);
 });
 
 it("ôn lại: trả lời đúng thì hẹn xa hơn", async () => {
@@ -176,7 +186,7 @@ it("sai câu Nghe đầu tiên vẫn chọn bài A2 nhưng chưa kết luận tr
   if (step?.kind !== "lesson") throw new Error("Thiếu gợi ý Nghe");
   expect(step.lesson.level).toBe("A2");
   expect(step.reason).toMatch(/ước lượng từ 1 câu/);
-  expect(step.reason).not.toContain("dưới A2");
+  expect(step.reason).not.toContain("mới bắt đầu");
 
   let measurement = (await getStudy(user, await startPlacement(user, "nghe")))!;
   measurement = (await send(measurement, { type: "unknown" })).next;

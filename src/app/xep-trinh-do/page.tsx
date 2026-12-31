@@ -3,7 +3,7 @@ import { StartPlacement } from "@/components/start.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { Art, Paper } from "@/components/tranh.tsx";
 import { Icon, SkillLines } from "@/components/ui.tsx";
-import { postponePlacementAction } from "@/lib/actions.ts";
+import { postponePlacementAction, startFromZeroAction } from "@/lib/actions.ts";
 import { targetAbility, toeicEstimate } from "@/lib/engine.ts";
 import { SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
@@ -42,12 +42,18 @@ export default async function Page() {
           </h1>
           {next ? (
             <>
-              <p className="mt-3 max-w-xl text-white/90 sm:text-lg">Mỗi phần bắt đầu ở B1 và dừng sớm khi đã rõ trình độ. Nếu qua B2, bạn sẽ thử thêm C1. Mỗi phần có tối đa 12 câu. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
+              <p className="mt-3 max-w-xl text-white/90 sm:text-lg">Mỗi phần bắt đầu ở B1, làm không được thì câu dễ dần xuống tới A1, và dừng sớm khi đã rõ trình độ. Nếu qua B2, bạn sẽ thử thêm C1. Mỗi phần có tối đa 12 câu. Không biết thì bấm “Chưa biết”, đoán bừa sẽ làm bài học bị quá sức.</p>
               <div className="mt-6">
                 <StartPlacement skill={next} className="nut nut-phan nut-to">
                   {inProgress.has(next) ? `Làm tiếp phần ${SKILL_NAME[next]}` : `Bắt đầu phần ${SKILL_NAME[next]}`}
                 </StartPlacement>
               </div>
+              {measured.length === 0 && (
+                <form action={startFromZeroAction} className="mt-5 max-w-xl border-t border-white/20 pt-4">
+                  <p className="text-white/90">Chưa học bao giờ, hoặc quên gần hết? Khỏi đo cũng được.</p>
+                  <Submit className="nut nut-vien mt-2" waiting="Đang xếp bài…">Tôi mới bắt đầu, học từ A1</Submit>
+                </form>
+              )}
             </>
           ) : (
             <>

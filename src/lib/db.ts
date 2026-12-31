@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { createClient, type Client, type InStatement, type Row } from "@libsql/client";
 import { lessons, placement } from "@content/index.ts";
 import { grammarLessons } from "@content/ngu-phap/index.ts";
+import { clinicReviewLessons } from "@content/sua-loi.ts";
 import type { Lesson, PlacementItem } from "@content/types.ts";
 
 /*
@@ -142,6 +143,29 @@ const MIGRATIONS = [
     PRIMARY KEY(user_id, slug)
   );
   `,
+  `
+  ALTER TABLE studies ADD COLUMN focus TEXT;
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS word_sentences (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, word)
+  );
+  `,
+  `
+  CREATE TABLE IF NOT EXISTS step_writing (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lesson TEXT NOT NULL, step INTEGER NOT NULL, texts TEXT NOT NULL, at INTEGER NOT NULL, done_at INTEGER,
+    PRIMARY KEY (user_id, lesson)
+  );
+  CREATE TABLE IF NOT EXISTS diary (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    prompt TEXT NOT NULL, lines TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS diary_by_user ON diary(user_id, created_at DESC);
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });
@@ -252,7 +276,7 @@ export async function seedContent(db: Client, source: { lessons: readonly Lesson
 }
 
 async function seed(db: Client) {
-  await seedContent(db, { lessons: [...lessons, ...grammarLessons], placement });
+  await seedContent(db, { lessons: [...lessons, ...grammarLessons, ...clinicReviewLessons], placement });
 }
 
 async function open(): Promise<Client> {

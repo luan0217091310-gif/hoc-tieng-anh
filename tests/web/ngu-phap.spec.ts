@@ -6,6 +6,7 @@ test("lọc ngữ pháp, mở gợi ý từng bước, trả lời và học ti�
   await signUp(page);
   await page.goto("/tu-chon");
   await page.getByRole("link", { name: "Ngữ pháp", exact: true }).click();
+  await page.waitForURL("**/ngu-phap");
   await page.getByRole("link", { name: "A1", exact: true }).click();
   await expect(page.getByText("Điều kiện loại hai", { exact: true })).toHaveCount(0);
   const topic = grammar[0];

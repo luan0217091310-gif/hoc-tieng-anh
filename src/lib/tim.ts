@@ -4,7 +4,7 @@ import { grammar } from "@content/ngu-phap/index.ts";
 import { episodes } from "@content/podcast/index.ts";
 import { stories } from "@content/truyen/index.ts";
 import { VIDEOS } from "@content/video.ts";
-import { FLUENCY, SKILL_NAME } from "./labels.ts";
+import { FLUENCY, SKILL_NAME, WRITING } from "./labels.ts";
 import type { LessonInfo } from "./engine.ts";
 import type { Tranh } from "./tranh.ts";
 import { sets } from "./word-sets.ts";
@@ -18,13 +18,14 @@ const row = (h: Hit, more = ""): Row => ({ ...h, keys: plain(`${h.name} ${h.note
 
 const PAGES: Row[] = ([
   [FLUENCY.title, "Luyện phản xạ, nói một đề ba lần", "/noi-troi-chay", "o-noi", "noi ba lan fluency speaking"],
+  [WRITING.steps, "Từ một câu tới cả đoạn văn", "/viet-tung-buoc", "o-bac-thang", "viet doan van cau chu de noi cau writing paragraph"], [WRITING.diary, "Mỗi lần một gợi ý, viết ba câu", "/nhat-ky", "o-nhat-ky", "so viet diary journal"],
   ["Từ vựng theo chủ đề", "Thẻ có hình, trò chơi", "/tu-vung", "o-the-tu", "tu moi hoc tu flashcard"], ["Vườn từ vựng", "Mỗi chủ đề là một cây", "/tu-vung/vuon", "cay-4", "cay"], ["Từ của tôi", "Từ đã lưu và bộ tự tạo", "/tu-vung/cua-toi", "o-hop-the", "bo tu"],
   ["Từ điển Anh–Việt", "Tra nghĩa, phiên âm, ví dụ", "/tu-dien", "o-tu-dien", "tra tu dictionary"], ["Chép chính tả và nói theo", "Nghe câu, chép lại, nhại giọng", "/nghe-noi", "o-nghe", "dictation shadowing"],
-  ["Phát âm", "44 âm và cặp âm dễ lẫn", "/phat-am", "o-loa", "ipa pronunciation"], ["Giao tiếp và thành ngữ", "Tình huống, cụm từ", "/giao-tiep", "o-giao-tiep", "speaking idiom"], ["Truyện song ngữ", "Đọc và nghe từng đoạn", "/truyen", "o-truyen", "doc truyen story"],
-  ["Podcast", "Hội thoại theo trình độ", "/podcast", "o-podcast", "nghe"], ["Video", "Phụ đề Anh–Việt", "/video", "o-video", "phim voa"], ["Ngữ pháp", "Sơ đồ câu và bài tập", "/ngu-phap", "o-ngu-phap", "grammar thi thoi"], ["Học theo chủ đề", "Gom đủ kỹ năng", "/chu-de", "o-chu-de", "topic"],
+  ["Phát âm, nối âm và ngữ điệu", "44 âm IPA, nối âm, trọng âm, ngữ điệu", "/phat-am", "o-loa", "ipa pronunciation noi am nuot am trong am ngu dieu stress intonation linking"], ["Giao tiếp và thành ngữ", "Tình huống, cụm từ", "/giao-tiep", "o-giao-tiep", "speaking idiom"], ["Truyện song ngữ", "Đọc và nghe từng đoạn", "/truyen", "o-truyen", "doc truyen story"],
+  ["Podcast", "Hội thoại theo trình độ", "/podcast", "o-podcast", "nghe"], ["Video", "Phụ đề Anh–Việt", "/video", "o-video", "phim voa"], ["Ngữ pháp", "Sơ đồ câu và bài tập", "/ngu-phap", "o-ngu-phap", "grammar thi thoi"], ["Phòng sửa lỗi người Việt hay mắc", "80 câu, 10 nhóm lỗi hay dịch từng chữ", "/sua-loi", "o-viet", "sua loi vietnamese mistakes error clinic"], ["Học theo chủ đề", "Gom đủ kỹ năng", "/chu-de", "o-chu-de", "topic"],
   ["Ghi chú", "Câu hay, lỗi hay sai", "/ghi-chu", "o-ghi-chu", "note so tay"], ["Kệ sách của tôi", "Truyện, podcast, video đã xong", "/ke-sach", "o-truyen", "da doc da nghe"], ["Tự chọn bài", "Lọc theo kỹ năng, trình độ", "/tu-chon", "o-viet", "bai hoc nghe noi doc viet"],
   ["Thi thử TOEIC", "Bốn kỹ năng, có gợi ý", "/toeic", "o-de-thi", "de thi"], ["Thi thử VSTEP", "Bậc 3 tới 5", "/vstep", "o-de-thi", "de thi b1 b2"], ["Thi thử IELTS Academic", "Thang điểm 9", "/ielts", "o-de-thi", "de thi"],
-  ["Ôn lại", "Câu sai và từ đến hẹn", "/on-lai", "o-dong-ho", "review"], ["Tiến bộ", "Trình độ từng kỹ năng", "/tien-bo", "cay-3", "thong ke diem"], ["Tài khoản", "Mục tiêu, âm thanh, nền sáng tối", "/tai-khoan", "o-cap", "mat khau cai dat dang xuat"],
+  ["Ôn lại", "Câu sai và từ đến hẹn", "/on-lai", "o-dong-ho", "review"], ["Sổ lỗi", "Câu sai gom theo loại, ôn trộn ngữ pháp", "/so-loi", "o-kinh-lup", "hay sai loi mistake on tron"], ["Tiến bộ", "Trình độ từng kỹ năng", "/tien-bo", "cay-3", "thong ke diem"], ["Đường tới mục tiêu", "Từng chặng, mỗi chặng làm được gì", "/ban-do", "o-cup", "ban do lo trinh chang a1 a2 b1 b2 c1 muc tieu"], ["Đặt câu với từ đã nhớ", "Viết câu của mình, máy dò lỗi", "/tu-vung/cua-toi#cau-cua-ban", "o-viet", "viet cau"], ["Tài khoản", "Mục tiêu, âm thanh, nền sáng tối", "/tai-khoan", "o-cap", "mat khau cai dat dang xuat"],
 ] as const).map(([name, note, href, art, more]) => row({ kind: "Mục", name, note, href, art }, more));
 
 const FIXED: Row[] = [

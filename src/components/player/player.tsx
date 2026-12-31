@@ -179,7 +179,7 @@ export function Player({ initial }: { initial: StudyView }) {
 
             {!wide && <Buddy {...mood} />}
             {reveal ? (
-              <Feedback reveal={reveal} item={item} gaveUp={gaveUp} wide={wide} mood={mood}>
+              <Feedback reveal={reveal} item={item} picked={draft.index} gaveUp={gaveUp} wide={wide} mood={mood}>
                 <button ref={continueButton} type="button" className="nut nut-chinh w-full sm:w-auto" onClick={() => next && advance(next)}>
                   {next?.status === "done" ? "Xem kết quả" : "Câu tiếp theo"}
                 </button>

@@ -33,7 +33,7 @@ export default async function Progress() {
 
   return (
     <div className="khung">
-      <PageHead title="Tiến bộ" art="c-giao-vien" wall="xanh" actions={<Link href="/giay-khen" className="nut nut-vien">Làm giấy khen</Link>}>Bạn đang ở đâu, phần nào đã vững, phần nào nên luyện thêm. Chỗ nào chưa đo thì ghi là chưa đo.</PageHead>
+      <PageHead title="Tiến bộ" art="c-giao-vien" wall="xanh" actions={<><Link href="/ban-do" className="nut nut-vien">Đường tới mục tiêu</Link><Link href="/giay-khen" className="nut nut-vien">Làm giấy khen</Link></>}>Bạn đang ở đâu, phần nào đã vững, phần nào nên luyện thêm. Chỗ nào chưa đo thì ghi là chưa đo.</PageHead>
       <div className="mt-10 grid items-start gap-x-8 gap-y-10 lg:grid-cols-2">
       <section className="giay to-giay lg:col-span-2">
         <h2 className="text-2xl">Trình độ từng kỹ năng</h2>
@@ -130,7 +130,7 @@ export default async function Progress() {
       )}
 
       <section className="giay to-giay">
-        <h2 className="text-2xl">Hay sai ở đâu</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-4"><h2 className="text-2xl">Hay sai ở đâu</h2><Link href="/so-loi" className="noi inline-flex min-h-11 items-center">Mở sổ lỗi để luyện</Link></div>
         {weak.length ? (
           <ul className="danh-sach mt-1">
             {weak.map((w) => (

@@ -11,9 +11,11 @@ import { EXAM_MODES, EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { findSet, isMode, restart } from "./practice.ts";
-import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
+import { getProfile, postponePlacement, saveGoal, startDrill, startFromZero, startLesson, startPlacement, startReview } from "./study.ts";
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
+import { removeSentence } from "./dat-cau.ts";
+import { removeDiary } from "./nhat-ky.ts";
 import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
@@ -75,6 +77,12 @@ export async function startReviewAction() {
   redirect(id ? `/hoc/${id}` : "/on-lai");
 }
 
+export async function startDrillAction(form: FormData) {
+  const user = await requireUser();
+  const id = await startDrill(user.id, text(form, "focus"));
+  redirect(id ? `/hoc/${id}` : "/so-loi");
+}
+
 const skillOf = (form: FormData) => z.enum(SKILLS).parse(form.get("skill"));
 
 export async function startPlacementAction(form: FormData) {
@@ -87,6 +95,13 @@ export async function postponePlacementAction(form: FormData) {
   const user = await requireUser();
   await postponePlacement(user.id, skillOf(form));
   redirect("/xep-trinh-do");
+}
+
+export async function startFromZeroAction() {
+  const user = await requireUser();
+  if (!(await getProfile(user.id))) redirect("/bat-dau");
+  await startFromZero(user.id);
+  redirect("/hom-nay");
 }
 
 /* ---------- Từ vựng, thi thử ---------- */
@@ -110,6 +125,18 @@ export async function removeWordAction(form: FormData) {
   await removeWord(user.id, text(form, "word"));
   revalidatePath("/on-lai", "layout");
   revalidatePath("/tu-vung", "layout");
+}
+
+export async function removeSentenceAction(form: FormData) {
+  const user = await requireUser();
+  await removeSentence(user.id, text(form, "word"));
+  revalidatePath("/tu-vung", "layout");
+}
+
+export async function removeDiaryAction(form: FormData) {
+  const user = await requireUser();
+  await removeDiary(user.id, text(form, "id"));
+  revalidatePath("/nhat-ky");
 }
 
 export async function startExamAction(form: FormData) {

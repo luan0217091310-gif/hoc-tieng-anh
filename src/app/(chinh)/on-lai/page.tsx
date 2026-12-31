@@ -5,6 +5,8 @@ import { removeWordAction } from "@/lib/actions.ts";
 import { placeText, SKILL_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { dayInVietnam, getOpen, getReviewList } from "@/lib/study.ts";
+import { getMistakeBook } from "@/lib/so-loi.ts";
+import { countToUse } from "@/lib/dat-cau.ts";
 import { listWords, type SavedWord } from "@/lib/vocab.ts";
 import { CarryCards } from "@/components/mang-theo.tsx";
 import { PageHead, Paper } from "@/components/tranh.tsx";
@@ -15,7 +17,8 @@ const day = (iso: string) => new Intl.DateTimeFormat("vi-VN", { weekday: "long",
 
 export default async function Review() {
   const { user } = await requireLearner();
-  const [{ due, later }, open, words] = await Promise.all([getReviewList(user.id), getOpen(user.id), listWords(user.id)]);
+  const [{ due, later }, open, words, book, ready] = await Promise.all([getReviewList(user.id), getOpen(user.id), listWords(user.id), getMistakeBook(user.id), countToUse(user.id)]);
+  const stuck = book.entries.filter((e) => !e.fixed);
   const doing = open.find((s) => s.kind === "review");
   const byDay = Map.groupBy(later, (r) => r.dueOn);
   const today = dayInVietnam();
@@ -55,6 +58,7 @@ export default async function Review() {
           ) : (
             <p className="mt-1">Chưa có từ nào. Khi đọc bài hoặc xem lời thoại, chạm vào một từ rồi bấm “Lưu để ôn”, hoặc học một bộ từ có hình theo chủ đề.</p>
           )}
+          {ready > 0 && <p className="mt-3">{ready} từ đã quen, đủ để thử tự dùng. <Link href="/dat-cau" className="noi inline-flex min-h-11 items-center">Đặt câu của mình</Link></p>}
           <Link href="/tu-vung" className="noi mt-3 flex min-h-11 w-fit items-center">Thêm từ theo chủ đề</Link>
           {nextWord || dueWords > 0 ? <CarryCards /> : null}
           {words.length > 0 && <ul className="danh-sach mt-2">{words.slice(0, 6).map((w) => <WordRow key={w.word} w={w} today={today} />)}</ul>}
@@ -63,6 +67,13 @@ export default async function Review() {
               <ul className="danh-sach">{words.slice(6).map((w) => <WordRow key={w.word} w={w} today={today} />)}</ul>
             </details>
           )}
+        </Paper>
+
+        <Paper title="Sổ lỗi" art="o-kinh-lup" className="lg:col-span-2">
+          <p className="mt-1 max-w-2xl">{stuck.length
+            ? <>Đang vướng nhiều nhất: {stuck.slice(0, 3).map((e, i) => <span key={e.type.id}>{i > 0 && ", "}<strong>{e.type.name}</strong></span>)}. Mở sổ để xem vì sao hay sai và luyện đúng loại đó.</>
+            : "Câu sai của mọi bài được gom theo loại, để bạn luyện đúng chỗ đang vướng thay vì làm lại cả bài."}</p>
+          <Link href="/so-loi" className="nut nut-vien mt-4">Mở sổ lỗi</Link>
         </Paper>
       </div>
     </div>

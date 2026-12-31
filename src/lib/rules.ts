@@ -40,7 +40,7 @@ const RULES: Rule[] = [
     (before, sentence) => BARE_OK.test(before) || !PAST_TIME.test(sentence)],
   [new RegExp(`\\b(i|he|she|we|they) ((?:go|com|mak|do|hav|work|liv|study|play|eat|tak|help|learn|us|travel|speak|writ|call|try|look|wait)ing)\\b`, "gi"), "Trước động từ đuôi “-ing” còn thiếu một chữ (am, is, are).", (_, s, v) => `${s} ${s.toLowerCase() === "i" ? "am" : /^(he|she)$/i.test(s) ? "is" : "are"} ${v}`,
     (before) => /\b(am|is|are|was|were|been|not|and|or|see|saw|hear|heard|watch|watched)\s*$|n't\s*$/i.test(before)],
-  [/\b(he|she|it) don't\b/gi, "Với he, she, it thì “don't” đổi thành gì?", (_, s) => `${s} doesn't`],
+  [new RegExp(`\\b(${PEOPLE}) don't\\b`, "gi"), "Chủ ngữ là một người hay một vật (he, she, it) thì “don't” đổi thành gì?", (_, s) => `${s} doesn't`, (before) => /\band\s*$/i.test(before)],
   [new RegExp(`\\b(did|didn't|does|doesn't) (?:(not|i|you|he|she|we|they) )?(${Object.keys(PAST).join("|")})\\b`, "gi"), "Đã có did hoặc does thì động từ phía sau trở về dạng gốc.", (_, a, s, v) => `${a} ${s ? `${s} ` : ""}${PAST[v.toLowerCase()]}`],
   [/\b(can|could|should|must|will|would|may|might) to (\w+)/gi, "Sau can, should, must, will không có “to”.", (_, a, v) => `${a} ${v}`],
   [new RegExp(`\\b(can|could|should|must|will|would) (${Object.keys(PAST).filter((v) => !["had", "did"].includes(v)).join("|")})\\b`, "gi"), "Sau can, should, will thì động từ ở dạng gốc.", (_, a, v) => `${a} ${PAST[v.toLowerCase()]}`],
@@ -117,7 +117,8 @@ export function findMistakes(text: string, spoken = false): Note[] {
       const at = m.index + m[0].length - m[1].length;
       if (m[1] !== "i") add(at, m[1], "Đầu câu viết hoa chữ cái đầu.", m[1][0].toUpperCase() + m[1].slice(1));
     }
-    for (const m of plain.matchAll(/\b[a-z][a-z']{2,}\b/g))
+    // Chữ có dấu (café, phở) không nằm trong từ điển, và cũng không được cắt đôi ra để báo sai.
+    for (const m of plain.matchAll(/(?<![\p{L}\p{N}_])[a-z][a-z']{2,}(?![\p{L}\p{N}_])/gu))
       if (!isKnownWord(m[0]) && !isKnownWord(m[0].replace(/'s?$/, ""))) add(m.index, m[0], "Chữ này có thể sai chính tả. Bạn xem lại từng chữ cái.");
     const last = plain.trim();
     if (last && countWords(last) >= 3 && !/[.!?"”)]$/.test(last) && !last.includes("\n")) add(plain.lastIndexOf(last.split(/\s+/).at(-1)!), last.split(/\s+/).at(-1)!, "Cuối câu còn thiếu dấu câu.", `${last.split(/\s+/).at(-1)}.`);
@@ -134,7 +135,7 @@ export function reviewByRules(item: Compose | Speak, text: string): Review {
 }
 
 /** Chấp nhận dạng chia của từ: write, writing, wrote; shelf, shelves. */
-function usesWord(text: string, word: string) {
+export function usesWord(text: string, word: string) {
   if (finder(text)(word)) return true;
   const target = normalize(word);
   if (!/^[a-z]{2,}$/.test(target)) return false;

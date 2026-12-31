@@ -6,9 +6,11 @@ import { stories } from "@content/truyen/index.ts";
 import { SKILLS, TOPICS, type Skill } from "@content/types.ts";
 import { VIDEOS } from "@content/video.ts";
 import { Art, PageHead, type Wall } from "@/components/tranh.tsx";
-import { FLUENCY, SKILL_NAME } from "@/lib/labels.ts";
+import { FLUENCY, SKILL_NAME, WRITING } from "@/lib/labels.ts";
 import { questions } from "@content/phan-xa.ts";
 import { topics } from "@content/noi-ba-lan.ts";
+import { diaryPrompts } from "@content/nhat-ky.ts";
+import { stepLessons } from "@content/viet-tung-buoc.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getLessons, getLessonStatus } from "@/lib/study.ts";
 import type { Tranh } from "@/lib/tranh.ts";
@@ -58,8 +60,8 @@ export default async function Practice() {
       </Shelf>
       <Shelf title="Nghe, nói và đọc mở rộng">
         <Item href="/noi-troi-chay" art="o-noi" wall="hong" name={FLUENCY.title} what="Nghe rồi đáp ngay hoặc nói một đề ba lần" note={`${questions.length} câu, ${topics.length} đề`} />
-        <Item href="/nghe-noi" art="o-nghe" wall="xanh" name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A2 tới C1`} />
-        <Item href="/phat-am" art="o-loa" wall="cam" name="Phát âm 44 âm IPA" what="Bảng khẩu miệng, luyện cặp âm hay lẫn" note="44 âm chuẩn, có giọng mẫu" />
+        <Item href="/nghe-noi" art="o-nghe" wall="xanh" name="Chép chính tả và nói theo" what="Tô lỗi chính tả, chấm giọng ngay trên máy" note={`${practiceSets.length} bộ luyện, A1 tới C1`} />
+        <Item href="/phat-am" art="o-loa" wall="cam" name="Phát âm, nối âm và ngữ điệu" what="44 âm IPA, nối âm, trọng âm từ và ngữ điệu câu" note="Giọng mẫu và bài luyện nghe" />
         <Item href="/giao-tiep" art="o-giao-tiep" wall="troi" name="Giao tiếp, cụm từ và thành ngữ" what="20 tình huống, cụm từ, thành ngữ B1–C1" note="300 câu kèm câu đáp lại" />
         <Item href="/truyen" art="o-truyen" wall="vang" name="Kệ truyện song ngữ" what="Đọc, nghe từng đoạn, chạm tra từ" note={`${stories.length} truyện, A1 tới C1`} />
         <Item href="/podcast" art="o-podcast" wall="hong" name="Podcast theo trình độ" what="Hội thoại tự nhiên kèm lời thoại đồng bộ" note={`${episodes.length} tập, A1 tới C1`} />
@@ -68,7 +70,11 @@ export default async function Practice() {
       </Shelf>
       <Shelf title="Kỹ năng và ngữ pháp">
         {SKILLS.map((s) => <Item key={s} href={`/tu-chon?kynang=${s}`} art={SKILL_LOOK[s][0]} wall={SKILL_LOOK[s][1]} name={SKILL_NAME[s]} what={SKILL_LOOK[s][2]} note={count(s)} />)}
+        <Item href="/viet-tung-buoc" art="o-bac-thang" wall="xanh" name={WRITING.steps} what="Điền khung, nối câu, rồi ghép thành đoạn" note={`${stepLessons.length} bài, A2 tới B2`} />
+        <Item href="/nhat-ky" art="o-nhat-ky" wall="troi" name={WRITING.diary} what="Mỗi lần một gợi ý, viết xong cất vào sổ riêng" note={`${diaryPrompts.length} gợi ý, sổ riêng của bạn`} />
         <Item href="/ngu-phap" art="o-ngu-phap" wall="vang" name="Ngữ pháp" what="Sơ đồ câu, quy tắc, bài tập có gợi ý" note={`${grammarLessons.length} chủ điểm, A1 tới C1`} />
+        <Item href="/so-loi" art="o-kinh-lup" wall="xanh" name="Sổ lỗi" what="Câu sai gom theo loại, bấm là luyện đúng loại đó" note="Có bài ôn trộn ngữ pháp" />
+        <Item href="/sua-loi" art="o-viet" wall="cam" name="Phòng sửa lỗi người Việt hay mắc" what="Bấm chỗ sai, sửa câu và viết lại câu tương tự" note="80 câu, 10 nhóm lỗi quen thuộc" />
         <Item href="/chu-de" art="o-chu-de" wall="hong" name="Học theo chủ đề" what="Gom đủ năm kỹ năng và từ vựng cùng chủ đề" note={`${TOPICS.length} chủ đề`} />
         <Item href="/ghi-chu" art="o-ghi-chu" wall="cam" name="Ghi chú của tôi" what="Lưu câu hay, lỗi hay sai và từ cần nhớ" note="Tìm lại nhanh" />
       </Shelf>

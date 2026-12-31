@@ -1,5 +1,5 @@
 import { LEVELS, type Skill } from "@content/types.ts";
-import { reached } from "@/lib/engine.ts";
+import { HIGHEST, LOWEST, reached } from "@/lib/engine.ts";
 import { levelText, SKILL_NAME } from "@/lib/labels.ts";
 
 const PATHS = {
@@ -57,7 +57,14 @@ export function Sentence({ text, fill, className }: { text: string; fill?: strin
   );
 }
 
-const percent = (value: number) => `${Math.min(100, value / (LEVELS.length + 1))}%`;
+/** Lời hỏi của bài A1 viết bằng tiếng Việt, các mức sau bằng tiếng Anh. Trình đọc màn hình cần biết để đọc cho đúng. */
+export const langOf = (text: string) => (/[À-ỹđĐ]/.test(text) ? "vi" : "en");
+
+const SPAN = HIGHEST - LOWEST;
+/** Bề rộng của một đoạn trên thước, và chỗ đứng của một mức tính từ đầu thước. */
+const size = (points: number) => `${Math.min(100, (points / SPAN) * 100)}%`;
+const percent = (value: number) => size(value - LOWEST);
+const floorOf = (i: number) => percent(100 * i);
 
 /** Thước trình độ: phần đã có là nét liền, từ đó tới mục tiêu là chỗ trống còn phải điền. */
 type SkillStatus = { skill: Skill; value: number | undefined; past?: number; samples?: number };
@@ -70,12 +77,12 @@ export function SkillLine({ skill, value, target, past, samples }: SkillStatus &
       <div className="relative h-4 rounded-full bg-ke shadow-[inset_0_2px_0_rgb(60_30_8/0.12)]" aria-hidden>
         {value !== undefined && !samples && (
           <>
-            {value < target && <div className="con-thieu absolute inset-y-0 rounded-r-full" style={{ left: `calc(${percent(value)} - 8px)`, width: `calc(${percent(target - value)} + 8px)` }} />}
+            {value < target && <div className="con-thieu absolute inset-y-0 rounded-r-full" style={{ left: `calc(${percent(value)} - 8px)`, width: `calc(${size(target - value)} + 8px)` }} />}
             <div className="absolute inset-y-0 left-0 rounded-full bg-bang shadow-[inset_0_3px_0_rgb(255_255_255/0.22)]" style={{ width: percent(value) }} />
             {past !== undefined && Math.abs(past - value) >= 4 && <div className="absolute -inset-y-1 w-1.5 -translate-x-1/2 rounded-full border border-mat bg-chu" style={{ left: percent(past) }} />}
           </>
         )}
-        {LEVELS.map((level, i) => <div key={level} className="absolute -bottom-1.5 h-1.5 w-0.5 bg-vien" style={{ left: percent(100 * (i + 1)) }} />)}
+        {LEVELS.map((level, i) => <div key={level} className="absolute -bottom-1.5 h-1.5 w-0.5 bg-vien" style={{ left: floorOf(i) }} />)}
       </div>
       {samples ? <span className="col-start-2 col-end-[-1] text-sm text-chu-phu">{label}</span> :
         <span className={`col-start-2 text-sm @lg:col-start-3 @lg:text-right @lg:text-base ${value === undefined ? "text-chu-phu" : "font-semibold"}`}>{label}{past !== undefined && value !== undefined && <span className="sr-only">, 30 ngày trước {levelText(reached(past))}</span>}</span>}
@@ -89,7 +96,7 @@ export function SkillLines({ skills, target }: { skills: SkillStatus[]; target: 
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 text-sm text-chu-phu @lg:grid-cols-[8.5rem_minmax(0,1fr)_7rem]" aria-hidden>
         <span />
         <div className="relative h-6">
-          {LEVELS.map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: percent(100 * (i + 1)) }}>{l}</span>)}
+          {LEVELS.map((l, i) => <span key={l} className="absolute -translate-x-1/2" style={{ left: floorOf(i) }}>{l}</span>)}
         </div>
       </div>
       {skills.map((s) => <SkillLine key={s.skill} {...s} target={target} />)}

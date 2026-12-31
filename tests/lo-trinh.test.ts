@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { lessonsA1 } from "@content/a1/index.ts";
 import { lessons } from "@content/index.ts";
 import { LEVELS, SKILLS, type Level, type Skill } from "@content/types.ts";
 import {
-  buildPlan, nextReview, placementStep, reached, REVIEW_DAYS, studyLevel, targetAbility, toeicEstimate, updateAbility,
+  buildPlan, FROM_ZERO, nextReview, placementStep, reached, REVIEW_DAYS, studyLevel, targetAbility, toeicEstimate, updateAbility,
   type Abilities, type Finished, type PlanInput,
 } from "@/lib/engine.ts";
 
@@ -11,7 +12,7 @@ const input = (extra: Partial<PlanInput> = {}): PlanInput => ({ abilities: even(
 const skillsOf = (i: PlanInput, n: number) => buildPlan(i, lessons, n).flatMap((s) => (s.kind === "lesson" ? s.lesson.skill : []));
 
 function place(size: number, answer: (level: Level) => boolean) {
-  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [], C1: [] };
+  const results: Record<Level, boolean[]> = { A1: [], A2: [], B1: [], B2: [], C1: [] };
   for (let asked = 0; ; asked++) {
     const step = placementStep(results, size);
     if (step.done) return { value: step.value, asked };
@@ -20,7 +21,7 @@ function place(size: number, answer: (level: Level) => boolean) {
 }
 
 describe("xếp trình độ", () => {
-  it.each([[null, 0], ["A2", 1], ["B1", 2], ["B2", 3], ["C1", 4]] as const)("người biết tới %s được xếp đúng %s", (level, known) => {
+  it.each([[null, 0], ["A1", 1], ["A2", 2], ["B1", 3], ["B2", 4], ["C1", 5]] as const)("người biết tới %s được xếp đúng %s", (level, known) => {
     for (const size of [3, 4]) {
       const { value, asked } = place(size, (l) => LEVELS.indexOf(l) < known);
       expect(reached(value)).toBe(level);
@@ -111,6 +112,46 @@ describe("lộ trình", () => {
   });
 
   it("chưa đo kỹ năng nào vẫn xếp được bài", () => expect(buildPlan(input({ abilities: {} }), lessons, 5)).toHaveLength(5));
+});
+
+describe("người mới bắt đầu", () => {
+  const zero = (extra: Partial<PlanInput> = {}) => input({ abilities: even(FROM_ZERO), goal: "giao-tiep", toeic: null, ...extra });
+  const lessonOf = (plan: ReturnType<typeof buildPlan>) => plan.flatMap((p) => (p.kind === "lesson" ? [p.lesson] : []));
+
+  it("mỗi chặng có đủ năm kỹ năng, tám chặng thành bốn mươi bài", () => {
+    expect(lessonsA1).toHaveLength(40);
+    for (const s of SKILLS) expect(lessonsA1.filter((l) => l.skill === s).map((l) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${s}-a1-${n}`));
+  });
+  it("chỉ nhận bài A1, đúng thứ tự từng bài, chủ đề yêu thích không làm đảo", () => {
+    const list = lessonOf(buildPlan(zero({ topics: ["du-lich"] }), lessons, 15));
+    expect(new Set(list.map((l) => l.level))).toEqual(new Set(["A1"]));
+    for (const s of SKILLS) {
+      const mine = list.filter((l) => l.skill === s).map((l) => l.id);
+      expect(mine).toEqual(mine.map((_, i) => `${s}-a1-${i + 1}`));
+    }
+  });
+  it("mốc đầu tiên là A2, không đòi B1 ngay", () => expect(reached(targetAbility(null, even(FROM_ZERO)))).toBe("A2"));
+  it("làm đúng đều thì lên dần tới A1; học hết bài A1 thì sang A2", () => {
+    let value = FROM_ZERO;
+    for (let i = 0; i < 80; i++) value = updateAbility(value, "A1", i % 10 !== 0, 0.25);
+    expect(reached(value)).toBe("A1");
+    const finished = lessonsA1.map((l): Finished => ({ lessonId: l.id, skill: l.skill, level: "A1", score: 0.85 }));
+    expect(new Set(lessonOf(buildPlan(zero({ finished }), lessons, 10)).map((l) => l.level))).toEqual(new Set(["A2"]));
+  });
+  it("mới đúng hết hai bài đầu thì chưa nhảy lên A2", () => {
+    const done = (n: number): Finished[] => Array.from({ length: n }, (_, i) => ({ lessonId: `tu-a1-${i + 1}`, skill: "tu", level: "A1", score: 1 }));
+    expect(studyLevel(FROM_ZERO, "tu", done(2)).level).toBe("A1");
+    expect(studyLevel(FROM_ZERO, "tu", done(6))).toEqual({ level: "A2", shift: "up" });
+  });
+  it("lời giải thích nói đúng lý do: vừa lùi về A1, hay vừa đúng sáu bài A1", () => {
+    const done = (level: Level, score: number, n: number): Finished[] => Array.from({ length: n }, (_, i) => ({ lessonId: `tu-${level.toLowerCase()}-${i + 1}`, skill: "tu", level, score }));
+    const reason = (value: number, finished: Finished[]) => buildPlan(zero({ abilities: { ...even(value), tu: value }, finished }), lessons, 60).flatMap((s) => (s.kind === "lesson" && s.lesson.skill === "tu" ? [s.reason] : []))[0];
+    expect(reason(30, done("A2", 0.3, 2))).toContain("gần đây sai hơn nửa, lùi về A1");
+    expect(reason(FROM_ZERO, done("A1", 1, 6))).toContain("Sáu bài");
+    expect(reason(150, done("B1", 1, 2))).toContain("Hai bài");
+  });
+  it("không quy ra điểm TOEIC khi chưa tới A1", () => expect(toeicEstimate(even(FROM_ZERO))).toBeNull());
+  it("người học cũ đang ở 30 điểm vẫn học tiếp bài A2 như trước", () => expect(studyLevel(30, "doc", []).level).toBe("A2"));
 });
 
 describe("TOEIC", () => {

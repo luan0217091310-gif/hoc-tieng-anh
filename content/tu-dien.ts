@@ -1,6 +1,8 @@
+import { wordsA1 } from "./a1/tu-dien.ts";
 import { advancedWords } from "./c1-words.ts";
 import { podcastWords } from "./podcast/dictionary.ts";
 import { lessonWords3 } from "./tu-dien-bai-3.ts";
+import { roleplayWords } from "./tu-dien-dong-vai.ts";
 import { ieltsWords } from "./tu-dien-ielts.ts";
 import { toeicWords } from "./toeic/tu-dien-de-2.ts";
 import { A_D } from "./tu-dien-1.ts";
@@ -15,7 +17,7 @@ export const POS = {
 export type Pos = keyof typeof POS;
 
 export const DICTIONARY = new Map<string, { pos: Pos; vi: string }>();
-for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}${storyWords}${podcastWords}${advancedWords}${toeicWords}${lessonWords3}${ieltsWords}`.split("\n")) {
+for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}${storyWords}${podcastWords}${advancedWords}${toeicWords}${lessonWords3}${roleplayWords}${ieltsWords}${wordsA1}`.split("\n")) {
   const [word, pos, vi] = line.split("|");
   if (word && !DICTIONARY.has(word.toLowerCase())) DICTIONARY.set(word.toLowerCase(), { pos: pos as Pos, vi });
 }

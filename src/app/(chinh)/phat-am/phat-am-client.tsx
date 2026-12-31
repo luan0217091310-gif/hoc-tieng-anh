@@ -16,10 +16,12 @@ import { playSound } from "@/components/player/audio.tsx";
 import { Art, PageHead } from "@/components/tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { chime } from "@/lib/tieng.ts";
+import type { AdvancedPronunciationData } from "@/lib/phat-am.ts";
 import type { Sound } from "@/lib/study.ts";
 import { MouthDiagram } from "./mouth-diagram.tsx";
+import { LinkingTab, SentenceStressTab, WordStressTab } from "./phat-am-nang-cao-tabs.tsx";
 
-type Tab = "bang" | "phan-biet";
+export type PhatAmTab = "bang" | "phan-biet" | "noi-am" | "trong-am" | "ngu-dieu";
 type GroupFilter = "tat-ca" | PhonemeGroup;
 type QuizEntry = { group: ConfusionGroup; item: PairItem; target: "A" | "B"; retried?: boolean };
 
@@ -48,8 +50,16 @@ function buildQuizQueue(groupId: string, randomize: boolean): QuizEntry[] {
   return randomize ? shuffle(entries) : entries.slice(0, 12);
 }
 
-export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Record<string, string>; initialTab?: Tab }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+export function PhatAmClient({
+  audioMap,
+  advanced,
+  initialTab = "bang",
+}: {
+  audioMap: Record<string, string>;
+  advanced: AdvancedPronunciationData;
+  initialTab?: PhatAmTab;
+}) {
+  const [tab, setTab] = useState<PhatAmTab>(initialTab);
   const [groupFilter, setGroupFilter] = useState<GroupFilter>("tat-ca");
   const [selectedId, setSelectedId] = useState<string>(PHONEMES[0].id);
   const [speed, setSpeed] = useState<number>(1);
@@ -176,40 +186,39 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
   return (
     <div className="khung">
       <PageHead title="Phát âm 44 âm chuẩn IPA" art="c-phat-am" wall="hong" actions={
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tốc độ đọc">
-          <span className="mr-1 font-semibold">Tốc độ</span>
+        <div className="flex max-w-40 flex-wrap items-center gap-2 min-[390px]:max-w-none" role="group" aria-label="Tốc độ đọc">
+          <span className="w-full font-semibold sm:mr-1 sm:w-auto">Tốc độ</span>
           {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)} className="chip px-3!">{String(s).replace(".", ",")}×</button>)}
         </div>
       }>
-        Bấm một phím để nghe âm, xem lưỡi và môi đặt ở đâu.
+        Luyện đủ 44 âm IPA, nối âm, trọng âm từ và ngữ điệu câu.
       </PageHead>
 
-      {/* Chuyển giữa Bảng 44 âm và Trò nghe phân biệt */}
+      {/* Chuyển giữa 5 phần học phát âm */}
       <div role="tablist" aria-label="Chế độ học phát âm" className="mt-6 flex flex-wrap gap-2.5">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "bang"}
-          onClick={() => {
-            stopAll();
-            setTab("bang");
-          }}
-          className={`chip ${tab === "bang" ? "chip-chon" : ""}`}
-        >
-          Bảng 44 âm
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "phan-biet"}
-          onClick={() => {
-            stopAll();
-            setTab("phan-biet");
-          }}
-          className={`chip ${tab === "phan-biet" ? "chip-chon" : ""}`}
-        >
-          Nghe phân biệt cặp âm
-        </button>
+        {(
+          [
+            ["bang", "Bảng 44 âm"],
+            ["phan-biet", "Nghe phân biệt cặp âm"],
+            ["noi-am", "Nối âm, nuốt âm"],
+            ["trong-am", "Trọng âm từ"],
+            ["ngu-dieu", "Trọng âm câu & ngữ điệu"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => {
+              stopAll();
+              setTab(id);
+            }}
+            className={`chip ${tab === id ? "chip-chon" : ""}`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {tab === "bang" ? (
@@ -331,7 +340,7 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
             </div>
           </div>
         </div>
-      ) : (
+      ) : tab === "phan-biet" ? (
         <div className="mt-6">
           {/* Chọn nhóm cặp âm dễ lẫn: danh sách chọn gọn trên điện thoại để thấy ngay khung nghe */}
           <div className="sm:hidden">
@@ -517,6 +526,12 @@ export function PhatAmClient({ audioMap, initialTab = "bang" }: { audioMap: Reco
             </div>
           )}
         </div>
+      ) : tab === "noi-am" ? (
+        <LinkingTab study={advanced.linkingStudy} quiz={advanced.linkingQuiz} speed={speed} />
+      ) : tab === "trong-am" ? (
+        <WordStressTab items={advanced.wordStress} speed={speed} />
+      ) : (
+        <SentenceStressTab items={advanced.sentenceStress} speed={speed} />
       )}
     </div>
   );

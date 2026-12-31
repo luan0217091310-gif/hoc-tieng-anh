@@ -1,6 +1,6 @@
 "use client";
 import type { ClientItem, ClientWork, Reveal } from "@/lib/study.ts";
-import { Icon, Sentence } from "../ui.tsx";
+import { Icon, langOf, Sentence } from "../ui.tsx";
 import { hasSound, SoundButton, SoundPlayer } from "./audio.tsx";
 import { ComposeAnswer, ModelAnswer, type SaveRef } from "./compose.tsx";
 import { Marks } from "./feedback.tsx";
@@ -31,7 +31,7 @@ export function Question({ flush, studyId, position, item, draft, setDraft, reve
           {hasSound(item) && <SoundPlayer sound={item} label="Nghe đoạn này" />}
           {item.image && <Photo image={item.image} />}
           <h2 id="cau-hoi" className="scroll-mt-28 font-normal!">
-            {item.ask && <span lang="en" className={`block ${item.sentence ? "text-xl" : "text-xl font-semibold sm:text-2xl"}`}>{item.ask}</span>}
+            {item.ask && <span lang={langOf(item.ask)} className={`block ${item.sentence ? "text-xl" : "text-xl font-semibold sm:text-2xl"}`}>{item.ask}</span>}
             {item.sentence && <Sentence text={item.sentence} fill={item.sentence.includes("___") ? (reveal?.answers?.[0] ?? picked) : undefined} className={`block ${item.ask ? "mt-2 text-lg text-chu-phu" : BIG}`} />}
           </h2>
           <Options name={item.key} options={item.options!} index={draft.index} pick={(index) => setDraft({ ...draft, index })} right={reveal?.correctIndex} done={!!reveal} busy={busy} />

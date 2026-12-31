@@ -33,7 +33,7 @@ test("đọc giỏi mà nói yếu thì hai kỹ năng nhận bài khác mức",
   await page.goto("/tu-chon?kynang=doc");
   await expect(page.getByText(/^C1, /).first()).toBeVisible();
   await page.goto("/tu-chon?kynang=noi");
-  await expect(page.getByText(/^A2, /).first()).toBeVisible();
+  await expect(page.getByText(/^A1, /).first()).toBeVisible();
   await page.goto("/hom-nay");
   await expect(page.getByRole("button", { name: "Học tiếp", exact: true })).toBeVisible();
   await expect(page.getByText(/^Nói: /)).toBeVisible();
