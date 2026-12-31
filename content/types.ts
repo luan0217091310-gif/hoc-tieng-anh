@@ -41,7 +41,7 @@ export const PARTS = [
 ] as const;
 export type Part = (typeof PARTS)[number];
 /** "luyen" là bài luyện từng phần; các bộ còn lại chỉ hiện trong phần thi thử. */
-export const SETS = ["luyen", "de-ngan", "de-1", "de-2", "de-3", "de-4", "de-5", "de-6", "de-7", "noi-1", "noi-2", "viet-1", "viet-2", "vstep-1", "ielts-1"] as const;
+export const SETS = ["luyen", "de-ngan", "de-1", "de-2", "de-3", "de-4", "de-5", "de-6", "de-7", "de-8", "noi-1", "noi-2", "viet-1", "viet-2", "vstep-1", "ielts-1"] as const;
 export type TestSet = (typeof SETS)[number];
 
 /** Bốn lựa chọn của câu trắc nghiệm thường. */

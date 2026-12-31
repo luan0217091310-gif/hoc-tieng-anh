@@ -1,0 +1,255 @@
+import type { Lesson } from "../types.ts";
+import { p1, p2, questions, unit } from "./khuon.ts";
+
+const S = "de-8";
+
+export const de8Nghe: Lesson[] = [
+  unit(S, "p1", 1, "A2", "cong-viec", [
+    p1("chup-toa-nha", "W", ["A person is holding up a camera.", "A person is cleaning a window.", "A person is getting into a taxi.", "A person is reading a map."],
+      "Người trong ảnh giơ máy ảnh lên trước mặt, phía sau là cao ốc: “holding up a camera”. Không có taxi hay bản đồ."),
+    p1("thuyen-go", "BM", ["Some boats are tied up next to a dock.", "Some boats are racing across a lake.", "A fisherman is pulling in a net.", "Passengers are getting on a ship."],
+      "Mấy chiếc thuyền gỗ buộc cạnh cầu tàu: “tied up next to a dock”. Không thuyền nào chạy và không có hành khách."),
+    p1("hang-ca", "BW", ["Fish have been laid out in rows.", "Fish are being cooked on a grill.", "A customer is paying at the counter.", "Some boxes are being loaded onto a truck."],
+      "Cá xếp ngay ngắn thành hàng trên quầy: “laid out in rows”. Không ai nướng cá hay trả tiền."),
+    p1("den-treo", "M", ["Some lights are hanging from the ceiling.", "A lamp is standing on the floor.", "A man is changing a light bulb.", "A guest is ordering from a menu."],
+      "Bóng đèn treo từ trần gỗ xuống: “hanging from the ceiling”. Bảng thực đơn có trên tường nhưng không có khách."),
+    p1("cheo-thuyen", "W", ["A man is rowing a small boat.", "A man is jumping into the water.", "A man is repairing a net on the beach.", "A man is standing on a bridge."],
+      "Người đàn ông ngồi chèo chiếc thuyền xanh: “rowing a small boat”. Tấm lưới nằm trong thuyền, không ai vá."),
+    p1("du-thuyen", "BM", ["A boat is floating on calm water.", "Several boats are entering a harbor.", "High waves are hitting a beach.", "Some people are fishing from a dock."],
+      "Một chiếc thuyền trắng nằm yên trên mặt nước lặng: “floating on calm water”. Không có sóng và chỉ có một thuyền."),
+  ]),
+
+  unit(S, "p2", 1, "A2", "cong-viec", [
+    p2("câu hỏi How much", ["W", "How much did this advertisement cost?"], "M", ["Only forty dollars.", "It was in the newspaper.", "No, I'm not lost."],
+      "“How much” hỏi giá: chỉ bốn mươi đô. “Lost” gần âm với “cost”."),
+    p2("câu hỏi Where", ["BM", "Where will the new poster go?"], "BW", ["Right above the door.", "It's mostly blue.", "I'll post it tomorrow."],
+      "“Where” hỏi chỗ dán: ngay trên cửa. “Post” là gửi thư, chỉ gần âm với “poster”."),
+    p2("câu hỏi Who", ["M", "Who took these photos?"], "W", ["My sister did.", "With a new camera.", "I'll take two, please."],
+      "“Who” hỏi người chụp: chị em của người nữ. “With a new camera” trả lời cho “How”."),
+    p2("câu hỏi When", ["BW", "When does the ship arrive?"], "BM", ["Early on Tuesday.", "From Singapore.", "The shop is closed."],
+      "“When” hỏi lúc nào: sáng sớm thứ Ba. “Shop” gần âm với “ship”."),
+    p2("câu hỏi có không", ["W", "Do you read the newspaper every day?"], "M", ["Only on weekends.", "It's made of paper.", "The red one, please."],
+      "Hỏi có đọc báo mỗi ngày không: chỉ cuối tuần thôi. “Red” gần âm với “read”."),
+    p2("câu hỏi What", ["BM", "What are they selling from that crate?"], "W", ["Tea from Sri Lanka.", "Next to the door.", "About twelve kilos."],
+      "“What” hỏi họ bán gì: trà. “About twelve kilos” trả lời cho câu hỏi nặng bao nhiêu."),
+    p2("lời nhờ", ["BW", "Can you turn the radio down?"], "M", ["Sorry, is it too loud?", "It's two floors down.", "Turn right at the bank."],
+      "Nhờ vặn nhỏ đài: người nam xin lỗi vì tiếng to. Trong “turn right”, “turn” là rẽ."),
+    p2("câu hỏi Why", ["M", "Why is the truck still here?"], "BW", ["The driver is having lunch.", "Next to the yellow van.", "It's here on the map."],
+      "“Why” hỏi lý do xe chưa chạy: tài xế đang ăn trưa."),
+    p2("câu hỏi Which", ["W", "Which color do you like for the bag?"], "BM", ["The dark green one.", "I'd like a coffee.", "It's very heavy."],
+      "“Which color” hỏi màu nào: xanh lá đậm. “I'd like a coffee” chỉ lặp chữ “like”."),
+  ]),
+  unit(S, "p2", 2, "B1", "cong-viec", [
+    p2("câu kể", ["M", "Our video has had ten thousand views since Monday."], "W", ["That many? In three days?", "The view from here is lovely.", "I'll watch the children."],
+      "Người nữ ngạc nhiên vì nhiều lượt xem quá. Trong “the view from here”, “view” là cảnh nhìn ra."),
+    p2("câu hỏi đuôi", ["BW", "Customs opened all of our boxes, didn't they?"], "BM", ["Every single one of them.", "Our customers are very loyal.", "It's an old custom here."],
+      "Hải quan mở hết, không sót hộp nào. “Customers” gần âm, còn “custom” là phong tục."),
+    p2("câu hỏi lựa chọn", ["W", "Should we put the price on the poster or leave it out?"], "M", ["Let's keep people curious.", "It's cold outside.", "Yes, we should."],
+      "Để người ta tò mò, tức là không ghi giá. Hỏi chọn một trong hai thì không đáp “Yes” được."),
+    p2("câu hỏi phủ định", ["BM", "Isn't the interview going to be live?"], "BW", ["No, they're recording it this afternoon.", "I live near the station.", "He's got the job."],
+      "Không phát trực tiếp mà thu trước. Trong “I live near the station”, “live” là sống."),
+    p2("lời gợi ý", ["W", "Why don't we send samples to a few food writers?"], "M", ["I've already made a list.", "That's a simple question.", "Because they were hungry."],
+      "“Why don't we…?” là rủ làm. Người nam đã lập sẵn danh sách, tức là đồng ý. “Simple” gần âm với “sample”."),
+    p2("câu hỏi How", ["BW", "How did the campaign do in Japan?"], "BM", ["Better than we had hoped.", "By ship, I think.", "We went camping there."],
+      "Hỏi chiến dịch có kết quả ra sao: tốt hơn mong đợi. “Camping” gần âm với “campaign”."),
+    p2("câu hỏi có không", ["M", "Have the goods cleared customs yet?"], "W", ["They're missing one form.", "It's good to hear that.", "The sky is clear today."],
+      "Còn thiếu một tờ đơn, tức là hàng chưa thông quan. “Clear” ở câu về bầu trời là quang đãng."),
+    p2("lời nhờ", ["BM", "Would you mind reading this out loud for me?"], "BW", ["Not at all. Where should I start?", "The red one is mine.", "The music is too loud."],
+      "“Would you mind…?” mà đáp “Not at all” là đồng ý."),
+    p2("câu hỏi Who", ["W", "Who approved this headline?"], "BM", ["It was the editor's idea.", "I have a terrible headache.", "The deadline is Friday."],
+      "“Who” hỏi ai duyệt tiêu đề: ý của biên tập viên. “Headache” và “deadline” đều gần âm với “headline”."),
+  ]),
+  unit(S, "p2", 3, "B2", "cong-viec", [
+    p2("câu kể", ["BM", "I can't believe they turned down our logo."], "W", ["Did they say what was wrong with it?", "I can turn it up if you like.", "Go down two more floors."],
+      "“Turn down” ở đây là từ chối. Người nữ hỏi khách chê điểm nào."),
+    p2("trả lời gián tiếp", ["W", "Do you happen to know what the import tax on coffee is?"], "M", ["Let me look it up.", "It happened last week.", "With milk and sugar, please."],
+      "Không biết nên sẽ tra. “Happen to know” là có tình cờ biết không, khác “it happened”."),
+    p2("câu hỏi đuôi", ["M", "The slogan doesn't really work in French, does it?"], "BW", ["It sounds like an insult, actually.", "No, I work in Spain.", "She speaks it fluently."],
+      "Dịch sang tiếng Pháp nghe như câu chửi, tức là không dùng được. “Work” trong câu hỏi là có hiệu quả."),
+    p2("câu hỏi How come", ["BW", "How come nobody mentioned the recall?"], "BM", ["I assumed you'd been told.", "They came by train.", "I can't recall his name."],
+      "“How come” là tại sao. Người nam tưởng cô đã biết. “Recall” trong câu hỏi là thu hồi hàng, trong “I can't recall” là nhớ ra."),
+    p2("lời gợi ý", ["M", "Couldn't we have the container unloaded at night?"], "W", ["Not without paying the crew double.", "It contains nuts.", "It was a lovely evening."],
+      "Muốn dỡ hàng ban đêm thì phải trả công gấp đôi. “Contains” gần âm với “container”."),
+    p2("câu hỏi What", ["BW", "What made you switch to a smaller agency?"], "M", ["We wanted someone who'd pick up the phone.", "The switch is by the door.", "It was made in Korea."],
+      "Đổi vì muốn có người chịu nhấc máy. Trong “the switch is by the door”, “switch” là công tắc."),
+    p2("lời đề nghị", ["BM", "Shall we go over the interview questions once more?"], "W", ["I could say them in my sleep by now.", "The bridge is over there.", "It was my first interview."],
+      "Thuộc tới mức nói được trong lúc ngủ, tức là không cần ôn nữa."),
+  ]),
+
+  unit(S, "p3", 1, "A2", "mua-sam", questions([
+    ["Nơi nói chuyện", "Where most likely are the speakers?", ["At a print shop", "At a post office", "At a bank", "At a phone store"], "“Pick up my business cards”, “I'll print new ones”: tiệm in."],
+    ["Vấn đề", "What is wrong with the cards?", ["The phone number", "The name", "The color", "The size"], "“That isn't my phone number.”"],
+    ["Chi tiết", "When will the new cards be ready?", ["In an hour", "Tomorrow", "In five days", "On Saturday"], "Hỏi bao giờ xong, ông đáp “In an hour.”"],
+  ], { audio: [
+    ["W", "Hi, I'm here to pick up my business cards. The name is Rossi."], ["M", "Here you are. Two hundred cards."],
+    ["W", "They're beautiful! Oh, wait. That isn't my phone number. The last number should be a five."], ["M", "Let me check. You're right. That was our mistake. I'll print new ones for free."],
+    ["W", "Thank you. When will they be ready?"], ["M", "In an hour. There's a nice café next door."],
+  ] })),
+  unit(S, "p3", 2, "A2", "doi-song", questions([
+    ["Nơi làm việc", "Where does the man work?", ["At a radio station", "At a concert hall", "At a music store", "At a school"], "“You're live on Radio Nine!”: người dẫn chương trình đài."],
+    ["Chi tiết", "What does the woman have to do?", ["Say the name of a song", "Sing on the phone", "Answer a question about history", "Send a letter"], "“Here's a song. Tell me its name, and you win.”"],
+    ["Chi tiết", "What does the woman win?", ["Concert tickets", "A radio", "Some money", "A trip"], "“You've won two tickets for the concert on Saturday.”"],
+  ], { audio: [
+    ["BM", "Good morning, you're live on Radio Nine! Who am I talking to?"], ["BW", "Hi, this is Dora. I'm in my kitchen."],
+    ["BM", "Hi, Dora. Here's a song. Tell me its name, and you win."], ["BW", "Oh, that's easy. It's “The Baker's Cat.” My mother sang it every day."],
+    ["BM", "That's right! You've won two tickets for the concert on Saturday."], ["BW", "Really? Then I know who's coming with me!"],
+  ] })),
+  unit(S, "p3", 3, "B1", "cong-viec", questions([
+    ["Nơi nói chuyện", "What are the speakers doing?", ["Filming an advertisement", "Visiting an animal doctor", "Shopping for pet food", "Cooking dinner"], "“The camera is ready”, “dog food”: đang quay quảng cáo thức ăn cho chó."],
+    ["Vấn đề", "What is the problem?", ["The dog will not eat", "The camera is broken", "The dog is too loud", "The bowl is missing"], "“He just looks at it and walks away.”"],
+    ["Chi tiết", "What do the speakers decide to do?", ["Wait until the evening", "Use another animal", "Put chicken in the bowl", "Stop working with the company"], "“Let's try again at six. He'll be hungry then.”"],
+  ], { audio: [
+    ["M", "The camera is ready, the light is perfect, and your dog doesn't want the dog food."], ["W", "I don't understand it. He eats everything. Yesterday, he ate a sock."],
+    ["M", "He just looks at it and walks away. Could we hide some chicken under it?"], ["W", "We could, but then the ad wouldn't be honest."],
+    ["M", "You're right. The company wouldn't like that, either."], ["W", "Let's try again at six. He'll be hungry then."],
+    ["M", "All right. And if he still says no, I'll have a serious talk with the company."],
+  ] })),
+  unit(S, "p3", 4, "B1", "cong-viec", questions([
+    ["Chi tiết", "What is the woman sending abroad?", ["Honey", "Glasses", "Books", "Medicine"], "“Your honey is still at the port.”"],
+    ["Vấn đề", "What is the problem?", ["The labels are in the wrong language", "The ship has left", "Some jars are broken", "The price is missing"], "“The labels are only in English. They have to be in Arabic, too.”"],
+    ["Việc sắp làm", "What will the woman do tonight?", ["Put on new labels by hand", "Fly to the port", "Order new jars", "Call the buyer"], "“I'll bring my whole family, and we'll stick them on tonight.”"],
+  ], { audio: [
+    ["BM", "Ms. Greene? I have bad news. Your honey is still at the port. Customs won't let it through."], ["BW", "Why not? I sent them eleven forms!"],
+    ["BM", "The forms are fine. It's the jars. The labels are only in English. They have to be in Arabic, too."], ["BW", "Oh no. The ship leaves tomorrow at noon. How many jars are there again?"],
+    ["BM", "Three thousand. I could have the new labels printed by five o'clock."], ["BW", "Do that, please. I'll bring my whole family, and we'll stick them on tonight."],
+    ["BM", "I'll bring pizza."],
+  ] })),
+  unit(S, "p3", 5, "B1", "doi-song", questions([
+    ["Vai người nói", "Who most likely is the woman?", ["A journalist", "A farmer", "A police officer", "A cook"], "“I'm calling from the Valley News”, “We'd like to write about it”: phóng viên."],
+    ["Lý do", "Why is the woman calling?", ["To ask about a huge pumpkin", "To buy vegetables", "To report a crime", "To invite the man to dinner"], "“Is it true that you have a pumpkin as big as a car?”"],
+    ["Chi tiết", "What does the man ask the woman not to do?", ["Print his address", "Take a photo", "Come before noon", "Talk to his wife"], "“Just don't print my address.”"],
+  ], { audio: [
+    ["W", "Hello, Mr. Tully? I'm calling from the Valley News. Is it true that you have a pumpkin as big as a car?"], ["M", "A small car, yes. It's four hundred and ten kilos this morning. I weigh it before breakfast."],
+    ["W", "That's amazing! We'd like to write about it. Could I come by with a photographer?"], ["M", "Of course. She looks best in the afternoon light."],
+    ["W", "She? Does the pumpkin have a name?"], ["M", "Margaret. Just don't print my address. Last year, somebody came at night and tried to roll her sister away."],
+  ] })),
+  unit(S, "p3", 6, "B1", "cong-viec", questions([
+    ["Ý chính", "What are the speakers discussing?", ["How to find more customers", "Where to buy a cake", "When to open the office", "How to clean teeth"], "“We need more patients”: bàn cách để nhiều người biết tới phòng khám."],
+    ["Vấn đề", "What happened to the flyers?", ["People threw them away", "They were printed too late", "The wind took them", "They were too expensive"], "“Most of them were in the trash can by the bus stop.”"],
+    ["Chi tiết", "What does the woman suggest?", ["Putting an ad on cake boxes", "Giving away toothbrushes", "Calling old patients", "Moving to a new building"], "“What if our number were on their cake boxes?”"],
+  ], { audio: [
+    ["BM", "We need more patients. I gave out five hundred flyers last week, and not one person has called."], ["W", "I saw them, Doctor. Most of them were in the trash can by the bus stop."],
+    ["BM", "So what can a dentist do? I can't stand in the street and shout."], ["W", "Well, the bakery downstairs sells two hundred cakes a week. What if our number were on their cake boxes?"],
+    ["BM", "“Enjoy it. We'll be here on Monday.” That's brilliant."], ["W", "And we send them everybody who comes out without a hole."],
+  ] })),
+  unit(S, "p3", 7, "B1", "du-lich", questions([
+    ["Nơi nói chuyện", "Where does the conversation most likely take place?", ["At an airport", "At a flower shop", "At a museum", "At a farm"], "“Could you open your suitcase, please?”, “You can't bring earth into the country”: hải quan ở sân bay."],
+    ["Chi tiết", "What is in the man's jar?", ["Earth from a garden", "Homemade jam", "Coffee", "Seeds"], "“It's earth from my grandmother's garden.”"],
+    ["Chi tiết", "What does the woman allow the man to do?", ["Keep the empty jar", "Plant some flowers", "Pay a small fee", "Send the jar home"], "“I have to keep the earth, but the jar is yours.”"],
+  ], { audio: [
+    ["BW", "Good evening, sir. Could you open your suitcase, please? What's in this jar?"], ["M", "It's earth from my grandmother's garden. She's selling the house, and I wanted to take a piece of it with me."],
+    ["BW", "I'm very sorry. You can't bring earth into the country. There could be tiny animals in it."], ["M", "I had no idea. I carried it on my knees for nine hours."],
+    ["BW", "I have to keep the earth, but the jar is yours. The label is in her handwriting, isn't it?"], ["M", "Yes. It says, “Tomatoes, 1998.”"],
+    ["BW", "Then hold on to it. That's something no garden can give you."],
+  ] })),
+  unit(S, "p3", 8, "B1", "cong-viec", questions([
+    ["Chi tiết", "What is the man about to do?", ["Appear on television", "Open a restaurant", "Take a cooking class", "Meet his mother"], "“You're on the air in ten minutes”: ông sắp lên truyền hình nấu ăn."],
+    ["Vấn đề", "What is the man worried about?", ["Speaking too fast", "Burning the food", "Forgetting the recipe", "Arriving late"], "“When I'm nervous, I talk like a machine gun.”"],
+    ["Chi tiết", "What does the woman advise the man to do?", ["Imagine talking to one person", "Drink some water", "Read from a card", "Look at the clock"], "“Forget the million people. Talk to your mother.”"],
+  ], { audio: [
+    ["W", "Mr. Bianchi, you're on the air in ten minutes. How do you feel?"], ["BM", "Terrible. When I'm nervous, I talk like a machine gun. Nobody will understand a word."],
+    ["W", "Who taught you how to make this soup?"], ["BM", "My mother. She's watching at home, with the whole street."],
+    ["W", "Good. Forget the million people. Talk to your mother. You wouldn't rush with her, would you?"], ["BM", "Never. She'd hit me with a spoon."],
+    ["W", "Then look into the camera and see the spoon."],
+  ] })),
+  unit(S, "p3", 9, "B2", "cong-viec", questions([
+    ["Ý chính", "What are the speakers discussing?", ["Who should appear in an advertisement", "How to repair a van", "Where to play football", "When to hire a driver"], "Ba người bàn nên thuê cầu thủ nổi tiếng hay mời khách hàng thật."],
+    ["Vấn đề", "What is the problem with the football player?", ["He uses another company's product", "He is not well known", "He lives abroad", "He has no time"], "“He was photographed last week in one of our competitor's vans.”"],
+    ["Chi tiết", "What do the speakers decide to do?", ["Film a customer", "Pay the player more", "Draw a cartoon", "Wait until next year"], "“Let's film her for a day, exactly as she is.”"],
+  ], { audio: [
+    ["M", "The agency can get us Marco Duarte for the new ad. Everybody loves football."], ["W", "He'd cost more than all the vans that we sell in a month. And he was photographed last week in one of our competitor's vans."],
+    ["M", "Oh. That's awkward."], ["BW", "Can I say something? There's a woman in Porto who has sold fish from the same van for twenty-six years. She writes to us every Christmas."],
+    ["W", "What does she write?"], ["BW", "That it still starts in the rain, and that it smells."], ["M", "That's better than anything the agency has written. Let's film her for a day, exactly as she is."],
+    ["W", "The smell included."],
+  ] })),
+  unit(S, "p3", 10, "B2", "cong-viec", questions([
+    ["Lý do", "Why does the man have to raise his price?", ["Rain destroyed part of the harvest", "He bought new machines", "Workers are asking for more", "The road was closed"], "“It rained for five weeks. We lost a third of the coffee.”"],
+    ["Chi tiết", "What does the woman offer to do?", ["Pay part of the money early", "Buy less coffee", "Visit the farm", "Find another buyer"], "“What if I paid half of it now, before the harvest is even dry?”"],
+    ["Hàm ý", "What does the man mean when he says, “That changes everything”?", ["The offer solves his problem", "He has to cancel the order", "The weather is getting better", "He wants a new contract every year"], "Có tiền sớm thì ông khỏi vay ngân hàng, nên giữ được giá cũ."],
+  ], { audio: [
+    ["BM", "I won't make this long, Ms. Holt. It rained for five weeks. We lost a third of the coffee. I'm afraid the rest will have to cost more."], ["BW", "How much more?"],
+    ["BM", "Twenty percent. I have to borrow money until spring, and the bank isn't kind."], ["BW", "I can't sell it at that price. But we've bought from you for eleven years, and I'm not going to walk away because of the rain."],
+    ["BM", "I was hoping that you'd say that."], ["BW", "What if I paid half of it now, before the harvest is even dry? Then you wouldn't need the bank."],
+    ["BM", "That changes everything. In that case, I can leave the price where it was."],
+  ] })),
+  unit(S, "p3", 11, "B2", "cong-nghe", questions([
+    ["Vấn đề", "What happened on the company's page?", ["A private photo was posted by mistake", "A customer left a bad review", "The page was closed", "An old price was shown"], "“I thought I was on my own page”: đăng nhầm hình con mèo lên trang công ty."],
+    ["Chi tiết", "How did people react?", ["They loved the photo", "They asked for their money back", "They did not notice", "They were angry"], "“It has more likes than everything we've posted this year.”"],
+    ["Việc sắp làm", "What will the woman do every Friday?", ["Post a picture of her cat", "Write an apology", "Bring her cat to work", "Answer complaints"], "“From now on, he gets a photo every Friday.”"],
+  ], { audio: [
+    ["W", "I have to tell you something, and you're going to be angry. Last night, I posted a photo of my cat in a suitcase. I thought I was on my own page."], ["M", "And you were on ours. I know. I've seen it. We sell suitcases, Nora."],
+    ["W", "I took it down after ten minutes. I'm so sorry."], ["M", "Put it back up."], ["W", "Pardon?"],
+    ["M", "It has more likes than everything we've posted this year. Forty people have asked which suitcase he's in."], ["W", "The gray one. He won't get out of it."],
+    ["M", "From now on, he gets a photo every Friday. That's your job. Does he need a contract?"],
+  ] })),
+  unit(S, "p3", 12, "B2", "cong-viec", questions([
+    ["Ý chính", "What are the speakers discussing?", ["A picture for a magazine cover", "A new makeup product", "A birthday present", "A family photo album"], "“The portrait for the cover”, “the spring issue”: chọn ảnh bìa tạp chí."],
+    ["Chi tiết", "What does the woman want to change?", ["The lines on a face", "The color of a dress", "The title", "The background"], "“Could you take away some of the lines around her eyes?”"],
+    ["Hàm ý", "What does the man mean when he says, “Ask her”?", ["The person in the photo would say no", "He does not know the answer", "He would like to meet her", "The woman should apologize"], "Ông kể bà ấy tự hào vì từng nếp nhăn, tức là hỏi thì bà ấy sẽ không chịu."],
+  ], { audio: [
+    ["BW", "The portrait for the cover is wonderful, Tom. There's just one thing. Could you take away some of the lines around her eyes?"], ["M", "She's seventy-six. She has sailed around the world twice. Those lines are the story."],
+    ["BW", "I know, but it's the spring issue. Our readers like to see something fresh."], ["M", "Ask her. She told me that she'd earned every single one of them, and she knew which ocean each of them came from."],
+    ["BW", "She said that?"], ["M", "She pointed at them. This one was a storm near Chile."], ["BW", "All right. Leave them in. And put that sentence on the cover."],
+  ] })),
+  unit(S, "p3", 13, "B2", "mua-sam", questions([
+    ["Chi tiết", "What did people say in the survey?", ["They wanted a healthier snack", "They ate no snacks", "They liked the old box", "They wanted lower prices"], "“Eighty percent of them said that they wanted a healthier snack.”"],
+    ["Chi tiết", "What did the woman see at the supermarket?", ["People bought chocolate instead", "The shelves were empty", "The product was too expensive", "Workers were eating the snacks"], "“They picked up our carrot bars, read the back, put them down, and took the chocolate.”"],
+    ["Chi tiết", "What does the man suggest?", ["Changing the text on the package", "Closing the factory", "Asking more people", "Selling chocolate"], "“Let's stop telling them that it's good for them. Let's tell them that it tastes good.”"],
+  ], { audio: [
+    ["M", "I don't get it. We asked two thousand people. Eighty percent of them said that they wanted a healthier snack. So why isn't anyone buying it?"], ["W", "I spent yesterday afternoon at a supermarket, next to our shelf. Do you want to know what I saw?"],
+    ["M", "Please."], ["W", "They picked up our carrot bars, read the back, put them down, and took the chocolate. One man even said sorry to the box."],
+    ["M", "So they lied to us?"], ["W", "No. They told us who they'd like to be. At five in the afternoon, they're somebody else."],
+    ["M", "What does it say on the back?"], ["W", "“Good for you.”"], ["M", "Then that's the problem. Let's stop telling them that it's good for them. Let's tell them that it tastes good."],
+  ] })),
+
+  unit(S, "p4", 1, "A2", "cong-viec", questions([
+    ["Nơi nói chuyện", "Where is the announcement being made?", ["At a trade fair", "At a train station", "At a theater", "At a hospital"], "“The Food and Drink Fair closes in fifteen minutes”: hội chợ thương mại."],
+    ["Chi tiết", "Which doors should people use?", ["The west doors", "The east doors", "The kitchen doors", "The red doors"], "“Please use the west doors.”"],
+    ["Chi tiết", "What time does the fair open tomorrow?", ["At ten", "At eight", "At nine", "At fifteen minutes past ten"], "“We open again tomorrow at ten.”"],
+  ], { audio: [["BW", "Ladies and gentlemen, the Food and Drink Fair closes in fifteen minutes. Please use the west doors. The east doors are already locked because trucks are bringing in new goods. If you left a coat or a bag at the entrance, don't forget to pick it up. We open again tomorrow at ten. There will be cheese from forty countries, so don't eat a big breakfast. Good night, and get home safely."]] })),
+  unit(S, "p4", 2, "A2", "doi-song", questions([
+    ["Người gọi", "Where does the speaker work?", ["At a newspaper", "At a bicycle shop", "At a hospital", "At a post office"], "“This is Sue from the Morning Post”: tờ báo gọi khách mua dài hạn."],
+    ["Vấn đề", "What happened this morning?", ["The papers fell into a river", "The office was closed", "The truck did not start", "The wrong paper was delivered"], "“The papers landed in the river.”"],
+    ["Chi tiết", "What does the speaker offer Mr. Grant?", ["A week for free", "A new bicycle", "A book", "A visit to the office"], "“You won't pay anything for this week.”"],
+  ], { audio: [["W", "Hello, Mr. Grant. This is Sue from the Morning Post. I'm very sorry that you didn't get your newspaper today. The young man who brings it fell off his bicycle on the bridge. He's fine, but the papers landed in the river. Tomorrow, he'll bring you today's paper and tomorrow's paper together. And of course, you won't pay anything for this week. If you'd like to read the news right now, it's all on our web page. Thank you, and have a good day."]] })),
+  unit(S, "p4", 3, "B1", "doi-song", questions([
+    ["Người nghe", "Who most likely are the listeners?", ["Guests at a television show", "New camera operators", "Actors in a play", "Tourists on a bus"], "“Our show”, “the cameras”, “your seats”: khán giả tới xem quay chương trình."],
+    ["Chi tiết", "What should the listeners do when the red light is on?", ["Stay quiet", "Stand up", "Leave the room", "Take pictures"], "“When it's on, we're recording, so please don't talk.”"],
+    ["Chi tiết", "What will the listeners get after the show?", ["A cup", "A ticket", "A photo", "A meal"], "“Everybody gets one of these cups to take home.”"],
+  ], { audio: [["M", "Hello, everybody, and welcome to Studio Four! Are you excited? In twenty minutes, our show begins, and you're a very important part of it. Can you see the red light above the door? When it's on, we're recording, so please don't talk. If you have to cough, cough now. Go on, all of you. Lovely. If something is funny, please laugh. If it isn't funny, please laugh a little anyway. My mother is in the second row, and she'll show you how. After the show, everybody gets one of these cups to take home. Now, are your phones off?"]] })),
+  unit(S, "p4", 4, "B1", "cong-viec", questions([
+    ["Ý chính", "What is being advertised?", ["A translation service", "A soup company", "A travel agency", "A cooking school"], "Quảng cáo dịch vụ dịch nhãn, dịch quảng cáo cho hàng xuất khẩu."],
+    ["Chi tiết", "What was the problem with the soup?", ["Its name meant something else abroad", "It was too salty", "It arrived too late", "The cans were damaged"], "Ở nước đó, cái tên nghĩa là “old socks”, tức là vớ cũ."],
+    ["Chi tiết", "What can customers get for free?", ["The first page", "A can of soup", "A dictionary", "A phone call"], "“We'll do the first page for free.”"],
+  ], { audio: [["BM", "A company once sold a wonderful soup in eleven countries. In ten of them, people loved it. In the eleventh, nobody bought a single can. In that country, its name meant “old socks.” Don't let this happen to you. At Second Tongue, we don't just translate your words. We read them the way your new customers will read them, in forty-two languages. We tell you when a joke isn't funny, when a color is unlucky, and when a name should stay at home. Send us your label, your web page, or your advertisement today. We'll do the first page for free. Second Tongue. Say what you mean."]] })),
+  unit(S, "p4", 5, "B1", "doi-song", questions([
+    ["Chủ đề", "What is the news report about?", ["Fruit that was found on a beach", "A boat race", "A new market", "A storm that destroyed a farm"], "Thùng cam rơi khỏi tàu trôi vào bãi biển."],
+    ["Chi tiết", "What are people doing with the oranges?", ["Making jam", "Selling them to tourists", "Throwing them back", "Feeding them to animals"], "“The whole village smells of orange jam.”"],
+    ["Chi tiết", "What did the owner of the oranges say?", ["People may keep them", "People must return them", "Nobody should eat them", "He will come to get them"], "“Please keep them, and send me a jar.”"],
+  ], { audio: [["W", "And now to Saltby, where people had a surprise this morning. The beach was orange. On Sunday night, a ship lost one of its containers in high waves. It broke open, and about ninety thousand oranges came in with the tide. By eight o'clock, half of the village was on the beach with buckets. A doctor has checked the fruit, and it's perfectly safe, if a little salty. Now the whole village smells of orange jam. We called the owner of the oranges in Valencia and asked him what he wanted people to do. He laughed for quite a long time. Then he said, “Please keep them, and send me a jar.”"]] })),
+  unit(S, "p4", 6, "B1", "cong-viec", questions([
+    ["Chủ đề", "What is the speaker teaching?", ["How to write advertisements", "How to write to family", "How to sell a house", "How to speak in public"], "“Every ad I write”: cách viết quảng cáo."],
+    ["Chi tiết", "Who does the speaker think about when he writes?", ["His aunt", "His boss", "A famous writer", "All of his customers"], "“I write every ad to my aunt Rosa.”"],
+    ["Việc sắp làm", "What will the listeners do next?", ["Write a letter", "Watch a film", "Take a break", "Read an ad aloud"], "“Now write a letter to that person about this umbrella.”"],
+  ], { audio: [["BM", "Who are you writing for? If your answer is “women between thirty and fifty,” you've already lost. Nobody has ever met a woman between thirty and fifty. I write every ad to my aunt Rosa. She's clever, she's busy, and she doesn't believe a word that I say. If I write “the best umbrella in the world,” I can see her face. So I write, “It has survived three winters in Bergen.” Then she nods. Every ad I write has to get past Rosa first. So, think of one person. Someone real. Now write a letter to that person about this umbrella. You have ten minutes."]] })),
+  unit(S, "p4", 7, "B2", "cong-viec", questions([
+    ["Ý chính", "What is the speaker announcing?", ["The company will stop advertising for a year", "The company will hire an actor", "Prices will rise", "A shop will close"], "“For the next twelve months, we won't pay for a single ad.”"],
+    ["Chi tiết", "What will the money be used for?", ["Improving customer service", "Building a factory", "Paying back a loan", "Making a film"], "“Every dollar of it goes to the people who answer the phone and the people who repair things.”"],
+    ["Chi tiết", "How will the company know if the plan works?", ["By asking new customers who sent them", "By counting phone calls", "By reading newspapers", "By visiting other companies"], "“We'll ask every new customer one question: Who sent you?”"],
+  ], { audio: [["BW", "Last year, we spent two million dollars to tell strangers how good we are. In the same year, a customer in Leeds waited nineteen days for somebody to repair her washing machine. She told everyone she knew, and she did it for free. So here's what's going to happen. For the next twelve months, we won't pay for a single ad. Nothing on television, nothing on buses. Every dollar of it goes to the people who answer the phone and the people who repair things. How will we know if it works? We'll ask every new customer one question: Who sent you? If the answer is “a friend,” we're doing it right. I'm nervous, too. But I'd rather be recommended than remembered."]] })),
+  unit(S, "p4", 8, "B2", "cong-viec", questions([
+    ["Nơi nói chuyện", "Where most likely are the listeners?", ["At a port", "At an airport", "At a toy store", "At a computer company"], "“Containers”, “ships”, “cranes”: cảng biển."],
+    ["Chi tiết", "What has changed for the crane operators?", ["They work from an office", "They work only at night", "They wear new uniforms", "They need fewer breaks"], "“Today, they sit in that building over there, in front of four screens.”"],
+    ["Hàm ý", "What does the speaker suggest about his old workplace?", ["He misses it", "It was too expensive", "He was afraid of it", "It is still used"], "Ông nhớ cảnh mặt trời mọc và lũ chim, tức là tiếc chỗ làm cũ trên cao."],
+  ], { audio: [["M", "Everything you're wearing today has probably been in one of these containers. Eleven thousand of them come through here every day. Look up. Do you see that little glass box, forty meters above the ground? I sat in there for twenty-two years. You climbed up at six in the morning, and you came down when the ship was empty. Nobody works up there anymore. Today, they sit in that building over there, in front of four screens, with a cup of coffee and a warm radiator. It's safer, and it's better for your back. I voted for it myself. But I'll tell you something. No screen has ever shown me the sun coming up behind forty ships. And the birds used to wait for me. This way, please."]] })),
+  unit(S, "p4", 9, "B2", "cong-viec", questions([
+    ["Vấn đề", "What was wrong with the advertisement?", ["It showed the wrong phone number", "It was never printed", "It had a spelling mistake in the name", "It cost too much"], "“Two numbers were in the wrong order”: in nhầm số điện thoại."],
+    ["Chi tiết", "What did Mrs. Pell do when people called?", ["She answered their questions", "She hung up", "She called the police", "She changed her number"], "Bà xem trang của hãng rồi tư vấn thảm cho người gọi."],
+    ["Chi tiết", "What happened in the end?", ["Mrs. Pell got a job", "The company closed", "The speaker lost his job", "The posters were sold"], "“She started on the first of the month.”"],
+  ], { audio: [["BM", "People always ask me about my greatest success. Let me tell you about my worst mistake instead. In 2009, I put up sixty huge posters for a carpet company. They were gorgeous. Two days later, the owner called and asked why the phone wasn't ringing. I drove to the nearest poster and dialed the number. An old lady answered. Two numbers were in the wrong order. Her name was Mrs. Pell, and she'd had three hundred calls. I started to apologize, but she stopped me. She'd looked up the company's web page, she told me, and she'd been helping people choose. “The blue one is no good if you have a dog,” she said. She had sold more carpets in two days than the shop had in a month. She started on the first of the month."]] })),
+  unit(S, "p4", 10, "B2", "cong-viec", questions([
+    ["Vai người nói", "Who most likely is the speaker?", ["The editor of a newspaper", "The owner of a market", "A librarian", "A politician"], "“We were losing forty readers a week”, “two of our reporters”: người đứng đầu tờ báo."],
+    ["Vấn đề", "What problem did the speaker's company have?", ["People did not trust it", "It had too many workers", "Its building was too small", "It could not find paper"], "“They didn't believe us anymore.”"],
+    ["Chi tiết", "What do the reporters do every Thursday?", ["Sit at a table in the market", "Work from home", "Visit a school", "Print a special edition"], "“Every Thursday, two of our reporters sit at a table in the market.”"],
+  ], { audio: [["W", "Thank you for this award. Six years ago, I would have laughed at the idea. We were losing forty readers a week, and when I asked them why, it wasn't the price. They didn't believe us anymore. “You write about us,” one man told me, “but I've never seen one of you.” He was right. So we bought a folding table. Every Thursday, two of our reporters sit at a table in the market, between the eggs and the flowers, with a sign that says, “Tell us what we got wrong.” The first month was painful. They got sunburned, and they got shouted at. But then people began to bring stories instead of complaints. Nine of our ten biggest stories last year started at that table. This award belongs to it, really. It's a bit wet today, or I would have brought it along."]] })),
+];

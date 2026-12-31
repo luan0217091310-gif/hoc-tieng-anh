@@ -12,9 +12,11 @@ import { de6Doc } from "./de-6-doc.ts";
 import { de6Nghe } from "./de-6-nghe.ts";
 import { de7Doc } from "./de-7-doc.ts";
 import { de7Nghe } from "./de-7-nghe.ts";
+import { de8Doc } from "./de-8-doc.ts";
+import { de8Nghe } from "./de-8-nghe.ts";
 import { deNgan } from "./de-ngan.ts";
 import { toeicLuyen } from "./luyen.ts";
 import { noi1, viet1 } from "./noi-viet.ts";
 import { noi2De, viet2De } from "./noi-viet-2.ts";
 
-export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...de2Nghe, ...de2Doc, ...de3Nghe, ...de3Doc, ...de4Nghe, ...de4Doc, ...de5Nghe, ...de5Doc, ...de6Nghe, ...de6Doc, ...de7Nghe, ...de7Doc, ...noi1, ...viet1, ...noi2De, ...viet2De];
+export const toeic = [...toeicLuyen, ...deNgan, ...de1Nghe, ...de1Doc, ...de2Nghe, ...de2Doc, ...de3Nghe, ...de3Doc, ...de4Nghe, ...de4Doc, ...de5Nghe, ...de5Doc, ...de6Nghe, ...de6Doc, ...de7Nghe, ...de7Doc, ...de8Nghe, ...de8Doc, ...noi1, ...viet1, ...noi2De, ...viet2De];
