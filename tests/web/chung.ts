@@ -110,7 +110,13 @@ export const otherDevice = async (browser: Browser, baseURL: string) => (await b
 
 /** Trang rộng hơn màn hình bao nhiêu px, đo khi các màn đã trượt vào xong. Đo giữa lúc trượt thì ra số giả. */
 export const overflow = (page: Page) => page.evaluate(async () => {
-  const running = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number));
-  await Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((done) => setTimeout(done, 3000))]);
-  return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  const root = document.documentElement, wide = () => root.scrollWidth - root.clientWidth;
+  const still = () => {
+    const running = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number));
+    return Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((done) => setTimeout(done, 3000))]);
+  };
+  await still();
+  // Vừa đổi khổ màn thì trang có thể còn đang vẽ lại: thấy tràn thì chờ một nhịp rồi đo lần nữa. Tràn thật thì lần sau vẫn tràn.
+  if (wide() > 0) { await new Promise((done) => setTimeout(done, 400)); await still(); }
+  return wide();
 });
