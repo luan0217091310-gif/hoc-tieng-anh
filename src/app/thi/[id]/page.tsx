@@ -203,7 +203,7 @@ function ItemResult({ item }: { item: ResultItem }) {
         <ul className="mt-2 space-y-1">
           {item.options.filter((o) => o.right || o.mine).sort((a, b) => Number(b.right) - Number(a.right)).map((o) => (
             <li key={o.text} className={`flex items-start gap-2 ${o.right ? "text-dung" : "text-sai"}`}>
-              <Icon name={o.right ? "check" : "cross"} className="mt-1 size-5" /><span><span className="font-semibold">{o.right ? "Đáp án" : "Bạn chọn"}: </span><span lang="en" className="text-lg"><Tap text={o.text} /></span></span>
+              <Icon name={o.right ? "check" : "cross"} className="mt-1 size-5" /><span><span className="font-semibold">{o.right ? "Đáp án" : "Bạn chọn"}: </span><span lang="en" className="text-lg"><Tap text={o.text} /></span>{o.why && <span className="block text-chu">{o.why}</span>}</span>
             </li>
           ))}
           {item.blank && <li className="text-chu-phu">Bạn chưa chọn câu này.</li>}

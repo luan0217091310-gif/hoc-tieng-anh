@@ -133,6 +133,7 @@ function Slips({ entry, open }: { entry: BookEntry; open?: boolean }) {
             <p className="text-chu-phu" lang={langOf(s.prompt)}>{s.prompt}</p>
             <p className="text-lg font-semibold" lang={langOf(s.answer)}>{s.answer}</p>
             <p className="mt-0.5">{s.explain}</p>
+            {s.picked && <p className="mt-0.5">Bạn đã chọn “<span lang="en">{s.picked.text}</span>”. {s.picked.why}</p>}
           </li>
         ))}
       </ul>

@@ -16,6 +16,7 @@ import {
   abilityUpsert, answerOf, conversation, createStudy, decode, getAbilities, inDays, loadItems, orderSeed, promptOf, shownOrder, sound, toClient,
   type ClientItem, type Loaded, type Sound, type StudyRow,
 } from "./study.ts";
+import { reasons } from "./vi-sao.ts";
 
 /* Một lần thi là một lượt học kiểu "exam". Bài làm dở nằm trong studies.data, chấm một lần khi nộp. */
 
@@ -274,7 +275,7 @@ export async function gradeExam(userId: string, id: string): Promise<string | nu
 
 export type ResultItem = {
   key: string; number: number; prompt: string; correct: boolean | null; blank: boolean; explain: string;
-  options?: { text: string; right: boolean; mine: boolean }[]; image?: { src: string; alt: string };
+  options?: { text: string; right: boolean; mine: boolean; why?: string | null }[]; image?: { src: string; alt: string };
   /** Câu điền chữ: chữ người học đã gõ và các cách viết được tính đúng. */
   typed?: { mine: string; answers: string[] };
   said?: string; review?: Review; model?: string;
@@ -295,10 +296,11 @@ export async function getExamResult(userId: string, id: string): Promise<ExamRes
     const given = toGiven(raw, l, id);
     const open = item.kind === "read" || OPEN_KINDS.includes(item.kind);
     const order = item.kind === "hear" || item.kind === "choice" ? shownOrder(item, orderSeed(id, l.id)) : null;
+    const why = reasons(l.id, item);
     const entry: ResultItem = {
       key: l.id, number: i + 1, prompt: promptOf(item), explain: item.explain, blank: given.kind === "unknown",
       correct: open ? null : grade(item, given).correct,
-      ...(order && "options" in item ? { options: order.map((o, shown) => ({ text: item.options[o], right: o === 0, mine: raw === shown })) } : {}),
+      ...(order && "options" in item ? { options: order.map((o, shown) => ({ text: item.options[o], right: o === 0, mine: raw === shown, why: why?.[o] })) } : {}),
       ...(item.kind === "write" ? { typed: { mine: typeof raw === "string" ? raw.trim() : "", answers: item.answers } } : {}),
       image: toClient(l, id, false).image,
       ...(open ? {

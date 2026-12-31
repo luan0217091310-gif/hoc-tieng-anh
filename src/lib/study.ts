@@ -17,6 +17,7 @@ import type { ExamSet } from "./exam.ts";
 import { SET_NAME, type Goal, type Reached } from "./labels.ts";
 import { errorType, focusTitle, MIX } from "./loai-loi.ts";
 import { reviewByRules, turnDone, type Note, type Review } from "./rules.ts";
+import { reasons, wrongPick, type WrongPick } from "./vi-sao.ts";
 
 const REVIEW_SIZE = 10;
 /** Nói để cuối vì cần chỗ yên tĩnh; người học có thể để sau. */
@@ -469,6 +470,8 @@ export type Reveal = Graded & {
   answers?: string[]; transcript?: Line[]; model?: Sound;
   /** Chữ của các câu trả lời đã đọc trong băng, đúng thứ tự A, B, C, D. */
   heardOptions?: string[];
+  /** Vì sao từng lựa chọn đang hiện là sai, cùng thứ tự; đáp án đúng là null. */
+  why?: (string | null)[];
   review?: Review & { notice?: string }; said?: string;
 };
 
@@ -494,19 +497,22 @@ export function decode(input: AnswerInput["answer"], l: Loaded, studyId: string)
 
 function toReveal(l: Loaded, graded: Graded, studyId: string, showTranscript: boolean): Reveal {
   const { item } = l;
+  const why = reasons(l.id, item);
+  const whyShown = (shown: number[]) => (why ? { why: shown.map((i) => why[i]) } : {});
   const reveal: Reveal = { ...graded, explain: item.explain, point: item.point };
   switch (item.kind) {
     case "choice": {
       const lines = conversation(l);
+      const shown = shownOrder(item, orderSeed(studyId, l.id));
       return {
-        ...reveal, correctIndex: shownOrder(item, orderSeed(studyId, l.id)).indexOf(0), answers: [item.options[0]],
+        ...reveal, correctIndex: shown.indexOf(0), answers: [item.options[0]], ...whyShown(shown),
         ...(lines && showTranscript ? { transcript: lines } : {}),
       };
     }
     case "hear": {
       const shown = hearOrder(item);
       return {
-        ...reveal, correctIndex: shown.indexOf(0), answers: [item.options[0]], heardOptions: shown.map((i) => item.options[i]),
+        ...reveal, correctIndex: shown.indexOf(0), answers: [item.options[0]], heardOptions: shown.map((i) => item.options[i]), ...whyShown(shown),
         ...(item.prompt ? { transcript: [item.prompt] } : {}),
       };
     }
@@ -650,7 +656,7 @@ async function nextPlacement(studyId: string, skill: Skill, queue: string[], ite
 
 export type Summary = {
   right: number; total: number; before: number | null; after: number | null; level: Reached;
-  mistakes: { key: string; prompt: string; answer: string; point: string; explain: string }[];
+  mistakes: { key: string; prompt: string; answer: string; point: string; explain: string; picked?: WrongPick }[];
   /** Bài nói, bài viết tự do kèm góp ý. */
   works: { key: string; prompt: string; said: string; review: Review; model: string | null }[];
 };
@@ -690,9 +696,9 @@ export async function getSummary(userId: string, study: StudyView): Promise<Summ
   const open = (id: string) => OPEN_KINDS.includes(items.get(id)?.item.kind as Item["kind"]);
   return {
     right: graded.filter((a) => a.correct).length, total: graded.length, before: row.before, after, level: after === null ? null : reached(after),
-    mistakes: graded.filter((a) => !a.correct && !open(a.item_id)).flatMap(({ item_id }) => {
+    mistakes: graded.filter((a) => !a.correct && !open(a.item_id)).flatMap(({ item_id, given }) => {
       const item = items.get(item_id)?.item;
-      return item ? [{ key: item_id, prompt: promptOf(item), answer: answerOf(item), point: item.point, explain: item.explain }] : [];
+      return item ? [{ key: item_id, prompt: promptOf(item), answer: answerOf(item), point: item.point, explain: item.explain, picked: wrongPick(item_id, item, JSON.parse(given)) }] : [];
     }),
     works: answers.filter((a) => open(a.item_id)).flatMap(({ item_id, given }) => {
       const { text, review } = JSON.parse(given) as { text?: string; review?: Review };
