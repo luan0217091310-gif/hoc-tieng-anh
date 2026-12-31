@@ -86,10 +86,13 @@ test("phòng thi chế độ Luyện có gợi ý: hướng dẫn từng phần,
 
   // Nộp bài luyện: không quy ra điểm TOEIC, vẫn có phiếu từng phần và nút chuyển sang Thi như thật.
   await page.getByRole("button", { name: "Nộp bài" }).click();
+  // Đang ở cuối trang mà nộp thì trang kết quả vẫn phải mở từ đầu, thấy ngay kết quả.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.getByRole("button", { name: "Nộp và xem kết quả" }).click();
   await expect(page.getByText(/không quy ra điểm TOEIC/i)).toBeVisible();
   await expect(page.getByText("điểm ước tính")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Phiếu kết quả từng phần" })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole("button", { name: "Thi như thật đề này" })).toBeVisible();
 });
 
