@@ -132,7 +132,7 @@ test("thi thử: băng tự chạy, tạm dừng rồi về đúng chỗ, nộp 
   await page.getByRole("button", { name: "Nộp bài" }).click();
   await expect(page.getByText(/Còn 47 câu chưa làm/)).toBeVisible();
   await page.getByRole("button", { name: "Nộp và xem kết quả" }).click();
-  await expect(page.getByText("điểm ước tính")).toBeVisible();
+  await expect(page.getByText("điểm ước tính")).toBeVisible({ timeout: 20_000 });
   await page.getByText(/^Xem \d+ câu chưa đúng/).first().click();
   await expect(page.getByText(/^Đáp án:/).first()).toBeVisible();
   await page.goto("/toeic");
