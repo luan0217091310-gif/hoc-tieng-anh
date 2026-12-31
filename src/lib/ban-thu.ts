@@ -34,7 +34,8 @@ export async function keepTake(take: Omit<Take, "id">) {
   try {
     await run("readwrite", (s) => s.put({ ...take, id: `${take.line}:${take.at}` }));
     for (const id of surplus(await takesOf(take.line))) await run("readwrite", (s) => s.delete(id));
-  } catch { /* máy hết chỗ hoặc chặn lưu: vẫn luyện bình thường, chỉ không có bản cũ để so */ }
+    return true;
+  } catch { return false; /* máy hết chỗ hoặc chặn lưu: vẫn luyện được */ }
 }
 export async function countTakes(): Promise<number> { try { return await run<number>("readonly", (s) => s.count()); } catch { return 0; } }
 export const clearTakes = () => run("readwrite", (s) => s.clear());
