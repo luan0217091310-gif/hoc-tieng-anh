@@ -3,7 +3,7 @@
  *
  *   npm i --no-save --ignore-scripts kokoro-js
  *   npm run am-thanh                 (thêm "1/4", "2/4"… để chạy bốn tiến trình song song)
- *   npm run am-thanh 1/1 nghe-noi    (chỉ ghi một nguồn: bai, nghe-noi, phan-xa, truyen, podcast, phat-am, tu-vung)
+ *   npm run am-thanh 1/1 nghe-noi    (chỉ ghi một nguồn: bai, nghe-noi, phan-xa, truyen, podcast, phat-am, tu-vung, cum-tu, ngoai-doi)
  *   npm run am-thanh danh-sach       (chỉ ghi lại danh sách tệp đang có, dùng khi gộp nhánh bị xung đột)
  *
  * Bài do người quản lý thêm được đọc từ cơ sở dữ liệu. Xong thì build lại trang để dùng tệp mới.
@@ -19,6 +19,7 @@ import { createClient } from "@libsql/client";
 import { lessons, placement } from "../content/index.ts";
 import { decks } from "../content/bo-tu.ts";
 import { practiceSets } from "../content/nghe-noi/index.ts";
+import { scenes } from "../content/ngoai-doi.ts";
 import { questions } from "../content/phan-xa.ts";
 import { pronunciationClips } from "../content/phat-am.ts";
 import { advancedPronunciationClips } from "../content/phat-am-nang-cao.ts";
@@ -57,6 +58,7 @@ const SOURCES: Record<string, () => (Line[] | undefined)[]> = {
   "phan-xa": () => questions.map((q) => [q.prompt]),
   truyen: () => stories.flatMap((s) => s.paras.map(([text]) => narration(text))),
   podcast: () => episodes.map((e) => e.script),
+  "ngoai-doi": () => scenes.map((s) => s.lines),
   "phat-am": () => [...pronunciationClips(), ...advancedPronunciationClips()],
   "tu-vung": () => [...wordSets, ...decks].flatMap((s) => s.words).flatMap((w) => [wordLines(w.word), ...(w.example ? [exampleLines(w.example)] : [])]),
   "cum-tu": () => [...collocationClips(), ...wordFamilyClips()],
@@ -80,7 +82,7 @@ function sentences(text: string): string[] {
 
 if (process.argv[2] === "danh-sach") { writeList(); process.exit(0); }
 const [part, parts] = (process.argv[2] ?? "1/1").split("/").map(Number);
-const podcasts = new Set(episodes.map(e => audioId(e.script)));
+const podcasts = new Set([...episodes.map(e => audioId(e.script)), ...scenes.map((s) => audioId(s.lines))]);
 const marks = (id: string) => path.join(OUT, `${id}.json`);
 const todo = [...clips].filter(([id], i) => i % parts === part - 1 &&
   (!existsSync(path.join(OUT, `${id}.mp3`)) || (podcasts.has(id) && !existsSync(marks(id)))));

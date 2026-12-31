@@ -6,6 +6,7 @@ import {
   type CollocationTopic,
   type WordFormPos,
 } from "@content/the-cum-nhom.ts";
+import type { Place } from "@content/ngoai-doi.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
@@ -144,3 +145,11 @@ export const CLASS_SEES = ["Tên của bạn và những bài bạn đã làm xo
 
 /** "2027-01-05" thành "5/1". */
 export const shortDay = (day: string) => { const [, m, d] = day.split("-").map(Number); return `${d}/${m}`; };
+
+/** Bốn nơi của mục Nghe như ngoài đời. */
+export const PLACE_NAME: Record<Place, { name: string; noise: string }> = {
+  "san-bay": { name: "Sân bay", noise: "Sảnh rộng, tiếng loa vang, tiếng người và va-li." },
+  "quan-ca-phe": { name: "Quán cà phê", noise: "Khách nói chuyện, tiếng ly tách, tiếng máy pha." },
+  "dien-thoai": { name: "Điện thoại", noise: "Giọng bị bóp nhỏ, tiếng rè, có lúc hụt sóng." },
+  "cuoc-hop": { name: "Cuộc họp", noise: "Tiếng máy lạnh, tiếng gõ phím, người nói nhỏ bên cạnh." },
+};
