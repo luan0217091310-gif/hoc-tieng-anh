@@ -4,6 +4,7 @@ import { whyDe3 } from "./de-3.ts";
 import { whyDe4 } from "./de-4.ts";
 import { whyDe5 } from "./de-5.ts";
 import { whyDe6 } from "./de-6.ts";
+import { whyDe7 } from "./de-7.ts";
 import { whyDoc } from "./doc.ts";
 import { whyNghe } from "./nghe.ts";
 import { whyNguPhap } from "./ngu-phap.ts";
@@ -12,4 +13,4 @@ import { whyToeicLuyen } from "./toeic-luyen.ts";
 import { whyTu } from "./tu.ts";
 
 /** Vì sao từng lựa chọn sai lại sai. Chỉ máy chủ đọc; trình duyệt nhận sau khi người học đã trả lời. */
-export const whyNot: WhyNot = { ...whyNguPhap, ...whyTu, ...whyNghe, ...whyDoc, ...whyC1, ...whyToeicLuyen, ...whyToeicDe, ...whyDe3, ...whyDe4, ...whyDe5, ...whyDe6 };
+export const whyNot: WhyNot = { ...whyNguPhap, ...whyTu, ...whyNghe, ...whyDoc, ...whyC1, ...whyToeicLuyen, ...whyToeicDe, ...whyDe3, ...whyDe4, ...whyDe5, ...whyDe6, ...whyDe7 };
