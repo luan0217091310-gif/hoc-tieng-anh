@@ -6,8 +6,8 @@ import { mixed } from "@/lib/grade.ts";
 export type MediaQuestion = [question: string, answer: string, second: string, third: string, why: string];
 type Row = { slug: string; seconds: number; answers: string };
 
-/** Chỗ đang nghe dở và mấy câu hỏi cuối bài, dùng chung cho podcast và video. Đáp án chỉ rời máy chủ sau khi người học trả lời. */
-export function mediaProgress(table: "podcast_progress" | "video_progress", prefix: string, find: (slug: string) => { questions: MediaQuestion[]; seconds: number } | undefined) {
+/** Chỗ đang nghe dở và mấy câu hỏi cuối bài, dùng chung cho podcast, video và Nghe như ngoài đời. Đáp án chỉ rời máy chủ sau khi người học trả lời. */
+export function mediaProgress(table: "podcast_progress" | "video_progress" | "scene_progress", prefix: string, find: (slug: string) => { questions: MediaQuestion[]; seconds: number } | undefined) {
   const order = (slug: string, i: number) => mixed(3, `${prefix}${slug}/${i}`);
   const results = (slug: string, json = "[]") => (JSON.parse(json) as number[]).map((picked, i) => ({ picked, right: order(slug, i).indexOf(0), why: find(slug)!.questions[i][4] }));
 

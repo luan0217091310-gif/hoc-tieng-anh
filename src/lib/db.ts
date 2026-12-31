@@ -184,6 +184,13 @@ const MIGRATIONS = [
   );
   CREATE INDEX IF NOT EXISTS assignments_by_class ON assignments(class_id, created_at DESC);
   `,
+  `
+  CREATE TABLE IF NOT EXISTS scene_progress (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL, seconds REAL NOT NULL DEFAULT 0, answers TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY(user_id, slug)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

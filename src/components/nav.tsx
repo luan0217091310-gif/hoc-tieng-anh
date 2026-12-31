@@ -14,7 +14,7 @@ const LINKS = [
     href: "/luyen-tap",
     name: "Luyện tập",
     icon: "pick",
-    also: ["/tu-chon", "/tu-vung", "/cum-tu", "/tu-dien", "/nghe-noi", "/noi-troi-chay", "/phat-am", "/giao-tiep", "/truyen", "/podcast", "/video", "/ngu-phap", "/chu-de", "/ghi-chu", "/lop"],
+    also: ["/tu-chon", "/tu-vung", "/cum-tu", "/tu-dien", "/nghe-noi", "/ngoai-doi", "/noi-troi-chay", "/phat-am", "/giao-tiep", "/truyen", "/podcast", "/video", "/ngu-phap", "/chu-de", "/ghi-chu", "/lop"],
   },
   { href: "/on-lai", name: "Ôn lại", icon: "review", also: ["/so-loi"] },
   { href: "/toeic", name: "TOEIC", icon: "exam", also: ["/vstep", "/ielts"] },

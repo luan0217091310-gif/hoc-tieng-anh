@@ -1,10 +1,11 @@
 import { SITUATIONS } from "@content/giao-tiep.ts";
 import { practiceSets } from "@content/nghe-noi/index.ts";
 import { grammar } from "@content/ngu-phap/index.ts";
+import { scenes } from "@content/ngoai-doi.ts";
 import { episodes } from "@content/podcast/index.ts";
 import { stories } from "@content/truyen/index.ts";
 import { VIDEOS } from "@content/video.ts";
-import { FLUENCY, SKILL_NAME, WRITING } from "./labels.ts";
+import { FLUENCY, PLACE_NAME, SKILL_NAME, WRITING } from "./labels.ts";
 import type { LessonInfo } from "./engine.ts";
 import type { Tranh } from "./tranh.ts";
 import { sets } from "./word-sets.ts";
@@ -21,6 +22,7 @@ const PAGES: Row[] = ([
   [WRITING.steps, "Từ một câu tới cả đoạn văn", "/viet-tung-buoc", "o-bac-thang", "viet doan van cau chu de noi cau writing paragraph"], [WRITING.diary, "Mỗi lần một gợi ý, viết ba câu", "/nhat-ky", "o-nhat-ky", "so viet diary journal"],
   ["Từ vựng theo chủ đề", "Thẻ có hình, trò chơi", "/tu-vung", "o-the-tu", "tu moi hoc tu flashcard"], ["Thẻ cụm và họ từ", "150 cụm từ, trò make/do/take/have/get và 80 họ từ", "/cum-tu", "o-hop-the", "cum tu collocation ho tu word family make do take have get toeic part 5"], ["Vườn từ vựng", "Mỗi chủ đề là một cây", "/tu-vung/vuon", "cay-4", "cay"], ["Từ của tôi", "Từ đã lưu và bộ tự tạo", "/tu-vung/cua-toi", "o-hop-the", "bo tu"],
   ["Từ điển Anh–Việt", "Tra nghĩa, phiên âm, ví dụ", "/tu-dien", "o-tu-dien", "tra tu dictionary"], ["Chép chính tả và nói theo", "Nghe câu, chép lại, nhại giọng", "/nghe-noi", "o-nghe", "dictation shadowing"],
+  ["Nghe như ngoài đời", "Sân bay, quán cà phê, điện thoại, cuộc họp", "/ngoai-doi", "o-nghe", "on ao tieng on noise nghe nhanh giong anh my san bay quan ca phe dien thoai hop airport cafe phone meeting"],
   ["Phát âm, nối âm và ngữ điệu", "44 âm IPA, nối âm, trọng âm, ngữ điệu", "/phat-am", "o-loa", "ipa pronunciation noi am nuot am trong am ngu dieu stress intonation linking"], ["Giao tiếp và thành ngữ", "Tình huống, cụm từ", "/giao-tiep", "o-giao-tiep", "speaking idiom"], ["Truyện song ngữ", "Đọc và nghe từng đoạn", "/truyen", "o-truyen", "doc truyen story"],
   ["Podcast", "Hội thoại theo trình độ", "/podcast", "o-podcast", "nghe"], ["Video", "Phụ đề Anh–Việt", "/video", "o-video", "phim voa"], ["Ngữ pháp", "Sơ đồ câu và bài tập", "/ngu-phap", "o-ngu-phap", "grammar thi thoi"], ["Phòng sửa lỗi người Việt hay mắc", "80 câu, 10 nhóm lỗi hay dịch từng chữ", "/sua-loi", "o-viet", "sua loi vietnamese mistakes error clinic"], ["Học theo chủ đề", "Gom đủ kỹ năng", "/chu-de", "o-chu-de", "topic"],
   ["Ghi chú", "Câu hay, lỗi hay sai", "/ghi-chu", "o-ghi-chu", "note so tay"], ["Kệ sách của tôi", "Truyện, podcast, video đã xong", "/ke-sach", "o-truyen", "da doc da nghe"], ["Tự chọn bài", "Lọc theo kỹ năng, trình độ", "/tu-chon", "o-viet", "bai hoc nghe noi doc viet"],
@@ -33,6 +35,7 @@ const FIXED: Row[] = [
   ...sets.filter((s) => s.group !== "bai-hoc").map((s) => row({ kind: "Bộ từ", name: s.name, note: `${s.words.length} từ`, href: `/tu-vung/${s.id}`, pic: s.cover ?? s.words.find((w) => w.pic)?.pic })),
   ...grammar.map((g) => row({ kind: "Ngữ pháp", name: g.title, note: `${g.level}. ${g.use}`, href: `/ngu-phap/${g.slug}`, art: "o-ngu-phap" }, g.group)),
   ...stories.map((s) => row({ kind: "Truyện", name: s.en, note: `${s.level}. ${s.vi}`, href: `/truyen/${s.slug}`, art: "o-truyen" })),
+  ...scenes.map((s) => row({ kind: "Nghe ngoài đời", name: s.title, note: `${s.level}. ${PLACE_NAME[s.place].name}`, href: `/ngoai-doi/${s.slug}`, art: "o-nghe" })),
   ...episodes.map((e) => row({ kind: "Podcast", name: e.title, note: `${e.level}. ${e.vi}`, href: `/podcast/${e.slug}`, art: "o-podcast" }, e.topic)),
   ...VIDEOS.map((v) => row({ kind: "Video", name: v.title, note: `${v.level}. ${v.summary}`, href: `/video/${v.slug}`, art: "o-video" })),
   ...practiceSets.map((p) => row({ kind: "Nghe nói", name: p.title, note: `${p.level}. Chép chính tả, ${p.lines.length} câu`, href: `/nghe-noi/${p.id}/chep`, art: "o-nghe" })),
