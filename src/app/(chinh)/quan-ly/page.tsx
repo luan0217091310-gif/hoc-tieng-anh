@@ -30,6 +30,7 @@ export default async function Manage({ searchParams }: PageProps<"/quan-ly">) {
     <div className="khung">
       <PageHead title="Quản lý bài học" art="c-giao-vien" wall="xanh" actions={<>
         <Link href="/quan-ly/bai/moi" className="nut nut-chinh">Thêm bài mới</Link>
+        <Link href="/quan-ly/lop" className="nut nut-vien">Lớp học</Link>
         <Link href="/quan-ly/nguoi-hoc" className="nut nut-vien">Người học</Link>
       </>}>Bài mới nằm ở mục Chờ duyệt, người học chưa thấy cho tới khi bạn duyệt.</PageHead>
 

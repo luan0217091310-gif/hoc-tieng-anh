@@ -552,3 +552,23 @@ button.o-phieu:hover { background: var(--color-cam-nhat); }
   .nguoi-di { display: block; position: absolute; top: 5.5rem; height: 16rem; width: auto; left: calc(50% + 6.5rem); }
   .chang[data-ben="phai"] .nguoi-di { left: auto; right: calc(50% + 6.5rem); }
 }
+
+/* ---------- Phiếu bài tập in ra giấy A4 ---------- */
+.to-a4 { max-width: 210mm; margin: 0 auto 2rem; padding: 14mm 15mm; background: #fff; color: #111; font-size: 11.5pt; line-height: 1.5; box-shadow: 0 6px 0 var(--color-mep); }
+.to-a4 h1 { font-size: 18pt; line-height: 1.25; color: #111; }
+.to-a4 header { border-bottom: 1.5pt solid #111; padding-bottom: 2.5mm; margin-bottom: 4mm; }
+.to-a4 .ten { display: flex; gap: 3mm; margin-top: 3mm; } .to-a4 .ten span { flex: 1; border-bottom: 0.75pt dotted #555; } .to-a4 .ten .ngan { flex: 0 0 32mm; }
+.to-a4 ol > li { display: grid; grid-template-columns: 8mm minmax(0, 1fr); padding-block: 1.6mm; break-inside: avoid; } .to-a4 ol > li.chung { display: block; break-inside: auto; }
+.to-a4 .so { font-weight: 700; } .to-a4 .cau { font-size: 12.5pt; } .to-a4 .dan { font-weight: 600; margin-bottom: 2mm; } .to-a4 .nho { font-size: 10pt; color: #444; }
+.to-a4 .cot-doi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6mm; } .to-a4 .chu { display: inline-block; min-width: 6mm; font-weight: 700; }
+.to-a4 .bai-doc { border: 0.75pt solid #777; border-radius: 2mm; padding: 3.5mm 4.5mm; margin-block: 2mm 3mm; } .to-a4 .bai-doc p + p { margin-top: 1.5mm; }
+.to-a4 table { border-collapse: collapse; width: 100%; margin-top: 2mm; } .to-a4 :is(td, th) { border: 0.5pt solid #777; padding: 1mm 2mm; text-align: left; }
+.to-a4 img { max-height: 55mm; border-radius: 2mm; margin-bottom: 1.5mm; } .to-a4 .dong-viet { height: 8.5mm; border-bottom: 0.75pt dotted #555; }
+.to-a4 .loi-doc { border-left: 1.5pt solid #999; padding-left: 3mm; margin-block: 1mm 2mm; } .to-a4 .vai { display: inline-block; min-width: 10mm; font-size: 9.5pt; color: #555; }
+@media (max-width: 640px) { .to-a4 { padding: 6mm 5mm; } .to-a4 .cot-doi { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  html, body { background: #fff !important; } .khong-in { display: none !important; }
+  .to-a4 { max-width: none; margin: 0; padding: 0; box-shadow: none; } .to-a4 .cot-doi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .to-a4 + .to-a4 { break-before: page; }
+}
