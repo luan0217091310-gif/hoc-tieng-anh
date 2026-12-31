@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { StartReview } from "@/components/start.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { removeWordAction } from "@/lib/actions.ts";

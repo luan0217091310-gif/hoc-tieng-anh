@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import { shows, showIndex } from "@content/podcast/types.ts";
 import { requireLearner } from "@/lib/page.ts";

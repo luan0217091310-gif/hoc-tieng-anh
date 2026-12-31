@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 
 /** Khung một lượt luyện: thanh trên có chỗ đang làm, giữa là câu, đáy là nút chính. Giống màn làm bài. */
 export function Frame({ title, at, total, bar, children }: { title: string; at: number; total: number; bar: React.ReactNode; children: React.ReactNode }) {

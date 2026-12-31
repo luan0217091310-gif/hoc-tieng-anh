@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 
 export type FilterChoice = [name: string, href: string, on: boolean];
 

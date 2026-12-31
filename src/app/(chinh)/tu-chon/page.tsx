@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { LEVELS, SKILLS, TOPICS } from "@content/types.ts";
 import { Filter, type FilterChoice as Choice } from "@/components/filter.tsx";
 import { StartLesson } from "@/components/start.tsx";

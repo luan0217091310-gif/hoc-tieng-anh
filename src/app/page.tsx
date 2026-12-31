@@ -1,5 +1,3 @@
-import "@fontsource/baloo-2/700.css";
-import "@fontsource/baloo-2/800.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import type { Lesson } from "@content/types.ts";
 import { Editor } from "@/components/admin/editor.tsx";

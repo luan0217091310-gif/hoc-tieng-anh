@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { DayActivity } from "@/lib/stats.ts";
 

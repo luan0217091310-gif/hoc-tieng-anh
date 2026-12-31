@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import { Submit } from "@/components/submit.tsx";
 import { DeleteCustomSetButton } from "@/components/word/custom-set-form.tsx";

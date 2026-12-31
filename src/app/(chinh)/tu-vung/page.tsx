@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { WORD_GROUPS, WORD_LEVELS } from "@content/tu-vung/khuon.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { Pic } from "@/components/word/pic.tsx";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { CustomSetForm } from "@/components/word/custom-set-form.tsx";

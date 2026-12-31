@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import type { Part } from "@content/types.ts";
 import { GradeButton } from "@/components/exam/grade-button.tsx";

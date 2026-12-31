@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { SKILLS } from "@content/types.ts";
 import { Dictionary, LookupButton } from "@/components/reader.tsx";
 import { StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";

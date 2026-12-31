@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { TemporaryPassword } from "@/components/admin/temporary-password.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { setRoleAction } from "@/lib/actions.ts";

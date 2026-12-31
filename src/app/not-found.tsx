@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { Sentence } from "@/components/ui.tsx";
 
 export default function NotFound() {

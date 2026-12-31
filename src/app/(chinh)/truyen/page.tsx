@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { stories } from "@content/truyen/index.ts";
 import { levels } from "@content/truyen/types.ts";
 import { requireLearner } from "@/lib/page.ts";

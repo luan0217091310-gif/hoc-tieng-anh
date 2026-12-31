@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { findCueAt, VIDEO_LICENSE, VIDEO_SOURCE, VIDEO_SOURCE_URL, type VideoLesson } from "@content/video/kieu.ts";
 import { Dictionary, LookupButton, Tap } from "@/components/reader.tsx";

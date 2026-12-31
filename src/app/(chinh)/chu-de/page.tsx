@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { decks } from "@content/bo-tu.ts";
 import { SKILLS, TOPICS, type Topic } from "@content/types.ts";
 import { StartLesson } from "@/components/start.tsx";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { redirect } from "next/navigation";
 import { PlayRound } from "@/components/word/play.tsx";
 import { StartPlay } from "@/components/word/start-play.tsx";

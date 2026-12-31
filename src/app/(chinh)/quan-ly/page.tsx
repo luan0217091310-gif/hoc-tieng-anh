@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { LEVELS, SKILLS } from "@content/types.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { DraftForm } from "@/components/admin/draft-form.tsx";

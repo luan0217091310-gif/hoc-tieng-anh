@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import type { PracticeSet } from "@content/nghe-noi/types.ts";
 import { restartPracticeAction } from "@/lib/actions.ts";
 import type { LineResult, Mode } from "@/lib/practice.ts";

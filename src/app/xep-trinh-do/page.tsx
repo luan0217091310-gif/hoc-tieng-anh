@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { StartPlacement } from "@/components/start.tsx";
 import { Submit } from "@/components/submit.tsx";
 import { SkillLines } from "@/components/ui.tsx";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { practiceSets } from "@content/nghe-noi/index.ts";
 import { grammarLessons } from "@content/ngu-phap/index.ts";
 import { episodes } from "@content/podcast/index.ts";

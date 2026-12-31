@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { useActionState } from "react";
 import { signInAction, signUpAction, type FormState } from "@/lib/actions.ts";
 import { Submit } from "./submit.tsx";

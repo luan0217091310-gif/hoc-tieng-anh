@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { STATE_NAME } from "@/lib/labels.ts";
 import type { WordState, WordStats } from "@/lib/vocab.ts";
 

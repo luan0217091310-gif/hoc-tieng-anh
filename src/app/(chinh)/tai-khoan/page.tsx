@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { ThemeChoice } from "@/components/landing/theme.tsx";
 import { PasswordForm } from "@/components/password-form.tsx";
 import { Submit } from "@/components/submit.tsx";

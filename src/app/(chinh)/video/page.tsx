@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { VIDEOS } from "@content/video.ts";
 import { VIDEO_GROUPS, VIDEO_LEVELS, VIDEO_SOURCE, VIDEO_SOURCE_URL } from "@content/video/kieu.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";

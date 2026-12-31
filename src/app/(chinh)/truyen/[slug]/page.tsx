@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import { narration, stories } from "@content/truyen/index.ts";
 import { Dictionary } from "@/components/reader.tsx";

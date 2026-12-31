@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { DictionaryView } from "@/components/dict/dictionary-view.tsx";
 import { hasExternalDict, lookupFull, searchDictionary } from "@/lib/dict-store.ts";
 import { requireLearner } from "@/lib/page.ts";

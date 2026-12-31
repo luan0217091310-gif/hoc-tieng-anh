@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { episodes } from "@content/podcast/index.ts";
 import { levels, shows, showIndex } from "@content/podcast/types.ts";
 import { clock } from "@/lib/labels.ts";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { grammar, lessonId } from "@content/ngu-phap/index.ts";
 import { grammarLevels } from "@content/ngu-phap/types.ts";
 import { Icon } from "@/components/ui.tsx";

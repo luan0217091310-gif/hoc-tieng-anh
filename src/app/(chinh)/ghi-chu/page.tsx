@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { NotesBoard } from "@/components/notes/notes-board.tsx";
 import { SKILL_NAME } from "@/lib/labels.ts";
 import { listNotes } from "@/lib/notes.ts";

@@ -1,5 +1,5 @@
 import type { Skill } from "@content/types.ts";
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { startExamAction, startLessonAction, startPlacementAction, startReviewAction } from "@/lib/actions.ts";
 import type { PlanStep } from "@/lib/engine.ts";
 import type { ExamMode, ExamSet } from "@/lib/exam.ts";

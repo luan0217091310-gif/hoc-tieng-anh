@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { PARTS, type Part } from "@content/types.ts";
 import { StartExam, StartLesson } from "@/components/start.tsx";
 import { EXAMS, scoreText } from "@/lib/exam.ts";

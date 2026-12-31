@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import { grammar, lessonId } from "@content/ngu-phap/index.ts";
 import { StartLesson } from "@/components/start.tsx";

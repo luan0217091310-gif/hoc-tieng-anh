@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { practiceSets } from "@content/nghe-noi/index.ts";
 import { LEVELS, type Level } from "@content/types.ts";
 import { Filter, type FilterChoice } from "@/components/filter.tsx";

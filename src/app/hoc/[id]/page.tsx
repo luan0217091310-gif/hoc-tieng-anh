@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/di.tsx";
 import { notFound, redirect } from "next/navigation";
 import { Dictionary, Tap } from "@/components/reader.tsx";
 import { ReviewView } from "@/components/player/review.tsx";
