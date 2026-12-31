@@ -18,7 +18,7 @@ const LINKS = [
   },
   { href: "/on-lai", name: "Ôn lại", icon: "review", also: ["/so-loi"] },
   { href: "/toeic", name: "TOEIC", icon: "exam", also: ["/vstep", "/ielts"] },
-  { href: "/tien-bo", name: "Tiến bộ", icon: "progress", also: ["/ke-sach", "/giay-khen"] },
+  { href: "/tien-bo", name: "Tiến bộ", icon: "progress", also: ["/ke-sach", "/giay-khen", "/tuan"] },
 ] as const satisfies readonly { href: string; name: string; icon: string; also?: readonly string[] }[];
 
 /** Vệt phấn chạy trên thanh trên cùng khi trang mới tới chậm hơn 0,2 giây. */

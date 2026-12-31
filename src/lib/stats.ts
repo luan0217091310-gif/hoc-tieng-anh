@@ -62,7 +62,7 @@ export function recentDays(count = STATS_DAYS, nowMs = Date.now()): { keys: stri
   for (let i = count - 1; i >= 0; i--) {
     keys.push(new Date(todayUtc - i * 86_400_000).toISOString().slice(0, 10));
   }
-  // 00:00:00+07:00 của ngày đầu tiên trong chuỗi 90 ngày.
+  // 00:00:00+07:00 của ngày đầu tiên.
   const sinceMs = todayUtc - (count - 1) * 86_400_000 - 7 * 3_600_000;
   return { keys, sinceMs };
 }
@@ -132,8 +132,11 @@ function estimateStudySeconds(rows: AnswerRow[]): Map<Skill, number> {
 }
 
 /** Thống kê học tập 90 ngày gần đây cho trang Tiến bộ (không tính từ vựng để tránh trùng #32). */
-export async function getStudyStats90(userId: string, nowMs = Date.now()): Promise<StudyStats90> {
-  const { keys, sinceMs } = recentDays(STATS_DAYS, nowMs);
+export const getStudyStats90 = (userId: string, nowMs = Date.now()) => getStudyStats(userId, STATS_DAYS, nowMs);
+
+/** Thống kê của `count` ngày, ngày cuối là ngày chứa `nowMs`. Tổng kết tuần cũng lấy số từ đây. */
+export async function getStudyStats(userId: string, count: number, nowMs: number): Promise<StudyStats90> {
+  const { keys, sinceMs } = recentDays(count, nowMs);
   const keySet = new Set(keys);
 
   const [answerRows, doneLessons] = await Promise.all([

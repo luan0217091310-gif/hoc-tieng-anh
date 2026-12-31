@@ -33,7 +33,7 @@ export default async function Progress() {
 
   return (
     <div className="khung">
-      <PageHead title="Tiến bộ" art="c-giao-vien" wall="xanh" actions={<><Link href="/ban-do" className="nut nut-vien">Đường tới mục tiêu</Link><Link href="/giay-khen" className="nut nut-vien">Làm giấy khen</Link></>}>Bạn đang ở đâu, phần nào đã vững, phần nào nên luyện thêm. Chỗ nào chưa đo thì ghi là chưa đo.</PageHead>
+      <PageHead title="Tiến bộ" art="c-giao-vien" wall="xanh" actions={<><Link href="/tuan" className="nut nut-vien">Tổng kết tuần</Link><Link href="/ban-do" className="nut nut-vien">Đường tới mục tiêu</Link><Link href="/giay-khen" className="nut nut-vien">Làm giấy khen</Link></>}>Bạn đang ở đâu, phần nào đã vững, phần nào nên luyện thêm. Chỗ nào chưa đo thì ghi là chưa đo.</PageHead>
       <div className="mt-10 grid items-start gap-x-8 gap-y-10 lg:grid-cols-2">
       <section className="giay to-giay lg:col-span-2">
         <h2 className="text-2xl">Trình độ từng kỹ năng</h2>

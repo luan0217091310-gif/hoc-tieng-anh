@@ -2,6 +2,7 @@
 import Link from "@/components/di.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { DayActivity } from "@/lib/stats.ts";
+import { CELL_STYLE, levelOf } from "./muc-ngay.ts";
 
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -24,22 +25,6 @@ function formatShortTime(seconds: number): string {
   const m = mins % 60;
   return m ? `${h} giờ ${m} phút` : `${h} giờ`;
 }
-
-function levelOf(questions: number): 0 | 1 | 2 | 3 | 4 {
-  if (questions <= 0) return 0;
-  if (questions <= 5) return 1;
-  if (questions <= 15) return 2;
-  if (questions <= 30) return 3;
-  return 4;
-}
-
-const CELL_STYLE: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "bg-nen shadow-[inset_0_0_0_2px_var(--color-ke)]",
-  1: "bg-bang/25",
-  2: "bg-bang/50",
-  3: "bg-bang/75",
-  4: "bg-bang",
-};
 
 /**
  * Lịch học 90 ngày: ô càng đậm là làm càng nhiều câu, bấm vào ô xem hôm đó học gì.

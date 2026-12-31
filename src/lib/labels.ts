@@ -130,3 +130,6 @@ export const TRAP_NAME: Record<TrapId, { name: string; tip: string }> = {
   "nghia-khac": { name: "Nghĩa khác của từ đó", tip: "Thay thử từng lựa chọn vào câu trong bài, xem câu còn đúng nghĩa không." },
 };
 export const CLINIC_GROUP_NAME: Record<ClinicGroupId, string> = CLINIC_GROUP_LABELS;
+
+/** "2027-01-05" thành "5/1". */
+export const shortDay = (day: string) => { const [, m, d] = day.split("-").map(Number); return `${d}/${m}`; };
