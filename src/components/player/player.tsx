@@ -167,7 +167,7 @@ export function Player({ initial }: { initial: StudyView }) {
         ) : (
           <>
             <main className={`khung flex-1 py-6 sm:py-9 ${wide ? "grid grid-cols-[minmax(0,1fr)] content-start gap-8 lg:grid-cols-2 lg:gap-12" : "max-w-3xl!"}`}>
-              {wide && <Passages list={passages} jump className={passages.length === 1 ? "lg:sticky lg:top-28 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:pb-3" : ""} />}
+              {wide && <Passages list={passages} jump className={passages.length === 1 ? "lg:sticky lg:top-28 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:-mx-5 lg:px-5 lg:pb-8" : ""} />}
               <div ref={question} tabIndex={-1} key={`${item.key}-${view.position}`} className="cau-vao min-w-0 scroll-mt-28 space-y-6 outline-none!">
                 {item.again && <p className="font-semibold text-bang">Câu này lúc nãy chưa đúng, thử lại lần nữa.</p>}
                 <Question flush={flush} studyId={view.id} position={view.position} item={item} draft={draft} setDraft={setDraft} reveal={reveal} busy={sending || stopping || !!reveal} review={review} />
