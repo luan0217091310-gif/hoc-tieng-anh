@@ -973,6 +973,20 @@ describe("20 bài đóng vai mới (#93)", () => {
     }
   });
 
+  it("lời đáp và lời chào cuối của nhân vật không nhắc tên riêng trong câu mẫu của người học", () => {
+    const sampleNames = ["Linh", "Hoa", "Nam", "Minh", "Tran", "Le"];
+    for (const lesson of noiDongVai) {
+      const talk = lesson.items.find((i): i is Talk => i.kind === "talk")!;
+      const partnerLines = [...talk.turns.map((t) => t.say), talk.bye];
+      for (const line of partnerLines) {
+        for (const name of sampleNames) {
+          const re = new RegExp(`\\b${name}\\b`, "i");
+          expect(re.test(line), `${lesson.id} không được gọi tên "${name}" trong "${line}"`).toBe(false);
+        }
+      }
+    }
+  });
+
   for (const lesson of noiDongVai) {
     const talk = lesson.items.find((i): i is Talk => i.kind === "talk")!;
     const turnCases = CASES[lesson.id];
