@@ -145,7 +145,7 @@ describe("người mới bắt đầu", () => {
   });
   it("lời giải thích nói đúng lý do: vừa lùi về A1, hay vừa đúng sáu bài A1", () => {
     const done = (level: Level, score: number, n: number): Finished[] => Array.from({ length: n }, (_, i) => ({ lessonId: `tu-${level.toLowerCase()}-${i + 1}`, skill: "tu", level, score }));
-    const reason = (value: number, finished: Finished[]) => buildPlan(zero({ abilities: { ...even(value), tu: value }, finished }), lessons, 15).find((s) => s.kind === "lesson" && s.lesson.skill === "tu")!.reason;
+    const reason = (value: number, finished: Finished[]) => buildPlan(zero({ abilities: { ...even(value), tu: value }, finished }), lessons, 60).flatMap((s) => (s.kind === "lesson" && s.lesson.skill === "tu" ? [s.reason] : []))[0];
     expect(reason(30, done("A2", 0.3, 2))).toContain("gần đây sai hơn nửa, lùi về A1");
     expect(reason(FROM_ZERO, done("A1", 1, 6))).toContain("Sáu bài");
     expect(reason(150, done("B1", 1, 2))).toContain("Hai bài");
