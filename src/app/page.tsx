@@ -17,8 +17,8 @@ import { SKILL_NAME } from "@/lib/labels.ts";
 export const metadata: Metadata = { title: { absolute: "CapyUp: học tiếng Anh theo nhịp của bạn" } };
 
 /** Lộ trình trong sách lấy từ bài học có thật, nên thêm bài là số ở đây tự đổi. */
-const course = (level: Level) => {
-  const own = lessons.filter((l) => l.level === level && !l.part);
+const course = (...levels: Level[]) => {
+  const own = lessons.filter((l) => levels.includes(l.level) && !l.part);
   return {
     size: `${own.length} bài, ${own.reduce((n, l) => n + l.items.length, 0)} câu`,
     steps: SKILLS.map((s) => { const list = own.filter((l) => l.skill === s); return { name: SKILL_NAME[s], note: `${list.length} bài, mở đầu bằng “${list[0].title}”` }; }),
@@ -27,7 +27,7 @@ const course = (level: Level) => {
 /** Chỉ đếm bài luyện từng phần, không đếm các phần nằm trong đề thi thử. */
 const parts = lessons.filter((l) => l.part && (!l.set || l.set === "luyen"));
 const COURSES: Course[] = [
-  { id: "a2", name: "Tiếng Anh nền tảng", level: "A2", who: "Cho người mất gốc hoặc mới quay lại: câu ngắn, tình huống quen thuộc.", ...course("A2") },
+  { id: "a2", name: "Tiếng Anh nền tảng", level: "A1–A2", who: "Cho người mất gốc hoặc mới quay lại: bắt đầu từ chào hỏi, số đếm, câu ngắn.", ...course("A1", "A2") },
   { id: "b1", name: "Giao tiếp hằng ngày", level: "B1", who: "Cho người đọc hiểu được nhưng còn ngại nói, ngại viết.", ...course("B1") },
   {
     id: "toeic", name: "Luyện thi TOEIC", level: "Mục tiêu 750+", who: "Cho người cần chứng chỉ để đi làm hoặc ra trường.", size: `${parts.length} bài luyện, ${EXAM_SETS.filter((set) => familyOf(set) === "toeic").length} đề thi thử`,

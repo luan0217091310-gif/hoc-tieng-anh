@@ -39,7 +39,7 @@ export function AccountForm({ mode }: { mode: "dang-nhap" | "dang-ky" }) {
             <rect x="70" y="30" width="380" height="440" rx="20" fill="var(--color-go-dam)" /><rect x="90" y="50" width="340" height="420" fill="var(--color-bang)" className="trong-lop" />
             <rect x="140" y="92" width="240" height="120" rx="12" fill="#17483a" stroke="#c98d56" strokeWidth="12" /><text x="260" y="162" textAnchor="middle" fill="#fff" fontFamily="var(--font-to)" fontWeight="800" fontSize="34">Welcome!</text>
             <path d="M90 50L34 84v386h56z" fill="#b97a48" /><path d="M430 50l56 34v386h-56z" fill="#b97a48" /><path d="M80 90l-34 20v130l34-10zM80 262l-34 8v150l34 6zM440 90l34 20v130l-34-10zM440 262l34 8v150l-34 6z" fill="#d9a066" /><circle cx="78" cy="252" r="7" fill="#f3c057" /><circle cx="442" cy="252" r="7" fill="#f3c057" />
-            <rect x="180" y="4" width="160" height="50" rx="14" fill="#f0914a" /><text x="260" y="38" textAnchor="middle" fill="#331d0d" fontFamily="var(--font-to)" fontWeight="800" fontSize="27">Lớp A2–C1</text>
+            <rect x="180" y="4" width="160" height="50" rx="14" fill="#f0914a" /><text x="260" y="38" textAnchor="middle" fill="#331d0d" fontFamily="var(--font-to)" fontWeight="800" fontSize="27">Lớp A1–C1</text>
           </svg>
           <div key={pose} className="nhay-len relative mx-auto"><Art name={pose} eager className="h-40 w-auto sm:h-52 lg:h-80" /></div>
         </div>

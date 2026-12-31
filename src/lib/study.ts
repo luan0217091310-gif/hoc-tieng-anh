@@ -8,7 +8,7 @@ import { audioId, audioUrl, hearOrder, itemLines, LETTERS } from "./audio-id.ts"
 import { AiError, aiReady, aiReply, aiReview, type TalkLine } from "./ai.ts";
 import { all, batch, one, run } from "./db.ts";
 import {
-  assumed, buildPlan, nextReview, placementStep, reached, updateAbility,
+  assumed, buildPlan, FROM_ZERO, nextReview, placementStep, reached, updateAbility,
   type Abilities, type Finished, type LessonInfo, type PlanStep,
 } from "./engine.ts";
 import { grade, mixed, shuffled, type Given, type Graded } from "./grade.ts";
@@ -45,6 +45,16 @@ export async function setSkipped(userId: string, skill: Skill, skip: boolean) {
   const skipped = new Set(profile.skipped);
   if (skip) skipped.add(skill); else skipped.delete(skill);
   await run("UPDATE profiles SET skipped = ? WHERE user_id = ?", [JSON.stringify([...skipped]), userId]);
+}
+
+/** Người tự nhận là mới bắt đầu: khỏi đo, vào thẳng bài A1. Phần nào đã đo rồi thì giữ nguyên; phần đang đo dở thì bỏ. */
+export async function startFromZero(userId: string) {
+  const known = await getAbilities(userId);
+  await batch([
+    ...SKILLS.filter((s) => known[s] === undefined).map((s) => abilityUpsert(userId, s, FROM_ZERO)),
+    { sql: "DELETE FROM studies WHERE user_id = ? AND kind = 'placement' AND status = 'open'", args: [userId] },
+    { sql: "UPDATE profiles SET skipped = '[]' WHERE user_id = ?", args: [userId] },
+  ]);
 }
 
 export async function getAbilities(userId: string): Promise<Abilities> {
@@ -591,7 +601,7 @@ async function judgeOpen(userId: string, row: StudyRow, { id, item, level }: Loa
 async function nextPlacement(studyId: string, skill: Skill, queue: string[], itemId: string, correct: boolean) {
   const items = await placementItems(skill);
   const past = await all<{ item_id: string; correct: number | null }>("SELECT item_id, correct FROM answers WHERE study_id = ? ORDER BY position", [studyId]);
-  const results: Record<Level, boolean[]> = { A2: [], B1: [], B2: [], C1: [] };
+  const results: Record<Level, boolean[]> = { A1: [], A2: [], B1: [], B2: [], C1: [] };
   for (const a of [...past, { item_id: itemId, correct: Number(correct) }])
     results[items.find((i) => i.id === a.item_id)!.level].push(a.correct === 1);
   const step = placementStep(results, items.filter((i) => i.level === "B1").length);

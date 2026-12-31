@@ -11,7 +11,7 @@ import { EXAM_MODES, EXAM_SETS } from "./exam.ts";
 import { startExam } from "./exam-store.ts";
 import { GOALS, TOEIC_TARGETS, type Goal } from "./labels.ts";
 import { findSet, isMode, restart } from "./practice.ts";
-import { getProfile, postponePlacement, saveGoal, startLesson, startPlacement, startReview } from "./study.ts";
+import { getProfile, postponePlacement, saveGoal, startFromZero, startLesson, startPlacement, startReview } from "./study.ts";
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
 import { MINE, openPlay } from "./word-play.ts";
@@ -87,6 +87,13 @@ export async function postponePlacementAction(form: FormData) {
   const user = await requireUser();
   await postponePlacement(user.id, skillOf(form));
   redirect("/xep-trinh-do");
+}
+
+export async function startFromZeroAction() {
+  const user = await requireUser();
+  if (!(await getProfile(user.id))) redirect("/bat-dau");
+  await startFromZero(user.id);
+  redirect("/hom-nay");
 }
 
 /* ---------- Từ vựng, thi thử ---------- */

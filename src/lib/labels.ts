@@ -72,7 +72,7 @@ export const SET_NAME: Record<Exclude<TestSet, "luyen">, string> = {
 export const REVIEWER = { ai: "AI đọc bài và góp ý", "quy-tac": "Máy dò theo quy tắc, không phải AI" } as const;
 
 export type Reached = Level | null;
-export const levelText = (level: Reached) => level ?? "Chưa tới A2";
+export const levelText = (level: Reached) => level ?? "Mới bắt đầu";
 
 /** Đang ở câu nào. Câu sai hỏi lại cuối bài được đếm riêng, để số câu của bài không tăng lên khi làm sai. */
 export const placeText = ({ position, fresh, total }: { position: number; fresh: number; total: number }) =>

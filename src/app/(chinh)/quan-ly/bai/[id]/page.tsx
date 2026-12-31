@@ -9,7 +9,7 @@ import { getLesson, requireAdmin } from "@/lib/admin.ts";
 
 export const metadata = { title: "Sửa bài học" };
 
-const EMPTY: Lesson = { id: "", skill: "tu", level: "A2", topic: "doi-song", title: "", hook: "", tip: { text: "", examples: [["", ""]] }, items: [] };
+const EMPTY: Lesson = { id: "", skill: "tu", level: "A1", topic: "doi-song", title: "", hook: "", tip: { text: "", examples: [["", ""]] }, items: [] };
 const STATE = { draft: "Bài đang chờ duyệt, người học chưa thấy.", published: "Bài đang dùng. Sửa xong bấm Lưu là người học thấy ngay.", hidden: "Bài đang ẩn, người học không thấy." };
 
 export default async function EditLesson({ params }: PageProps<"/quan-ly/bai/[id]">) {

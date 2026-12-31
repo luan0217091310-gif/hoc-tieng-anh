@@ -9,10 +9,9 @@ import { advanced } from "./advanced.ts";
 export const grammar = [basics[0], ...beginner, ...elementary, basics[1], ...intermediate, ...upper, basics[2], ...advanced];
 export const lessonId = (slug: string) => "np-" + slug;
 
-// Riêng A1 dùng độ khó của A2. Nhãn luôn lấy từ chủ điểm.
 export const grammarLessons: Lesson[] = grammar.map(g => ({
   id: lessonId(g.slug), skill: "tu", topic: "doi-song",
-  level: g.level === "A1" ? "A2" : g.level,
+  level: g.level,
   title: g.title, hook: g.practice[0][0], tip: { text: "", examples: [] },
   items: g.practice.map(([sentence, options, , reason], i) =>
     choice(g.title, { sentence }, options, reason, { id: lessonId(g.slug) + "-" + (i + 1) })),
