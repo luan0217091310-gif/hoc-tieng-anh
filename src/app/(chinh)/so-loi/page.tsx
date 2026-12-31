@@ -1,3 +1,4 @@
+import { Picked } from "@/components/ban-chon.tsx";
 import Link from "@/components/di.tsx";
 import { StartDrill } from "@/components/start.tsx";
 import { Empty, PageHead, Paper } from "@/components/tranh.tsx";
@@ -40,12 +41,12 @@ export default async function MistakeBookPage() {
           </div>
         )}
 
-        <Paper title="Ôn trộn ngữ pháp" art="o-ngu-phap">
+        <Paper title="Ôn trộn" art="o-ngu-phap">
           {mix.openId ? (
             <><p className="mt-1">Lượt ôn trộn trước còn dở.</p><Link href={`/hoc/${mix.openId}`} className="nut nut-vien mt-4">Ôn tiếp</Link></>
           ) : mix.types >= mix.need ? (
             <>
-              <p className="mt-1">Mỗi câu một kiểu khác nhau, lấy từ {mix.types} loại bạn đã gặp. Không báo trước đang hỏi về gì, nên bạn tập tự nhận ra lúc nào dùng cái nào.</p>
+              <p className="mt-1">Mỗi câu một kiểu ngữ pháp khác nhau, lấy từ {mix.types} loại bạn đã gặp. Không báo trước đang hỏi về gì, nên bạn tập tự nhận ra lúc nào dùng cái nào.</p>
               <div className="mt-4"><StartDrill focus={MIX} className="nut nut-vien">Ôn trộn 10 câu</StartDrill></div>
             </>
           ) : (
@@ -75,8 +76,10 @@ export default async function MistakeBookPage() {
                       <span className="flex min-w-0 flex-1 basis-60 items-center gap-2 text-lg font-semibold">
                         <span className="text-cam-chu transition-transform group-open:rotate-90"><Icon name="next" /></span>{e.type.name}
                       </span>
-                      <Marks recent={e.recent} />
-                      <span className="w-32 text-chu-phu tabular-nums sm:text-right">sai {e.wrong} trên {e.total} câu</span>
+                      <span className="flex items-center gap-x-4">
+                        <Marks recent={e.recent} />
+                        <span className="text-chu-phu tabular-nums sm:w-32 sm:text-right">sai {e.wrong} trên {e.total} câu</span>
+                      </span>
                     </summary>
                     <div className="pb-6 pl-0 sm:pl-7">
                       <Advice entry={e} />
@@ -133,7 +136,7 @@ function Slips({ entry, open }: { entry: BookEntry; open?: boolean }) {
             <p className="text-chu-phu" lang={langOf(s.prompt)}>{s.prompt}</p>
             <p className="text-lg font-semibold" lang={langOf(s.answer)}>{s.answer}</p>
             <p className="mt-0.5">{s.explain}</p>
-            {s.picked && <p className="mt-0.5">Bạn đã chọn “<span lang="en">{s.picked.text}</span>”. {s.picked.why}</p>}
+            {s.picked && <Picked lead="Bạn đã chọn" {...s.picked} className="mt-0.5" />}
           </li>
         ))}
       </ul>

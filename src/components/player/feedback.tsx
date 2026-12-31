@@ -3,6 +3,7 @@ import { Tap } from "../reader.tsx";
 import { Icon } from "../ui.tsx";
 import { StudyBar } from "../khung-hoc.tsx";
 import { hasSound, SoundButton } from "./audio.tsx";
+import { Picked } from "@/components/ban-chon.tsx";
 import { BarBuddy, type Mood } from "./buddy.tsx";
 
 export const isOpenKind = (item: ClientItem) => item.kind === "speak" || item.kind === "compose" || item.kind === "talk";
@@ -29,7 +30,7 @@ function WhyNot({ why, texts, picked }: { why: (string | null)[]; texts: string[
   const rest = why.flatMap((reason, i) => (reason && i !== picked ? [{ text: texts[i], reason }] : []));
   return (
     <>
-      {mine && <p><span className="font-semibold">Bạn chọn “<span lang="en">{texts[picked!]}</span>”.</span> {mine}</p>}
+      {mine && <Picked lead="Bạn chọn" text={texts[picked!]} why={mine} />}
       {rest.length > 0 && (
         <details>
           <summary className="noi inline-flex min-h-11 items-center">{mine ? "Vì sao câu còn lại cũng sai" : "Vì sao các câu kia sai"}</summary>

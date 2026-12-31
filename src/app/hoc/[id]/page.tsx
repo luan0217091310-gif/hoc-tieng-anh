@@ -1,3 +1,4 @@
+import { Picked } from "@/components/ban-chon.tsx";
 import Link from "@/components/di.tsx";
 import { notFound, redirect } from "next/navigation";
 import { Dictionary, Tap } from "@/components/reader.tsx";
@@ -67,7 +68,7 @@ export default async function StudyPage({ params }: PageProps<"/hoc/[id]">) {
                   <p className="text-chu-phu" lang={/[À-ỹ]/.test(m.prompt) ? undefined : "en"}>{m.prompt}</p>
                   <p className="text-lg font-semibold" lang="en"><Tap text={m.answer} /></p>
                   <p className="mt-1">{m.explain}</p>
-                  {m.picked && <p className="mt-1">Bạn đã chọn “<span lang="en">{m.picked.text}</span>”. {m.picked.why}</p>}
+                  {m.picked && <Picked lead="Bạn đã chọn" {...m.picked} className="mt-1" />}
                 </li>
               ))}
             </ul>
