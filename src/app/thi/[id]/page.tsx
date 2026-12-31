@@ -1,20 +1,22 @@
 import Link from "@/components/di.tsx";
 import { notFound } from "next/navigation";
 import type { Part } from "@content/types.ts";
+import { Fold, GoTo } from "@/components/exam/chua-de.tsx";
 import { GradeButton } from "@/components/exam/grade-button.tsx";
 import { ExamRunner } from "@/components/exam/runner.tsx";
 import { SPEAKER } from "@/components/player/feedback.tsx";
 import { SoundButton } from "@/components/player/audio.tsx";
-import { Passages, Photo } from "@/components/player/passage.tsx";
+import { Marked, Passages, Photo } from "@/components/player/passage.tsx";
 import { ReviewView } from "@/components/player/review.tsx";
 import { Dictionary, Tap } from "@/components/reader.tsx";
-import { StartExam } from "@/components/start.tsx";
+import { StartDrill, StartExam } from "@/components/start.tsx";
 import { Board } from "@/components/bang.tsx";
 import { Art } from "@/components/tranh.tsx";
-import { Icon, Sentence } from "@/components/ui.tsx";
+import { Icon } from "@/components/ui.tsx";
+import { span as questions, spent, type Mark } from "@/lib/chua-de.ts";
 import { FAMILIES, familyOf, formatHalf, ieltsLevel, isListening, vstepBandLabel, type Family, type Range } from "@/lib/exam.ts";
 import { getExam, getExamResult, type ExamResult, type ResultGroup, type ResultItem } from "@/lib/exam-store.ts";
-import { PART_NAME, SET_NAME } from "@/lib/labels.ts";
+import { PART_NAME, SET_NAME, TRAP_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 
 export const metadata = { title: "Thi thử" };
@@ -73,10 +75,10 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
                     ? <>{formatHalf(four.overall)} <span className="text-lg font-normal">/ {top} ({notes.level(middle(four.overall))}, ước tính)</span></>
                     : <>Đúng {right}/{total} <span className="text-lg font-normal">câu Nghe &amp; Đọc</span></>}
                 </p>
-                <p className="mt-3">
-                  {four.listening && <span className="mr-3 whitespace-nowrap">Nghe: {formatHalf(four.listening)}/{top} ({notes.level(middle(four.listening))}).</span>}
-                  {four.reading && <span className="mr-3 whitespace-nowrap">Đọc: {formatHalf(four.reading)}/{top} ({notes.level(middle(four.reading))}).</span>}
-                  {four.writing ? <span className="mr-3 whitespace-nowrap">Viết: {formatHalf(four.writing)}/{top}.</span> : <span className="mr-3">Viết: chưa chấm AI.</span>}
+                <p className="mt-3 flex flex-wrap gap-x-3">
+                  {four.listening && <span className="whitespace-nowrap">Nghe: {formatHalf(four.listening)}/{top} ({notes.level(middle(four.listening))}).</span>}
+                  {four.reading && <span className="whitespace-nowrap">Đọc: {formatHalf(four.reading)}/{top} ({notes.level(middle(four.reading))}).</span>}
+                  {four.writing ? <span className="whitespace-nowrap">Viết: {formatHalf(four.writing)}/{top}.</span> : <span>Viết: chưa chấm AI.</span>}
                   {four.speaking ? <span className="whitespace-nowrap">Nói: {formatHalf(four.speaking)}/{top}.</span> : <span>Nói: chưa chấm AI.</span>}
                 </p>
                 <p className="mt-2 text-base">Đây là khoảng điểm ước tính để tự luyện theo {notes.scale}, không phải điểm hay chứng chỉ chính thức.</p>
@@ -122,6 +124,7 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
               )}
             </section>
           )}
+          {(data.traps.length > 0 || data.reading) && <WhereLost data={data} />}
           {hasOpen && (
             <section className="giay to-giay space-y-4">
               {notes && <h2 className="text-2xl">Phần Viết và Nói</h2>}
@@ -134,9 +137,63 @@ function Result({ data, target }: { data: ExamResult; target: number | null }) {
           )}
 
           {byPart.map(([part, list]) => <PartDetail key={part} part={part} groups={list} />)}
+          {data.weak && (
+            <section className="giay to-giay">
+              <h2 className="text-2xl">Luyện tiếp: {lower(data.weak.name)}</h2>
+              <p className="mt-2">Trong bài này bạn chưa đúng {data.weak.wrong} trên {data.weak.total} câu loại này, tỉ lệ sai cao nhất trong bài. Lượt luyện lấy câu ở các bài học, không lấy lại câu trong đề.</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <StartDrill focus={data.weak.id} className="nut nut-chinh">Luyện loại câu này</StartDrill>
+                <Link href="/so-loi" className="noi inline-flex min-h-11 items-center">Mở sổ lỗi</Link>
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </Dictionary>
+  );
+}
+
+const lower = (text: string) => text[0].toLowerCase() + text.slice(1);
+
+/** Đọc bài như giáo viên: dính bẫy gì, dừng lâu ở đâu. */
+function WhereLost({ data: { traps, reading } }: { data: ExamResult }) {
+  const late = reading?.slow?.filter((g) => g.extra > 0) ?? [];
+  return (
+    <section className="giay to-giay space-y-8">
+      {traps.length > 0 && (
+        <div>
+          <h2 className="text-2xl">Bẫy bạn hay dính</h2>
+          <ul className="danh-sach mt-1">
+            {traps.slice(0, 3).map(({ id, count }) => (
+              <li key={id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-3">
+                <span><strong>{TRAP_NAME[id].name}</strong><span className="block">{TRAP_NAME[id].tip}</span></span>
+                <span className="whitespace-nowrap tabular-nums">{count} câu</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {reading && (
+        <div>
+          <h2 className="text-2xl">Chỗ tốn giờ nhất</h2>
+          {!reading.slow ? <p className="mt-2">Chưa đo. Lượt thi này làm từ trước khi trang biết đo giờ từng nhóm câu.</p> : <>
+            <p className="mt-2">Phần Đọc có {reading.minutes} phút cho {reading.questions} câu, tức khoảng {spent(Math.round(reading.pace))} một câu. Phần Nghe chạy theo băng nên không đo.</p>
+            {reading.slow.length === 0 ? <p className="mt-2 text-chu-phu">Bạn chưa mở nhóm câu nào đủ lâu để đo.</p>
+              : late.length === 0 ? <p className="mt-2">Không có nhóm nào lâu hơn nhịp này. Sát nhịp nhất là {questions(reading.slow[0].from, reading.slow[0].count).toLowerCase()}: {spent(reading.slow[0].seconds)}.</p> : (
+              <ul className="danh-sach mt-1">
+                {late.map((g) => (
+                  <li key={g.key} className="flex flex-wrap items-center gap-x-4 py-2">
+                    <span className="min-w-0 flex-1 basis-56"><strong>{questions(g.from, g.count)}</strong> <span className="whitespace-nowrap text-chu-phu">{PART_NAME[g.part]}</span></span>
+                    <span className="flex-1 tabular-nums sm:flex-none sm:basis-64">{spent(g.seconds)}<span className="block text-sm">lâu hơn nhịp này {spent(g.extra)}</span></span>
+                    <GoTo id={`cau-${g.from}`}>Xem lại</GoTo>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -166,44 +223,62 @@ function PartList({ parts, family }: { parts: { part: Part; right: number; total
 
 function PartDetail({ part, groups }: { part: Part; groups: ResultGroup[] }) {
   const open = groups[0].items[0].correct === null;
-  const wrong = groups.map((g) => ({ ...g, items: open ? g.items : g.items.filter((i) => !i.correct) })).filter((g) => g.items.length);
-  const count = wrong.reduce((n, g) => n + g.items.length, 0);
+  const pick = (keep: (i: ResultItem) => boolean) => groups.map((g) => ({ ...g, items: g.items.filter(keep) })).filter((g) => g.items.length);
+  const lists = open ? [{ text: "Bài làm và góp ý", list: groups }] : [
+    { text: (n: number) => `Xem ${n} câu chưa đúng`, list: pick((i) => !i.correct) },
+    { text: (n: number) => `Xem lại ${n} câu đúng`, list: pick((i) => !!i.correct) },
+  ];
   return (
     <section className="giay to-giay">
       <h2 className="text-2xl">{PART_NAME[part]}</h2>
-      {count === 0 ? <p className="mt-1 flex items-center gap-2 text-dung"><Icon name="check" />Đúng hết</p> : (
-        <details open={open}>
-          <summary className="noi inline-flex min-h-11 items-center">{open ? "Bài làm và góp ý" : `Xem ${count} câu chưa đúng`}</summary>
-          <div className="space-y-10 pt-3">
-            {wrong.map((g) => (
-              <div key={g.key} className="space-y-6">
-                {g.sound && <p className="flex items-center gap-3"><SoundButton sound={g.sound} label="Nghe lại đoạn này" />Nghe lại đoạn này</p>}
-                {(g.passages.length > 0 || g.transcript) && (
-                  <details>
-                    <summary className="noi inline-flex min-h-11 items-center">{isListening(part) ? "Lời trong băng" : "Bài đọc"}</summary>
-                    {g.transcript ? <div className="space-y-1">{g.transcript.map(([v, t], i) => <p key={i}><span className="text-chu-phu">{SPEAKER[v]}: </span><span lang="en" className="text-lg"><Tap text={t} /></span></p>)}</div> : <Passages list={g.passages} />}
-                  </details>
-                )}
-                {g.items.map((i) => <ItemResult key={i.key} item={i} />)}
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
+      {!open && lists[0].list.length === 0 && <p className="mt-1 flex items-center gap-2 text-dung"><Icon name="check" />Đúng hết</p>}
+      {part === "p5" && <p className="mt-1">Chỗ tô vàng trong câu là dấu hiệu để chọn đáp án.</p>}
+      <div className="flex flex-col">
+        {lists.filter((l) => l.list.length).map(({ text, list }) => {
+          const items = list.flatMap((g) => g.items);
+          return (
+            <Fold key={String(text)} summary={typeof text === "string" ? text : text(items.length)} ids={items.map((i) => `cau-${i.number}`)} open={open}>
+              <div className="space-y-10 pb-6 pt-3">{list.map((g) => <GroupDetail key={g.key} part={part} group={g} />)}</div>
+            </Fold>
+          );
+        })}
+      </div>
     </section>
   );
 }
 
-function ItemResult({ item }: { item: ResultItem }) {
+function GroupDetail({ part, group: g }: { part: Part; group: ResultGroup }) {
+  const marks: Mark[] = g.items.flatMap((i) => i.proof?.quotes.map((quote) => ({ n: i.number, quote })) ?? []);
+  const source = isListening(part) ? "Lời trong băng" : "Bài đọc";
   return (
-    <article className="border-t border-ke pt-4">
-      <h3 className="font-normal!"><strong className="mr-2 tabular-nums">{item.number}.</strong><span lang={/[À-ỹ]/.test(item.prompt) ? undefined : "en"} className="text-lg">{item.prompt.includes("___") ? <Sentence text={item.prompt} /> : item.prompt}</span></h3>
+    <div className="space-y-6">
+      {g.sound && <p className="flex items-center gap-3"><SoundButton sound={g.sound} label="Nghe lại đoạn này" />Nghe lại đoạn này</p>}
+      {(g.passages.length > 0 || g.transcript) && (
+        <details>
+          <summary className="noi inline-flex min-h-11 items-center">{marks.length ? `${source}, đã tô chỗ có đáp án` : source}</summary>
+          {g.transcript ? <div className="space-y-1">{g.transcript.map(([v, t], i) => <p key={i}><span className="text-chu-phu">{SPEAKER[v]}: </span><span lang="en" className="text-lg"><Marked text={t} marks={marks} /></span></p>)}</div> : <Passages list={g.passages} marks={marks} />}
+        </details>
+      )}
+      {g.items.map((i) => <ItemResult key={i.key} item={i} source={isListening(part) ? "băng" : "bài"} />)}
+    </div>
+  );
+}
+
+function ItemResult({ item, source }: { item: ResultItem; source: string }) {
+  const { proof } = item;
+  // Câu điền từ có dấu hiệu nằm ngay trong câu hỏi thì tô ở đó, không cần trích lại.
+  const here = proof?.quotes.filter((q) => item.prompt.includes(q)) ?? [];
+  const quotes = proof?.quotes.filter((q) => !item.prompt.includes(q)) ?? [];
+  const rest = item.options?.filter((o) => !o.right && !o.mine && (o.trap || o.why)) ?? [];
+  return (
+    <article id={`cau-${item.number}`} tabIndex={-1} className="scroll-mt-24 border-t border-ke pt-4 outline-none">
+      <h3 className="font-normal!"><strong className="mr-2 tabular-nums">{item.number}.</strong><span lang={/[À-ỹ]/.test(item.prompt) ? undefined : "en"} className="text-lg"><Marked plain text={item.prompt} marks={here.map((quote) => ({ n: item.number, quote }))} /></span></h3>
       {item.image && <div className="mt-3 max-w-sm"><Photo image={item.image} /></div>}
       {item.options && (
         <ul className="mt-2 space-y-1">
           {item.options.filter((o) => o.right || o.mine).sort((a, b) => Number(b.right) - Number(a.right)).map((o) => (
             <li key={o.text} className={`flex items-start gap-2 ${o.right ? "text-dung" : "text-sai"}`}>
-              <Icon name={o.right ? "check" : "cross"} className="mt-1 size-5" /><span><span className="font-semibold">{o.right ? "Đáp án" : "Bạn chọn"}: </span><span lang="en" className="text-lg"><Tap text={o.text} /></span>{o.why && <span className="block text-chu">{o.why}</span>}</span>
+              <Icon name={o.right ? "check" : "cross"} className="mt-1 size-5" /><span><span className="font-semibold">{o.right ? (o.mine ? "Bạn chọn đúng" : "Đáp án") : "Bạn chọn"}: </span><span lang="en" className="text-lg"><Tap text={o.text} /></span>{o.trap && <strong className="block text-chu">Bẫy: {lower(TRAP_NAME[o.trap].name)}.</strong>}{o.why && <span className="block text-chu">{o.why}</span>}</span>
             </li>
           ))}
           {item.blank && <li className="text-chu-phu">Bạn chưa chọn câu này.</li>}
@@ -217,12 +292,24 @@ function ItemResult({ item }: { item: ResultItem }) {
             : <li className="text-chu-phu">Bạn chưa điền câu này.</li>}
         </ul>
       )}
+      {quotes.length > 0 && (
+        <div className="mt-3">
+          <p className="flex flex-wrap items-center gap-x-4"><span className="font-semibold">{proof!.near ? "Chỗ gần nhất trong bài, nhưng không trả lời câu hỏi:" : `Câu trong ${source} cho biết đáp án:`}</span><GoTo id={`cc-${item.number}`}>Xem trong {source}</GoTo></p>
+          <ul className="space-y-1">{quotes.map((q) => <li key={q} lang="en" className="text-lg"><mark className="to-chung-cu"><Tap text={q} /></mark></li>)}</ul>
+        </div>
+      )}
       {item.said !== undefined && <div className="mt-3 space-y-4">
         <p lang={item.said ? "en" : undefined} className="whitespace-pre-line text-lg leading-relaxed">{item.said || "Chưa có câu trả lời."}</p>
         {item.review && <ReviewView review={item.review} />}
         {item.model && <details><summary className="noi inline-flex min-h-11 items-center">Xem bài mẫu</summary><p lang="en" className="whitespace-pre-line text-lg leading-relaxed"><Tap text={item.model} /></p></details>}
       </div>}
       <p className="mt-2">{item.explain}</p>
+      {rest.length > 0 && (
+        <details>
+          <summary className="noi inline-flex min-h-11 items-center">Các lựa chọn khác sai ở đâu</summary>
+          <ul className="space-y-2 pb-2">{rest.map((o) => <li key={o.text}><span lang="en" className="text-lg"><Tap text={o.text} /></span>{o.trap && <span className="block">{TRAP_NAME[o.trap].name}.</span>}{o.why && <span className="block">{o.why}</span>}</li>)}</ul>
+        </details>
+      )}
     </article>
   );
 }

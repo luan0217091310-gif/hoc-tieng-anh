@@ -100,7 +100,7 @@ export const ERROR_TYPES: ErrorType[] = [
   T("chep", "nghe", "Chép lại câu nghe được", ["Chép chính tả"],
     "Âm cuối và các chữ ngắn như “a, the, of” đọc rất lướt nên hay chép thiếu.",
     "Câu vừa chép đã đủ mạo từ, giới từ và đuôi “-s, -ed” chưa?"),
-  T("doc-suy-luan", "doc", "Đọc ra ý không viết thẳng", [/suy luận|hàm ý|giọng điệu|thái độ|hiểu ý/i],
+  T("doc-suy-luan", "doc", "Đọc ra ý không viết thẳng", [/suy luận|hàm ý|giọng điệu|thái độ|hiểu ý(?! chính)/i],
     "Đáp án không nằm nguyên văn trong bài, nên đi tìm chữ giống hệt sẽ chọn nhầm.",
     "Câu nào trong bài làm mình tin đáp án này? Không chỉ ra được thì có lẽ đang đoán."),
   T("doc-tu", "doc", "Đoán nghĩa của từ khi đọc", [/đoán nghĩa|vốn từ trong bài|từ vựng trong ngữ cảnh|đại từ thay thế|từ trong bài/i],
@@ -133,7 +133,9 @@ export function typeOf(skill: Skill, point: string): ErrorType {
   const key = `${skill}|${point}`;
   const hit = seen.get(key);
   if (hit) return hit;
-  const found = ERROR_TYPES.find((t) => AREA_OF[skill].includes(t.area) && t.points.some((p) => (typeof p === "string" ? p === point : p.test(point)))) ?? BY_ID.get(REST[skill])!;
+  // "Đọc hiểu điều kiện xảy ra" là hỏi về bài đọc, không phải câu điều kiện.
+  const areas = point.startsWith("Đọc hiểu") ? (["doc"] as ErrorType["area"][]) : AREA_OF[skill];
+  const found = ERROR_TYPES.find((t) => areas.includes(t.area) && t.points.some((p) => (typeof p === "string" ? p === point : p.test(point)))) ?? BY_ID.get(REST[skill])!;
   seen.set(key, found);
   return found;
 }

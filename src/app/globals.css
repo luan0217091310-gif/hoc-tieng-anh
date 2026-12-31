@@ -185,6 +185,11 @@ html[data-nen="toi"] .hinh-tu { background-color: #efe6d6; }
   .tranh { display: block; object-fit: contain; object-position: bottom; user-select: none; -webkit-user-drag: none; }
 
   /* Chỗ trống: nét nhận diện của trang. */
+  /* Phấn vàng tô câu chứng cứ khi chữa đề. Số câu là chữ nhỏ trong ô mực. */
+  .to-chung-cu { color: inherit; border-radius: 4px; padding-inline: 0.12em; background: color-mix(in srgb, var(--color-phan) 45%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  html[data-nen="toi"] .to-chung-cu, .trang-doc[data-giay="dem"] .to-chung-cu { background: color-mix(in srgb, var(--color-phan) 26%, transparent); }
+  html[data-nen="toi"] .trang-doc:is([data-giay="trang"], [data-giay="nau"]) .to-chung-cu { background: color-mix(in srgb, var(--color-phan) 45%, transparent); }
+  .so-cau { display: inline-block; margin-right: 0.35em; padding: 0.1em 0.4em; border-radius: 6px; background: var(--color-chu); color: var(--color-mat); font: 600 0.8125rem/1.2 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: 0.1em; scroll-margin: 6rem; }
   .cho-trong {
     display: inline-block; min-width: 3.2em; padding-inline: 0.2em; text-align: center; line-height: 1.15;
     border-bottom: 0.1em solid var(--color-cam); background: color-mix(in srgb, var(--color-phan) 42%, transparent); border-radius: 0.18em 0.18em 0 0;

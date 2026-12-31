@@ -64,9 +64,12 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
   const state = useRef({ at, readPage, answers, left, listenPhase, over });
   const clockRef = useRef<{ stepId: string; clock: ClockState } | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const times = useRef<Record<string, number>>({ ...exam.times });
 
   const step = exam.steps[at];
   const activePart: Part = step.mode === "doc" ? (step.groups[Math.min(readPage, step.groups.length - 1)]?.part ?? step.part) : step.part;
+  /** Nhóm câu phần Đọc đang mở, để đo giờ từng nhóm. */
+  const openKey = step.mode === "doc" ? step.groups[Math.min(readPage, step.groups.length - 1)]?.key : undefined;
   const last = at === exam.steps.length - 1;
   const timed = !practice && (step.mode === "doc" || step.mode === "viet");
   const seconds = timed ? left ?? step.seconds! : null;
@@ -96,6 +99,7 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
       ...(cur?.mode === "doc" ? { group: groupIdx } : {}),
       phase: cur?.mode === "nghe" && !practice ? phase : null,
       ...rest,
+      times: Object.fromEntries(Object.entries(times.current).map(([k, s]) => [k, Math.round(s * 10) / 10])),
       ...(finish ? { finish } : {}),
     };
   }, [exam.steps, practice]);
@@ -139,6 +143,20 @@ export function ExamRunner({ exam }: { exam: ExamView }) {
     document.addEventListener("visibilitychange", onVisibility);
     return () => { clearInterval(tick); clearInterval(auto); document.removeEventListener("visibilitychange", onVisibility); };
   }, [running, timed, over, step.id, step.seconds, syncClock, save, payload, exam.id]);
+
+  // Đo giờ nhóm câu đang mở. Lúc trang bị ẩn hoặc máy ngủ thì không tính, vì khi đó không ai đọc câu này.
+  useEffect(() => {
+    if (!running || introPart || !openKey) return;
+    let watch: ClockState = { remainingMs: 1e12, last: clockSample() };
+    const tick = () => {
+      const { hidden } = watch.last;
+      const { state: next, deductedMs } = advanceClock(watch, clockSample());
+      watch = next;
+      if (!hidden) times.current[openKey] = (times.current[openKey] ?? 0) + deductedMs / 1000;
+    };
+    const timer = setInterval(tick, CLOCK_TICK_MS);
+    return () => { clearInterval(timer); tick(); };
+  }, [running, introPart, openKey]);
 
   // Chế độ Luyện có gợi ý: mỗi khi sang một phần mới chưa xem hướng dẫn thì dừng ở màn hướng dẫn phần đó.
   useEffect(() => {

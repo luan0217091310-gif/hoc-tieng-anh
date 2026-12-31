@@ -16,7 +16,7 @@ function sentenceAround(text: string, at: number) {
 }
 
 /** Chữ tiếng Anh chạm vào được để tra nghĩa. Ngoài vùng <Dictionary> thì là chữ thường. `[1]` là chỗ trống. */
-export function Tap({ text }: { text: string }) {
+export function Tap({ text, whole = text, from: offset = 0 }: { text: string; /** Khi `text` chỉ là một mẩu đã cắt ra: cả đoạn và chỗ bắt đầu của mẩu, để vẫn lấy được cả câu. */ whole?: string; from?: number }) {
   const pick = useContext(PickWord);
   const parts = useMemo(() => text.split(/(\[\d+\])/), [text]);
   let at = 0;
@@ -29,7 +29,7 @@ export function Tap({ text }: { text: string }) {
     return part.split(WORD).map((w, j) => {
       const from = inner;
       inner += w.length;
-      return j % 2 ? <span key={`${i}-${j}`} className="tra-tu" onClick={() => pick({ word: w, sentence: sentenceAround(text, from) })}>{w}</span> : w;
+      return j % 2 ? <span key={`${i}-${j}`} className="tra-tu" onClick={() => pick({ word: w, sentence: sentenceAround(whole, offset + from) })}>{w}</span> : w;
     });
   });
 }
