@@ -32,6 +32,8 @@ export function Cards({ initial, more, away }: Props) {
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
   const [known, setKnown] = useState(0);
+  /** Từ vừa nhớ được vài lần liền mà chưa có câu tự đặt. */
+  const [ready, setReady] = useState<string[]>([]);
   const flip = useRef<HTMLButtonElement>(null);
   const yes = useRef<HTMLButtonElement>(null);
   const card = queue[at];
@@ -52,6 +54,7 @@ export function Cards({ initial, more, away }: Props) {
         const data = await r.json();
         if (!r.ok) return setError(data.error);
         if (remembered) setKnown((n) => n + 1);
+        if (data.ready) setReady((r) => [...r, card.word]);
         setNote(remembered ? (data.next ? `“${card.word}” gặp lại ngày ${day(data.next)}` : `“${card.word}” đã thuộc, không cần ôn nữa`) : `“${card.word}” sẽ hỏi lại ở cuối lượt này`);
       } else setNote(undefined);
       if (remembered) chime("dung");
@@ -69,9 +72,10 @@ export function Cards({ initial, more, away }: Props) {
         <Board title={known === initial.length ? `Nhớ cả ${known} từ ngay lần đầu` : `Xong lượt này, nhớ ngay ${known} trên ${initial.length} từ`} dots={[known, initial.length]}
           actions={away ? <button type="button" className="nut nut-phan nut-to" onClick={away.leave}>Xong</button> : <>
             <Link href="/hom-nay" className="nut nut-phan nut-to">Về Hôm nay</Link>
+            {ready[0] && <Link href={`/dat-cau?tu=${encodeURIComponent(ready[0])}`} className="noi inline-flex min-h-11 items-center text-white!">Đặt một câu với “{ready[0]}”</Link>}
             {more > 0 && <a href="/on-tu" className="noi inline-flex min-h-11 items-center text-white!">Ôn thêm {Math.min(15, more)} từ</a>}
             <Link href="/tu-vung" className="noi inline-flex min-h-11 items-center text-white!">Học thêm từ mới</Link>
-          </>}>{away ? "Kết quả đang nằm trên máy này. Khi có mạng, bạn mở CapyUp là lịch ôn tự cập nhật." : "Từ nào còn quên thì ngày mai gặp lại, từ đã nhớ thì lâu hơn mới hỏi."}</Board>
+          </>}>{away ? "Kết quả đang nằm trên máy này. Khi có mạng, bạn mở CapyUp là lịch ôn tự cập nhật." : ready[0] ? `Bạn đã nhớ “${ready[0]}” vài lần rồi. Thử đặt một câu của mình với từ đó, để không chỉ nhận ra mà còn dùng được.` : "Từ nào còn quên thì ngày mai gặp lại, từ đã nhớ thì lâu hơn mới hỏi."}</Board>
       </main>
     );
 
@@ -95,6 +99,7 @@ export function Cards({ initial, more, away }: Props) {
             </p>
             <p className="mt-2 font-to text-2xl font-extrabold">{card.meaning}</p>
             {card.example && <div className="hop mt-5 w-full px-4 py-4"><p lang="en" className="text-xl leading-snug"><Example text={card.example} open /></p>{card.translation && <p className="mt-1 text-chu-phu">{card.translation}</p>}</div>}
+            {card.mine && <div className="hop mt-3 w-full px-4 py-4"><p className="text-sm font-semibold text-chu-phu">Câu của bạn</p><p lang="en" className="text-xl leading-snug [overflow-wrap:anywhere]">{card.mine}</p></div>}
           </> : null} />
         <p className="mt-7 text-center text-sm text-chu-phu">{open ? "Vuốt sang phải là nhớ rồi, sang trái là chưa nhớ." : "Đoán từ trong đầu, rồi bấm vào thẻ để lật."}</p>
       </main>

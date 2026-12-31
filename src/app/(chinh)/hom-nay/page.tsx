@@ -8,6 +8,7 @@ import { Tour } from "@/components/goc/lam-quen.tsx";
 import { Dictionary, LookupButton } from "@/components/reader.tsx";
 import { StartPlacement, StartStep, stepSentence, stepTitle } from "@/components/start.tsx";
 import { Sentence, SkillLines } from "@/components/ui.tsx";
+import { roadTo } from "@/lib/ban-do.ts";
 import { targetAbility, type PlanStep } from "@/lib/engine.ts";
 import { dayPart, GREETING, hourInVietnam } from "@/lib/gio.ts";
 import { placeText, SKILL_NAME } from "@/lib/labels.ts";
@@ -39,6 +40,7 @@ export default async function Today() {
   const rest = first ? plan.slice(1) : plan;
   const minutes = await lessonMinutes(rest.flatMap((s) => (s.kind === "lesson" ? s.lesson.id : [])));
   const target = targetAbility(profile.toeic, abilities);
+  const road = roadTo(abilities, estimates, target), stage = road.stages[road.at];
   const part = dayPart(hourInVietnam());
 
   // Trên bảng luôn có đúng một câu dở, một lý do và một nút.
@@ -125,6 +127,7 @@ export default async function Today() {
               <Link href="/tien-bo" className="noi inline-flex min-h-11 items-center">Xem kỹ hơn</Link>
             </div>
             <SkillLines skills={SKILLS.map((skill) => ({ skill, value: abilities[skill], samples: estimates[skill] }))} target={target} />
+            {stage && <p className="mt-3 border-t-2 border-ke pt-3">Chặng đang đi: <Link href="/ban-do" className="noi inline-flex min-h-11 items-center">{stage.name}, {stage.title.toLowerCase()}</Link></p>}
           </section>
         </div>
       </Dictionary>

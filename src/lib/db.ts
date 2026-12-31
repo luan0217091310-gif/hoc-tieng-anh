@@ -145,6 +145,13 @@ const MIGRATIONS = [
   `
   ALTER TABLE studies ADD COLUMN focus TEXT;
   `,
+  `
+  CREATE TABLE IF NOT EXISTS word_sentences (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, word)
+  );
+  `,
 ];
 
 const meta = (sql: string, args: (string | number | null)[] = []): InStatement => ({ sql, args });

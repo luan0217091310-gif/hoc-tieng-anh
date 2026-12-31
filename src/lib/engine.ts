@@ -98,6 +98,9 @@ export function toeicEstimate(a: Abilities): ToeicEstimate | null {
   return { listening, reading, low: Math.max(10, total - 75), high: Math.min(990, total + 75) };
 }
 
+/** Tổng điểm Nghe và Đọc ước chừng khi mọi kỹ năng cùng ở một mức. Dưới A2 thì bảng của ETS không áp dụng. */
+export const toeicAt = (value: number) => (value < 100 ? null : round5(interpolate(TOEIC_LISTENING, value) + interpolate(TOEIC_READING, value)));
+
 /** Trình độ cần có ở mỗi kỹ năng để chạm mục tiêu. Không đặt điểm thì nhắm từng mốc: người mới thì A2 trước, rồi B1, B2, C1. */
 export function targetAbility(toeic: number | null, a: Abilities): number {
   const measured = Object.values(a);

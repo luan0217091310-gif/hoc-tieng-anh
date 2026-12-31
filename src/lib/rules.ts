@@ -134,7 +134,7 @@ export function reviewByRules(item: Compose | Speak, text: string): Review {
 }
 
 /** Chấp nhận dạng chia của từ: write, writing, wrote; shelf, shelves. */
-function usesWord(text: string, word: string) {
+export function usesWord(text: string, word: string) {
   if (finder(text)(word)) return true;
   const target = normalize(word);
   if (!/^[a-z]{2,}$/.test(target)) return false;

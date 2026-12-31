@@ -14,6 +14,7 @@ import { findSet, isMode, restart } from "./practice.ts";
 import { getProfile, postponePlacement, saveGoal, startDrill, startFromZero, startLesson, startPlacement, startReview } from "./study.ts";
 import { PLAYS, type Play } from "./labels.ts";
 import { addDeck, removeWord } from "./vocab.ts";
+import { removeSentence } from "./dat-cau.ts";
 import { MINE, openPlay } from "./word-play.ts";
 
 export type FormState = { error?: string; done?: string; username?: string; name?: string };
@@ -122,6 +123,12 @@ export async function removeWordAction(form: FormData) {
   const user = await requireUser();
   await removeWord(user.id, text(form, "word"));
   revalidatePath("/on-lai", "layout");
+  revalidatePath("/tu-vung", "layout");
+}
+
+export async function removeSentenceAction(form: FormData) {
+  const user = await requireUser();
+  await removeSentence(user.id, text(form, "word"));
   revalidatePath("/tu-vung", "layout");
 }
 
