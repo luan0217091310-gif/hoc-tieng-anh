@@ -496,7 +496,7 @@ button.o-phieu:hover { background: var(--color-cam-nhat); }
 /* ---------- Vườn từ vựng ---------- */
 /* Các chậu đứng sát nhau nên tấm gỗ nối liền thành một dãy kệ. */
 .gian-cay { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 50%), 1fr)); row-gap: 26px; }
-.chau { display: block; } .chau .ngan { display: flex; justify-content: center; align-items: flex-end; height: 11.5rem; border-bottom: 16px solid var(--color-go); box-shadow: 0 7px 0 var(--color-go-dam), 0 16px 18px -6px var(--color-bong); }
+.chau { display: block; } .chau .ngan { display: flex; justify-content: center; align-items: flex-end; height: 11.5rem; border-bottom: 16px solid var(--color-go); box-shadow: 0 7px 0 var(--color-go-dam); }
 .chau .nhac { height: 9.5rem; width: auto; max-width: 86%; margin-bottom: -3px; transform-origin: 50% 100%; }
 @media (hover: hover) { .chau:hover .nhac { transform: rotate(-3deg) scale(1.05); } .chau:hover .font-to { text-decoration: underline; } }
 @keyframes moc-len { from { opacity: 0; transform: scale(0.7, 0.2); } 65% { opacity: 1; transform: scale(0.97, 1.06); } }

@@ -26,8 +26,8 @@ function Row({ slot }: { slot: Slot }) {
 /** Tủ đồ của capybara: bấm món nào thấy mặc ngay món đó. Không món nào phải mở khóa. */
 export function Wardrobe() {
   return (
-    <div className="mt-5 grid items-end gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="relative mx-auto w-52 sm:w-64 md:w-full md:max-w-80"><MyCapy className="relative z-10" /><div className="ke-go -mt-3 rounded-[10px]!" aria-hidden /></div>
+    <div className="mt-5 grid items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="relative mx-auto w-52 sm:w-64 md:w-full md:max-w-96"><MyCapy className="relative z-10" /><div className="ke-go -mt-3 rounded-[10px]!" aria-hidden /></div>
       <div className="space-y-5">{ORDER.map((s) => <Row key={s} slot={s} />)}</div>
     </div>
   );

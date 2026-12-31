@@ -69,7 +69,7 @@ export function RadioRoom({ children }: { children: React.ReactNode }) {
           onLoadedMetadata={(e) => { e.currentTarget.playbackRate = rate; if (wantsPlay.current) { wantsPlay.current = false; void e.currentTarget.play().catch(() => setFailed(true)); } }}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setFailed(true); }} />
       )}
-      {track && <Remember key={track.slug} audio={audio} track={track} onState={setUnsaved} />}
+      {track && <Remember key={`nho-${track.slug}`} audio={audio} track={track} onState={setUnsaved} />}
       {track && heard && <MiniBar close={() => { audio.current?.pause(); setTrack(null); }} />}
     </Room.Provider>
   );

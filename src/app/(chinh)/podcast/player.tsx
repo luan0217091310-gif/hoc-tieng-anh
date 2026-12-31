@@ -54,13 +54,13 @@ export function Player({ track }: { track: Track }) {
           min={0} max={duration} step={0.1} value={Math.min(time, duration)} onChange={e => seek(e.currentTarget.valueAsNumber)}/>
         <span>{clock(duration)}</span>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-5">
-        <button aria-label="Lùi 5 giây" className="nut nut-vien px-3!" onClick={() => seek(time - 5)}>−5 s</button>
-        <button className="nut nut-chinh min-w-28 px-4!" onClick={() => radio.play({ ...track, start: time })}>
+      <div className="flex items-center justify-center gap-2 sm:gap-5">
+        <button aria-label="Lùi 5 giây" className="nut nut-vien px-2.5! sm:px-3!" onClick={() => seek(time - 5)}>−5 s</button>
+        <button className="nut nut-chinh min-w-24 px-3! sm:min-w-28 sm:px-4!" onClick={() => radio.play({ ...track, start: time })}>
           <Icon name={playing ? "pause" : "play"}/>{playing ? "Dừng" : failed ? "Thử lại" : "Nghe"}
         </button>
-        <button aria-label="Tiến 5 giây" className="nut nut-vien px-3!" onClick={() => seek(time + 5)}>+5 s</button>
-        <select aria-label="Tốc độ phát" className="w-20! px-1!" value={radio.rate} onChange={e => radio.setRate(Number(e.currentTarget.value))}>{[0.75, 1, 1.25, 1.5].map(n => <option key={n} value={n}>{String(n).replace(".", ",")}×</option>)}</select>
+        <button aria-label="Tiến 5 giây" className="nut nut-vien px-2.5! sm:px-3!" onClick={() => seek(time + 5)}>+5 s</button>
+        <select aria-label="Tốc độ phát" className="w-18! shrink-0 px-1! sm:w-20!" value={radio.rate} onChange={e => radio.setRate(Number(e.currentTarget.value))}>{[0.75, 1, 1.25, 1.5].map(n => <option key={n} value={n}>{String(n).replace(".", ",")}×</option>)}</select>
       </div>
       {failed && <p role="alert" className="mt-2 text-center">Chưa phát được tiếng. Hãy thử lại.</p>}
       {mine && radio.unsaved && <p role="alert" className="mt-2 text-center">Chưa lưu được vị trí nghe.</p>}

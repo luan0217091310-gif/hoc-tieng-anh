@@ -17,6 +17,8 @@ import { clarity, Report } from "./report.tsx";
 import { LiveWave, Wave } from "./wave.tsx";
 
 type Playing = "mau" | "ban" | null;
+/** Vừa hiện ra thì cuộn vừa đủ để thanh nút phía dưới không che sóng tiếng. */
+const show = (el: HTMLElement | null) => { el?.scrollIntoView({ block: "nearest" }); };
 
 export function Shadow({ owner, setId, title, lines, start, kit }: { /** Phân biệt bản thu khi nhiều người dùng chung một máy. */ owner: string; setId: string; title: string; lines: ShadowLine[]; start: number; kit: VoiceKit | null }) {
   const router = useRouter();
@@ -154,11 +156,11 @@ export function Shadow({ owner, setId, title, lines, start, kit }: { /** Phân b
             <input type="checkbox" checked={together} disabled={phase !== "cho"} onChange={(e) => setTogether(e.target.checked)} className="size-5 shrink-0 accent-bang" />
             <span>Nói đuổi: mẫu phát cùng lúc với bạn. Nên đeo tai nghe.</span>
           </label>
-          {phase === "thu" && <div className="hien mt-3 space-y-3 border-t-2 border-ke pt-4">{model && <Wave name="Câu mẫu" tone="mau" clip={model} scale={Math.max(model.seconds * 1.5, 3)} playing={together && playing === null} />}<LiveWave level={level} scale={model ? Math.max(model.seconds * 1.5, 3) : 6} /></div>}
+          {phase === "thu" && <div ref={show} className="hien scroll-mb-32 mt-3 space-y-3 border-t-2 border-ke pt-4">{model && <Wave name="Câu mẫu" tone="mau" clip={model} scale={Math.max(model.seconds * 1.5, 3)} playing={together && playing === null} />}<LiveWave level={level} scale={model ? Math.max(model.seconds * 1.5, 3) : 6} /></div>}
         </div>
 
         {mine && (
-          <section className="giay hien space-y-4 p-4 sm:p-5" aria-label="Hai bản tiếng">
+          <section ref={show} className="giay hien scroll-mb-32 space-y-4 p-4 sm:p-5" aria-label="Hai bản tiếng">
             {model && <Wave name="Câu mẫu" tone="mau" clip={model} scale={scale} playing={playing === "mau"} onPlay={() => play("mau")} />}
             <Wave name="Bản của bạn" tone="ban" clip={mine} scale={scale} playing={playing === "ban"} onPlay={() => play("ban")} />
             {model && <button type="button" className="noi inline-flex min-h-11 items-center" onClick={() => play("mau", () => play("ban", () => {}))}>Nghe hai bản liền nhau</button>}
