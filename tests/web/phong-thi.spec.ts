@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signUp } from "./chung.ts";
+import { lessons } from "../../content/index.ts";
 
 test("phòng thi chế độ Thi như thật: kiểm tra loa, hướng dẫn từng phần, chặn gợi ý và có phiếu trả lời", async ({ page }) => {
   await signUp(page);
@@ -115,4 +116,23 @@ test("thi như thật: nghe trọn câu 1 rồi tạm dừng và làm tiếp th�
   await page.getByRole("button", { name: "Làm tiếp" }).click();
   await expect(page.getByText(/Chọn đáp án, sang câu sau/)).toBeVisible();
   await expect(page.getByText("Đang phát, chỉ một lần")).toHaveCount(0);
+});
+
+test("kệ đề đầy đủ: bấm số để đổi đề, thoát ra vào lại thì đề đang dở được mở sẵn và là nút chính", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/toeic");
+  const shelf = page.getByRole("group", { name: "Chọn đề đầy đủ" });
+  await expect(shelf.getByRole("radio")).toHaveCount(new Set(lessons.map((l) => l.set).filter((s) => /^de-\d+$/.test(s ?? ""))).size);
+  await expect(shelf.getByRole("radio", { name: "Đề số 1, chưa làm" })).toBeChecked();
+
+  await shelf.getByRole("radio", { name: "Đề số 5, chưa làm" }).check();
+  await expect(page.getByText("Đề đầy đủ số 5", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thi Đề đầy đủ số 1", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Luyện có gợi ý Đề đầy đủ số 5" }).click();
+  await page.waitForURL("**/thi/**");
+
+  await page.goto("/toeic");
+  await expect(shelf.getByRole("radio", { name: "Đề số 5, đang làm dở" })).toBeChecked();
+  await expect(page.getByRole("link", { name: "Luyện tiếp Đề đầy đủ số 5" })).toHaveClass(/nut-chinh/);
+  await expect(page.locator("main .nut-chinh")).toHaveCount(1);
 });

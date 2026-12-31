@@ -1,14 +1,15 @@
 import Link from "@/components/di.tsx";
 import { PARTS, type Part } from "@content/types.ts";
+import { ExamShelf } from "@/components/exam/ke-de.tsx";
 import { StartExam, StartLesson } from "@/components/start.tsx";
 import { EXAMS, scoreText } from "@/lib/exam.ts";
-import { getExams, type ExamPast } from "@/lib/exam-store.ts";
+import { getExams, type ExamCard, type ExamPast } from "@/lib/exam-store.ts";
 import { PART_GUIDE, PART_NAME, SET_NAME } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
 import { getToeicAnalysis, MIN_PART_SAMPLE } from "@/lib/stats.ts";
 import { getLessons, getLessonStatus, getPartScores } from "@/lib/study.ts";
 import { LessonRow } from "@/components/bai.tsx";
-import { Art, PageHead } from "@/components/tranh.tsx";
+import { PageHead, Paper } from "@/components/tranh.tsx";
 
 export const metadata = { title: "TOEIC" };
 
@@ -19,6 +20,39 @@ function examAccuracySummary(past: ExamPast): string | null {
   return totals.total > 0 ? `đúng ${totals.right}/${totals.total} câu` : null;
 }
 
+/** Số của đề đầy đủ 200 câu, null nếu là đề rút gọn, Nói hoặc Viết. */
+const fullNumber = (set: string) => Number(/^de-(\d+)$/.exec(set)?.[1]) || null;
+
+/** Một đề: tên, tình trạng, nút thi thật và nút luyện có gợi ý. */
+function ExamLine({ card: { set, questions, open, openPractice }, main, note = EXAMS[set].about }: { card: ExamCard; main: boolean; note?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="font-semibold">{SET_NAME[set]} <span className="font-normal text-chu-phu">{EXAMS[set].minutes}</span></p>
+        <p className="text-chu-phu">
+          {open
+            ? `Đang thi dở (${open.answered}/${questions} câu, đồng hồ đang dừng).`
+            : openPractice
+              ? `Đang luyện dở (${openPractice.answered}/${questions} câu, có gợi ý).`
+              : note}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {open ? (
+          <Link href={`/thi/${open.id}`} className={`nut ${main ? "nut-chinh" : "nut-vien"}`} aria-label={`Làm tiếp ${SET_NAME[set]}`}>Làm tiếp</Link>
+        ) : (
+          <StartExam set={set} mode="that" className={`nut ${main && !openPractice ? "nut-chinh" : "nut-vien"}`} label={`Thi ${SET_NAME[set]}`}>Thi</StartExam>
+        )}
+        {openPractice ? (
+          <Link href={`/thi/${openPractice.id}`} className={`nut ${main && !open ? "nut-chinh" : "nut-vien"}`} aria-label={`Luyện tiếp ${SET_NAME[set]}`}>Luyện tiếp</Link>
+        ) : (
+          <StartExam set={set} mode="luyen" className="nut nut-vien" label={`Luyện có gợi ý ${SET_NAME[set]}`}>Luyện có gợi ý</StartExam>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default async function Toeic() {
   const { user, profile } = await requireLearner();
   const [{ cards, past }, lessons, status, scores, analysis] = await Promise.all([
@@ -26,8 +60,15 @@ export default async function Toeic() {
   ]);
   const parts = PARTS.filter((p) => lessons.some((l) => l.part === p));
   const score = (p: Part) => scores.find((s) => s.part === p);
-  // Một nút chính: đề đang dở, chưa có thì đề rút gọn.
-  const main = cards.find((c) => c.open)?.set ?? "de-ngan";
+  const short = cards.find((c) => c.set === "de-ngan");
+  const full = cards.filter((c) => fullNumber(c.set));
+  const speakWrite = cards.filter((c) => c !== short && !fullNumber(c.set));
+  const isDone = (c: ExamCard) => past.some((p) => p.set === c.set);
+  const doneFull = full.filter(isDone).length;
+  // Kệ mở sẵn đề đang dở, rồi tới đề đầu tiên chưa làm.
+  const pick = full.find((c) => c.open) ?? full.find((c) => c.openPractice) ?? full.find((c) => !isDone(c)) ?? full[0]!;
+  // Một nút cam: việc đang dở trước, chưa thi lần nào thì đề rút gọn, rồi tới đề đầy đủ kế tiếp.
+  const main = (cards.find((c) => c.open) ?? cards.find((c) => c.openPractice) ?? (short && !isDone(short) && !doneFull ? short : pick)).set;
   const hasHistory = past.length > 0 || analysis.recentPractice.length > 0;
 
   return (
@@ -41,41 +82,31 @@ export default async function Toeic() {
         Chọn <strong>Thi như thật</strong> để đo khoảng điểm đúng giờ, hoặc <strong>Luyện có gợi ý</strong> để xem hướng dẫn trước từng phần và gợi ý từng câu (không tính điểm). {profile.toeic ? `Mục tiêu của bạn: ${profile.toeic} điểm.` : <>Bạn chưa đặt điểm mục tiêu, <Link href="/bat-dau" className="noi">đặt ở đây</Link>.</>}
       </PageHead>
 
-      <div className="mt-10 grid items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="giay to-giay relative">
-          <Art name="o-de-thi" className="pointer-events-none absolute -top-10 right-7 h-24 w-auto" /><h2 className="text-2xl">Phòng thi thử</h2>
-          <ul className="danh-sach mt-1">
-            {cards.map(({ set, questions, open, openPractice }) => (
-              <li key={set} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-                <div className="min-w-0 flex-1 basis-60">
-                  <p className="font-semibold">{SET_NAME[set]} <span className="font-normal text-chu-phu">{EXAMS[set].minutes}</span></p>
-                  <p className="text-chu-phu">
-                    {open
-                      ? `Đang thi dở (${open.answered}/${questions} câu, đồng hồ đang dừng).`
-                      : openPractice
-                        ? `Đang luyện dở (${openPractice.answered}/${questions} câu, có gợi ý).`
-                        : EXAMS[set].about}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {open ? (
-                    <Link href={`/thi/${open.id}`} className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} aria-label={`Làm tiếp ${SET_NAME[set]}`}>Làm tiếp</Link>
-                  ) : (
-                    <StartExam set={set} mode="that" className={`nut ${set === main ? "nut-chinh" : "nut-vien"}`} label={`Thi ${SET_NAME[set]}`}>Thi</StartExam>
-                  )}
-                  {openPractice ? (
-                    <Link href={`/thi/${openPractice.id}`} className="nut nut-vien" aria-label={`Luyện tiếp ${SET_NAME[set]}`}>Luyện tiếp</Link>
-                  ) : (
-                    <StartExam set={set} mode="luyen" className="nut nut-vien" label={`Luyện có gợi ý ${SET_NAME[set]}`}>Luyện có gợi ý</StartExam>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className="mt-10 grid grid-cols-1 items-start gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Paper title="Phòng thi thử" art="o-de-thi">
+          <div className="py-4">{short && <ExamLine card={short} main={main === short.set} />}</div>
 
-        <section className="giay to-giay relative">
-          <Art name="o-cup" className="pointer-events-none absolute -top-10 right-6 h-20 w-auto" /><h2 className="text-2xl">Lịch sử làm bài</h2>
+          <h3 className="mt-2 border-t-2 border-ke pt-5 text-xl">Đề đầy đủ</h3>
+          <p className="text-chu-phu">Mỗi đề 200 câu khác nhau, đúng số câu và thời gian như thi thật.{doneFull > 0 && ` Bạn đã làm ${doneFull} trên ${full.length} đề.`}</p>
+          <ExamShelf start={fullNumber(pick.set)!} booklets={full.map((card) => {
+            const last = past.find((p) => p.set === card.set);
+            return {
+              no: fullNumber(card.set)!, state: card.open || card.openPractice ? "do" : last ? "xong" : "chua",
+              panel: <ExamLine card={card} main={fullNumber(main) !== null} note={<>
+                {EXAMS[card.set].about}
+                {last ? <span className="mt-1 block">Lần gần nhất ({date(last.at)}): {scoreText(last.result)}{last.mode === "that" && ", ước tính"}.</span>
+                  : card === pick && doneFull > 0 && <span className="mt-1 block">Đây là đề kế tiếp bạn chưa làm.</span>}
+              </>} />,
+            };
+          })} />
+
+          <h3 className="mt-8 border-t-2 border-ke pt-5 text-xl">Đề Nói và Viết</h3>
+          <ul className="danh-sach">
+            {speakWrite.map((card) => <li key={card.set} className="py-4"><ExamLine card={card} main={main === card.set} /></li>)}
+          </ul>
+        </Paper>
+
+        <Paper title="Lịch sử làm bài" art="o-cup">
           {hasHistory ? (
             <>
               {past.length > 0 && (
@@ -139,7 +170,7 @@ export default async function Toeic() {
           ) : (
             <p className="mt-2 text-chu-phu">Chưa có lần thi hay bài luyện TOEIC nào. Đề rút gọn là chỗ bắt đầu tốt.</p>
           )}
-        </section>
+        </Paper>
       </div>
 
       <section id="phan-tich" tabIndex={-1} className="giay to-giay mt-12 scroll-mt-28">
