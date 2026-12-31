@@ -1,8 +1,7 @@
-import { existsSync } from "node:fs";
 import { describe, expect, it, test } from "vitest";
 import { findVideo, VIDEOS } from "@content/video.ts";
 import { findCueAt, VIDEO_GROUPS } from "@content/video/kieu.ts";
-import { hasVideoFile, parseByteRange, videoProgress } from "@/lib/video-store.ts";
+import { parseByteRange, posterFilePath, videoFilePath, videoProgress } from "@/lib/video-store.ts";
 import { newUser, useTempDb } from "./may-thu.ts";
 
 useTempDb();
@@ -41,7 +40,8 @@ describe("kho video phụ đề VOA", () => {
         if (words.split(" ").length >= 4) for (const part of words.split("…")) expect(said, `${ask} → ${quote}`).toContain(part.trim());
       }
     }
-    if (process.env.KHO_DIR && existsSync(`${process.env.KHO_DIR}/video`)) expect(hasVideoFile(slug), slug).toBe(true);
+    expect(videoFilePath(slug), slug).not.toBeNull();
+    expect(posterFilePath(slug), slug).not.toBeNull();
   });
 
   it("tìm đúng câu phụ đề theo thời gian phát", () => {

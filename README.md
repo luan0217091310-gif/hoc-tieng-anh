@@ -58,13 +58,15 @@ Trên máy chủ thì đặt biến `ANTHROPIC_API_KEY` trong phần cài đặt
 
 Chữ người học viết hoặc nói (đã đổi thành chữ) được gửi tới Anthropic để góp ý. Tên và tài khoản thì không.
 
-## Bật chấm giọng
+## Kho tệp nặng
 
-Màn Nói theo thu và nghe lại được ngay. Muốn máy chỉ ra âm nào chưa rõ thì cài thêm bộ chấm giọng, khoảng 140 MB, nằm ngoài repo:
+Thư mục `kho/` có 51 video, mô hình chấm giọng và từ điển Anh–Việt lớn, khoảng 690 MB. Tải repo về là chạy đủ, không phải cài thêm. GitHub không nhận tệp quá 100 MB nên mô hình được cắt thành `am-vi.onnx.0`, `.1`, `.2`; trang tự đọc nối lại.
 
-1. Ghi `KHO_DIR=C:/duong-dan/kho` vào `.env.local`. Đây là thư mục chứa dữ liệu lớn, chưa có thì tạo thư mục trống.
-2. Chạy `npm run cai-giong`. Cần có [uv](https://docs.astral.sh/uv/) để đổi mô hình sang dạng chạy trong trình duyệt.
-3. Khởi động lại trang.
+- `KHO_DIR` trong `.env.local`: dùng một kho khác trên máy, tìm ở đó trước rồi mới tới `kho/`.
+- `KHO_URL`: lấy video và mô hình từ kho tệp trên mạng, xem phần Đưa lên mạng.
+- Muốn tạo lại bộ chấm giọng: đặt `KHO_DIR` rồi chạy `npm run cai-giong`, cần có [uv](https://docs.astral.sh/uv/).
+
+## Chấm giọng
 
 Trình duyệt của người học tải bộ này một lần rồi tự chấm. Giọng thu không gửi đi đâu, kể cả về máy chủ của trang; trang chỉ lưu điểm và tên các âm chưa rõ. Máy chấm đúng tới đâu: `docs/do-giong.md`.
 
@@ -102,7 +104,7 @@ Giọng đọc do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) tạo 
 
 ## Thêm video
 
-Video lấy từ VOA Learning English, phạm vi công cộng. Tệp video nằm ngoài repo, ở `$KHO_DIR/video/`; repo chỉ giữ phụ đề, cụm từ và câu hỏi trong `content/video/`. Máy chưa có tệp thì trang vẫn hiện đủ phụ đề và đọc từng câu bằng giọng trình duyệt.
+Video lấy từ VOA Learning English, phạm vi công cộng. Tệp video ở `kho/video/`; phụ đề, cụm từ và câu hỏi ở `content/video/`. Máy chưa có tệp thì trang vẫn hiện đủ phụ đề và đọc từng câu bằng giọng trình duyệt.
 
 Chép video đang có trong bài học ra kho (cần gói VOA của Kiwix ở `$KHO_DIR/tho/voa/voa.zim`):
 
@@ -134,6 +136,6 @@ Trang chạy trên Vercel, dữ liệu nằm ở [Turso](https://turso.tech). C�
 2. Nối dự án với repo GitHub. Đừng đẩy bằng lệnh `vercel` từ máy: gói 0 đồng chỉ nhận 100 MB, mà tiếng đọc đã 256 MB. Nối xong thì mỗi lần gộp vào `main` là trang tự cập nhật.
 3. Lên xong thì **tạo tài khoản ngay**: người đăng ký đầu tiên là người quản lý.
 
-Máy chủ chạy hàm và cơ sở dữ liệu cùng đặt ở Tokyo (`regions` trong `vercel.json`); đổi chỗ này thì đổi cả chỗ kia. Trên mạng không có `KHO_DIR` nên chưa có tệp video, bộ chấm phát âm và từ điển lớn; phần còn lại chạy đủ.
+Máy chủ chạy hàm và cơ sở dữ liệu cùng đặt ở Tokyo (`regions` trong `vercel.json`); đổi chỗ này thì đổi cả chỗ kia. Video và mô hình chấm giọng không gói vào bản đăng, vì gói 0 đồng chỉ giữ tổng cộng 10 GB cho mọi bản đăng. Chúng nằm ở Vercel Blob, xếp giống hệt `kho/video` và `kho/giong` (mô hình để nguyên một tệp `am-vi.onnx`), địa chỉ gốc ghi ở biến `KHO_URL`. Thêm video mới thì tải tệp lên Blob nữa. Gói 0 đồng cho 1 GB chứa và 10 GB tải mỗi tháng; quá mức thì kho tạm ngưng 30 ngày, không tính tiền.
 
 Thiết kế giao diện: `DESIGN.md`. Ba AI cùng làm dự án theo luật ở `AGENTS.md`; việc nằm ở GitHub Issues, xem bằng `node scripts/viec.mjs claude`.

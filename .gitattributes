@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.mp3 binary
+kho/** binary
+public/cham-giong/** binary
