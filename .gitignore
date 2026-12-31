@@ -10,3 +10,4 @@ tests/web/.ket-qua/
 tests/web/.thu.db*
 *.log
 .vscode/
+.vercel/

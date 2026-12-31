@@ -128,6 +128,12 @@ npm run test:web   # đi qua cả trang bằng trình duyệt, khổ điện tho
 
 ## Đưa lên mạng
 
-Tạo cơ sở dữ liệu ở [Turso](https://turso.tech), điền `DATABASE_URL` và `DATABASE_TOKEN` theo `.env.example`, rồi đưa lên Vercel hoặc máy chủ chạy được Node.
+Trang chạy trên Vercel, dữ liệu nằm ở [Turso](https://turso.tech). Cả hai có gói 0 đồng.
+
+1. Trong dự án Vercel, thêm Turso từ mục Storage. Vercel tự đặt `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`. Tạo Turso ở chỗ khác thì điền `DATABASE_URL` và `DATABASE_TOKEN` theo `.env.example`.
+2. Nối dự án với repo GitHub. Đừng đẩy bằng lệnh `vercel` từ máy: gói 0 đồng chỉ nhận 100 MB, mà tiếng đọc đã 256 MB. Nối xong thì mỗi lần gộp vào `main` là trang tự cập nhật.
+3. Lên xong thì **tạo tài khoản ngay**: người đăng ký đầu tiên là người quản lý.
+
+Máy chủ chạy hàm và cơ sở dữ liệu cùng đặt ở Tokyo (`regions` trong `vercel.json`); đổi chỗ này thì đổi cả chỗ kia. Trên mạng không có `KHO_DIR` nên chưa có tệp video, bộ chấm phát âm và từ điển lớn; phần còn lại chạy đủ.
 
 Thiết kế giao diện: `DESIGN.md`. Ba AI cùng làm dự án theo luật ở `AGENTS.md`; việc nằm ở GitHub Issues, xem bằng `node scripts/viec.mjs claude`.
