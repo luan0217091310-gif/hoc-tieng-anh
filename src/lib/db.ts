@@ -248,6 +248,8 @@ export function placementItemIds(items: readonly { id?: string; skill: string; l
   });
 }
 
+const SEED_CHUNK = 500;
+
 /** Đưa bài soạn sẵn vào cơ sở dữ liệu khi nội dung đổi. Bài đã sửa ở trang quản lý (source khác) thì giữ nguyên. */
 export async function seedContent(db: Client, source: { lessons: readonly Lesson[]; placement: readonly PlacementItem[] } = { lessons, placement }) {
   const hash = createHash("sha1").update(JSON.stringify([source.lessons, source.placement])).digest("hex");
@@ -297,7 +299,9 @@ export async function seedContent(db: Client, source: { lessons: readonly Lesson
     if (!seenIds.has(oldId)) statements.push(meta("UPDATE items SET status = 'hidden' WHERE id = ? AND source = 'built-in'", [oldId]));
   }
 
-  await db.batch([...statements, meta("INSERT OR REPLACE INTO meta VALUES ('content', ?)", [hash])], "write");
+  // Gửi từng phần: cả kho bài trong một lượt thì quá nặng khi cơ sở dữ liệu ở trên mạng. Dấu nội dung ghi sau cùng, đứt giữa chừng thì lần mở sau nạp lại.
+  statements.push(meta("INSERT OR REPLACE INTO meta VALUES ('content', ?)", [hash]));
+  for (let i = 0; i < statements.length; i += SEED_CHUNK) await db.batch(statements.slice(i, i + SEED_CHUNK), "write");
 }
 
 async function seed(db: Client) {
@@ -305,9 +309,10 @@ async function seed(db: Client) {
 }
 
 async function open(): Promise<Client> {
-  const url = process.env.DATABASE_URL ?? "file:./data/hoc-tieng-anh.db";
+  // Turso tạo qua Vercel thì tự đặt hai biến TURSO_*.
+  const url = process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:./data/hoc-tieng-anh.db";
   if (url === "file:./data/hoc-tieng-anh.db") mkdirSync("data", { recursive: true });
-  const db = createClient({ url, authToken: process.env.DATABASE_TOKEN, timeout: 5000 });
+  const db = createClient({ url, authToken: process.env.DATABASE_TOKEN ?? process.env.TURSO_AUTH_TOKEN, timeout: 5000 });
   if (url.startsWith("file:")) await db.execute("PRAGMA journal_mode = WAL");
   await migrate(db);
   await seed(db);
