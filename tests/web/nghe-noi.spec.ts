@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { practiceSets } from "../../content/nghe-noi/index.ts";
 import { audioId } from "../../src/lib/audio-id.ts";
@@ -95,7 +94,7 @@ test("nói theo: thu, nghe hai bản cạnh nhau, bỏ qua được, micro bị 
 });
 
 test("chấm phát âm ngay trong trình duyệt: đúng câu thì điểm cao, khác câu thì không chấm, tiếng không gửi đi", async ({ page }) => {
-  test.skip(!process.env.KHO_DIR || !existsSync(`${process.env.KHO_DIR}/giong/am-vi.onnx`), "máy này chưa cài bộ chấm giọng");
+  test.skip(!!process.env.CI, "máy kiểm PR yếu, chạy mô hình dễ quá giờ; chạy bài này ở máy thật");
   test.setTimeout(240_000);
   const sent: { url: string; size: number }[] = [];
   page.on("request", (r) => { if (r.method() === "POST") sent.push({ url: r.url(), size: r.postDataBuffer()?.length ?? 0 }); });

@@ -4,7 +4,7 @@ import { VIDEO_GROUPS, VIDEO_LEVELS, VIDEO_SOURCE, VIDEO_SOURCE_URL } from "@con
 import { Filter, type FilterChoice } from "@/components/filter.tsx";
 import { clock } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { hasPosterFile, videoProgress } from "@/lib/video-store.ts";
+import { posterUrl, videoProgress } from "@/lib/video-store.ts";
 import { Empty, PageHead } from "@/components/tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
 
@@ -47,9 +47,9 @@ export default async function VideoListPage({ searchParams }: PageProps<"/video"
                   <li key={v.slug}>
                     <Link prefetch={false} href={`/video/${v.slug}`} className="group flex h-full flex-col overflow-hidden giay the-nhac">
                       <span className="relative block bg-bang-nhat">
-                        {hasPosterFile(v.slug)
+                        {posterUrl(v.slug)
                           // eslint-disable-next-line @next/next/no-img-element
-                          ? <img src={`/api/video/${v.slug}/poster`} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                          ? <img src={posterUrl(v.slug)!} alt="" loading="lazy" className="aspect-video w-full object-cover" />
                           : <span lang="en" className="flex aspect-video items-center justify-center p-5 text-center text-xl">{v.englishTitle}</span>}
                         <span className="nut-xem" aria-hidden><Icon name="play" /></span>
                         <span className="absolute right-2 bottom-2 rounded-[10px] bg-[#23150b] px-2.5 py-0.5 text-sm font-semibold text-white tabular-nums">{clock(v.durationSec)}</span>

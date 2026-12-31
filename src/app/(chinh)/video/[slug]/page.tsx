@@ -4,7 +4,7 @@ import { findVideo, VIDEOS } from "@content/video.ts";
 import { Quiz } from "@/components/quiz.tsx";
 import { VideoPlayer } from "@/components/video/video-player.tsx";
 import { requireLearner } from "@/lib/page.ts";
-import { hasPosterFile, hasVideoFile, videoProgress } from "@/lib/video-store.ts";
+import { posterUrl, videoProgress, videoUrl } from "@/lib/video-store.ts";
 import { answer, redo } from "../actions.ts";
 
 export async function generateMetadata({ params }: PageProps<"/video/[slug]">) {
@@ -22,7 +22,7 @@ export default async function VideoDetailPage({ params }: PageProps<"/video/[slu
   const following = group[group.indexOf(video) + 1];
 
   return (
-    <VideoPlayer video={shown} start={row?.seconds ?? 0} hasFile={hasVideoFile(slug)} hasPoster={hasPosterFile(slug)}>
+    <VideoPlayer video={shown} start={row?.seconds ?? 0} file={videoUrl(slug)} poster={posterUrl(slug)}>
       <Quiz slug={slug} questions={videoProgress.questions(slug)} initial={videoProgress.results(slug, row?.answers)} answer={answer} redo={redo} />
       {following && <p className="mt-6">Video kế trong nhóm: <Link prefetch={false} className="noi" href={`/video/${following.slug}`}>{following.title}</Link></p>}
     </VideoPlayer>

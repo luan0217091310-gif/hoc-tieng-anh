@@ -12,23 +12,24 @@ type Runtime = {
   InferenceSession: { create(model: Uint8Array, options: object): Promise<{ run(feeds: Record<string, Tensor>): Promise<Record<string, Tensor>> }> };
 };
 
-export type ToWorker = { type: "load"; version: string } | { type: "judge"; id: number; pcm: Float32Array; words: WordSounds[] };
+/** Bộ chấm giọng do máy chủ chỉ tới, xem voiceKit trong lib/kho.ts. */
+export type Kit = { version: string; bytes: number; from: string };
+export type ToWorker = { type: "load"; kit: Kit } | { type: "judge"; id: number; pcm: Float32Array; words: WordSounds[] };
 export type FromWorker =
   | { type: "progress"; loaded: number; total: number } | { type: "ready" } | { type: "failed"; reason: string }
   | { type: "judged"; id: number; result: Judged } | { type: "error"; id: number };
 
-const BASE = "/api/giong/";
+const RUNTIME = `${location.origin}/cham-giong/`;
 const scope = self as unknown as { postMessage(m: FromWorker): void; onmessage: ((e: MessageEvent<ToWorker>) => void) | null; crossOriginIsolated: boolean };
 
 /** Lấy từ bộ nhớ trình duyệt, chưa có thì tải và cất lại. Bản cũ được dọn đi. */
-async function fetchKept(file: string, version: string): Promise<Uint8Array> {
-  const url = `${BASE}${file}?v=${version}`;
+async function fetchKept(file: string, kit: Kit, total = 0): Promise<Uint8Array> {
+  const url = `${new URL(kit.from + file, location.origin)}?v=${kit.version}`;
   const store = await caches.open("cham-giong").catch(() => null);
   const kept = await store?.match(url);
   if (kept) return new Uint8Array(await kept.arrayBuffer());
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(String(response.status));
-  const total = Number(response.headers.get("x-file-size"));
   const pieces: Uint8Array<ArrayBuffer>[] = [];
   let loaded = 0;
   const reader = response.body.getReader();
@@ -37,12 +38,12 @@ async function fetchKept(file: string, version: string): Promise<Uint8Array> {
     if (done) break;
     pieces.push(value);
     loaded += value.length;
-    if (total > 1e6) scope.postMessage({ type: "progress", loaded, total });
+    if (total) scope.postMessage({ type: "progress", loaded, total });
   }
-  if (loaded !== total) throw new Error("thiếu dữ liệu");
+  if (total && loaded !== total) throw new Error("thiếu dữ liệu");
   const out = new Uint8Array(await new Blob(pieces).arrayBuffer());
   if (store) {
-    for (const old of await store.keys()) if (new URL(old.url).pathname === BASE + file) await store.delete(old);
+    for (const old of await store.keys()) if (new URL(old.url).pathname.endsWith(`/${file}`)) await store.delete(old);
     await store.put(url, new Response(out)).catch(() => {}); // Hết chỗ lưu thì lần sau tải lại.
   }
   return out;
@@ -50,13 +51,13 @@ async function fetchKept(file: string, version: string): Promise<Uint8Array> {
 
 let ready: Promise<(pcm: Float32Array, words: WordSounds[]) => Promise<Judged>> | undefined;
 
-async function load(version: string) {
-  const ort = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${location.origin}${BASE}ort.wasm.min.mjs`)) as Runtime;
-  ort.env.wasm.wasmPaths = `${location.origin}${BASE}`;
+async function load(kit: Kit) {
+  const ort = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${RUNTIME}ort.wasm.min.mjs`)) as Runtime;
+  ort.env.wasm.wasmPaths = RUNTIME;
   // Chạy nhiều luồng khi trang được cách ly; chừa máy cho việc khác.
   ort.env.wasm.numThreads = scope.crossOriginIsolated ? Math.max(1, Math.min(4, Math.floor(navigator.hardwareConcurrency / 2))) : 1;
-  const vocab = JSON.parse(new TextDecoder().decode(await fetchKept("am-vi.json", version))) as string[];
-  const session = await ort.InferenceSession.create(await fetchKept("am-vi.onnx", version), { executionProviders: ["wasm"] });
+  const vocab = JSON.parse(new TextDecoder().decode(await fetchKept("am-vi.json", kit))) as string[];
+  const session = await ort.InferenceSession.create(await fetchKept("am-vi.onnx", kit, kit.bytes), { executionProviders: ["wasm"] });
   return async (pcm: Float32Array, words: WordSounds[]) => {
     const middle = pcm.reduce((a, x) => a + x, 0) / pcm.length;
     const spread = Math.sqrt(pcm.reduce((a, x) => a + (x - middle) ** 2, 0) / pcm.length + 1e-7);
@@ -68,7 +69,7 @@ async function load(version: string) {
 
 scope.onmessage = async ({ data }) => {
   if (data.type === "load") {
-    ready ??= load(data.version);
+    ready ??= load(data.kit);
     try { await ready; scope.postMessage({ type: "ready" }); } catch (error) { ready = undefined; scope.postMessage({ type: "failed", reason: String(error) }); }
     return;
   }

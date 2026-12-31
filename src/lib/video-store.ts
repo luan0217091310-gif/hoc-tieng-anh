@@ -1,7 +1,7 @@
 import "server-only";
-import { existsSync, statSync } from "node:fs";
-import path from "node:path";
+import { statSync } from "node:fs";
 import { findVideo } from "@content/video.ts";
+import { khoPath, khoUrl } from "@/lib/kho.ts";
 import { mediaProgress } from "@/lib/media-progress.ts";
 
 export const videoProgress = mediaProgress("video_progress", "video/", (slug) => {
@@ -9,37 +9,14 @@ export const videoProgress = mediaProgress("video_progress", "video/", (slug) =>
   return v && { questions: v.questions, seconds: v.durationSec };
 });
 
-function videoDir(): string | null {
-  const dir = process.env.KHO_DIR?.trim();
-  if (!dir) return null;
-  return path.join(dir, "video");
-}
+const stored = (slug: string, ext: "webm" | "webp") => (findVideo(slug) ? khoPath("video", `${slug}.${ext}`) : null);
 
-export function videoFilePath(slug: string): string | null {
-  const video = findVideo(slug);
-  if (!video) return null;
-  const dir = videoDir();
-  if (!dir) return null;
-  const full = path.join(dir, `${video.slug}.webm`);
-  return existsSync(full) ? full : null;
-}
+export const videoFilePath = (slug: string) => stored(slug, "webm");
+export const posterFilePath = (slug: string) => stored(slug, "webp");
 
-export function posterFilePath(slug: string): string | null {
-  const video = findVideo(slug);
-  if (!video) return null;
-  const dir = videoDir();
-  if (!dir) return null;
-  const full = path.join(dir, `${video.slug}.webp`);
-  return existsSync(full) ? full : null;
-}
-
-export function hasVideoFile(slug: string): boolean {
-  return videoFilePath(slug) !== null;
-}
-
-export function hasPosterFile(slug: string): boolean {
-  return posterFilePath(slug) !== null;
-}
+/** Địa chỉ để phát video và hiện ảnh bìa, null khi không có tệp. */
+export const videoUrl = (slug: string) => khoUrl("video", `${slug}.webm`) ?? (videoFilePath(slug) && `/api/video/${slug}`);
+export const posterUrl = (slug: string) => khoUrl("video", `${slug}.webp`) ?? (posterFilePath(slug) && `/api/video/${slug}/poster`);
 
 export type ByteRange = { start: number; end: number };
 

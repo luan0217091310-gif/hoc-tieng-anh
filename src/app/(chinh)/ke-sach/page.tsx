@@ -6,7 +6,7 @@ import { Empty, PageHead, Paper } from "@/components/tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
 import { clock } from "@/lib/labels.ts";
 import { requireLearner } from "@/lib/page.ts";
-import { hasPosterFile, videoProgress } from "@/lib/video-store.ts";
+import { posterUrl, videoProgress } from "@/lib/video-store.ts";
 import { progress as heard } from "../podcast/store.ts";
 import { Radio } from "../podcast/radio.tsx";
 import { Cover } from "../truyen/cover.tsx";
@@ -57,7 +57,7 @@ export default async function MyShelf() {
       const done = count(row.answers) >= x.questions.length;
       return [{ href: `/video/${x.slug}`, kind: `Video · ${x.level}`, title: x.englishTitle, vi: x.title, done, note: done ? "Đã xem xong" : `Xem tiếp từ ${clock(row.seconds)}`, picture: (
         <span className="relative block overflow-hidden rounded-[18px] bg-bang-nhat shadow-[0_6px_0_var(--color-mep)]">
-          {hasPosterFile(x.slug) ? <img src={`/api/video/${x.slug}/poster`} alt="" loading="lazy" className="aspect-video w-full object-cover" /> : <span className="block aspect-video" />}
+          {posterUrl(x.slug) ? <img src={posterUrl(x.slug)!} alt="" loading="lazy" className="aspect-video w-full object-cover" /> : <span className="block aspect-video" />}
           <span className="nut-xem" aria-hidden><Icon name="play" /></span>
         </span>
       ) }];

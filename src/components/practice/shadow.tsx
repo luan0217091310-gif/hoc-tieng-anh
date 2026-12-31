@@ -35,7 +35,7 @@ export function Shadow({ owner, setId, title, lines, start, kit }: { /** Phân b
   const halt = useRef<(() => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const live = useRef(true);
-  const { state, turnOn, judge } = useJudge(kit?.version ?? null);
+  const { state, turnOn, judge } = useJudge(kit);
   const line = lines[at];
   const place = `${owner}/${setId}/${at}`;
   const [old, setOld] = useState<Take[]>([]);

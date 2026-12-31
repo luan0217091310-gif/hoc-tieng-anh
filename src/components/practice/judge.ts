@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Judged, WordSounds } from "@/lib/pronounce.ts";
-import type { FromWorker, ToWorker } from "./judge.worker.ts";
+import type { FromWorker, Kit, ToWorker } from "./judge.worker.ts";
 
 const KEY = "cham-giong";
 const wanted = () => { try { return localStorage.getItem(KEY) === "bat"; } catch { return false; } };
@@ -10,14 +10,14 @@ const remember = () => { try { localStorage.setItem(KEY, "bat"); } catch { /* kh
 export type JudgeState = { step: "off" | "ready" | "failed" } | { step: "loading"; done: number };
 
 /** Bộ chấm giọng của trang. Người học bật một lần, các lần sau tự nạp lại từ bộ nhớ trình duyệt. */
-export function useJudge(version: string | null) {
+export function useJudge(kit: Kit | null) {
   const worker = useRef<Worker | null>(null);
   const waiting = useRef(new Map<number, (r: Judged | null) => void>());
   const count = useRef(0);
   const [state, setState] = useState<JudgeState>({ step: "off" });
 
   function turnOn() {
-    if (!version) return;
+    if (!kit) return;
     setState({ step: "loading", done: 0 });
     if (!worker.current) {
       const w = new Worker(new URL("./judge.worker.ts", import.meta.url), { type: "module" });
@@ -31,7 +31,7 @@ export function useJudge(version: string | null) {
       };
       w.onerror = () => { setState({ step: "failed" }); waiting.current.forEach((f) => f(null)); waiting.current.clear(); w.terminate(); worker.current = null; };
     }
-    worker.current.postMessage({ type: "load", version } satisfies ToWorker);
+    worker.current.postMessage({ type: "load", kit } satisfies ToWorker);
   }
 
   useEffect(() => {

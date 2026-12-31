@@ -1,9 +1,8 @@
 import "server-only";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient, type Client } from "@libsql/client";
 import { DICTIONARY, IRREGULAR, POS } from "@content/tu-dien.ts";
+import { khoPath } from "./kho.ts";
 import { sets } from "./word-sets.ts";
 import { sound, type Sound } from "./study.ts";
 import { ipa, lookup } from "./words.ts";
@@ -29,12 +28,7 @@ export type DictSuggestion = { word: string; vi: string; pos: string };
 let extClient: Client | null | undefined;
 let extPath = "";
 
-function dictDbPath(): string | null {
-  const dir = process.env.KHO_DIR?.trim();
-  if (!dir) return null;
-  const full = path.join(dir, "tu-dien.db");
-  return existsSync(full) ? full : null;
-}
+const dictDbPath = () => khoPath("tu-dien.db");
 
 export function hasExternalDict(): boolean {
   return dictDbPath() !== null;

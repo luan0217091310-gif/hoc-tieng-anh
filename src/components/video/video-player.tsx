@@ -15,15 +15,16 @@ const SPEEDS = [0.75, 1, 1.25] as const;
 export function VideoPlayer({
   video,
   start,
-  hasFile,
-  hasPoster,
+  file,
+  poster,
   children,
 }: {
   video: Omit<VideoLesson, "questions">;
   /** Giây đang xem dở lần trước. */
   start: number;
-  hasFile: boolean;
-  hasPoster: boolean;
+  /** Địa chỉ tệp video và ảnh bìa, null khi trang không có tệp. */
+  file: string | null;
+  poster: string | null;
   children: ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -81,7 +82,7 @@ export function VideoPlayer({
       stopSpeech();
 
       const el = videoRef.current;
-      if (hasFile && el) {
+      if (file && el) {
         stopAtRef.current = stopAtEnd ? cue.end : null;
         // Cộng nhẹ 20ms để tránh làm tròn số thực bị lùi sang mốc cuối của câu trước.
         el.currentTime = Math.min(cue.start + 0.02, Math.max(cue.start, cue.end - 0.05));
@@ -109,13 +110,13 @@ export function VideoPlayer({
         setPlaying(false);
       }
     },
-    [video.cues, url, hasFile, rate, autoPause, stopSpeech],
+    [video.cues, url, file, rate, autoPause, stopSpeech],
   );
 
   const togglePlay = () => {
     setStatusNote("");
     const el = videoRef.current;
-    if (hasFile && el) {
+    if (file && el) {
       if (!el.paused) {
         pauseMedia();
         return;
@@ -204,11 +205,11 @@ export function VideoPlayer({
           {/* Cột chính: khung video + phụ đề hai dòng + thanh điều khiển học */}
           <div className="space-y-7">
             <div className="tivi">
-              {hasFile ? (
+              {file ? (
                 <video
                   ref={videoRef}
-                  src={`/api/video/${video.slug}`}
-                  poster={hasPoster ? `/api/video/${video.slug}/poster` : undefined}
+                  src={file}
+                  poster={poster ?? undefined}
                   controls
                   playsInline
                   preload="metadata"
