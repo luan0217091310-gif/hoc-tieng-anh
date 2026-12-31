@@ -13,7 +13,7 @@ import { checkPoints, findMistakes, reviewByRules, turnDone } from "@/lib/rules.
 import { ipa, lookup } from "@/lib/words.ts";
 
 /** Các đề TOEIC đủ 200 câu. */
-const FULL = ["de-1", "de-2", "de-3", "de-4", "de-5", "de-6", "de-7", "de-8", "de-9"];
+const FULL = ["de-1", "de-2", "de-3", "de-4", "de-5", "de-6", "de-7", "de-8", "de-9", "de-10"];
 
 const items: [string, Item][] = [
   ...lessons.flatMap((l) => {

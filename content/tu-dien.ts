@@ -12,6 +12,7 @@ import { toeicWords6 } from "./toeic/tu-dien-de-6.ts";
 import { toeicWords7 } from "./toeic/tu-dien-de-7.ts";
 import { toeicWords8 } from "./toeic/tu-dien-de-8.ts";
 import { toeicWords9 } from "./toeic/tu-dien-de-9.ts";
+import { toeicWords10 } from "./toeic/tu-dien-de-10.ts";
 import { A_D } from "./tu-dien-1.ts";
 import { E_O } from "./tu-dien-2.ts";
 import { P_Z } from "./tu-dien-3.ts";
@@ -24,7 +25,7 @@ export const POS = {
 export type Pos = keyof typeof POS;
 
 export const DICTIONARY = new Map<string, { pos: Pos; vi: string }>();
-for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}${storyWords}${podcastWords}${advancedWords}${toeicWords}${toeicWords3}${toeicWords4}${toeicWords5}${toeicWords6}${toeicWords7}${toeicWords8}${toeicWords9}${lessonWords3}${roleplayWords}${ieltsWords}${wordsA1}`.split("\n")) {
+for (const line of `${A_D}${E_O}${P_Z}${VSTEP_DICT}${storyWords}${podcastWords}${advancedWords}${toeicWords}${toeicWords3}${toeicWords4}${toeicWords5}${toeicWords6}${toeicWords7}${toeicWords8}${toeicWords9}${toeicWords10}${lessonWords3}${roleplayWords}${ieltsWords}${wordsA1}`.split("\n")) {
   const [word, pos, vi] = line.split("|");
   if (word && !DICTIONARY.has(word.toLowerCase())) DICTIONARY.set(word.toLowerCase(), { pos: pos as Pos, vi });
 }

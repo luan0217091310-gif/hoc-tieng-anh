@@ -1,0 +1,255 @@
+import type { Lesson } from "../types.ts";
+import { p1, p2, questions, unit } from "./khuon.ts";
+
+const S = "de-10";
+
+export const de10Nghe: Lesson[] = [
+  unit(S, "p1", 1, "A2", "du-lich", [
+    p1("ghe-may-bay", "W", ["Some passengers are sitting near a window.", "Some passengers are getting on a train.", "A flight attendant is serving drinks.", "Some suitcases are being weighed."],
+      "Hành khách ngồi cạnh cửa sổ máy bay có nắng: “sitting near a window”. Không thấy tiếp viên hay va li."),
+    p1("qua-duong", "BM", ["Some people are crossing a street.", "Some people are waiting inside a station.", "A street is being repaired.", "Everyone is wearing a uniform."],
+      "Đông người bước xuống vạch sang đường: “crossing a street”. Mỗi người mặc một kiểu, không phải đồng phục."),
+    p1("cau-thang-truot", "BW", ["Some people are walking up some stairs.", "Some people are skating on a lake.", "Some people are trying on shoes in a store.", "Some people are swimming in a pool."],
+      "Cả nhóm đi giày trượt nhưng đang bước lên cầu thang: “walking up some stairs”. Trong ảnh không có mặt hồ."),
+    p1("tap-yoga", "M", ["A person is exercising on a beach.", "A person is lying under an umbrella.", "A person is building a sandcastle.", "A person is carrying a surfboard."],
+      "Một người trồng chuối trên tấm thảm ngoài bãi biển: “exercising on a beach”. Không thấy dù hay ván lướt sóng."),
+    p1("ro-bong", "W", ["A basketball hoop can be seen against the sky.", "A ball is being thrown to a child.", "Some players are shaking hands.", "A net is being tied to a boat."],
+      "Bảng và rổ bóng rổ trên nền trời xanh: “seen against the sky”. Không có cầu thủ hay quả bóng nào."),
+    p1("vong-xoay", "BM", ["Some vehicles are driving around a circle.", "Some vehicles are parked in a garage.", "The road is completely empty.", "Some boats are passing under a bridge."],
+      "Nhìn từ trên cao, xe chạy quanh vòng xoay: “driving around a circle”. Đường có xe nên không “empty”."),
+  ]),
+
+  unit(S, "p2", 1, "A2", "du-lich", [
+    p2("câu hỏi What time", ["M", "What time does the match start?"], "W", ["At half past seven.", "Near the old stadium.", "It's a box of matches."],
+      "Hỏi giờ trận đấu bắt đầu: bảy giờ rưỡi. Trong “a box of matches”, “matches” là que diêm."),
+    p2("câu hỏi Where", ["W", "Where can I catch the airport bus?"], "BM", ["Right outside, at stop three.", "Every twenty minutes.", "I caught a cold."],
+      "“Where” hỏi chỗ đón xe: trạm số ba ngay bên ngoài. “Every twenty minutes” trả lời cho “How often”."),
+    p2("câu hỏi Who", ["BM", "Who won the race?"], "BW", ["A girl from our town.", "In the rain.", "Ten kilometers."],
+      "“Who” hỏi người thắng: một cô bé trong thị trấn. “Rain” gần âm với “race”."),
+    p2("câu hỏi How", ["BW", "How did you get here?"], "M", ["I walked along the river.", "About an hour ago.", "It's cold in here."],
+      "Hỏi đến bằng cách nào: đi bộ dọc sông. “An hour ago” trả lời cho “When”."),
+    p2("câu hỏi có không", ["M", "Is there a swimming pool near here?"], "W", ["Yes, behind the school.", "No, I'm full.", "I can't swim."],
+      "Có hồ bơi sau trường. “Full” gần âm với “pool”."),
+    p2("câu hỏi Which", ["W", "Which gate are we looking for?"], "BM", ["Number fourteen, I think.", "I hope we aren't late.", "A window seat, please."],
+      "“Which gate” hỏi cổng nào: cổng mười bốn. “Late” gần âm với “gate”."),
+    p2("câu hỏi Why", ["BM", "Why is the road closed?"], "BW", ["There's a marathon today.", "It's close to my house.", "Just down the road."],
+      "Đường bị chặn vì có chạy ma-ra-tông. Trong “close to my house”, “close” là gần."),
+    p2("câu hỏi có không", ["BW", "Can I take this bag on the plane?"], "M", ["Yes, it's small enough.", "I took the stairs.", "It's a plain shirt."],
+      "Túi đủ nhỏ nên mang lên được. “Plain” đọc giống “plane” nhưng nghĩa là trơn, không hoa văn."),
+    p2("câu hỏi How many", ["M", "How many people are coming to the picnic?"], "BW", ["Thirty, if the sun shines.", "In Green Park.", "Sandwiches and fruit."],
+      "“How many” hỏi số người: ba mươi nếu trời nắng."),
+  ]),
+  unit(S, "p2", 2, "B1", "du-lich", [
+    p2("câu kể", ["W", "Our train leaves in six minutes."], "BM", ["Then we'd better run.", "I trained very hard.", "It's on the left."],
+      "Còn sáu phút nên phải chạy. Trong “I trained very hard”, “trained” là tập luyện."),
+    p2("câu hỏi đuôi", ["BM", "You've never flown before, have you?"], "W", ["No, this is my first time.", "The flowers are lovely.", "Yes, it's before noon."],
+      "Người nữ xác nhận chưa đi máy bay bao giờ. “Flowers” gần âm với “flown”."),
+    p2("câu hỏi lựa chọn", ["M", "Shall we meet at the station or on the train?"], "BW", ["The station would be easier.", "Yes, let's.", "The meeting was short."],
+      "Chọn gặp ở ga. Hỏi chọn một trong hai thì không đáp “Yes” được."),
+    p2("câu hỏi phủ định", ["BW", "Didn't the referee see that?"], "M", ["He was looking the other way.", "It's a house by the sea.", "I'll refer you to a doctor."],
+      "Trọng tài nhìn sang hướng khác nên không thấy. “Sea” và “refer” chỉ gần âm."),
+    p2("lời gợi ý", ["W", "Why don't we paint the bus stop ourselves?"], "BM", ["The city might even give us the paint.", "Because it was late.", "I'm in a lot of pain."],
+      "Người nam thích ý đó và nghĩ thành phố sẽ cho sơn. “Pain” gần âm với “paint”."),
+    p2("câu hỏi How", ["M", "How was the new coach's first training?"], "W", ["Nobody can feel their legs.", "By coach, not by train.", "It lasted ninety minutes."],
+      "Không ai còn cảm giác ở chân, tức là tập rất nặng. Trong “by coach”, “coach” là xe khách."),
+    p2("lời nhờ", ["BM", "Could you watch my suitcase for a minute?"], "BW", ["Of course. I'm not going anywhere.", "My watch has stopped.", "In case it rains."],
+      "Nhờ trông va li và người nữ nhận lời. Trong “my watch”, “watch” là đồng hồ."),
+    p2("câu hỏi có không", ["BW", "Have they announced our flight yet?"], "M", ["Not a word so far.", "It only weighs an ounce.", "The lights are off."],
+      "Chưa nghe thông báo gì. “Ounce” và “lights” gần âm với “announced” và “flight”."),
+    p2("câu hỏi Whose", ["M", "Whose bicycle is blocking the door?"], "W", ["I'll ask upstairs.", "Two blocks from here.", "I ride it to work."],
+      "Không biết của ai nên lên lầu hỏi. Trong “two blocks from here”, “block” là dãy phố."),
+  ]),
+  unit(S, "p2", 3, "B2", "du-lich", [
+    p2("câu kể", ["BW", "The pilot says that we have to land in Vienna."], "BM", ["Is there a problem with the weather?", "I'll have the same, please.", "The land is very expensive."],
+      "Phải hạ cánh chỗ khác nên người nam hỏi có phải do thời tiết. Trong “the land is very expensive”, “land” là đất."),
+    p2("câu hỏi có không", ["M", "Do you mind if I take the aisle seat?"], "W", ["I was about to ask you the same.", "It's a small island.", "The seats are made of leather."],
+      "Người nữ cũng muốn ghế cạnh lối đi. “Island” gần âm với “aisle”."),
+    p2("câu hỏi đuôi", ["W", "The volunteers haven't been paid back for their tickets, have they?"], "BM", ["The money went out this morning.", "They came back on Sunday.", "It's a one-way street."],
+      "Tiền đã chuyển sáng nay, tức là trả rồi. “Came back” là quay về, khác “paid back”."),
+    p2("câu hỏi How come", ["BM", "How come the stadium is half empty?"], "BW", ["They're showing the game on television.", "At half past six.", "I'll empty the box."],
+      "Trận đấu có chiếu trên ti vi nên ít người tới sân. Hai câu kia chỉ lặp “half” và “empty”."),
+    p2("trả lời gián tiếp", ["W", "What are our chances of catching the next flight?"], "M", ["Slim, unless this line gets moving.", "I'll change my shirt.", "He's a good catch."],
+      "“Slim” ở đây là rất ít cơ hội. “Change” gần âm với “chances”."),
+    p2("câu hỏi Who", ["M", "Who's going to tell the neighbors about the street party?"], "W", ["I put a note under every door.", "She's a neighbor of mine.", "It was a political party."],
+      "Người nữ đã báo rồi, bằng tờ giấy nhét dưới cửa. “Political party” là đảng chính trị."),
+    p2("lời gợi ý", ["BW", "Couldn't the match be moved to another day?"], "BM", ["The other team is already on the bus.", "It was a very moving film.", "Those socks don't match."],
+      "Đội kia đã lên xe, tức là không dời được. Trong “those socks don't match”, “match” là hợp nhau."),
+  ]),
+
+  unit(S, "p3", 1, "A2", "du-lich", questions([
+    ["Nơi nói chuyện", "Where most likely are the speakers?", ["At an airport", "At a bus company", "At a hotel", "At a museum"], "“Gate 22”, “your flight”: sân bay."],
+    ["Vấn đề", "What is the man's problem?", ["He is in the wrong building", "He has lost his ticket", "He is one day late", "His bag is too heavy"], "“You need Terminal 2. This is Terminal 1.”"],
+    ["Việc sắp làm", "What will the man most likely do next?", ["Take a bus", "Buy a ticket", "Call a taxi", "Have breakfast"], "“Take the white bus outside. It's free.”"],
+  ], { audio: [
+    ["BM", "Excuse me. I can't find gate 22. The numbers stop at eighteen."], ["W", "May I see your ticket? Ah. You need Terminal 2. This is Terminal 1."],
+    ["BM", "Oh no! Is it far? My flight leaves in an hour."], ["W", "You have enough time. Take the white bus outside. It's free, and it goes every five minutes."],
+    ["BM", "Thank you so much."], ["W", "You're welcome. The door is right behind you."],
+  ] })),
+  unit(S, "p3", 2, "A2", "suc-khoe", questions([
+    ["Nơi nói chuyện", "Where does the conversation most likely take place?", ["At a swimming pool", "At a beach hotel", "At a hospital", "At a clothing store"], "“I'd like to learn how to swim”: quầy ở hồ bơi."],
+    ["Chi tiết", "How old is the woman?", ["Forty-four", "Fourteen", "Twenty-four", "Seventy-four"], "“I'm forty-four, and I'm still afraid of water.”"],
+    ["Chi tiết", "What should the woman bring?", ["A towel", "A photo", "A doctor's letter", "A friend"], "“Just bring a towel.”"],
+  ], { audio: [
+    ["BW", "Hi. I'd like to learn how to swim. Is there a class for adults?"], ["M", "Yes, on Tuesday evenings. There are six people in it."],
+    ["BW", "Are they all beginners? I'm forty-four, and I'm still afraid of water."], ["M", "So are they. In the first lesson, nobody goes in deeper than their knees."],
+    ["BW", "That sounds good. What do I need?"], ["M", "Just bring a towel. We have everything else."],
+  ] })),
+  unit(S, "p3", 3, "B1", "du-lich", questions([
+    ["Nơi nói chuyện", "Where are the speakers?", ["On a train", "In a theater", "At a stadium", "In a waiting room"], "“Coach five”, “If you explain it to the conductor”: trên tàu."],
+    ["Vấn đề", "Why are both speakers in the same seat?", ["The man has a ticket for another day", "The woman is in the wrong coach", "The seats have no numbers", "The train is full"], "“This is for the fourteenth. Today is the thirteenth.”"],
+    ["Chi tiết", "What does the woman offer the man?", ["The seat next to her", "Her newspaper", "Some food", "Her ticket"], "“The seat next to me is free as far as Lyon.”"],
+  ], { audio: [
+    ["M", "Excuse me, I think you're in my seat. Coach five, number thirty-one."], ["W", "That's strange. I have thirty-one as well. May I have a look at your ticket?"],
+    ["M", "Of course. Here you are."], ["W", "This is for the fourteenth. Today is the thirteenth."],
+    ["M", "You're joking. I got up at five for this!"], ["W", "Don't worry. The seat next to me is free as far as Lyon. If you explain it to the conductor, he might let you stay."],
+    ["M", "I hope so. My sister is going to be very surprised when I ring her bell tonight."],
+  ] })),
+  unit(S, "p3", 4, "B1", "doi-song", questions([
+    ["Ý chính", "What are the speakers planning?", ["A garden for the neighborhood", "A new parking lot", "A flower shop", "A fire station"], "“Everyone on the street could grow something there”: vườn chung cho cả xóm."],
+    ["Vấn đề", "What problem does the woman mention?", ["There is no water", "The ground is too hard", "The rent is too high", "Nobody has time"], "“There's no water on that piece of land.”"],
+    ["Chi tiết", "Who may help the speakers?", ["The fire station", "The school", "The city council", "A farmer"], "“The fire station is right across the road.”"],
+  ], { audio: [
+    ["BM", "You know the empty piece of land behind the bakery? The owner says that we can use it for five years. Everyone on the street could grow something there."], ["BW", "I love it. I'd plant beans. But there's no water on that piece of land. Who's going to carry forty buckets in July?"],
+    ["BM", "I hadn't thought of that."], ["BW", "The fire station is right across the road. They have more water than anyone."],
+    ["BM", "Would they let us have some?"], ["BW", "I went to school with half of them. I'll promise them tomatoes."],
+    ["BM", "Promise them beans. Tomatoes are difficult."],
+  ] })),
+  unit(S, "p3", 5, "B1", "cong-nghe", questions([
+    ["Lý do gọi", "Why is the man calling?", ["He cannot end his bicycle rental", "He has had an accident", "He wants to buy a bicycle", "He cannot find the office"], "“The app says that I'm still riding”: không kết thúc được chuyến thuê xe."],
+    ["Chi tiết", "Where is the man now?", ["In a meeting room", "On a bicycle", "At a repair shop", "In a park"], "“I'm in a meeting room on the ninth floor.”"],
+    ["Chi tiết", "How much will the man pay?", ["Two dollars", "Nine dollars", "Forty dollars", "Nothing"], "“You'll pay two dollars, as usual.”"],
+  ], { audio: [
+    ["W", "City Bikes, good morning."], ["M", "Hi. I rented one of your bicycles at eight o'clock. The app says that I'm still riding. It's eleven now, and I'm in a meeting room on the ninth floor."],
+    ["W", "Then you must be very good. Did you push the lock all the way in?"], ["M", "I thought so. It made a noise."],
+    ["W", "Let me see. The bicycle is on Queen Street, and it hasn't moved since ten past eight. I'll end the ride for you. You'll pay two dollars, as usual."], ["M", "Thank you! My app has just told me that I'd burned nine hundred calories."],
+  ] })),
+  unit(S, "p3", 6, "B1", "suc-khoe", questions([
+    ["Vai người nói", "Who most likely is the man?", ["A coach", "A doctor", "A bus driver", "A reporter"], "“We play on Saturday”, “the team”: huấn luyện viên."],
+    ["Vấn đề", "Why can the woman not play?", ["She has hurt her foot", "She has to work", "She has lost her shoes", "She is on vacation"], "“The doctor says that my foot needs three weeks.”"],
+    ["Chi tiết", "What does the man ask the woman to do?", ["Sit next to him and watch the game", "Buy a new ball", "Stay at home", "Drive the team"], "“Sit next to me, and tell me what you see.”"],
+  ], { audio: [
+    ["BW", "Bad news. The doctor says that my foot needs three weeks. I can't even stand on it."], ["BM", "Three weeks? We play on Saturday. I need you out there."],
+    ["BW", "I know. I'm so angry. I'm going to stay at home and turn off my phone."], ["BM", "No, you're not. You've played against them six times. You know their number ten better than her own mother."],
+    ["BW", "She always turns left. Always."], ["BM", "You see? Nobody ever told me that. Sit next to me, and tell me what you see. You can shout as much as you like."],
+    ["BW", "Well, in that case, I'll bring a cushion."],
+  ] })),
+  unit(S, "p3", 7, "B1", "du-lich", questions([
+    ["Vai người nói", "Who most likely is the man?", ["A taxi driver", "A pilot", "A police officer", "A tour guide"], "Ông chở khách ra sân bay và biết đường nào kẹt: tài xế tắc-xi."],
+    ["Vấn đề", "What is causing the delay?", ["A truck on the bridge", "Bad weather", "A broken engine", "A street festival"], "“A truck has lost its load on the bridge.”"],
+    ["Chi tiết", "What does the man suggest?", ["Going by train", "Waiting for an hour", "Changing the flight", "Walking across the bridge"], "“From there, it's eleven minutes to the airport by train.”"],
+  ], { audio: [
+    ["W", "Is it always this slow? My plane leaves at five."], ["M", "No, ma'am. A truck has lost its load on the bridge. There are potatoes everywhere. We could be here for an hour."],
+    ["W", "An hour? I'll never make it."], ["M", "Not with me, you won't. But do you see that station over there? From there, it's eleven minutes to the airport by train."],
+    ["W", "Then you'll lose half of your fare."], ["M", "And you'll catch your plane. Go on, I'll get your bag out. Platform two, and don't let anyone sell you a ticket on the stairs."],
+    ["W", "You're an angel. Keep the change."],
+  ] })),
+  unit(S, "p3", 8, "B1", "du-lich", questions([
+    ["Nơi nói chuyện", "Where most likely are the speakers?", ["On an airplane", "On a ferry", "In a restaurant", "In a cinema"], "“Before we take off”, “row fourteen”: trên máy bay."],
+    ["Lý do", "Why does the woman speak to the man?", ["A child is sitting alone", "He is in the wrong row", "He ordered a special meal", "His phone is still on"], "“There's a little girl in row fourteen, and her father is back here.”"],
+    ["Chi tiết", "What does the man ask for?", ["A window seat", "A newspaper", "A cup of tea", "A pillow"], "“Is it by the window?”, và ông chỉ đổi nếu được ngồi cạnh cửa sổ."],
+  ], { audio: [
+    ["BW", "Excuse me, sir. May I ask you for a favor before we take off? There's a little girl in row fourteen, and her father is back here, next to you. They were given seats eleven rows apart."], ["BM", "And you'd like me to move."],
+    ["BW", "Only if you don't mind. She's six, and she's being very brave about it."], ["BM", "Is it by the window? I paid extra for this one. I'm sixty years old, and I still like to look down."],
+    ["BW", "It is. And it's in front of the wing, so you'll see much more."], ["BM", "Then what are we waiting for? Tell her that her father's on his way. No, wait. Tell her that I'm on mine."],
+  ] })),
+  unit(S, "p3", 9, "B2", "doi-song", questions([
+    ["Ý chính", "What are the speakers discussing?", ["The future of a night bus", "The price of gasoline", "A new hospital", "A driver's vacation"], "“The night bus carries five people”: bàn giữ hay bỏ chuyến xe đêm."],
+    ["Chi tiết", "According to the second woman, who uses the bus?", ["People who work at night", "Tourists", "Students", "People without homes"], "“Two nurses, a baker, and the man who cleans this building.”"],
+    ["Chi tiết", "What do the speakers decide to do?", ["Use a small vehicle that people can call", "Raise the price of tickets", "Run the bus only on weekends", "Close the line in May"], "“A van with eight seats. People call, and it comes to the nearest corner.”"],
+  ], { audio: [
+    ["M", "The night bus carries five people. It has room for ninety. We're spending two hundred thousand a year to drive empty seats around the city."], ["W", "I've looked at the numbers, and I can't defend them, either."],
+    ["BW", "I took that bus every night last week. Do you know who's on it? Two nurses, a baker, and the man who cleans this building. The fifth one was me."], ["M", "I'm not saying that they don't matter."],
+    ["BW", "Without it, the baker walks for an hour and a half. At three in the morning."], ["W", "What if it weren't a bus? A van with eight seats. People call, and it comes to the nearest corner. It would cost a third of the money."],
+    ["M", "And it wouldn't have to follow a line. I like that."], ["BW", "Then please let the baker choose the phone number. She'll be the first one to call it."],
+  ] })),
+  unit(S, "p3", 10, "B2", "du-lich", questions([
+    ["Vấn đề", "What is the man's problem?", ["His violin is in another city", "He has missed a concert", "He cannot find his hotel", "His ticket was stolen"], "“Your violin is in Lisbon”: đàn bay nhầm nơi khác."],
+    ["Chi tiết", "When does the man need the violin?", ["This evening", "Tomorrow morning", "Next week", "In an hour"], "“I'm playing tonight at eight.”"],
+    ["Chi tiết", "Who can help the man?", ["A member of the airport staff", "Another passenger", "A taxi driver", "The hotel manager"], "“Our security guard plays in an orchestra”: người bảo vệ sân bay có đàn cho mượn."],
+  ], { audio: [
+    ["BW", "I've found it, Mr. Orsini. Your violin is in Lisbon. It'll be on the first flight tomorrow."], ["BM", "Tomorrow? I'm playing tonight at eight. Two thousand people have bought tickets!"],
+    ["BW", "I'm terribly sorry. There's no other flight today. I've checked every airline."], ["BM", "What am I supposed to do? Whistle?"],
+    ["BW", "Just a second. Mario, our security guard, plays in an orchestra. He always has his violin in his locker, because he practices during the night shift. The whole arrivals hall listens to him."], ["BM", "Is it a good instrument?"],
+    ["BW", "It was his great-grandfather's. He'd be so proud that he couldn't speak."], ["BM", "Then please ask him. And find him a seat in the first row."],
+  ] })),
+  unit(S, "p3", 11, "B2", "suc-khoe", questions([
+    ["Vấn đề", "What are the speakers concerned about?", ["The heat", "The traffic", "The cost", "The noise"], "“They're expecting thirty-three degrees on Sunday.”"],
+    ["Chi tiết", "What does the woman suggest?", ["Starting the race earlier", "Making the race shorter", "Moving the race to the fall", "Giving out free hats"], "“Let's start at six in the morning.”"],
+    ["Hàm ý", "What does the man mean when he says, “I'd have to wake up four hundred volunteers”?", ["The change will not be easy", "He does not sleep well", "He likes to get up early", "There are too many helpers"], "Chạy sớm thì cả đội tình nguyện cũng phải dậy sớm: ông thấy khó sắp xếp."],
+  ], { audio: [
+    ["W", "Have you seen the forecast? They're expecting thirty-three degrees on Sunday. We have six thousand runners."], ["M", "I know. We could put out more water. And ask the fire station for a few showers along the way."],
+    ["W", "That isn't enough. In Marburg, they did that, and forty people ended up in the hospital. Let's start at six in the morning. By nine, most of them will be done."], ["M", "At six? I'd have to wake up four hundred volunteers. And the buses don't run before seven."],
+    ["W", "Then we'll ask for buses. The mayor is running, too. I'm sure that he'd rather sweat less."], ["M", "Good point. All right. I'll write to everyone tonight. They're going to hate me until about nine o'clock."],
+  ] })),
+  unit(S, "p3", 12, "B2", "doi-song", questions([
+    ["Ý chính", "What are the speakers discussing?", ["How to get more people to come to games", "How to build a new stadium", "How to choose a team captain", "How to sell a football club"], "“Eleven hundred seats, and ninety people”: bàn cách kéo người xem tới sân."],
+    ["Chi tiết", "What did the woman do last Saturday?", ["She talked to people outside the stadium", "She played in a match", "She sold hot drinks", "She visited another club"], "“I stood in front of the supermarket last Saturday and asked people.”"],
+    ["Chi tiết", "What do the speakers decide to try?", ["Letting visitors choose the price", "Playing at night", "Inviting a famous player", "Giving away shirts"], "“You pay on the way out, whatever you think that the game was worth.”"],
+  ], { audio: [
+    ["BM", "Eleven hundred seats, and ninety people. Forty of them were our mothers. The team is third in the league. What are we doing wrong?"], ["BW", "I stood in front of the supermarket last Saturday and asked people. Most of them didn't know that we had a women's team."],
+    ["BM", "And the ones who knew?"], ["BW", "They said that they didn't want to pay fifteen dollars for something that they'd never seen."],
+    ["BM", "I can't make it free. We have to pay for the lights."], ["BW", "Then let them pay afterward. You pay on the way out, whatever you think that the game was worth."],
+    ["BM", "And if they all pay a dollar?"], ["BW", "Then we'll have played badly. Do you think that we'll play badly?"], ["BM", "No. I think that we'll need more soup."],
+  ] })),
+  unit(S, "p3", 13, "B2", "cong-viec", questions([
+    ["Nơi nói chuyện", "Where most likely are the speakers?", ["Next to an airplane", "At a train station", "In a car factory", "On a ship"], "“Two hundred passengers”, “the left engine”, “I'm not flying”: cạnh máy bay."],
+    ["Vấn đề", "Why will the flight be late?", ["A part has to be replaced", "The crew is not complete", "It is snowing", "A passenger is ill"], "“I'd like to change the whole part. It'll take fifty minutes.”"],
+    ["Hàm ý", "Why does the man say, “My daughter flies with you next week”?", ["To show how seriously he takes safety", "To ask for a cheaper ticket", "To explain why he is tired", "To introduce his family"], "Ông làm kỹ như thể chính con gái mình ngồi trên máy bay đó."],
+  ], { audio: [
+    ["W", "I have two hundred passengers up there, Ivan, and the sun is going down. How does it look?"], ["M", "The warning light for the left engine came on for two seconds. I've tested everything. It's probably just the light."],
+    ["W", "Probably?"], ["M", "Ninety-nine percent. I'd like to change the whole part. It'll take fifty minutes."],
+    ["W", "The company will ask me why we didn't just go."], ["M", "My daughter flies with you next week. I do every airplane as if it were that one."],
+    ["W", "That's all I need to hear. I'm not flying with ninety-nine percent, either. Take your time. I'll go and tell them the truth, and then I'll hand out the chocolate."],
+  ] })),
+
+  unit(S, "p4", 1, "A2", "du-lich", questions([
+    ["Nơi nói chuyện", "Where is the announcement being made?", ["On a bus", "On an airplane", "At a hospital", "At a market"], "“This bus goes only as far as the market today.”"],
+    ["Lý do", "Why is there a change today?", ["There is a race in the city", "A bridge is closed", "The bus has a problem", "It is a holiday"], "“There's a race in the city center.”"],
+    ["Chi tiết", "How can people get to the hospital?", ["By taking the number 12", "By calling a taxi", "By walking across the square", "By waiting for an hour"], "“Please get off here and take the number 12.”"],
+  ], { audio: [["BM", "Good morning, everybody. A quick word from your driver. This bus goes only as far as the market today. There's a race in the city center, and all the streets are full of children with numbers on their backs. If you want to go to the hospital, please get off here and take the number 12. It stops on the other side of the street in four minutes. If you want to go to the market, stay with me. And if you want to see the race, get off at the market, too. My son is number eighty-one."]] })),
+  unit(S, "p4", 2, "A2", "suc-khoe", questions([
+    ["Mục đích gọi", "Why is the speaker calling?", ["The training will be in another place", "The team has a new coach", "A game was canceled", "Someone lost a ball"], "“We'll train in the school gym instead.”"],
+    ["Lý do", "What is wrong with the field?", ["It is under water", "It is being painted", "It is too dark", "It is being used by another team"], "“Our field is under water.”"],
+    ["Chi tiết", "What should the listener bring?", ["Clean shoes", "A lamp", "Lunch", "A towel"], "“Please bring clean shoes.”"],
+  ], { audio: [["BW", "Hi, Paolo. It's Sandra from the football club. Have you looked out of the window? Our field is under water. There are three ducks in the goal. So we'll train in the school gym instead, at the same time, six thirty. Please bring clean shoes. The school doesn't want any mud on its new floor, and I don't want to sweep it. Could you tell your brother, too? He never answers his phone. See you tonight."]] })),
+  unit(S, "p4", 3, "B1", "du-lich", questions([
+    ["Nơi nói chuyện", "Where does the tour take place?", ["At a stadium", "At a museum", "At a shoe factory", "At a school"], "“The players”, “the grass”, “the coach's chair”: sân vận động."],
+    ["Chi tiết", "What are the visitors NOT allowed to do?", ["Walk on the grass", "Take photos", "Sit in the coach's chair", "Ask questions"], "“Please don't step on the grass.”"],
+    ["Chi tiết", "What does the speaker say about Mr. Pratt?", ["He talks to the grass", "He is a famous player", "He built the stadium", "He sells tickets"], "“He talks to it every morning.”"],
+  ], { audio: [["W", "All right, follow me through the tunnel, just like the players. Can you hear it? On a Saturday, there would be fifty thousand people singing out there. Today, it's only the wind. You can take as many photos as you like, and you can sit in the coach's chair and look worried. But please don't step on the grass. That's Mr. Pratt over there, with the scissors. He's looked after this grass for thirty-four years. He talks to it every morning. Two seasons ago, a famous player threw a bottle onto it, and Mr. Pratt made him come back and say sorry. To the grass. So, stay behind the white line. Any questions?"]] })),
+  unit(S, "p4", 4, "B1", "mua-sam", questions([
+    ["Ý chính", "What is being advertised?", ["A way to share cars with neighbors", "A new kind of car", "A driving school", "A parking garage"], "“Somebody on your street needs one”: dịch vụ cho hàng xóm mượn xe."],
+    ["Chi tiết", "According to the speaker, what does a car do most of the day?", ["It stands still", "It uses gas", "It makes noise", "It gets dirty"], "“It stands in the street and waits.”"],
+    ["Chi tiết", "What should interested people do first?", ["Take a photo of their car", "Visit an office", "Pay a fee", "Sell their car"], "“Take a photo of your car and tell us when you don't need it.”"],
+  ], { audio: [["M", "What is your car doing right now? Nothing. It stands in the street and waits. It did the same thing yesterday. Meanwhile, somebody on your street needs one for two hours, to pick up a sofa or a grandmother. That's why there's Nextdoor Wheels. You share your car when you don't need it, and you earn money for it. Your neighbors don't have to buy one, and there's more space on your street for everybody. Every trip is insured. It's easy to begin. Take a photo of your car and tell us when you don't need it. We'll do the rest. Nextdoor Wheels. Because it's bored."]] })),
+  unit(S, "p4", 5, "B1", "doi-song", questions([
+    ["Chủ đề", "Who is the news report about?", ["A man who helps children cross the street", "A bus driver who won a prize", "A teacher who is moving away", "A police officer who saved a dog"], "Ông Hugo Lang đứng ở ngã tư trước trường giúp học sinh qua đường."],
+    ["Chi tiết", "How long has Mr. Lang done this?", ["For twenty-six years", "For six years", "For sixty years", "Since last winter"], "“For twenty-six years, he has stood there.”"],
+    ["Chi tiết", "What will happen on Friday?", ["The children will help Mr. Lang across", "The school will close", "A traffic light will be repaired", "Mr. Lang will give a speech"], "“On Friday, they will take him across the street.”"],
+  ], { audio: [["BW", "At ten to eight every morning, Hugo Lang puts on his yellow coat and walks to the corner of Mill Street and School Lane. For twenty-six years, he has stood there with his round red sign, and nobody has ever been hurt. He knows the name of every child, and he knows who hasn't had breakfast. For those, he has apples in his pockets. This Friday will be his last day, because the city has put up a traffic light. “It's a good light,” he says politely. “But it doesn't know their names.” The children have planned something that he doesn't know about yet, so please don't tell him. On Friday, they will take him across the street. All three hundred and twelve of them."]] })),
+  unit(S, "p4", 6, "B1", "cong-viec", questions([
+    ["Người nghe", "Who most likely are the listeners?", ["New airport employees", "Passengers on a flight", "Hotel guests", "Bus passengers"], "“You'll be wearing this blue vest”, “your first week at the airport”: nhân viên mới."],
+    ["Chi tiết", "What does the speaker tell the listeners not to do?", ["Point in a direction", "Carry luggage", "Talk to strangers", "Use a map"], "“So don't point.”"],
+    ["Lý do", "According to the speaker, what happens after the second turn?", ["People forget the directions", "People get tired", "People ask someone else", "People start to run"], "“By the second turn, they've forgotten everything.”"],
+  ], { audio: [["BM", "Welcome to your first week at the airport. You'll be wearing this blue vest, and that means that you'll be asked the same question nine hundred times a day. “Where's my gate?” Now, most people stretch out an arm and say, “Down there, second left, up the stairs, third right.” The passenger smiles and says thank you. By the second turn, they've forgotten everything. They haven't slept, they have two children and a crying suitcase. So don't point. Walk with them, even if it's only for twenty steps, until they can see the sign with their own eyes. It takes one minute. And it's the only thing about this airport that they'll tell their friends."]] })),
+  unit(S, "p4", 7, "B2", "doi-song", questions([
+    ["Chủ đề", "What has the city done?", ["It has put up more benches", "It has built a new road", "It has opened a market", "It has planted trees"], "“There's now a bench every two hundred steps.”"],
+    ["Chi tiết", "Who had the idea?", ["An older resident", "An architect", "A shop owner", "A bus driver"], "Bà Ferreira tám mươi mốt tuổi đứng lên góp ý trong cuộc họp."],
+    ["Chi tiết", "What surprised the speaker?", ["Stores are selling more", "The benches were expensive", "People stay at home", "The benches are empty"], "“The shops on Main Street are selling more than before.”"],
+  ], { audio: [["W", "Two years ago, we held a meeting about the future of our city. There were architects with beautiful drawings of glass and steel. At the end, a lady stood up at the back. Her name is Mrs. Ferreira, and she's eighty-one. “That's all very nice,” she said, “but I haven't been to the market since my hip was operated on. It's nine hundred steps, and there's nowhere to sit down.” It was very quiet in the room. So here we are. There's now a bench every two hundred steps, from the hospital to the river. It was the cheapest thing on our list. And here's what I didn't expect. The shops on Main Street are selling more than before. It turns out that people who can sit down stay longer. Mrs. Ferreira, would you like to try the first one?"]] })),
+  unit(S, "p4", 8, "B2", "du-lich", questions([
+    ["Người nghe", "For whom is the talk most likely intended?", ["People who are afraid of flying", "Future pilots", "Flight attendants", "Travel agents"], "“You're holding on to the seat”: nói với người sợ đi máy bay."],
+    ["Chi tiết", "What does the speaker compare the air to?", ["A road", "A river", "A bridge", "A mountain"], "“The air is a road, and some roads have stones on them.”"],
+    ["Chi tiết", "What does the speaker suggest doing during a flight?", ["Watching a glass of water", "Closing the window", "Reading a book", "Talking to the pilot"], "“Put a glass of water on your table and watch it.”"],
+  ], { audio: [["M", "I flew airplanes for thirty-three years, and I know exactly what you do when it starts to shake. You stop breathing, and you're holding on to the seat, as if that would help. Then you look at the flight attendant's face. Let me tell you what I'm doing at the same moment. I'm drinking my coffee. The air is a road, and some roads have stones on them. That's all it is. Your car shakes, too, and you don't scream. Next time, try something. Put a glass of water on your table and watch it. In your stomach, you're falling three hundred meters. In the glass, the water moves as much as your finger is wide. Believe the glass. It has never been afraid in its life."]] })),
+  unit(S, "p4", 9, "B2", "suc-khoe", questions([
+    ["Người nghe", "Who most likely are the listeners?", ["Members of a team", "Newspaper reporters", "Parents at a school", "Hospital workers"], "“we lost by seven goals”, “We can practice goals”: huấn luyện viên nói với đội mình."],
+    ["Lý do", "Why is the speaker proud?", ["Someone stopped to help an opponent", "The team scored a goal", "Many fans came", "The team trained hard"], "“Lena stopped, with the ball at her feet, and helped her up.”"],
+    ["Hàm ý", "What does the speaker imply about the result?", ["It is not the most important thing", "It was unfair", "It will be changed", "It was better than expected"], "Bà nói mười năm nữa chẳng ai nhớ con số bảy, chỉ nhớ việc Lena làm."],
+  ], { audio: [["BW", "Sit down, all of you. Take your shoes off. Yes, we lost by seven goals. I can count. I'm sure that you'd like me to shout, so that it's over quickly. I'm not going to. In the second half, their goalkeeper fell and couldn't get up. The goal was empty. We hadn't scored in four matches. And Lena stopped, with the ball at her feet, and helped her up. Nobody told her to. In ten years, not one of you will remember the number seven. I promise you that. But that girl is going to remember who helped her up, and so will I. We can practice goals. We'll start on Tuesday. The other thing I couldn't have taught you. Now, who's hungry?"]] })),
+  unit(S, "p4", 10, "B2", "du-lich", questions([
+    ["Vai người nói", "Where does the speaker most likely work?", ["At a bus company", "At a watch factory", "At a travel agency", "At a newspaper"], "“Our buses”, “our drivers”, “the timetable”: hãng xe buýt."],
+    ["Chi tiết", "What did the company change?", ["The times in the timetable", "The color of the buses", "The price of the tickets", "The number of drivers"], "“We didn't change the buses. We changed the timetable.”"],
+    ["Chi tiết", "What was the result?", ["Passengers complained less", "Buses drove faster", "More drivers left", "Tickets became cheaper"], "“The number of complaints fell by half in the first month.”"],
+  ], { audio: [["BM", "For years, our timetable said that the ride from the station to the hospital took nineteen minutes. That was true at four in the morning, with no passengers, and a driver who was in love with speed. In real life, it took twenty-six. So every bus was late, every day. People were angry, and our drivers stopped eating lunch. We hired experts. They suggested faster buses. Then one of our drivers asked a simple question. “Why don't we just write twenty-six?” We didn't change the buses. We changed the timetable. The ride takes exactly as long as it did before. But the number of complaints fell by half in the first month, and our drivers are eating lunch again. People can live with twenty-six minutes. What they can't live with is being lied to."]] })),
+];
