@@ -1,0 +1,255 @@
+import type { Lesson } from "../types.ts";
+import { p1, p2, questions, unit } from "./khuon.ts";
+
+const S = "de-11";
+
+export const de11Nghe: Lesson[] = [
+  unit(S, "p1", 1, "A2", "cong-viec", [
+    p1("nuoi-ong", "W", ["Someone is cutting along a ruler.", "Someone is spreading honey on bread.", "Someone is opening a jar.", "Someone is washing their hands."],
+      "Hai bàn tay cắt tấm sáp ong theo cây thước: “cutting along a ruler”. Không thấy bánh mì hay hũ mật."),
+    p1("cua-go", "BM", ["A piece of wood is being cut by a machine.", "A piece of wood is being painted.", "A tree is being planted in a garden.", "A machine is being loaded onto a truck."],
+      "Tấm gỗ được đẩy qua máy cưa, mùn cưa bay ra: “being cut by a machine”. Không ai sơn gỗ."),
+    p1("dan-cuu", "BW", ["Some sheep are eating grass.", "Some sheep are being washed.", "Some horses are pulling a cart.", "Some animals are crossing a river."],
+      "Đàn cừu đang gặm cỏ: “eating grass”. Trong ảnh không có ngựa hay sông."),
+    p1("nha-kinh", "M", ["Plants are growing inside a glass building.", "Vegetables are being washed in a sink.", "Leaves are being swept into a corner.", "Flowers are being sold at a market."],
+      "Cây xanh trong nhà kính có nắng: “inside a glass building”. Không thấy ai bán hay quét gì."),
+    p1("xuong-moc", "W", ["Many tools are hanging on a wall.", "Some tools are being packed into a box.", "Some pictures are being hung in a museum.", "A wall is being painted white."],
+      "Tường gỗ treo kín dụng cụ: “hanging on a wall”. Không ai đang xếp đồ hay sơn tường."),
+    p1("cau-hoang-hon", "BM", ["Lights are shining on the water near a bridge.", "A boat is being tied to a bridge.", "People are swimming under a bridge.", "A bridge is being painted."],
+      "Đèn trên cầu soi bóng xuống nước lúc hoàng hôn: “shining on the water”. Không thấy thuyền hay người bơi."),
+  ]),
+
+  unit(S, "p2", 1, "A2", "cong-viec", [
+    p2("câu hỏi What", ["W", "What do you grow on your farm?"], "BM", ["Mostly potatoes.", "Since last spring.", "It isn't far."],
+      "“What” hỏi trồng gì: chủ yếu là khoai tây. “Far” gần âm với “farm”."),
+    p2("câu hỏi Where", ["M", "Where's the light switch?"], "BW", ["Behind the door.", "It's quite heavy.", "At eight o'clock."],
+      "“Where” hỏi công tắc ở đâu: sau cánh cửa. “Heavy” là nặng, ngược với nghĩa khác của “light”."),
+    p2("câu hỏi Who", ["BW", "Who drew this house?"], "M", ["My little brother.", "With a pencil.", "It has two floors."],
+      "“Who” hỏi người vẽ: em trai tôi. “With a pencil” trả lời cho “How”."),
+    p2("câu hỏi When", ["BM", "When will the apples be ready?"], "W", ["At the end of August.", "On the big tree.", "Yes, I've read it."],
+      "“When” hỏi lúc nào: cuối tháng Tám. “Read” đọc giống “red” và gần âm với “ready”."),
+    p2("câu hỏi How much", ["W", "How much power does this lamp use?"], "M", ["Less than the old one.", "It's on my desk.", "About an hour ago."],
+      "Hỏi tốn bao nhiêu điện: ít hơn cái cũ."),
+    p2("câu hỏi có không", ["M", "Are these eggs fresh?"], "BW", ["They're from this morning.", "My legs hurt.", "I'll be back soon."],
+      "Trứng mới sáng nay nên còn tươi. “Legs” gần âm với “eggs”."),
+    p2("câu hỏi Which", ["BW", "Which chair is more comfortable?"], "BM", ["The one with the high back.", "Put it over there.", "I'll be back at five."],
+      "“Which chair” hỏi cái ghế nào: cái có lưng cao. Trong “I'll be back”, “back” là quay lại."),
+    p2("câu hỏi Why", ["M", "Why did you paint your door yellow?"], "W", ["So that people can find us.", "Two days ago.", "It's made of wood."],
+      "“Why” hỏi lý do: để người ta dễ tìm. “Two days ago” trả lời cho “When”."),
+    p2("câu xin phép", ["BM", "Can I open the window?"], "BW", ["Yes, it's warm in here.", "It opens at nine.", "On the second floor."],
+      "Xin mở cửa sổ và được đồng ý vì trong phòng nóng. “It opens at nine” nói về giờ mở cửa của tiệm."),
+  ]),
+  unit(S, "p2", 2, "B1", "cong-viec", [
+    p2("câu kể", ["BM", "The cows got out again last night."], "W", ["I'll have a look at the fence.", "I went out for dinner.", "Then let's meet on Thursday."],
+      "Bò lại sổng ra nên phải xem lại hàng rào. Trong “went out for dinner”, “went out” là đi ăn ngoài."),
+    p2("câu hỏi đuôi", ["W", "This building used to be a factory, didn't it?"], "M", ["Yes, they made buttons here.", "I'm not used to it.", "It's a well-known fact."],
+      "Đúng, ngày xưa ở đây làm nút áo. Trong “I'm not used to it”, “used to” là quen với."),
+    p2("câu hỏi lựa chọn", ["BW", "Should we use wood or metal for the table?"], "BM", ["Wood feels warmer.", "Yes, we should.", "I've met all of them."],
+      "Chọn gỗ vì sờ ấm hơn. “Met all” nghe gần giống “metal”."),
+    p2("câu hỏi phủ định", ["M", "Isn't it too early to plant the beans?"], "W", ["Yes, the nights are still cold.", "The plant closes at six.", "I've already been there."],
+      "Đồng ý là còn sớm vì đêm vẫn lạnh. Trong “the plant closes”, “plant” là nhà máy; “been” gần âm với “beans”."),
+    p2("lời gợi ý", ["W", "Why don't we put the stairs outside?"], "BM", ["Then the kitchen could be bigger.", "Because it was raining.", "Please don't stare at me."],
+      "Người nam thấy ý đó hay: bếp sẽ rộng hơn. “Stare” gần âm với “stairs”."),
+    p2("câu hỏi How", ["BM", "How was the harvest this year?"], "BW", ["Better than we'd feared.", "With a big machine.", "For about three weeks."],
+      "Hỏi mùa vụ ra sao: đỡ hơn điều họ lo. “With a big machine” trả lời cho cách làm."),
+    p2("lời nhờ", ["BW", "Would you turn off the lights when you leave?"], "M", ["I always do.", "Turn left at the corner.", "The leaves are falling."],
+      "Nhờ tắt đèn, người nam nói lúc nào mình cũng tắt. “Leaves” ở đây là lá cây."),
+    p2("câu hỏi có không", ["M", "Has the designer sent the drawings yet?"], "W", ["She's asked for one more day.", "In the second drawer.", "Ninety-nine cents."],
+      "Chưa gửi, cô ấy xin thêm một ngày. “Drawer” và “cents” chỉ gần âm."),
+    p2("câu hỏi Whose", ["W", "Whose tractor is that in our field?"], "BM", ["It must be the new neighbor's.", "I feel much better.", "The actor was wonderful."],
+      "“Whose” hỏi của ai: chắc của hàng xóm mới. “Feel” và “actor” gần âm với “field” và “tractor”."),
+  ]),
+  unit(S, "p2", 3, "B2", "cong-viec", [
+    p2("câu kể", ["BW", "The wind turbines haven't moved all day."], "M", ["That's what the battery is for.", "We moved here last May.", "It's your turn now."],
+      "Không có gió thì dùng điện trữ trong pin. Trong “we moved here”, “moved” là dọn nhà."),
+    p2("câu hỏi có không", ["M", "Do you really want a bathroom without a door?"], "BW", ["It looked better on paper.", "I took a bath this morning.", "Somebody's at the door."],
+      "Người nữ thừa nhận trên bản vẽ thì đẹp, tức là đang nghĩ lại."),
+    p2("câu hỏi đuôi", ["W", "The plans can still be changed, can't they?"], "BM", ["Until the concrete is poured.", "I don't have any change.", "The plane was on time."],
+      "Đổi được cho tới khi đổ bê tông. Trong “I don't have any change”, “change” là tiền lẻ."),
+    p2("câu hỏi How come", ["BM", "How come our electricity bill is so low?"], "W", ["We had a very sunny summer.", "Bill is on vacation.", "Could you speak more slowly?"],
+      "Nắng nhiều nên mái nhà tự làm ra điện. “Bill” ở câu kia là tên người."),
+    p2("trả lời gián tiếp", ["BW", "Any idea what's been eating our cabbage?"], "M", ["I saw a rabbit there this morning.", "That's a great idea.", "I've been eating too much."],
+      "Người nam không nói thẳng, chỉ kể thấy một con thỏ ở đó."),
+    p2("câu hỏi Who", ["M", "Who would live in a house with round walls?"], "W", ["Somebody without bookshelves.", "It's just around the corner.", "It's open all year round."],
+      "Nói đùa: tường tròn thì không kê kệ sách được. “Around” và “all year round” chỉ lặp âm."),
+    p2("lời gợi ý", ["W", "Shouldn't we ask the farmer before we camp here?"], "BM", ["That's her on the tractor, I think.", "My camera is broken.", "We've asked for the bill."],
+      "Người nam chỉ ra bà chủ đang ở kia, tức là hỏi được ngay. “Camera” gần âm với “camp”."),
+  ]),
+
+  unit(S, "p3", 1, "A2", "mua-sam", questions([
+    ["Nơi nói chuyện", "Where most likely are the speakers?", ["At a farm shop", "At a flower shop", "In a restaurant kitchen", "In a school"], "“We picked the last ones on Sunday”: tiệm bán đồ ngay ở nông trại."],
+    ["Vấn đề", "What is the problem?", ["There are no more strawberries", "The plums are too expensive", "The shop is closing", "The basket is broken"], "“The strawberries are finished.”"],
+    ["Việc sắp làm", "What will the woman most likely do next?", ["Pick some fruit herself", "Go to the supermarket", "Come back on Sunday", "Bake a cake"], "“Take a basket and pick them yourself”, và người nữ đồng ý."],
+  ], { audio: [
+    ["W", "Good morning. Two kilos of strawberries, please."], ["BM", "I'm sorry, the strawberries are finished. We picked the last ones on Sunday."],
+    ["W", "Oh, no. I wanted to make a cake for my son."], ["BM", "How about plums? They're very sweet this year. Take a basket and pick them yourself. Then they're half price."],
+    ["W", "May I? I've never done that before."], ["BM", "It's easy. The best ones are at the top. The ladder is next to the tree."],
+  ] })),
+  unit(S, "p3", 2, "A2", "doi-song", questions([
+    ["Vấn đề", "What is the problem?", ["There is no electricity", "There is no water", "The elevator is too full", "A window is broken"], "“Are your lights off, too?”: cả con phố mất điện."],
+    ["Chi tiết", "What is the man worried about?", ["His ice cream", "His computer", "His cat", "His plants"], "“I have three boxes of ice cream in there.”"],
+    ["Chi tiết", "What does the woman have?", ["Candles", "A lamp", "A radio", "A phone"], "“I have candles.”"],
+  ], { audio: [
+    ["M", "Hi. Sorry to ring so late. Are your lights off, too?"], ["BW", "Yes, everything is dark. I think that it's the whole street."],
+    ["M", "I hope that it won't take long. My fridge isn't working, and I have three boxes of ice cream in there."], ["BW", "Three boxes? What kind?"],
+    ["M", "Lemon, chocolate, and coffee."], ["BW", "Bring them here. I have candles, and I have a lot of spoons. Let's ask the people on the third floor, too."],
+  ] })),
+  unit(S, "p3", 3, "B1", "cong-viec", questions([
+    ["Vai người nói", "Who most likely is the woman?", ["An architect", "A doctor", "A tailor", "A real estate agent"], "Bà ghi yêu cầu để vẽ nhà mới: kiến trúc sư."],
+    ["Vấn đề", "What problem does the man have in his old house?", ["The doors are too low", "The rooms are too dark", "The stairs are too steep", "The kitchen is too small"], "“I hit my head on every door.”"],
+    ["Chi tiết", "What does the woman ask the man to do?", ["Lie down on the floor", "Sign a contract", "Send some photos", "Choose a color"], "“Would you lie down on the floor for a second?”: để đo cho đúng."],
+  ], { audio: [
+    ["BW", "So, Mr. Tanner, tell me about your dream house."], ["BM", "It's very simple. I want to walk from the bedroom to the kitchen without getting hurt. I'm two meters and six. In my old house, I hit my head on every door."],
+    ["BW", "Every door? For how long?"], ["BM", "Eleven years. My wife's one meter fifty-eight. She never understood why I was in such a bad mood in the morning."],
+    ["BW", "Then we'll make the doors higher, and we'll have two sinks at two different heights. What about the shower?"], ["BM", "I've never washed my hair standing up."],
+    ["BW", "You will. Would you lie down on the floor for a second? I'd like to get the bathtub right."],
+  ] })),
+  unit(S, "p3", 4, "B1", "cong-viec", questions([
+    ["Vấn đề", "Why does the supermarket not want the carrots?", ["They do not look good", "They are too expensive", "They arrived too late", "They are not fresh"], "“They have two legs. Some of them have three.”: cà rốt mọc không thẳng."],
+    ["Chi tiết", "How many carrots does the man have to sell?", ["Four tons", "Two tons", "Three tons", "Forty tons"], "“I have four tons of them in my barn.”"],
+    ["Chi tiết", "Who might buy the carrots?", ["A school kitchen", "A horse farm", "A soup factory", "Another supermarket"], "“My sister cooks for six hundred children.”"],
+  ], { audio: [
+    ["M", "The supermarket sent my carrots back. All of them. They say that customers want straight ones."], ["W", "What's wrong with yours?"],
+    ["M", "They have two legs. Some of them have three. They taste the same as the others, but I have four tons of them in my barn."], ["W", "Look at this one! It's dancing."],
+    ["M", "It isn't funny, Ines."], ["W", "It is, though. My sister cooks for six hundred children. They won't eat vegetables. But I bet that they'd eat a dancer. Give me a bag, and I'll drive to her school right now."],
+    ["M", "Take two bags. The ones with three legs are on the left."],
+  ] })),
+  unit(S, "p3", 5, "B1", "cong-viec", questions([
+    ["Nơi nói chuyện", "Where does the conversation take place?", ["At a hotel", "At a hospital", "At a school", "At an airport"], "“My guests”, “breakfast”: khách sạn."],
+    ["Lý do", "What is the man worried about?", ["Bees might hurt people", "The roof might break", "The honey might be too sweet", "The work might be loud"], "“What if somebody gets stung?”"],
+    ["Chi tiết", "What does the woman offer the man?", ["Honey for breakfast", "A free room", "A part-time job", "Fresh flowers"], "“You'll have your own honey on the breakfast table.”"],
+  ], { audio: [
+    ["BW", "Your roof is perfect, Mr. Adler. It's quiet, it's sunny, and there's a park on both sides. I'd like to put six beehives up there."], ["BM", "That's three hundred thousand bees above my guests. What if somebody gets stung?"],
+    ["BW", "They won't even notice. The bees fly straight to the park, and they're home before dark. They're the best guests that you'll ever have."], ["BM", "And what do I get for it?"],
+    ["BW", "You'll have your own honey on the breakfast table. From the tenth floor. No other hotel in town can say that."], ["BM", "My grandfather kept bees. Would I be allowed to go up there with you?"],
+    ["BW", "I've already brought a second hat."],
+  ] })),
+  unit(S, "p3", 6, "B1", "cong-viec", questions([
+    ["Chủ đề", "What are the speakers discussing?", ["A chair", "A painting", "A museum ticket", "A dress"], "“You can't sit on it”: nói về một cái ghế."],
+    ["Vấn đề", "What does the woman say about the product?", ["It is uncomfortable", "It is ugly", "It is too heavy", "It is too cheap"], "“After five minutes, I couldn't feel my legs.”"],
+    ["Hàm ý", "Why does the woman say, “My mother is seventy-six”?", ["To say who will use the product", "To invite the man to a party", "To explain why she is late", "To describe an old photo"], "Người ngồi ghế là người như mẹ bà, nên ghế phải dễ ngồi."],
+  ], { audio: [
+    ["M", "What do you mean, you don't like it? It's been in two museums!"], ["W", "It's beautiful. I could look at it all day. But you can't sit on it. After five minutes, I couldn't feel my legs."],
+    ["M", "You have to sit up straight. It's good for you."], ["W", "My mother is seventy-six. She wants to drink her coffee and read the paper. She doesn't want to be improved by a chair."],
+    ["M", "So what do I do? Put a cushion on it?"], ["W", "Come to my place on Sunday. Bring the chair, and watch what she does with it. If she falls asleep on it, we'll sell ten thousand."],
+  ] })),
+  unit(S, "p3", 7, "B1", "doi-song", questions([
+    ["Vai người nói", "What is the man's job?", ["He helps people save energy", "He delivers letters", "He sells houses", "He repairs phones"], "Ông tới nhà tìm chỗ bị mất hơi ấm để bà đỡ tốn tiền sưởi."],
+    ["Vấn đề", "What does the man find?", ["Cold air is coming in through a hole", "The heating is broken", "A window is open", "The walls are wet"], "“The wind is coming in through the hole for your letters.”"],
+    ["Chi tiết", "How much will the solution cost?", ["Nine dollars", "Ninety dollars", "Nine hundred dollars", "Nothing"], "“A little brush for nine dollars.”"],
+  ], { audio: [
+    ["W", "I've bought new windows. I've bought a new heater. And I still wear a hat when I watch television."], ["M", "Let's walk around with this candle. If the flame moves, we've found something. The windows are fine. The kitchen's fine."],
+    ["W", "It moved! Just now, in the hall."], ["M", "There you are. The wind is coming in through the hole for your letters. It's been blowing straight at your sofa for years."],
+    ["W", "Do I need a new door? I can't spend another nine hundred dollars."], ["M", "You need a little brush for nine dollars. The mail goes through, and the wind stays outside. I have one in the car."],
+    ["W", "And I thought that I was getting old."],
+  ] })),
+  unit(S, "p3", 8, "B1", "du-lich", questions([
+    ["Lý do gọi", "Why is the woman calling?", ["To plan a class trip", "To buy some hay", "To apply for a job", "To sell a horse"], "“I'd like to bring my class to your farm for three days.”"],
+    ["Chi tiết", "Where will the children sleep?", ["In a barn", "In tents", "In a hotel", "On a bus"], "“They sleep in the barn, on the hay.”"],
+    ["Chi tiết", "What does the man say about phones?", ["They do not work there", "They are forbidden", "They can be borrowed", "They wake up the animals"], "“There's no signal in the valley.”"],
+  ], { audio: [
+    ["BM", "Lindgren Farm."], ["BW", "Hello, this is Alma Reyes, from Hillside School. I'd like to bring my class to your farm for three days in May. There are twenty-two of them, and they're eleven years old."],
+    ["BM", "They're welcome. They sleep in the barn, on the hay. We get up at six, because the cows do."], ["BW", "At six? That'll be a surprise. What about their phones? Some of them can't live without one."],
+    ["BM", "There's no signal in the valley. For the first hour, they walk around with their arms in the air. After that, somebody finds the baby goats, and we never hear another word about it."], ["BW", "Could we stay for a week?"],
+  ] })),
+  unit(S, "p3", 9, "B2", "cong-viec", questions([
+    ["Ý chính", "What are the speakers discussing?", ["Whether to build a wind turbine", "How to repair a church", "Where to plant trees", "How to choose a mayor"], "“If we put it on the hill”: bàn chuyện dựng tua-bin gió."],
+    ["Lý do", "What is the second man worried about?", ["The view from his house", "The price of electricity", "The noise at night", "The safety of birds"], "“I'll see it from my kitchen for the rest of my life.”"],
+    ["Chi tiết", "What does the woman suggest?", ["Visiting another village", "Asking an architect", "Waiting for a year", "Choosing a smaller machine"], "“Let's take a bus to Oberau on Saturday.”"],
+  ], { audio: [
+    ["M", "If we put it on the hill, it'll make enough electricity for the whole village, and there'll be money left for the school. I don't see what's wrong with that."], ["BM", "You don't see it, because you live on the other side. I'll see it from my kitchen for the rest of my life."],
+    ["M", "It's a wheel, Georg. It turns."], ["BM", "I've looked at that hill every morning for fifty years. It doesn't have to turn."],
+    ["W", "Listen, neither of you has ever stood next to one. Oberau has had one since 2015. Let's take a bus to Oberau on Saturday. We'll talk to the person who lives closest to it, not to the mayor."], ["M", "And if that person hates it?"],
+    ["W", "Then we'll know. And if they don't, Georg gets the first cup of coffee that's made with it."], ["BM", "I drink tea. But I'll come."],
+  ] })),
+  unit(S, "p3", 10, "B2", "cong-viec", questions([
+    ["Vấn đề", "What is the problem with the building?", ["Birds fly into the glass", "It is too hot inside", "The glass is dirty", "Visitors cannot find the door"], "“We've found eleven birds in front of it this month.”"],
+    ["Lý do", "Why does the man not like the woman's first idea?", ["It would hide the view", "It would be too expensive", "It would take too long", "It would scare the readers"], "“People come here for the view. I won't hang curtains in front of it.”"],
+    ["Chi tiết", "Who will help solve the problem?", ["Children", "Scientists", "Window cleaners", "Artists from a museum"], "“We'll ask the children who come here on Wednesdays.”"],
+  ], { audio: [
+    ["W", "Your glass wall is the most beautiful thing in this town, Mr. Salo. But we've found eleven birds in front of it this month. They think that it's the sky."], ["M", "That's terrible. Nobody told me."],
+    ["W", "Could we put up some curtains? Dark ones?"], ["M", "Curtains? People come here for the view. I won't hang curtains in front of it. Birds need to see something, that's all. Dots or lines, about as far apart as my hand is wide."],
+    ["W", "They don't have to be dots, do they? They could be anything. Letters. Fish."], ["M", "As long as there are enough of them. Why?"],
+    ["W", "Because it's a library. We'll ask the children who come here on Wednesdays. Everybody gets a pen and one square meter."], ["M", "I've won nine prizes for that wall. I think that this is going to be the tenth."],
+  ] })),
+  unit(S, "p3", 11, "B2", "cong-viec", questions([
+    ["Vấn đề", "Why does the woman want to take down the barn?", ["Rain comes in", "She needs the wood", "It is too small", "A road will be built there"], "“It rains on my tractor.”"],
+    ["Chi tiết", "What does the man find?", ["A date in the wood", "Some old tools", "A letter", "A nest"], "“Somebody cut a date into it. 1742.”"],
+    ["Chi tiết", "What does the man suggest the barn could be used for?", ["Music", "Horses", "A shop", "Apartments"], "Ông vỗ tay nghe tiếng vang rồi nói “You could have concerts in here.”"],
+  ], { audio: [
+    ["BW", "So, how much do you want for taking it down? The roof's gone, and it rains on my tractor. I just want a simple metal hall."], ["BM", "Hold the lamp a bit higher, would you? Here, on this beam. Somebody cut a date into it. 1742."],
+    ["BW", "I've lived here all my life, and I've never seen that."], ["BM", "There isn't a single nail in this frame. It's held together by wooden pins, and it's as straight as on the first day. I couldn't build this. I don't know anyone who could."],
+    ["BW", "It's still a barn. What am I supposed to do with it?"], ["BM", "Clap your hands. Go on. Did you hear that? You could have concerts in here. I'll do the roof for the price of your metal hall, and you'll put my name on the first poster."],
+  ] })),
+  unit(S, "p3", 12, "B2", "suc-khoe", questions([
+    ["Chủ đề", "What are the speakers discussing?", ["A medicine bottle", "A pair of gloves", "A kitchen machine", "A child's toy"], "Bàn về cái nắp lọ thuốc: “It has to be safe for children.”"],
+    ["Vấn đề", "What did the test show?", ["Older people could not open the product", "Children did not like the color", "The product was too expensive", "The text was too long"], "“Out of twenty people over seventy, three got it open.”"],
+    ["Chi tiết", "What does the man do with the gloves?", ["He wears them to feel like an older person", "He gives them to his grandfather", "He washes the product with them", "He sells them"], "“Now I have my grandfather's hands.”: đeo găng dày để tay vụng như tay người già."],
+  ], { audio: [
+    ["M", "It has to be safe for children. That's the law. Push down, turn, and lift. What's so difficult about that?"], ["BW", "Out of twenty people over seventy, three got it open. One lady used a hammer."],
+    ["M", "A hammer? For her heart pills?"], ["BW", "She said that it was quicker than calling her son. Here, put these on. They're gardening gloves. And now try it."],
+    ["M", "Now I have my grandfather's hands. It keeps slipping. This is awful."], ["BW", "That's what they do every morning, before they've had their coffee."],
+    ["M", "What if it isn't about strength? A child can't read. A child doesn't know where the two arrows have to meet."], ["BW", "Then make the arrows big, and make the cap light. And keep the gloves on while you're drawing."],
+  ] })),
+  unit(S, "p3", 13, "B2", "cong-nghe", questions([
+    ["Vai người nói", "Who most likely is the woman?", ["A sheep farmer", "A pilot", "An animal doctor", "A teacher"], "“Three hundred sheep on that mountain” là đàn cừu của bà."],
+    ["Chi tiết", "What does the man want the woman to use?", ["A flying camera", "A new dog", "A faster car", "A phone with a map"], "“This drone sees every sheep on the mountain in four minutes.”"],
+    ["Chi tiết", "What happened to the machine?", ["The dog caught it", "It fell into a lake", "The battery was empty", "The sheep broke it"], "“Bella has it in her mouth.”"],
+  ], { audio: [
+    ["BM", "Grandma, you're seventy-three. You walk up there every morning to count three hundred sheep on that mountain. This drone sees every sheep on the mountain in four minutes."], ["W", "And what does Bella do while you're playing with it?"],
+    ["BM", "She can rest. She's an old dog. Watch. I'll send it up. See the picture? There they are, all of them, as white as snow."], ["W", "One of them isn't walking right. The third one from the left."],
+    ["BM", "You can see that from up there?"], ["W", "I've looked at sheep since before your father was born. It's quite useful, your toy. I'll give you that. Where is it now?"],
+    ["BM", "It's coming back. It's landing behind the... Oh, no. Bella has it in her mouth."], ["W", "Good girl. She's bringing it home. That's her job."],
+  ] })),
+
+  unit(S, "p4", 1, "A2", "mua-sam", questions([
+    ["Người nghe", "Who is the speaker talking to?", ["Visitors who want to pick fruit", "Workers at a supermarket", "Students in a cooking class", "Drivers of trucks"], "“Take a basket at the gate and pick as many cherries as you like.”"],
+    ["Chi tiết", "What do people NOT have to pay for?", ["The cherries that they eat there", "The baskets", "The parking", "The drinks"], "“The ones in your stomach are free.”"],
+    ["Chi tiết", "What does the speaker ask people to do?", ["Close the gate", "Bring a ladder", "Wash the fruit", "Pay with a card"], "“Please close the gate behind you, because of the goat.”"],
+  ], { audio: [["BW", "Good morning, and welcome to our cherry garden. Take a basket at the gate and pick as many cherries as you like. When you've finished, come back to me, and I'll weigh your basket. You only pay for what's in it. The ones in your stomach are free. But be careful! Last year, a man ate two kilos, and he had to lie down in our kitchen. The best trees are at the back, near the river. And please close the gate behind you, because of the goat. She likes cherries, too, and she never pays."]] })),
+  unit(S, "p4", 2, "A2", "mua-sam", questions([
+    ["Mục đích gọi", "Why is the speaker calling?", ["A table is ready", "A room is too small", "A window is broken", "A bill was not paid"], "“Your table is ready.”"],
+    ["Vấn đề", "What is the problem?", ["The table does not fit through the door", "The wood is too dark", "The table is too short", "The truck is too small"], "“It's two centimeters too wide for my door.”"],
+    ["Chi tiết", "What is the speaker going to do tomorrow?", ["Take out a window", "Build a new door", "Buy more wood", "Visit a customer"], "“Tomorrow morning, I'm going to take out a window.”"],
+  ], { audio: [["M", "Hello, Mrs. Santos, this is Karl from the wood shop. Your table is ready. It's beautiful, and ten people can sit at it. There's just one small problem. It's two centimeters too wide for my door. I've been making tables for thirty years, and this has never happened to me before. So, tomorrow morning, I'm going to take out a window. My wife thinks that it's very funny. You'll have your table by lunchtime. And please, could you measure your own door today?"]] })),
+  unit(S, "p4", 3, "B1", "du-lich", questions([
+    ["Nơi nói chuyện", "Where does the tour take place?", ["In the house of an architect", "In a furniture store", "In a school", "In a hotel"], "“designed skyscrapers for other people, and this is what he built for himself”: nhà của kiến trúc sư."],
+    ["Chi tiết", "What does the speaker say about the house?", ["It is very small", "It is very tall", "It is very old", "It is very dark"], "“Thirty-five square meters.”"],
+    ["Chi tiết", "What do the visitors have to find?", ["The kitchen", "The exit", "The garden", "The bathroom"], "“Somewhere in this room, there's a kitchen.”"],
+  ], { audio: [["W", "Come in, come in, and please leave your bags outside. You'll see why. Arne Holt designed skyscrapers for other people, and this is what he built for himself. Thirty-five square meters. He lived here with his wife and two children, and they say that they never felt crowded. Every wall is also something else. This one is a bed. That one is a bookshelf, and if you pull it, it's a ladder. Now, I have a job for you. Somewhere in this room, there's a kitchen, with a stove, a sink, and room for eight plates. The last group needed eleven minutes. A six-year-old found it. You may touch everything. Go!"]] })),
+  unit(S, "p4", 4, "B1", "mua-sam", questions([
+    ["Ý chính", "What kind of company is the advertisement for?", ["An electricity company", "A clothing store", "A bakery", "A travel agency"], "“We sell electricity.”"],
+    ["Chi tiết", "What is unusual about the company?", ["It wants customers to buy less", "It is open at night", "It has no employees", "It only sells online"], "“We'd like you to buy less of it.”"],
+    ["Chi tiết", "What can customers get for free?", ["A visit from an expert", "A new fridge", "A washing machine", "A month of electricity"], "“One of our experts will come to your home for free.”"],
+  ], { audio: [["BM", "We sell electricity. And we'd like you to buy less of it. Does that sound strange? Our bank thinks so, too. But Green Hill Power belongs to its customers, all nineteen thousand of them, so we don't have to make anybody rich. If you use less, we don't need to build another power station, and that's cheaper for everyone. So, here's our offer. One of our experts will come to your home for free. She'll look at your fridge, your lamps, and that old machine in the basement that you've forgotten about. She won't sell you anything. She'll only ask, “Do you still need this?” Green Hill Power. Please use us less."]] })),
+  unit(S, "p4", 5, "B1", "doi-song", questions([
+    ["Chủ đề", "What is the news report about?", ["A new way to heat a swimming pool", "A bakery that is closing", "A swimming competition", "A fire in a village"], "Hơi nóng từ lò bánh mì được dẫn sang sưởi ấm hồ bơi."],
+    ["Chi tiết", "Where does the heat come from?", ["From a bakery", "From the sun", "From a factory", "From a river"], "“Next door, the ovens of the Moretti bakery are hot from two in the morning.”"],
+    ["Chi tiết", "What do some swimmers complain about?", ["They get hungry", "The water is too cold", "The pool is too crowded", "The tickets are expensive"], "“The whole pool smells of fresh rolls.”: bơi mà đói bụng."],
+  ], { audio: [["BW", "The village of Santa Lucia had a problem. Its swimming pool was going to close, because nobody could pay for the heating. Next door, the ovens of the Moretti bakery are hot from two in the morning. For sixty years, all that heat went up the chimney and into the sky. “We were warming the birds,” says baker Gina Moretti. Now there's a pipe. It's only fourteen meters long, and it brings the heat under the wall and into the water. The pool has been open since October, and the water is warmer than before. There's just one complaint. The whole pool smells of fresh rolls. After ten minutes, says one swimmer, you can think of nothing else. Mrs. Moretti opens at seven."]] })),
+  unit(S, "p4", 6, "B1", "cong-viec", questions([
+    ["Người nghe", "Who most likely are the listeners?", ["People who are starting a job", "People who are shopping", "Children on a school trip", "Visitors from a city council"], "“This is your first morning”: người mới vào làm, đang được chỉ cách hái táo."],
+    ["Chi tiết", "How should the apples be picked?", ["By lifting and turning them", "By pulling them hard", "By shaking the tree", "By cutting the branch"], "“Lift it a little and turn it.”"],
+    ["Lý do", "Why should people take off their rings?", ["Rings can damage the fruit", "Rings can get lost", "The work is dirty", "The machines are dangerous"], "“One scratch, and the apple goes bad by Christmas.”"],
+  ], { audio: [["M", "Good morning, everyone. This is your first morning, so I'll show you how to talk to an apple. You don't pull it. If you pull, the branch comes with it, and that branch was going to give us apples next year. Put your hand under it, like this. Lift it a little and turn it. If it's ready, it'll come to you. If it doesn't, say thank you and leave it alone until Thursday. Please take off your rings. One scratch, and the apple goes bad by Christmas. And don't throw them into the box. Lay them down as if they were eggs. You can eat as many as you want. By Wednesday, you won't want any."]] })),
+  unit(S, "p4", 7, "B2", "cong-viec", questions([
+    ["Chủ đề", "What is the speaker mainly talking about?", ["How a spoon was designed", "How to eat soup politely", "How a hospital was built", "How to cook for many people"], "Cả bài kể chuyện thiết kế một cái muỗng cho người run tay."],
+    ["Chi tiết", "Where did the speaker get the idea?", ["In a hospital", "In a restaurant", "At a museum", "At her grandmother's house"], "“I was visiting a friend in the hospital.”"],
+    ["Chi tiết", "What is special about the product?", ["It stays level when a hand shakes", "It is very light", "It is made of wood", "It can be folded"], "“When the hand shakes, the spoon doesn't.”"],
+  ], { audio: [["W", "People laugh when I tell them that I spent two years on a spoon. Everything about spoons was decided a long time ago, wasn't it? I thought so, too. Then I was visiting a friend in the hospital, and there was a man in the next bed. His hands were shaking. He'd been a watchmaker. They brought him soup, and he looked at it for a while, and then he said that he wasn't hungry. He was hungry. He just didn't want us to watch. I went home and drew my first spoon that night. It was no good. Neither were the next sixty. The one that you're holding has a small weight inside the handle. When the hand shakes, the spoon doesn't. I took it to him in March. He asked for more soup. That's the only prize that I keep on my desk. The empty bowl."]] })),
+  unit(S, "p4", 8, "B2", "cong-viec", questions([
+    ["Vai người nói", "Who most likely is the speaker?", ["A farmer", "A doctor", "A cook", "A gardener in a city park"], "“My father plowed this field every fall, and so did I.”: người làm ruộng."],
+    ["Chi tiết", "What did the speaker stop doing?", ["Turning over the soil", "Selling vegetables", "Keeping animals", "Using water"], "“So I stopped plowing.”"],
+    ["Hàm ý", "What does the speaker mean when he says, “My neighbor stopped saying hello”?", ["The neighbor did not approve", "The neighbor moved away", "The neighbor was too busy", "The neighbor was ill"], "Ruộng trông bừa bộn, hàng xóm chê ông làm biếng nên không chào nữa."],
+  ], { audio: [["BM", "Would you all take a handful of this? Go on, it won't bite. Smell it. That's the smell of work, and I don't mean mine. There are more living things in your hand right now than there are people in this country. My father plowed this field every fall, and so did I. It looked wonderful, like a clean kitchen. And every year, it needed more fertilizer. Then an old man from the university asked me a question. “If somebody turned your house upside down once a year, would you feel at home?” So I stopped plowing. In the first two years, it looked terrible. My neighbor stopped saying hello. In the third year, it didn't rain for nine weeks. His field was gray. Mine was green. He came over that evening, and he brought a spade."]] })),
+  unit(S, "p4", 9, "B2", "cong-viec", questions([
+    ["Dịp nói", "What is the occasion?", ["The opening of a building", "A wedding", "A retirement party", "A job interview"], "“Before we cut the ribbon”: lễ khánh thành tòa nhà."],
+    ["Chi tiết", "What is Mr. Duarte's job?", ["He cleans windows", "He designs buildings", "He writes for a newspaper", "He sells glass"], "“Mr. Duarte has cleaned windows for twenty-six years.”"],
+    ["Chi tiết", "What did Mr. Duarte notice?", ["Some windows could not be reached", "The building was too tall", "The glass was the wrong color", "A door was missing"], "“How do I get to this one?” ông hỏi, và không ai trả lời được."],
+  ], { audio: [["BW", "Before we cut the ribbon, I'd like to thank somebody who isn't on your program. When the drawings were finished, we showed them to everyone. To the mayor, to the bank, to three professors. They all said, “How elegant!” Then my assistant said that we should ask the person who'd have to live with it. Mr. Duarte has cleaned windows for twenty-six years. He looked at our beautiful drawing for a long time. Then he put his finger on it. “How do I get to this one?” he said. “And this one? And these forty?” Nobody spoke. We'd designed a building that could never be cleaned. We changed two hundred windows, and it took us five months. If you can see the river today, ladies and gentlemen, it's because of him. Mr. Duarte, would you please hold the scissors?"]] })),
+  unit(S, "p4", 10, "B2", "doi-song", questions([
+    ["Chủ đề", "What is the talk mainly about?", ["Why some families used less power", "How to repair a meter", "Why a street was renamed", "How to decorate a kitchen"], "Hai dãy nhà giống nhau, một dãy tốn ít điện hơn và diễn giả đi tìm lý do."],
+    ["Chi tiết", "What was different about the houses on the left side?", ["The meter was in the hall", "They were newer", "They had smaller kitchens", "They had more windows"], "“On the left side, he'd put the meter in the hall”."],
+    ["Suy luận", "What does the speaker suggest?", ["People change when they can see what they use", "People should move to smaller houses", "Electricity should cost more", "Children should turn off the lights"], "“You can't save what you can't see.”"],
+  ], { audio: [["M", "There's a street in my town with forty houses. They were all built in the same year, by the same company, with the same walls and the same heating. And yet the twenty houses on the left side use a third less electricity than the ones on the right. We tested everything. We counted lamps. We even counted children. In the end, it was the electrician who'd worked there in 1974 who told us. He'd run out of cable. On the right side, the meter is in the basement, where it belongs. On the left side, he'd put the meter in the hall, next to the coats. That's all. They walk past that little wheel ten times a day, and when it's turning fast, somebody says, “What's on?” You can't save what you can't see. So, before you buy anything clever, find your meter. Say hello to it."]] })),
+];
