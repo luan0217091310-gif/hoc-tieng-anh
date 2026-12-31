@@ -38,7 +38,7 @@ Dữ liệu nằm trong `data/hoc-tieng-anh.db`, tự tạo ở lần chạy đ�
 | Khi mất mạng | Ở trang Ôn lại bấm mang thẻ theo: ôn được 7 ngày, có mạng lại thì tự cập nhật lịch ôn. Cần mở trang bằng `https` hoặc ngay trên máy đang chạy trang |
 | Quản lý | Thêm, sửa, duyệt, ẩn bài; nhờ AI soạn nháp; cấp mật khẩu tạm |
 
-Tất cả có 853 bài, 3.558 câu và 90 câu đo trình độ. TOEIC có mười hai đề đầy đủ; IELTS và VSTEP mới có một đề, thi lại sẽ gặp câu cũ.
+Tất cả có 893 bài, 3.968 câu và 90 câu đo trình độ. TOEIC có mười hai đề đầy đủ; IELTS và VSTEP mới có một đề, thi lại sẽ gặp câu cũ.
 
 ## Bật AI
 
