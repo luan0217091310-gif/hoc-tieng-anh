@@ -37,6 +37,7 @@ test("vườn từ, kệ sách và giấy khen lấy đúng việc đã làm", a
 
   await page.goto("/truyen/rua");
   await page.getByRole("button", { name: /^Lưu/ }).click();
+  await expect(page.getByRole("button", { name: /^Bỏ lưu/ })).toBeVisible(); // lưu xong rồi mới đi, máy chậm thì lệnh lưu còn đang chạy
   await page.goto("/ke-sach");
   await expect(page.getByRole("heading", { name: "Truyện đã lưu" })).toBeVisible();
   await expect(page.getByRole("link", { name: /A Nap Before the Finish/ })).toHaveAttribute("href", "/truyen/rua");
