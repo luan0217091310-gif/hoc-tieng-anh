@@ -1,32 +1,7 @@
+import { CLINIC_GROUPS, CLINIC_GROUP_LABELS, type ClinicGroupId } from "./sua-loi-nhom.ts";
 import { write, type Lesson, type Level } from "./types.ts";
 
-export const CLINIC_GROUPS = [
-  "thieu-be",
-  "thua-very",
-  "although-but",
-  "because-so",
-  "thieu-mao-tu",
-  "so-nhieu",
-  "thi-qua-khu",
-  "gioi-tu",
-  "trat-tu-tinh-tu",
-  "cau-hoi-gian-tiep",
-] as const;
-
-export type ClinicGroupId = (typeof CLINIC_GROUPS)[number];
-
-export const CLINIC_GROUP_LABELS: Record<ClinicGroupId, string> = {
-  "thieu-be": "Thiếu động từ “be”",
-  "thua-very": "Thừa “very” trước động từ",
-  "although-but": "Ghép “although… but”",
-  "because-so": "Ghép “because… so”",
-  "thieu-mao-tu": "Thiếu mạo từ (a, an, the)",
-  "so-nhieu": "Số nhiều và danh từ không đếm được",
-  "thi-qua-khu": "Thì quá khứ đơn",
-  "gioi-tu": "Giới từ hay nhầm",
-  "trat-tu-tinh-tu": "Trật tự tính từ và danh từ",
-  "cau-hoi-gian-tiep": "Câu hỏi gián tiếp",
-};
+export { CLINIC_GROUPS, CLINIC_GROUP_LABELS, type ClinicGroupId };
 
 export type ClinicItem = {
   id: string;
@@ -261,7 +236,7 @@ export const CLINIC_ITEMS: ClinicItem[] = [
     errorIndices: [1, 2],
     meaningVi: "Chúng tôi rất mong được gặp bạn vào tháng tới.",
     correct: "We really hope to see you next month.",
-    accepted: ["We really hope to see you next month.", "We sincerely hope to see you next month.", "We hope to see you next month very much."],
+    accepted: ["We really hope to see you next month.", "We sincerely hope to see you next month."],
     whyVi: "“Hope” là động từ nên không đi với “very” đứng trước; hãy thay bằng “really hope”.",
     practiceVi: "Tôi rất mong bạn sớm khỏe lại.",
     practiceAnswers: ["I really hope you get well soon.", "I really hope you feel better soon.", "I really hope you recover soon."],
@@ -644,7 +619,7 @@ export const CLINIC_ITEMS: ClinicItem[] = [
     accepted: ["The website has a lot of helpful information."],
     whyVi: "Giống “advice”, “information” là danh từ không đếm được nên luôn giữ nguyên, không thêm “-s”.",
     practiceVi: "Anh ấy có rất nhiều bài tập về nhà tối nay.",
-    practiceAnswers: ["He has a lot of homework tonight.", "He has much homework tonight."],
+    practiceAnswers: ["He has a lot of homework tonight.", "He has lots of homework tonight."],
   },
   {
     id: "sl-so-nhieu-5",

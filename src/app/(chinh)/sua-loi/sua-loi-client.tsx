@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CLINIC_GROUPS, type ClinicGroupId } from "@content/sua-loi.ts";
+import { useEffect, useMemo, useState } from "react";
+import { CLINIC_GROUPS, type ClinicGroupId } from "@content/sua-loi-nhom.ts";
 import Link from "@/components/di.tsx";
 import { Art, PageHead } from "@/components/tranh.tsx";
 import { Icon } from "@/components/ui.tsx";
@@ -10,6 +10,13 @@ import type { ClientClinicItem, ClinicFixGradeResult, ClinicPracticeGradeResult 
 import { chime } from "@/lib/tieng.ts";
 
 type QueueEntry = { item: ClientClinicItem; retried?: boolean };
+
+type SavedClinicSession = {
+  group: "tat-ca" | ClinicGroupId;
+  queue: { id: string; retried?: boolean }[];
+  at: number;
+  firstTryRight: number;
+};
 
 function shuffle<T>(list: T[]): T[] {
   const arr = [...list];
@@ -20,10 +27,17 @@ function shuffle<T>(list: T[]): T[] {
   return arr;
 }
 
-function buildQueue(items: ClientClinicItem[], group: "tat-ca" | ClinicGroupId, randomize: boolean): QueueEntry[] {
-  const pool = group === "tat-ca" ? items : items.filter((x) => x.group === group);
-  const chosen = randomize ? shuffle(pool) : pool;
-  return (group === "tat-ca" ? chosen.slice(0, 10) : chosen).map((item) => ({ item }));
+/** Xây lượt mới: chế độ trộn lấy đều 1 câu mỗi nhóm rồi xáo; chọn riêng một nhóm thì lấy đủ 8 câu đã xáo. */
+function buildQueue(items: ClientClinicItem[], group: "tat-ca" | ClinicGroupId): QueueEntry[] {
+  if (group === "tat-ca") {
+    const picked = CLINIC_GROUPS.flatMap((g) => {
+      const inGroup = items.filter((x) => x.group === g);
+      if (inGroup.length === 0) return [];
+      return [inGroup[Math.floor(Math.random() * inGroup.length)]];
+    });
+    return shuffle(picked).map((item) => ({ item }));
+  }
+  return shuffle(items.filter((x) => x.group === group)).map((item) => ({ item }));
 }
 
 async function postClinic<T>(payload: unknown): Promise<{ data?: T; error?: string }> {
@@ -44,21 +58,34 @@ async function postClinic<T>(payload: unknown): Promise<{ data?: T; error?: stri
 }
 
 export function SuaLoiClient({
+  userId,
   items,
   initialGroup = "tat-ca",
+  hasExplicitGroup = false,
+  initialQueueIds,
 }: {
+  userId: string;
   items: ClientClinicItem[];
   initialGroup?: "tat-ca" | ClinicGroupId;
+  hasExplicitGroup?: boolean;
+  initialQueueIds: string[];
 }) {
+  const storageKey = `capyup:sua-loi:${userId}`;
+  const itemById = useMemo(() => new Map(items.map((x) => [x.id, x])), [items]);
+
   const [group, setGroup] = useState<"tat-ca" | ClinicGroupId>(initialGroup);
-  const [queue, setQueue] = useState<QueueEntry[]>(() => buildQueue(items, initialGroup, false));
+  const [queue, setQueue] = useState<QueueEntry[]>(() =>
+    initialQueueIds.map((id) => itemById.get(id)).filter((x): x is ClientClinicItem => Boolean(x)).map((item) => ({ item })),
+  );
   const [at, setAt] = useState(0);
+  const [firstTryRight, setFirstTryRight] = useState(0);
+  const [hydrated, setHydrated] = useState(false);
+
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [editedText, setEditedText] = useState("");
   const [fixResult, setFixResult] = useState<ClinicFixGradeResult | null>(null);
   const [busyFix, setBusyFix] = useState(false);
   const [fixError, setFixError] = useState<string | null>(null);
-  const [firstTryRight, setFirstTryRight] = useState(0);
 
   // Bước 2: câu tương tự để tự viết
   const [practiceText, setPracticeText] = useState("");
@@ -66,8 +93,64 @@ export function SuaLoiClient({
   const [busyPractice, setBusyPractice] = useState(false);
   const [practiceError, setPracticeError] = useState<string | null>(null);
 
+  // Khôi phục lượt đang dở khi quay lại trang (trừ khi người học chủ động mở thẳng ?nhom= khác)
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as SavedClinicSession;
+        const validGroup = saved.group === "tat-ca" || CLINIC_GROUPS.includes(saved.group);
+        const restored: QueueEntry[] = Array.isArray(saved.queue)
+          ? saved.queue.flatMap((entry): QueueEntry[] => {
+              const found = itemById.get(entry.id);
+              return found ? [entry.retried ? { item: found, retried: true } : { item: found }] : [];
+            })
+          : [];
+        const matchesRoute = !hasExplicitGroup || saved.group === initialGroup;
+        if (
+          validGroup &&
+          matchesRoute &&
+          restored.length > 0 &&
+          typeof saved.at === "number" &&
+          saved.at >= 0 &&
+          saved.at < restored.length
+        ) {
+          setGroup(saved.group);
+          setQueue(restored);
+          setAt(saved.at);
+          setFirstTryRight(typeof saved.firstTryRight === "number" && saved.firstTryRight >= 0 ? saved.firstTryRight : 0);
+        }
+      }
+    } catch {
+      // Bỏ qua nếu bộ nhớ trình duyệt bị chặn hoặc dữ liệu cũ hỏng.
+    }
+    setHydrated(true);
+  }, [storageKey, itemById, hasExplicitGroup, initialGroup]);
+
+  // Lưu tiến độ đang dở; nếu câu hiện tại đã chấm xong thì lưu vị trí câu kế để không bị chấm lặp khi tải lại.
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const saveAt = fixResult ? at + 1 : at;
+      if (saveAt >= queue.length) {
+        window.localStorage.removeItem(storageKey);
+      } else {
+        const payload: SavedClinicSession = {
+          group,
+          queue: queue.map((e) => (e.retried ? { id: e.item.id, retried: true } : { id: e.item.id })),
+          at: saveAt,
+          firstTryRight,
+        };
+        window.localStorage.setItem(storageKey, JSON.stringify(payload));
+      }
+    } catch {
+      // Không chặn trải nghiệm học nếu trình duyệt ở chế độ riêng tư không cho ghi localStorage.
+    }
+  }, [hydrated, storageKey, group, queue, at, firstTryRight, fixResult]);
+
   const current = queue[at];
   const initialCount = queue.filter((e) => !e.retried).length;
+  const showGroupName = group !== "tat-ca" || fixResult !== null;
 
   const resetQuestion = () => {
     setPickedIndex(null);
@@ -79,9 +162,9 @@ export function SuaLoiClient({
     setPracticeError(null);
   };
 
-  const startGroup = (nextGroup: "tat-ca" | ClinicGroupId, randomize: boolean) => {
+  const startGroup = (nextGroup: "tat-ca" | ClinicGroupId) => {
     setGroup(nextGroup);
-    setQueue(buildQueue(items, nextGroup, randomize));
+    setQueue(buildQueue(items, nextGroup));
     setAt(0);
     setFirstTryRight(0);
     resetQuestion();
@@ -141,7 +224,8 @@ export function SuaLoiClient({
       return;
     }
     setPracticeResult(data);
-    chime(data.ok ? "dung" : "sai");
+    // Chỉ phát tiếng chúc mừng khi trùng mẫu; viết khác mẫu không phát tiếng sai vì có nhiều cách diễn đạt đúng.
+    if (data.ok) chime("dung");
   };
 
   const handleNext = () => {
@@ -168,7 +252,7 @@ export function SuaLoiClient({
         <select
           id="loc-nhom-loi"
           value={group}
-          onChange={(e) => startGroup(e.target.value as "tat-ca" | ClinicGroupId, true)}
+          onChange={(e) => startGroup(e.target.value as "tat-ca" | ClinicGroupId)}
           className="mt-1.5"
         >
           <option value="tat-ca">Trộn 10 câu ({items.length} câu)</option>
@@ -183,7 +267,7 @@ export function SuaLoiClient({
         <button
           type="button"
           aria-pressed={group === "tat-ca"}
-          onClick={() => startGroup("tat-ca", true)}
+          onClick={() => startGroup("tat-ca")}
           className="chip"
         >
           Trộn 10 câu ({items.length} câu)
@@ -193,7 +277,7 @@ export function SuaLoiClient({
             key={g}
             type="button"
             aria-pressed={group === g}
-            onClick={() => startGroup(g, true)}
+            onClick={() => startGroup(g)}
             className="chip"
           >
             {CLINIC_GROUP_NAME[g]}
@@ -214,7 +298,7 @@ export function SuaLoiClient({
               Những câu bạn sửa nhầm đã tự động xếp vào mục Ôn lại để gặp lại đúng lúc sắp quên.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" className="nut nut-chinh" onClick={() => startGroup(group, true)}>
+              <button type="button" className="nut nut-chinh" onClick={() => startGroup(group)}>
                 Luyện lượt mới
               </button>
               <Link href="/on-lai" className="nut nut-vien">
@@ -225,14 +309,13 @@ export function SuaLoiClient({
         </section>
       ) : (
         <div className="mt-6 flex items-end gap-10">
-          <section key={at} className="giay cau-vao w-full max-w-3xl p-5 sm:p-7">
+          <section key={at} className="giay cau-vao min-w-0 w-full max-w-3xl p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-chu-phu">
               <span className="font-semibold text-chu">
                 {current.retried
                   ? `Sửa lại câu vừa nhầm (${at - initialCount + 1}/${queue.length - initialCount})`
                   : `Câu ${at + 1} / ${initialCount}`}
-                {" · "}
-                {CLINIC_GROUP_NAME[current.item.group]} ({current.item.level})
+                {showGroupName ? ` · ${CLINIC_GROUP_NAME[current.item.group]}` : ""} ({current.item.level})
               </span>
               <span className="tabular-nums">Đúng ngay lần đầu: {firstTryRight}/{initialCount}</span>
             </div>
@@ -354,6 +437,9 @@ export function SuaLoiClient({
                 </p>
 
                 <div className="hop space-y-2.5 p-4">
+                  <p className="text-sm text-chu-phu">
+                    Nhóm lỗi: <strong className="font-semibold text-chu">{CLINIC_GROUP_NAME[current.item.group]}</strong>
+                  </p>
                   <p className="text-sm font-semibold text-chu-phu">Câu đúng</p>
                   <p lang="en" className="text-xl font-bold text-dung">
                     {fixResult.correct}
@@ -425,29 +511,30 @@ export function SuaLoiClient({
 
                   {practiceResult && (
                     <div className="hien mt-3 space-y-2 rounded-2xl bg-nen p-3.5" aria-live="polite">
-                      <p className={`flex items-center gap-2 text-sm font-semibold ${practiceResult.ok ? "text-dung" : "text-sai"}`}>
-                        <Icon name={practiceResult.ok ? "check" : "cross"} className="size-4" />
-                        {practiceResult.ok ? "Viết chuẩn rồi!" : "Xem đối chiếu với câu mẫu:"}
-                      </p>
-                      <p lang="en" className="flex flex-wrap gap-x-1.5 gap-y-1 text-base">
-                        {practiceResult.parts.map((p, i) =>
-                          p.kind === "ok" ? (
-                            <span key={i} className="font-semibold text-dung">{p.text}</span>
-                          ) : p.kind === "wrong" ? (
-                            <span key={i} className="inline-flex items-baseline gap-1">
-                              <span className="text-sai line-through">{p.said}</span>
-                              <span className="rounded bg-dung-nhat px-1 font-semibold text-dung">{p.text}</span>
-                            </span>
-                          ) : p.kind === "missing" ? (
-                            <span key={i} className="cho-trong font-semibold text-cam-chu">{p.text}</span>
-                          ) : (
-                            <span key={i} className="text-sai line-through">{p.said}</span>
-                          ),
-                        )}
-                      </p>
+                      {practiceResult.ok ? (
+                        <p className="flex items-center gap-2 text-sm font-semibold text-dung">
+                          <Icon name="check" className="size-4" />
+                          Viết chuẩn rồi!
+                        </p>
+                      ) : (
+                        <p className="flex items-start gap-2 text-sm font-semibold text-chu">
+                          <Icon name="pen" className="mt-0.5 size-4 text-chu-phu" />
+                          <span>Khác câu mẫu, chưa chắc đã sai. Máy chỉ so chữ, không phải AI.</span>
+                        </p>
+                      )}
+                      {practiceText.trim() && !practiceResult.ok && (
+                        <p className="text-sm text-chu-phu">
+                          Bạn viết: <span lang="en" className="font-semibold text-chu">{practiceText.trim()}</span>
+                        </p>
+                      )}
                       <p className="text-sm text-chu-phu">
                         Câu mẫu: <strong lang="en" className="text-chu">{practiceResult.sample}</strong>
                       </p>
+                      {practiceResult.accepted.length > 1 && (
+                        <p className="text-xs text-chu-phu">
+                          Gợi ý khác: <span lang="en">{practiceResult.accepted.slice(1).join(" · ")}</span>
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

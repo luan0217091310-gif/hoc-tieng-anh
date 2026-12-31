@@ -1,4 +1,4 @@
-import { CLINIC_GROUP_LABELS, type ClinicGroupId } from "@content/sua-loi.ts";
+import { CLINIC_GROUP_LABELS, type ClinicGroupId } from "@content/sua-loi-nhom.ts";
 import type { WordGroup, WordKind } from "@content/tu-vung/khuon.ts";
 import type { Level, Part, Passage, Skill, TestSet, Topic } from "@content/types.ts";
 
